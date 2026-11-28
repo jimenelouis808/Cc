@@ -418,3 +418,41 @@ cristales 3D el área es sólo la de los poros. Sonda de H₂ (2.89 Å),
 | `wythoff-triangular_m1n0_f2_r1_w1.xyz` | 2D | 758 | 0.49 | 3.1 | 5.3 | 1.699 |
 | `super-cubic_m2n0_f2_r2_w1_double.xyz` | 3D | 592 | 0.39 | 2.4 (no H₂) | 8.7 | 1.574 |
 | `goldberg-diamond_m1n0.xyz` | 3D | 25 | 0.08 | 1.6 (no H₂) | 3.1 | 2.073 |
+
+
+## Los seis candidatos de la porosidad, con LAMMPS
+
+Los que el catálogo daba con área grande **y** canal estrecho (7-12 Å),
+la combinación que la serie de rendijas dice que manda. 77 K, mismas
+presiones y jugadas, vacío de helio de la misma medida de porosidad
+(`candidatos_lammps.py`, `candidatos_lammps.json`). wt% sobre masa
+total; área en m²/g, canal en Å.
+
+| estructura | área | canal | 1 MPa abs / exc | 3.8 MPa abs / exc | 10 MPa abs / exc | exc 3.8 / Chahine |
+|---|---|---|---|---|---|---|
+| Goldberg P GC(4,0) | 2368 | 8.0 | 4.52 / 4.14 | 5.75 / 4.21 | 6.47 / 2.27 | 0.89 |
+| Goldberg P GC(3,1) | 2341 | 7.2 | 4.51 / 4.16 | 5.57 / 4.15 | 6.13 / 2.24 | 0.89 |
+| súper-cuadrada compacta | 2314 | 10.0 | 4.33 / 4.02 | 5.35 / 4.06 | 5.85 / 2.32 | 0.88 |
+| cúbico cantelado | 2254 | 12.4 | 4.22 / 3.80 | 5.57 / 3.88 | 6.44 / 1.83 | 0.86 |
+| Goldberg D GC(2,1) | 2180 | 8.2 | 4.29 / 4.02 | 4.94 / 3.83 | 5.22 / 2.20 | 0.88 |
+| Schwarz P codos, 7 filas | 2163 | 9.2 | 4.16 / 3.88 | 4.93 / 3.78 | 5.26 / 2.13 | 0.87 |
+| *giroide de codos (referencia)* | 2534 | 15.8 | 4.76 / 4.32 | 6.37 / 4.57 | 7.29 / 2.38 | 0.90 |
+| *I-WP bcc (poro ancho)* | 2172 | 20.0 | 3.83 / 3.34 | 5.41 / 3.39 | 6.62 / 1.13 | 0.78 |
+| *mejor rendija (H = 14 Å)* | 2670 | 10.9 | -- | -- / 5.22 | -- | 0.98 |
+
+**La predicción se cumplió a medias, y la mitad que falló es la útil.**
+
+- **El canal estrecho sí sube la eficiencia por área**: los seis quedan
+  en 0.86-0.89 de Chahine, contra 0.75-0.79 de las de poro ancho (bcc,
+  doble giroide de codos, lonsdaleíta). Un 13 % más de hidrógeno por m²,
+  como predecía la rendija.
+- **Pero ninguno supera al giroide de codos** (4.57 de exceso a 3.8 MPa,
+  0.90 de Chahine), porque tienen **menos área** (2160-2370 contra 2534)
+  y el giroide ya es tan eficiente como ellos con canales de 16 Å. Los
+  dos Goldberg P quedan en 4.21 y 4.15: segundo y tercero de todo lo
+  medido entre superestructuras.
+- **El techo lo pone el grafeno.** Una lámina con las dos caras
+  accesibles tiene 2630 m²/g; la mejor rendija llega a 2670 con 0.98 de
+  eficiencia, y eso es 5.22 wt%. El giroide está en el 88 % de ese
+  techo. Para pasarlo con este modelo haría falta más área de la que el
+  carbono tiene por gramo, que no existe, o química en la pared.

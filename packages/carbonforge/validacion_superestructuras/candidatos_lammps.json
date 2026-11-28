@@ -1,0 +1,202 @@
+[
+ {
+  "name": "goldberg-primitive_m4n0.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 768,
+  "rho_o": 0.032102408293240084,
+  "weight_percent": 4.515644630477297,
+  "excess_weight_percent": 4.139849227248408,
+  "count": 216.40298507462686,
+  "error": 0.6542192123270129,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-primitive_m4n0.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 768,
+  "rho_o": 0.041423081312881194,
+  "weight_percent": 5.751320847507773,
+  "excess_weight_percent": 4.210779433004903,
+  "count": 279.23383084577114,
+  "error": 1.156820354823226,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-primitive_m4n0.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 768,
+  "rho_o": 0.04695688496331028,
+  "weight_percent": 6.469942242251473,
+  "excess_weight_percent": 2.266152103868022,
+  "count": 316.53731343283584,
+  "error": 0.7215819811743899,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-primitive_m3n1.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 624,
+  "rho_o": 0.0342851595642511,
+  "weight_percent": 4.505357172878223,
+  "excess_weight_percent": 4.159700470950924,
+  "count": 175.40796019900498,
+  "error": 0.7160074487508246,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-primitive_m3n1.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 624,
+  "rho_o": 0.04284648199110722,
+  "weight_percent": 5.567747852813307,
+  "excess_weight_percent": 4.146909707748583,
+  "count": 219.2089552238806,
+  "error": 0.6678323142825618,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-primitive_m3n1.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 624,
+  "rho_o": 0.04742957065509779,
+  "weight_percent": 6.126815294546826,
+  "excess_weight_percent": 2.244747123453708,
+  "count": 242.65671641791045,
+  "error": 0.7022602398288295,
+  "warnings": []
+ },
+ {
+  "name": "super-square_m1n0_f6_r1_w4.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 696,
+  "rho_o": 0.03506207230283517,
+  "weight_percent": 4.33447650602012,
+  "excess_weight_percent": 4.019829717661582,
+  "count": 187.89054726368158,
+  "error": 0.6082328684165486,
+  "warnings": []
+ },
+ {
+  "name": "super-square_m1n0_f6_r1_w4.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 696,
+  "rho_o": 0.043767708377179436,
+  "weight_percent": 5.3530820992807016,
+  "excess_weight_percent": 4.059798506816816,
+  "count": 234.54228855721394,
+  "error": 0.7905711718610654,
+  "warnings": []
+ },
+ {
+  "name": "super-square_m1n0_f6_r1_w4.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 696,
+  "rho_o": 0.04809221011913269,
+  "weight_percent": 5.851050347323338,
+  "excess_weight_percent": 2.3211196559370637,
+  "count": 257.7164179104478,
+  "error": 0.4775661676086813,
+  "warnings": []
+ },
+ {
+  "name": "wythoff-cantellated-cubic_m1n0_f6_r1_w2.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 8640,
+  "rho_o": 0.02723793929743266,
+  "weight_percent": 4.217713109417729,
+  "excess_weight_percent": 3.804891015312504,
+  "count": 2266.8358208955224,
+  "error": 7.036200245081775,
+  "warnings": []
+ },
+ {
+  "name": "wythoff-cantellated-cubic_m1n0_f6_r1_w2.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 8640,
+  "rho_o": 0.03645516555924511,
+  "weight_percent": 5.565538228054723,
+  "excess_weight_percent": 3.8751310016469436,
+  "count": 3033.9253731343283,
+  "error": 5.36373651892453,
+  "warnings": []
+ },
+ {
+  "name": "wythoff-cantellated-cubic_m1n0_f6_r1_w2.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 8640,
+  "rho_o": 0.04259239096843831,
+  "weight_percent": 6.442136210287412,
+  "excess_weight_percent": 1.832836252606894,
+  "count": 3544.686567164179,
+  "error": 6.29310932687491,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-diamond_m2n1.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 1568,
+  "rho_o": 0.039590427471861075,
+  "weight_percent": 4.290933885442051,
+  "excess_weight_percent": 4.023685219851807,
+  "count": 418.85074626865674,
+  "error": 1.1903034160340091,
+  "warnings": []
+ },
+ {
+  "name": "goldberg-diamond_m2n1.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 1568,
+  "rho_o": 0.04585142298624369,
+  "weight_percent": 4.936024903414029,
+  "excess_weight_percent": 3.83054242333172,
+  "count": 485.089552238806,
+  "error": 0.9353920746581801,
+  "warnings": [
+   "the loading drifted by -10.9 molecules from the first production block to the last."
+  ]
+ },
+ {
+  "name": "goldberg-diamond_m2n1.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 1568,
+  "rho_o": 0.0486099478238108,
+  "weight_percent": 5.217493282885897,
+  "excess_weight_percent": 2.1965364957547773,
+  "count": 514.273631840796,
+  "error": 1.7212560013612814,
+  "warnings": []
+ },
+ {
+  "name": "knee-schwarzite-primitive_k20_r7.xyz",
+  "pressure_mpa": 1.0,
+  "atoms": 3904,
+  "rho_o": 0.0374026233616911,
+  "weight_percent": 4.158376456151239,
+  "excess_weight_percent": 3.8800354789183946,
+  "count": 1009.2388059701492,
+  "error": 2.145046619540004,
+  "warnings": []
+ },
+ {
+  "name": "knee-schwarzite-primitive_k20_r7.xyz",
+  "pressure_mpa": 3.8,
+  "atoms": 3904,
+  "rho_o": 0.04468265402769233,
+  "weight_percent": 4.92787560950941,
+  "excess_weight_percent": 3.779107705937069,
+  "count": 1205.676616915423,
+  "error": 2.572007970438654,
+  "warnings": []
+ },
+ {
+  "name": "knee-schwarzite-primitive_k20_r7.xyz",
+  "pressure_mpa": 10.0,
+  "atoms": 3904,
+  "rho_o": 0.047903022166998814,
+  "weight_percent": 5.2643405205722,
+  "excess_weight_percent": 2.1263446593264215,
+  "count": 1292.5721393034826,
+  "error": 2.846440759966728,
+  "warnings": []
+ }
+]
