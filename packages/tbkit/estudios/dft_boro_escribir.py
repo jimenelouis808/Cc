@@ -16,14 +16,13 @@ from tbkit.dft_exchange import write_request
 
 HERE = Path(__file__).resolve().parent / "boro_gc20"
 OUT = Path(sys.argv[1])
-SETTINGS = {"ecut_ry": 45.0, "ecutrho_ry": 360.0,
-            "pseudos": {"C": "C.pbe-n-kjpaw_psl.1.0.0.UPF", "B": "b_pbe_v1.4.uspp.F.UPF"},
+SETTINGS = {"xc": "PBE", "modo": "lcao", "base": "dzp", "h": 0.2,
             "kpts": [2, 2, 2], "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
 for site, label in ((49, "666_mejor"), (19, "667_mejor"), (164, "667_peor")):
     atoms = read(HERE / f"gcd20_B{site}.extxyz")
     atoms.info = {"sitio": site}
     atoms.calc = None
     write_request(OUT / f"boro_GC20_sitio{site}_{label}", atoms,
-                  [{"id": "sp", "tipo": "punto_simple"}], code="qe", settings=dict(SETTINGS),
+                  [{"id": "sp", "tipo": "punto_simple"}], code="gpaw", settings=dict(SETTINGS),
                   resources={"mpi": 4, "hilos": 1, "memoria_gb": 24},
                   why=f"B en el sitio {site} ({label}) de Goldberg D GC(2,0), geometría de tbkit")

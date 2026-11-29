@@ -4,28 +4,26 @@
  "origen": {
   "programa": "tbkit",
   "version": "0.1.0",
-  "fecha": "2026-11-29 05:02",
+  "fecha": "2026-11-29 20:08",
   "motivo": "H2 aislado, para la energía de enlace"
  },
  "estructura": "estructura.extxyz",
- "codigo": "qe",
+ "codigo": "gpaw",
  "ajustes": {
-  "ecut_ry": 60.0,
-  "ecutrho_ry": 480.0,
-  "pseudos": {
-   "C": "C.pbe-n-kjpaw_psl.1.0.0.UPF",
-   "B": "b_pbe_v1.4.uspp.F.UPF",
-   "H": "H.pbe-rrkjus_psl.1.0.0.UPF"
-  },
+  "xc": "PBE",
+  "modo": "pw",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.02,
+  "espin": false,
+  "carga": 0,
+  "ecut_ev": 500.0,
   "vdw_corr": "dft-d3",
   "kpts": [
    1,
    1,
    1
-  ],
-  "ensanchamiento_ev": 0.02,
-  "espin": false,
-  "carga": 0
+  ]
  },
  "tareas": [
   {

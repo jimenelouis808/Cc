@@ -4,26 +4,24 @@
  "origen": {
   "programa": "tbkit",
   "version": "0.1.0",
-  "fecha": "2026-11-29 05:12",
+  "fecha": "2026-11-29 20:08",
   "motivo": "B en el sitio 164 (667_peor) de Goldberg D GC(2,0), geometría de tbkit"
  },
  "estructura": "estructura.extxyz",
- "codigo": "qe",
+ "codigo": "gpaw",
  "ajustes": {
-  "ecut_ry": 45.0,
-  "ecutrho_ry": 360.0,
-  "pseudos": {
-   "C": "C.pbe-n-kjpaw_psl.1.0.0.UPF",
-   "B": "b_pbe_v1.4.uspp.F.UPF"
-  },
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.02,
+  "espin": false,
+  "carga": 0,
   "kpts": [
    2,
    2,
    2
-  ],
-  "ensanchamiento_ev": 0.02,
-  "espin": false,
-  "carga": 0
+  ]
  },
  "tareas": [
   {

@@ -89,6 +89,38 @@ class Progress:
 
 # --------------------------------------------------------------------------- engines
 
+#: ``vdw_corr`` names (pw.x's) -> the damping of Grimme's D3 in the ``dftd3`` package. pw.x's
+#: "dft-d3" is the zero-damping D3, so the same request means the same correction in both.
+D3_DAMPING = {"dft-d3": "d3zero", "d3": "d3zero", "dft-d3bj": "d3bj", "d3bj": "d3bj"}
+
+
+def _with_dispersion(dft, settings: dict):
+    """GPAW plus Grimme's D3 (``pip install dftd3``), summed by ASE.
+
+    GPAW has no D3 of its own; without one, PBE barely binds H2 to carbon and a
+    physisorption request would come back looking like an answer. The sum keeps the
+    DFT calculator reachable as ``.dft``, because the levels (Fermi, eigenvalues) are
+    its alone."""
+    from ase.calculators.mixing import SumCalculator
+    name = str(settings["vdw_corr"]).lower()
+    if name not in D3_DAMPING:
+        raise ValueError(f"vdw_corr {settings['vdw_corr']!r} no está disponible con GPAW: "
+                         f"use {sorted(D3_DAMPING)}")
+    try:
+        from dftd3.ase import DFTD3
+    except ImportError as error:
+        raise ImportError("vdw_corr con GPAW necesita el paquete dftd3: pip install dftd3"
+                          ) from error
+
+    class WithDispersion(SumCalculator):
+        def __init__(self):
+            self.d3 = DFTD3(method=str(settings.get("xc", "PBE")), damping=D3_DAMPING[name])
+            super().__init__([dft, self.d3])
+            self.dft = dft
+
+    return WithDispersion()
+
+
 def calculator(code: str, settings: dict, label: str):
     """A fresh ASE calculator for ``code`` with the request's settings."""
     kpts = tuple(settings.get("kpts", (1, 1, 1)))
@@ -108,7 +140,10 @@ def calculator(code: str, settings: dict, label: str):
             kwargs["basis"] = settings.get("base", "dzp")
         if settings.get("h"):
             kwargs["h"] = float(settings["h"])
-        return GPAW(**kwargs)
+        dft = GPAW(**kwargs)
+        if not settings.get("vdw_corr"):
+            return dft
+        return _with_dispersion(dft, settings)
     if code == "qe":
         from ase.calculators.espresso import Espresso, EspressoProfile
         command = os.environ.get("ASE_ESPRESSO_COMMAND", "pw.x")
@@ -156,7 +191,10 @@ def evaluate(atoms, code: str, settings: dict, label: str) -> dict:
         out["dipolo"] = [float(x) for x in atoms.get_dipole_moment()]
     except Exception:  # noqa: BLE001  (not every engine has it)
         out["dipolo"] = None
-    calc = atoms.calc
+    # With a dispersion correction summed on, the levels are the DFT part's.
+    calc = getattr(atoms.calc, "dft", atoms.calc)
+    if calc is not atoms.calc:
+        out["energia_dispersion"] = float(atoms.calc.d3.get_potential_energy(atoms))
     try:
         out["fermi"] = float(calc.get_fermi_level())
         weights = np.asarray(calc.get_k_point_weights())

@@ -32,7 +32,7 @@ algo publicado.
 
 ## Qué corre dónde
 
-| | aquí (tbkit, GCMC, LAMMPS) | portátil (QE, 32 GB) | clúster (en ~2 semanas) |
+| | aquí (tbkit, GCMC, LAMMPS) | portátil (GPAW, 32 GB) | clúster (en ~2 semanas) |
 |---|---|---|---|
 | validar tbkit en schwarzitas | modelos π y sp³ (Xu) | bandas DFT de Goldberg P GC(1,1) y GC(2,0) | — |
 | B: dónde se coloca | `xu_chnob` (validado en grafeno+B frente a GPAW) | sustitución de B en C168 primitiva (168 átomos), heptágono contra hexágono | celdas grandes |
@@ -65,14 +65,14 @@ decide; la longitud de los enlaces B-C relajados sí (1.51 Å en el mejor sitio,
 
 ## Carpetas DFT para la portátil
 
-`packages/tbkit/estudios/dft_portatil/` (README con la instalación de QE y SSSP):
+`packages/tbkit/estudios/dft_portatil/` (GPAW; README con lo que hace falta instalar):
 bandas de las cuatro schwarzitas de Tagami y de Goldberg P GC(1,1)/GC(2,0) en Γ, X, M,
-R; H₂ en grafeno y BC31 con PBE-D3; boro en tres sitios de GC(2,0).
+R en LCAO dzp; H₂ en grafeno y BC31 con PBE-D3 en ondas planas; boro en tres sitios de GC(2,0).
 
 ## Pendiente del usuario
 
-- Quantum ESPRESSO y los pseudopotenciales SSSP en la portátil, y correr las
-  carpetas de `dft_portatil/` (empezando por las de H₂).
+- `pip install dftd3` junto a GPAW en la portátil, y correr las carpetas de
+  `dft_portatil/` (empezando por las de H₂).
 - El PDF de Jiang y Sandler, *JACS* 127, 11989 (2005): el resumen dice que el
   potencial ab initio da más selectividad CO₂/N₂ que el de Steele, pero los
   números (isotermas, selectividad, parámetros) sólo están en el texto.

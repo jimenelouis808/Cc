@@ -100,3 +100,39 @@ def test_qe_takes_the_functional_and_a_dispersion_correction():
     assert system["vdw_corr"] == "dft-d3" and system["input_dft"] == "PBE"
     plain = driver.calculator("qe", {"pseudos": {"C": "C.UPF"}}, "t")
     assert "vdw_corr" not in plain.parameters["input_data"]["system"]
+
+
+def test_gpaw_takes_d3_from_the_dftd3_package(monkeypatch):
+    """GPAW has no D3 of its own, so vdw_corr sums Grimme's D3 (dftd3 package) on the
+    DFT calculator and keeps the DFT part reachable for the levels. Checked with EMT
+    standing in for GPAW, which is not installed where the tests run."""
+    pytest.importorskip("dftd3")
+    from ase.build import molecule
+    from ase.calculators.emt import EMT
+
+    from carbonforge.exchange import driver
+
+    calc = driver._with_dispersion(EMT(), {"vdw_corr": "dft-d3", "xc": "PBE"})
+    atoms = molecule("CH4")
+    atoms.calc = calc
+    total = atoms.get_potential_energy()
+    alone = EMT().get_potential_energy(atoms)
+    d3 = calc.d3.get_potential_energy(atoms)
+    assert total == pytest.approx(alone + d3)
+    assert d3 < 0.0 and calc.dft.__class__ is EMT
+    with pytest.raises(ValueError, match="no está disponible"):
+        driver._with_dispersion(EMT(), {"vdw_corr": "ts"})
+
+
+def test_evaluate_reports_the_dispersion_part(monkeypatch):
+    pytest.importorskip("dftd3")
+    from ase.build import molecule
+    from ase.calculators.emt import EMT
+
+    from carbonforge.exchange import driver
+
+    monkeypatch.setattr(driver, "calculator", lambda code, settings, label:
+                        driver._with_dispersion(EMT(), {"vdw_corr": "dft-d3bj"}))
+    out = driver.evaluate(molecule("CH4"), "gpaw", {}, "t")
+    assert out["energia_dispersion"] < 0.0
+    assert len(out["fuerzas"]) == 5

@@ -1,4 +1,4 @@
-"""Write the nanocarbon-dft/1 requests for the laptop (Quantum ESPRESSO, SSSP pseudopotentials).
+"""Write the nanocarbon-dft/1 requests for the laptop (GPAW).
 
     uv run python estudios/dft_portatil_escribir.py estudios/dft_portatil
 
@@ -23,12 +23,10 @@ from tbkit.dft_exchange import write_request
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(sys.argv[1])
-SSSP = {"C": "C.pbe-n-kjpaw_psl.1.0.0.UPF", "B": "b_pbe_v1.4.uspp.F.UPF",
-        "H": "H.pbe-rrkjus_psl.1.0.0.UPF"}
 LAPTOP = {"mpi": 4, "hilos": 1, "memoria_gb": 24}
 
-# --- bands: carbon only, SSSP efficiency cutoff for C (45 Ry, 8x for the PAW density)
-BANDS = {"ecut_ry": 45.0, "ecutrho_ry": 360.0, "pseudos": {"C": SSSP["C"]},
+# --- bands: LCAO dzp, the mode tbkit's GPAW references were made in
+BANDS = {"xc": "PBE", "modo": "lcao", "base": "dzp", "h": 0.2,
          "kpts": [2, 2, 2], "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
 structures = {f"bandas_tagami_{n}": ROOT / "packages/tbkit/estudios/schwarzitas_tagami"
               / f"tagami_{n}.extxyz" for n in ("8-4-2-p", "6-1-1-p", "6-1-2-p", "6-1-3-p")}
@@ -39,11 +37,12 @@ for name, path in structures.items():
     atoms.info = {}
     write_request(OUT / name, atoms, [{"id": "sp", "tipo": "punto_simple"},
                                       {"id": "dos", "tipo": "dos", "sigma_ev": 0.05}],
-                  code="qe", settings=dict(BANDS), resources=LAPTOP, name=name,
+                  code="gpaw", settings=dict(BANDS), resources=LAPTOP, name=name,
                   why="bordes de banda en Γ, X, M y R para validar los modelos π y Xu de tbkit")
 
-# --- H2 physisorption benchmark, PBE-D3
-H2 = {"ecut_ry": 60.0, "ecutrho_ry": 480.0, "pseudos": SSSP, "vdw_corr": "dft-d3",
+# --- H2 physisorption benchmark, PBE-D3 in plane waves: a localized basis carries a
+# superposition error the size of the few kJ/mol being measured.
+H2 = {"xc": "PBE", "modo": "pw", "ecut_ev": 500.0, "vdw_corr": "dft-d3",
       "kpts": [6, 6, 1], "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
 VACUUM = 20.0
 sheet = graphene(a=2.467, vacuum=VACUUM / 2).repeat((4, 4, 1))   # 32 C, 9.87 Å
@@ -77,9 +76,9 @@ for name, (atoms, relax) in jobs.items():
     tasks = ([{"id": "relax", "tipo": "relajar", "fmax": 0.01, "pasos": 300},
               {"id": "sp", "tipo": "punto_simple", "sobre": "relax"}] if relax
              else [{"id": "sp", "tipo": "punto_simple"}])
-    write_request(OUT / name, atoms, tasks, code="qe", settings=dict(H2), resources=LAPTOP,
+    write_request(OUT / name, atoms, tasks, code="gpaw", settings=dict(H2), resources=LAPTOP,
                   name=name, why="referencia H2 en grafeno y BC31 con D3 (−5 → −7 kJ/mol)")
-write_request(OUT / "h2_molecula", molecule, [{"id": "sp", "tipo": "punto_simple"}], code="qe",
+write_request(OUT / "h2_molecula", molecule, [{"id": "sp", "tipo": "punto_simple"}], code="gpaw",
               settings={**H2, "kpts": [1, 1, 1]}, resources=LAPTOP, name="h2_molecula",
               why="H2 aislado, para la energía de enlace")
 print("escritas:", sorted(p.name for p in OUT.iterdir()))
