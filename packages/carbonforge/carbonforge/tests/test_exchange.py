@@ -85,3 +85,18 @@ def test_emt_run_end_to_end_resumes_and_refuses_a_changed_request(tmp_path):
     (folder / "solicitud.json").write_text(json.dumps(request))
     rerun = _run(folder)
     assert rerun.returncode != 0 and "cambió" in rerun.stderr + rerun.stdout
+
+
+def test_qe_takes_the_functional_and_a_dispersion_correction():
+    """H2 physisorption is a few kJ/mol and all of it dispersion, so a request
+    must be able to name pw.x's vdw_corr (and the functional). Checked on the
+    calculator's input, without running pw.x."""
+    from carbonforge.exchange import driver
+
+    settings = {"pseudos": {"C": "C.pbe.UPF"}, "ecut_ry": 50, "xc_qe": "PBE",
+                "vdw_corr": "dft-d3", "kpts": [2, 2, 2]}
+    calc = driver.calculator("qe", settings, "t")
+    system = calc.parameters["input_data"]["system"]
+    assert system["vdw_corr"] == "dft-d3" and system["input_dft"] == "PBE"
+    plain = driver.calculator("qe", {"pseudos": {"C": "C.UPF"}}, "t")
+    assert "vdw_corr" not in plain.parameters["input_data"]["system"]

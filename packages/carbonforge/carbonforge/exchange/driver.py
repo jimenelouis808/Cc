@@ -123,6 +123,14 @@ def calculator(code: str, settings: dict, label: str):
                                  "nspin": 2 if settings.get("espin") else 1}}
         if settings.get("ecutrho_ry"):
             input_data["system"]["ecutrho"] = float(settings["ecutrho_ry"])
+        # The functional is the pseudopotentials' unless the request names one; a
+        # dispersion correction ("dft-d3", "grimme-d2", ...) is pw.x's own vdw_corr.
+        # H2 physisorption is a few kJ/mol, all of it dispersion: without one, a
+        # semilocal functional barely binds H2 to carbon.
+        if settings.get("xc_qe"):
+            input_data["system"]["input_dft"] = str(settings["xc_qe"])
+        if settings.get("vdw_corr"):
+            input_data["system"]["vdw_corr"] = str(settings["vdw_corr"])
         return Espresso(profile=profile, pseudopotentials=settings["pseudos"], kpts=kpts,
                         input_data=input_data, directory=str(HERE / "tareas" / f"qe_{label}"))
     if code == "dftb+":
@@ -156,6 +164,12 @@ def evaluate(atoms, code: str, settings: dict, label: str) -> dict:
         out["autovalores"] = [[list(map(float, calc.get_eigenvalues(kpt=k, spin=s)))
                                for k in range(len(weights))] for s in range(spins)]
         out["pesos_k"] = weights.tolist()
+        # Which k each list of levels belongs to: an engine reduces the mesh by
+        # symmetry, and without the coordinates Gamma cannot be told from R.
+        try:
+            out["puntos_k"] = np.asarray(calc.get_ibz_k_points()).tolist()
+        except Exception:  # noqa: BLE001  (not every engine reports them)
+            pass
     except Exception as error:  # noqa: BLE001  (EMT and some engines have no levels)
         out["autovalores_motivo"] = f"el motor no dio niveles: {type(error).__name__}"
     return out

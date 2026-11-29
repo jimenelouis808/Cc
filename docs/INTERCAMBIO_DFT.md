@@ -43,7 +43,7 @@ mi_solicitud/
 | Campo | Qué es |
 |---|---|
 | `codigo` | `gpaw`, `qe` (Quantum ESPRESSO, `pw.x`), `dftb+`, o `emt`, que es solo para pruebas (EMT de ASE, sin DFT) |
-| `ajustes` | Comunes: `xc`, `kpts`, `ensanchamiento_ev`, `espin`, `carga`. GPAW: `modo` (`lcao` o `pw`), `base`, `h`, `ecut_ev` (pw). QE: `ecut_ry`, `ecutrho_ry`, `pseudos` ({elemento: archivo}), `pseudo_dir`. DFTB+: `skf_dir`, `momento_angular` ({elemento: "p"}), `scc` |
+| `ajustes` | Comunes: `xc`, `kpts`, `ensanchamiento_ev`, `espin`, `carga`. GPAW: `modo` (`lcao` o `pw`), `base`, `h`, `ecut_ev` (pw). QE: `ecut_ry`, `ecutrho_ry`, `pseudos` ({elemento: archivo}), `pseudo_dir`, `xc_qe` (`input_dft` de pw.x; por omisión el de los pseudopotenciales), `vdw_corr` (`dft-d3`, `grimme-d2`…; imprescindible para fisisorción). DFTB+: `skf_dir`, `momento_angular` ({elemento: "p"}), `scc` |
 | `tareas` | En orden; cada una tiene `id` y `tipo`. `sobre` dice de qué geometría parte: `"entrada"` (la de por omisión) o el `id` de una relajación anterior |
 | `recursos` | Lo que pide quien solicita; carbonforge lo usa para `mpiexec -n` y el script de SLURM |
 
@@ -51,7 +51,7 @@ Tipos de tarea:
 
 | Tipo | Hace | Devuelve |
 |---|---|---|
-| `punto_simple` | Energía y fuerzas | `energia`, `fuerzas`, `dipolo` (si el motor lo da), `fermi`, `autovalores` |
+| `punto_simple` | Energía y fuerzas | `energia`, `fuerzas`, `dipolo` (si el motor lo da), `fermi`, `autovalores`, `pesos_k` y `puntos_k` (coordenadas fraccionarias de los k irreducibles, para saber de qué k es cada lista) |
 | `relajar` | BFGS de posiciones, celda fija; se reanuda desde su trayectoria | Lo mismo de la geometría final, más `estructura` (archivo), `convergida` y `pasos` |
 | `desplazamientos` | Geometría ± s·Lᵢ para cada vector, con s tal que el átomo que más se mueve lo haga `amplitud` Å | Por vector y signo: `energia`, `fuerzas`, `dipolo`. Con ellos, quien pidió calcula la frecuencia de cada patrón (cociente de Rayleigh) y dμ/dQ |
 | `hessiana` | Diferencias finitas ±`delta` Å por átomo y eje (`atomos`: solo esos; `null`: todos) | `matriz` (`.npy`, eV/Å², filas de los átomos pedidos) |
