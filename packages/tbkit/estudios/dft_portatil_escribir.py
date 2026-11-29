@@ -27,7 +27,7 @@ LAPTOP = {"mpi": 4, "hilos": 1, "memoria_gb": 24}
 
 # --- bands: LCAO dzp, the mode tbkit's GPAW references were made in
 BANDS = {"xc": "PBE", "modo": "lcao", "base": "dzp", "h": 0.2,
-         "kpts": [2, 2, 2], "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
+         "kpts": [2, 2, 2], "gamma": True, "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
 structures = {f"bandas_tagami_{n}": ROOT / "packages/tbkit/estudios/schwarzitas_tagami"
               / f"tagami_{n}.extxyz" for n in ("8-4-2-p", "6-1-1-p", "6-1-2-p", "6-1-3-p")}
 structures["bandas_goldberg_P_GC11"] = ROOT / "catalogo/xyz/goldberg-primitive_m1n1.xyz"

@@ -36,3 +36,10 @@ packages/nanocarbon_lab/modelos_SEM/blend/
 
 # Catalogue builds (examples/ex12_catalogue.py); the cache is regenerated.
 catalogo/cache/
+
+# DFT request folders: the results (tareas/*.json, *.txt, relax.traj, resultado.json,
+# analisis/) are small and tracked, so they can be read back from any machine. What an
+# engine leaves beside them is not: QE's and DFTB+'s scratch directories and GPAW restarts.
+packages/tbkit/estudios/dft_portatil/*/tareas/qe_*/
+packages/tbkit/estudios/dft_portatil/*/tareas/dftb_*/
+*.gpw

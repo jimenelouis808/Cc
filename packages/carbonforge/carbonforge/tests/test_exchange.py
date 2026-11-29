@@ -136,3 +136,13 @@ def test_evaluate_reports_the_dispersion_part(monkeypatch):
     out = driver.evaluate(molecule("CH4"), "gpaw", {}, "t")
     assert out["energia_dispersion"] < 0.0
     assert len(out["fuerzas"]) == 5
+
+
+def test_gpaw_gets_a_gamma_centred_mesh_only_when_asked():
+    """GPAW shifts an even Monkhorst-Pack mesh off Γ; a band-edge request at Γ, X, M
+    and R must say so, or its 2x2x2 mesh holds none of the four."""
+    from carbonforge.exchange import driver
+
+    assert driver.gpaw_kpts({"kpts": [2, 2, 2]}) == (2, 2, 2)
+    assert driver.gpaw_kpts({"kpts": [2, 2, 2], "gamma": True}) == {
+        "size": (2, 2, 2), "gamma": True}

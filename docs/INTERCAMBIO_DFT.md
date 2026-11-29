@@ -43,7 +43,7 @@ mi_solicitud/
 | Campo | Qué es |
 |---|---|
 | `codigo` | `gpaw`, `qe` (Quantum ESPRESSO, `pw.x`), `dftb+`, o `emt`, que es solo para pruebas (EMT de ASE, sin DFT) |
-| `ajustes` | Comunes: `xc`, `kpts`, `ensanchamiento_ev`, `espin`, `carga`. GPAW: `modo` (`lcao` o `pw`), `base`, `h`, `ecut_ev` (pw), `vdw_corr` (`dft-d3`, cero como el de pw.x, o `dft-d3bj`; D3 de Grimme sumado con el paquete `dftd3`, que entonces hay que instalar junto a GPAW, y `energia_dispersion` aparte en el resultado). QE: `ecut_ry`, `ecutrho_ry`, `pseudos` ({elemento: archivo}), `pseudo_dir`, `xc_qe` (`input_dft` de pw.x; por omisión el de los pseudopotenciales), `vdw_corr` (`dft-d3`, `grimme-d2`…; imprescindible para fisisorción). DFTB+: `skf_dir`, `momento_angular` ({elemento: "p"}), `scc` |
+| `ajustes` | Comunes: `xc`, `kpts`, `ensanchamiento_ev`, `espin`, `carga`. GPAW: `modo` (`lcao` o `pw`), `base`, `h`, `ecut_ev` (pw), `gamma` (`true`: malla centrada en Γ; GPAW desplaza las mallas pares, pw.x no), `vdw_corr` (`dft-d3`, cero como el de pw.x, o `dft-d3bj`; D3 de Grimme sumado con el paquete `dftd3`, que entonces hay que instalar junto a GPAW, y `energia_dispersion` aparte en el resultado). QE: `ecut_ry`, `ecutrho_ry`, `pseudos` ({elemento: archivo}), `pseudo_dir`, `xc_qe` (`input_dft` de pw.x; por omisión el de los pseudopotenciales), `vdw_corr` (`dft-d3`, `grimme-d2`…; imprescindible para fisisorción). DFTB+: `skf_dir`, `momento_angular` ({elemento: "p"}), `scc` |
 | `tareas` | En orden; cada una tiene `id` y `tipo`. `sobre` dice de qué geometría parte: `"entrada"` (la de por omisión) o el `id` de una relajación anterior |
 | `recursos` | Lo que pide quien solicita; carbonforge lo usa para `mpiexec -n` y el script de SLURM |
 

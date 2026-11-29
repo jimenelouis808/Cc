@@ -94,6 +94,14 @@ class Progress:
 D3_DAMPING = {"dft-d3": "d3zero", "d3": "d3zero", "dft-d3bj": "d3bj", "d3bj": "d3bj"}
 
 
+def gpaw_kpts(settings: dict):
+    """The k mesh GPAW is handed. An even Monkhorst-Pack mesh in GPAW is SHIFTED off Γ
+    (pw.x's ``2 2 2 0 0 0`` is not), so a request that needs Γ, X, M and R on its mesh
+    says ``"gamma": true`` and gets ``{"size": ..., "gamma": True}``."""
+    size = tuple(int(n) for n in settings.get("kpts", (1, 1, 1)))
+    return {"size": size, "gamma": True} if settings.get("gamma") else size
+
+
 def _with_dispersion(dft, settings: dict):
     """GPAW plus Grimme's D3 (``pip install dftd3``), summed by ASE.
 
@@ -132,7 +140,7 @@ def calculator(code: str, settings: dict, label: str):
         from gpaw import GPAW, PW, FermiDirac
         mode = settings.get("modo", "lcao")
         mode = PW(float(settings.get("ecut_ev", 500.0))) if mode == "pw" else mode
-        kwargs = {"mode": mode, "xc": settings.get("xc", "PBE"), "kpts": kpts,
+        kwargs = {"mode": mode, "xc": settings.get("xc", "PBE"), "kpts": gpaw_kpts(settings),
                   "occupations": FermiDirac(width), "txt": str(HERE / "tareas" / f"{label}.txt"),
                   "spinpol": bool(settings.get("espin", False)),
                   "charge": float(settings.get("carga", 0.0)), "symmetry": "off"}

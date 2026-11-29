@@ -4,7 +4,7 @@
  "origen": {
   "programa": "tbkit",
   "version": "0.1.0",
-  "fecha": "2026-11-29 20:08",
+  "fecha": "2026-11-29 23:49",
   "motivo": "B en el sitio 164 (667_peor) de Goldberg D GC(2,0), geometría de tbkit"
  },
  "estructura": "estructura.extxyz",
@@ -21,7 +21,8 @@
    2,
    2,
    2
-  ]
+  ],
+  "gamma": true
  },
  "tareas": [
   {
