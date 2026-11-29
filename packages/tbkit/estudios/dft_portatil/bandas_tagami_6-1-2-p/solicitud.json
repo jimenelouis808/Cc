@@ -1,0 +1,43 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "bandas_tagami_6-1-2-p",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-11-29 05:02",
+  "motivo": "bordes de banda en Γ, X, M y R para validar los modelos π y Xu de tbkit"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "qe",
+ "ajustes": {
+  "ecut_ry": 45.0,
+  "ecutrho_ry": 360.0,
+  "pseudos": {
+   "C": "C.pbe-n-kjpaw_psl.1.0.0.UPF"
+  },
+  "kpts": [
+   2,
+   2,
+   2
+  ],
+  "ensanchamiento_ev": 0.02,
+  "espin": false,
+  "carga": 0
+ },
+ "tareas": [
+  {
+   "id": "sp",
+   "tipo": "punto_simple"
+  },
+  {
+   "id": "dos",
+   "tipo": "dos",
+   "sigma_ev": 0.05
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}

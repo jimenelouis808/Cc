@@ -52,8 +52,27 @@ Ambos con el patrón de Weng (triplete ocupado y triplete vacío en Γ), pero a
 la misma geometría antes de cribar el catálogo. `xu_chn` reproduce GPAW en una
 nanoespiral curva (brecha 0.19 frente a 0.22 eV), por eso es el de partida.
 
+## Boro en GC(2,0) con tbkit (29-11-2026)
+
+Goldberg D GC(2,0), celda primitiva de 224 átomos, `xu_chnob` con SCC
+(`packages/tbkit/estudios/boro_gc20/`). Sin relajar, el mejor sitio junto a un
+heptágono ganaba por 0.065 eV; relajando primero el prístino en el propio modelo
+(estaba a 1.9 eV/Å) y luego cada B, la ventaja cambia de signo (+0.022 eV) y la
+dispersión dentro de cada clase baja de 0.75 a 0.36 eV. La clase de anillos no
+decide; la longitud de los enlaces B-C relajados sí (1.51 Å en el mejor sitio,
+1.48-1.49 en el peor). Tres puntos simples DFT sobre esas geometrías esperan en
+`packages/tbkit/estudios/dft_portatil/`.
+
+## Carpetas DFT para la portátil
+
+`packages/tbkit/estudios/dft_portatil/` (README con la instalación de QE y SSSP):
+bandas de las cuatro schwarzitas de Tagami y de Goldberg P GC(1,1)/GC(2,0) en Γ, X, M,
+R; H₂ en grafeno y BC31 con PBE-D3; boro en tres sitios de GC(2,0).
+
 ## Pendiente del usuario
 
-- El PDF de Tagami et al. 2014 (o la entrada de SACADA) para construir la
-  estructura exacta de Weng y validar contra sus líneas nodales.
-- Quantum ESPRESSO en el portátil (`sudo apt install quantum-espresso`).
+- Quantum ESPRESSO y los pseudopotenciales SSSP en la portátil, y correr las
+  carpetas de `dft_portatil/` (empezando por las de H₂).
+- El PDF de Jiang y Sandler, *JACS* 127, 11989 (2005): el resumen dice que el
+  potencial ab initio da más selectividad CO₂/N₂ que el de Steele, pero los
+  números (isotermas, selectividad, parámetros) sólo están en el texto.
