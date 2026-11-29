@@ -109,6 +109,11 @@ def knee_params(mode: str, values: dict[str, Any]) -> dict[str, Any]:
         # The periodic cell IS one turn, closed on the z-torus, so it
         # takes no turn count.
         params["turns"] = number("kc_turns")
+    # The arm lattice is a word, not a number, and only sent when it is
+    # not the default -- presets written before it existed stay valid.
+    arm = str(values.get("kc_arm", "zigzag"))
+    if arm != "zigzag":
+        params["arm"] = arm
     return params
 
 
@@ -155,17 +160,21 @@ PRESETS: dict[str, dict[str, object]] = {
     # the band the single-wall coil papers report.
     "Nanocoil (knees, D/d 3.7)": {
         "mode_kind": "coil (knees)", "kc_radius": 12.0, "kc_pitch": 12.0,
-        "kc_sides": 8, "kc_k": 8, "kc_turns": 2, "anneal": 0},
+        "kc_sides": 8, "kc_k": 8, "kc_turns": 2, "kc_arm": "zigzag",
+        "anneal": 0},
     # 968 atoms, {6: 456, 7: 24}, sum(6-n) = -24 and not one pentagon --
     # which is what a minimal surface must look like. The meshed route
     # returns 33 pentagons at a comparable cell.
     # One turn of the same coil welded through the cell: periodic along
-    # the axis, no rims, D/d 3.52 inside the published single-wall band.
-    # 672 atoms, {5: 12, 6: 312, 7: 12} -- a periodic coil cell is a
-    # TORUS, so sum(6-n) = 0 and the two come out equal.
+    # the axis, no rims, D/d 3.86 inside the published single-wall band.
+    # 720 atoms, {5: 12, 6: 336, 7: 12} -- a periodic coil cell is a
+    # TORUS, so sum(6-n) = 0 and the two come out equal -- and every
+    # pentagon and heptagon ringed by hexagons. Until this radius it was
+    # R 14.0, 672 atoms, whose two pentagons per knee shared a bond.
     "Nanocoil (knees, periodic, DFT-ready)": {
-        "mode_kind": "coil (knees, periodic)", "kc_radius": 14.0,
-        "kc_pitch": 15.0, "kc_sides": 6, "kc_k": 10, "anneal": 0},
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 15.35,
+        "kc_pitch": 15.0, "kc_sides": 6, "kc_k": 10, "kc_arm": "zigzag",
+        "anneal": 0},
     # The same cell at a third the size, for calculations that pay per
     # atom. 204 atoms, {5: 12, 6: 78, 7: 12} -- the law's two pairs per
     # knee -- bonds 1.344-1.527 A and angles 105.9-127.9 deg, which is
@@ -182,9 +191,72 @@ PRESETS: dict[str, dict[str, object]] = {
     # four atoms more for the edge of the published band. This end is
     # the preset because its bonds keep more margin (1.344-1.527 A
     # against 1.333-1.547) on the 1.30-1.55 band.
+    # Its pentagons are fused in pairs, and no (6,0) cell has them apart:
+    # the smallest with every 5 and 7 isolated is the (7,0) one below.
     "Nanocoil (knees, periodic, smallest)": {
         "mode_kind": "coil (knees, periodic)", "kc_radius": 7.75,
-        "kc_pitch": 15.0, "kc_sides": 6, "kc_k": 6, "anneal": 0},
+        "kc_pitch": 15.0, "kc_sides": 6, "kc_k": 6, "kc_arm": "zigzag",
+        "anneal": 0},
+    # --- periodic knee coils with ISOLATED pentagons and heptagons: one
+    # hexagon between the two pentagons of a knee, none of the 5s and 7s
+    # touching, as in the coils generated separately. Found by measuring
+    # the whole periodic family and kept only where the relaxed wall is
+    # sp2 (bonds 1.30-1.55 A, angles 100-135 deg), the hole stays open
+    # and the turns stay over 2.9 A apart. A series in tube (zigzag (k,0),
+    # diameter k x 0.78 A), in pitch and in knees per turn; every one is
+    # in MEASURED_PERIODIC_COILS with its numbers.
+    "Nanocoil isolated 5/7: (7,0), 6 knees, p 14 (smallest)": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 8.95,
+        "kc_pitch": 14.0, "kc_sides": 6, "kc_k": 7, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (8,0), 6 knees, p 17": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 12.5,
+        "kc_pitch": 17.0, "kc_sides": 6, "kc_k": 8, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (9,0), 6 knees, p 16": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 12.6,
+        "kc_pitch": 16.0, "kc_sides": 6, "kc_k": 9, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (10,0), 6 knees, p 19": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 15.2,
+        "kc_pitch": 19.0, "kc_sides": 6, "kc_k": 10, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (11,0), 6 knees, p 16": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 15.9,
+        "kc_pitch": 16.0, "kc_sides": 6, "kc_k": 11, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (12,0), 6 knees, p 15": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 18.35,
+        "kc_pitch": 15.0, "kc_sides": 6, "kc_k": 12, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (8,0), 8 knees, p 16": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 11.9,
+        "kc_pitch": 16.0, "kc_sides": 8, "kc_k": 8, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (8,0), 8 knees, p 20": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 11.9,
+        "kc_pitch": 20.0, "kc_sides": 8, "kc_k": 8, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (12,0), 8 knees, p 17": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 16.95,
+        "kc_pitch": 17.0, "kc_sides": 8, "kc_k": 12, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (10,0), 10 knees, p 16": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 14.6,
+        "kc_pitch": 16.0, "kc_sides": 10, "kc_k": 10, "kc_arm": "zigzag",
+        "anneal": 0},
+    "Nanocoil isolated 5/7: (11,0), 12 knees, p 19": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 16.85,
+        "kc_pitch": 19.0, "kc_sides": 12, "kc_k": 11, "kc_arm": "zigzag",
+        "anneal": 0},
+    # Armchair arms, the lattice of the separately generated coils. Only
+    # (5,5) at six knees has isolated windows, at 540 and 780 atoms; the
+    # 540 opens at a 9-10 A pitch where the turns touch (2.2 A), so this
+    # is the one: an open coil, D/d 5.3.
+    "Nanocoil isolated 5/7: (5,5) armchair, 6 knees, p 13.5": {
+        "mode_kind": "coil (knees, periodic)", "kc_radius": 18.3,
+        "kc_pitch": 13.5, "kc_sides": 6, "kc_k": 5, "kc_arm": "armchair",
+        "anneal": 0},
     "Schwarz P (knees, no pentagons)": {
         "mode_kind": "schwarzite (knees)", "knee_cell": "primitive",
         "knee_k": 20, "knee_rows": 9, "anneal": 0},

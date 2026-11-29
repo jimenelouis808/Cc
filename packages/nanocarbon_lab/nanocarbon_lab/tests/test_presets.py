@@ -42,8 +42,32 @@ from nanocarbon_lab.presets import (
 KNEE_CENSUS = {
     "Carbon toroid (12 knees, exact)": (1032, {5: 12, 6: 492, 7: 12}, 0),
     "Nanocoil (knees, D/d 3.7)": (798, {5: 30, 6: 331, 7: 30}, None),
-    "Nanocoil (knees, periodic, DFT-ready)": (672, {5: 12, 6: 312, 7: 12}, 0),
+    "Nanocoil (knees, periodic, DFT-ready)": (720, {5: 12, 6: 336, 7: 12}, 0),
     "Nanocoil (knees, periodic, smallest)": (204, {5: 12, 6: 78, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (7,0), 6 knees, p 14 (smallest)": (
+        252, {5: 12, 6: 102, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (8,0), 6 knees, p 17": (
+        468, {5: 12, 6: 210, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (9,0), 6 knees, p 16": (
+        532, {5: 12, 6: 242, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (10,0), 6 knees, p 19": (
+        720, {5: 12, 6: 336, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (11,0), 6 knees, p 16": (
+        816, {5: 12, 6: 384, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (12,0), 6 knees, p 15": (
+        1104, {5: 12, 6: 528, 7: 12}, 0),
+    "Nanocoil isolated 5/7: (8,0), 8 knees, p 16": (
+        392, {5: 16, 6: 164, 7: 16}, 0),
+    "Nanocoil isolated 5/7: (8,0), 8 knees, p 20": (
+        400, {5: 16, 6: 168, 7: 16}, 0),
+    "Nanocoil isolated 5/7: (12,0), 8 knees, p 17": (
+        960, {5: 16, 6: 448, 7: 16}, 0),
+    "Nanocoil isolated 5/7: (10,0), 10 knees, p 16": (
+        612, {5: 20, 6: 266, 7: 20}, 0),
+    "Nanocoil isolated 5/7: (11,0), 12 knees, p 19": (
+        800, {5: 24, 6: 352, 7: 24}, 0),
+    "Nanocoil isolated 5/7: (5,5) armchair, 6 knees, p 13.5": (
+        780, {5: 12, 6: 366, 7: 12}, 0),
     "Schwarz P (knees, no pentagons)": (968, {6: 456, 7: 24}, -24),
     "Schwarz D (knees, no pentagons)": (1440, {6: 608, 7: 96}, -96),
     "Gyroid (knees, no pentagons)": (1744, {6: 816, 7: 48}, -48),

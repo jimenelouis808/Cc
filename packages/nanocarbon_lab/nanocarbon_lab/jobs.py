@@ -1263,12 +1263,14 @@ _CLI_MAP: dict[str, tuple[str, dict[str, str]]] = {
         "coil_radius": "--coil-radius", "pitch": "--pitch",
         "sides_per_turn": "--sides", "turns": "--turns",
         "circumference": "--circumference", "knee": "--knee",
+        "arm": "--arm",
         "bond": "--bond", "vacuum": "--vacuum",
     }),
     "coil (knees, periodic)": ("coil-knees-periodic", {
         "coil_radius": "--coil-radius", "pitch": "--pitch",
         "sides_per_turn": "--sides",
         "circumference": "--circumference", "knee": "--knee",
+        "arm": "--arm",
         "bond": "--bond", "vacuum": "--vacuum",
     }),
     "schwarzite (knees)": ("schwarzite-knees", {

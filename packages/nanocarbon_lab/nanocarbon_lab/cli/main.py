@@ -1144,7 +1144,8 @@ def _cmd_coil_knees(args):
     atoms = build_knee_coil(
         coil_radius=args.coil_radius, pitch=args.pitch,
         sides_per_turn=args.sides, turns=args.turns,
-        circumference=args.circumference, knee=args.knee, bond=args.bond,
+        circumference=args.circumference, knee=args.knee, arm=args.arm,
+        bond=args.bond,
         vacuum=args.vacuum, relax=not args.no_relax,
     )
     atoms = _maybe_dope(atoms, args)
@@ -1242,7 +1243,7 @@ def _cmd_coil_knees_periodic(args):
     atoms = build_knee_periodic_coil(
         coil_radius=args.coil_radius, pitch=args.pitch,
         sides_per_turn=args.sides, circumference=args.circumference,
-        knee=args.knee, bond=args.bond, vacuum=args.vacuum,
+        knee=args.knee, arm=args.arm, bond=args.bond, vacuum=args.vacuum,
         relax=not args.no_relax,
     )
     atoms = _maybe_dope(atoms, args)
@@ -2855,6 +2856,11 @@ def build_parser() -> argparse.ArgumentParser:
     ck.add_argument("--circumference", type=int, default=8,
                     help="Mesh vertices around the tube, which sets the "
                          "tube radius.")
+    ck.add_argument("--arm", choices=("zigzag", "armchair"),
+                    default="zigzag",
+                    help="Tube lattice of the arms. Armchair is refused for "
+                         "the finite coil (squares at the knees); use "
+                         "coil-knees-periodic --arm armchair.")
     ck.add_argument("--knee", choices=("pentagon", "octagon"),
                     default="pentagon",
                     help="Two pentagons outside and two heptagons inside "
@@ -3033,6 +3039,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="Knees in one turn.")
     cp.add_argument("--circumference", type=int, default=None,
                     help="Mesh vertices around the tube.")
+    cp.add_argument("--arm", choices=("zigzag", "armchair"),
+                    default="zigzag",
+                    help="Tube lattice of the arms: zigzag (k,0), where "
+                         "--circumference is k, or armchair (n,n), where it "
+                         "is n and the seam puts a hexagon between the two "
+                         "pentagons of a knee.")
     cp.add_argument("--knee", choices=("pentagon", "octagon"),
                     default="pentagon",
                     help="Which seam offset: a pentagon outside and a "

@@ -1451,8 +1451,9 @@ class TestTheMeasuredCatalogueIsMeasured:
             atoms = build_knee_periodic_coil(
                 coil_radius=coil.coil_radius, pitch=coil.pitch,
                 sides_per_turn=coil.sides_per_turn,
-                circumference=coil.circumference, relax=False)
+                circumference=coil.circumference, arm=coil.arm, relax=False)
         assert len(atoms) == coil.atoms
+        assert atoms.info["isolated_disclinations"] == coil.isolated
         assert atoms.info["ring_counts"] == dict(coil.census)
         assert atoms.info["ring_deficit"] == 0
         assert atoms.info["coil_aspect"] == pytest.approx(coil.aspect,
@@ -1467,7 +1468,7 @@ class TestTheMeasuredCatalogueIsMeasured:
             atoms = build_knee_periodic_coil(
                 coil_radius=coil.coil_radius, pitch=coil.pitch,
                 sides_per_turn=coil.sides_per_turn,
-                circumference=coil.circumference, relax=True)
+                circumference=coil.circumference, arm=coil.arm, relax=True)
         geometry = atoms.info["geometry"]
         assert geometry["bond_min"] == pytest.approx(coil.bonds[0], abs=0.01)
         assert geometry["bond_max"] == pytest.approx(coil.bonds[1], abs=0.01)
@@ -1577,3 +1578,143 @@ def test_the_bcc_cell_puts_its_pentagons_on_the_poles():
     sizes = atoms.info["disclination_check"]["sizes"]
     assert sizes[5]["mean_sign"] == pytest.approx(1.0)
     assert sizes[7]["mean_sign"] == pytest.approx(-1.0)
+
+
+class TestArmchairArms:
+    """The arm lattice turned 30 deg: ``(n, n)`` arms, bonds across the axis."""
+
+    def test_the_stack_is_an_equilateral_degree_six_cylinder(self):
+        from nanocarbon_lab.builders.knee import _armchair_stack, arm_tube_radius
+        n = 5
+        points, tris = _armchair_stack(n, 30.0, arm_tube_radius(n, arm="armchair"))
+        edges = {}
+        for t in tris:
+            for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                edges[(min(a, b), max(a, b))] = float(
+                    np.linalg.norm(points[a] - points[b]))
+        lengths = np.array(list(edges.values()))
+        # Chord-exact around, exact along: every edge one mesh edge.
+        assert lengths == pytest.approx(MESH_EDGE * 1.42, abs=0.02)
+        degree = np.bincount(np.array([x for e in edges for x in e]))
+        z = points[:, 2]
+        interior = np.abs(z) < z.max() - 3.0
+        assert set(degree[interior].tolist()) == {6}
+        # 2n columns around: a (5, 5) tube, not a (k, 0) one.
+        angles = np.round(np.degrees(np.arctan2(points[:, 1], points[:, 0])), 3)
+        assert len(set(angles.tolist())) == 2 * n
+
+    def test_its_dual_has_bonds_across_the_axis(self):
+        """What makes it armchair: a third of the bonds lie perpendicular
+        to the tube axis, and none along it (zigzag is the opposite)."""
+        from nanocarbon_lab.builders.knee import (
+            _armchair_stack,
+            _ring_stack,
+            arm_tube_radius,
+            dual_open,
+        )
+        spacing = MESH_EDGE * 1.42 * np.sqrt(3.0) / 2.0
+        for arm, k in (("armchair", 5), ("zigzag", 10)):
+            if arm == "armchair":
+                pts, tris = _armchair_stack(k, 20.0, arm_tube_radius(k, arm=arm))
+            else:
+                pts, tris = _ring_stack(k, 9, arm_tube_radius(k), spacing)
+            positions, bonds, _, _ = dual_open(pts, tris)
+            v = np.array([positions[b] - positions[a] for a, b in bonds])
+            cosine = np.abs(v[:, 2]) / np.linalg.norm(v, axis=1)
+            across = np.mean(cosine < 0.05)
+            along = np.mean(cosine > 0.95)
+            if arm == "armchair":
+                assert across == pytest.approx(1 / 3, abs=0.05) and along == 0
+            else:
+                assert along == pytest.approx(1 / 3, abs=0.05) and across == 0
+
+    def test_a_ring_of_armchair_knees_separates_its_disclinations(self):
+        """Six knees on a flat ring: the two-step seam gives the law's
+        twelve pairs with a hexagon between the two pentagons and another
+        between the two heptagons; the one-step seam fuses a pair."""
+        from nanocarbon_lab.builders.knee import ARMCHAIR_SEAM_SHIFT, arm_tube_radius
+        spacing = MESH_EDGE * 1.42 * np.sqrt(3.0) / 2.0
+        angle = 2.0 * np.pi * np.arange(6) / 6
+        points = np.column_stack([12.5 * np.cos(angle), 12.5 * np.sin(angle),
+                                  0.0 * angle])
+        found = {}
+        for shift in (ARMCHAIR_SEAM_SHIFT, -1):
+            vertices, tris, _ = knee_path_mesh(points, 4, arm_tube_radius(4, arm="armchair"),
+                                               spacing, seam_shift=shift,
+                                               arm="armchair")
+            census, _, broken = mesh_census(vertices, tris)
+            assert not broken and census[5] == census[7] == 12
+            found[shift] = defect_contacts(vertices, tris)
+        assert found[ARMCHAIR_SEAM_SHIFT] == {"like": 0, "fused": 0}
+        assert found[-1]["like"] > 0
+
+    def test_an_unknown_lattice_is_refused(self):
+        with pytest.raises(ValueError, match="arm must be"):
+            build_knee_periodic_coil(arm="chiral")
+
+
+class TestIsolatedDisclinations:
+    """Whether every pentagon and heptagon is ringed by hexagons alone."""
+
+    def test_the_flag_is_what_the_contacts_say(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            atoms = build_knee_periodic_coil(relax=False)
+        info = atoms.info
+        assert info["isolated_disclinations"] == (
+            info["like_sign_pairs"] == 0 and info["fused_dipoles"] == 0)
+
+    def test_the_old_dft_preset_fuses_its_pentagons_in_pairs(self):
+        """Recorded, not hidden: at R 14 the six knees each carry two
+        pentagons sharing a bond. The isolated presets exist because of
+        this."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            atoms = build_knee_periodic_coil(coil_radius=14.0, pitch=15.0,
+                                             sides_per_turn=6,
+                                             circumference=10, relax=False)
+        assert atoms.info["like_sign_pairs"] == 6
+        assert not atoms.info["isolated_disclinations"]
+
+    def test_the_finite_coil_and_the_toroid_were_already_isolated(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            coil = build_knee_coil(relax=False)
+            ring = build_knee_toroid(knees=6, relax=False)
+        assert coil.info["isolated_disclinations"]
+        assert ring.info["isolated_disclinations"]
+
+
+def test_every_isolated_preset_is_isolated_and_in_the_catalogue():
+    """The presets this family adds are the catalogue's isolated entries:
+    the same four numbers and lattice, and a build that says isolated."""
+    from nanocarbon_lab.presets import PRESETS
+
+    names = [n for n in PRESETS if n.startswith("Nanocoil isolated 5/7")]
+    assert len(names) == 12
+    for name in names + ["Nanocoil (knees, periodic, DFT-ready)"]:
+        p = PRESETS[name]
+        entry = [c for c in MEASURED_PERIODIC_COILS
+                 if (c.sides_per_turn, c.circumference, c.pitch,
+                     c.coil_radius, c.arm)
+                 == (p["kc_sides"], p["kc_k"], p["kc_pitch"],
+                     p["kc_radius"], p["kc_arm"])]
+        assert len(entry) == 1, name
+        assert entry[0].isolated and entry[0].sound, name
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            atoms = build_knee_periodic_coil(
+                coil_radius=p["kc_radius"], pitch=p["kc_pitch"],
+                sides_per_turn=p["kc_sides"], circumference=p["kc_k"],
+                arm=p["kc_arm"], relax=False)
+        assert atoms.info["isolated_disclinations"], name
+        assert atoms.info["disclinations_placed"] == 1.0, name
+
+
+def test_the_default_periodic_coil_is_the_isolated_dft_cell():
+    assert SOUND_PERIODIC_COIL == (6, 10, 15.0, 15.35)
+
+
+def test_a_finite_coil_refuses_armchair_arms():
+    with pytest.raises(ValueError, match="PERIODIC knee coil only"):
+        build_knee_coil(arm="armchair", relax=False)

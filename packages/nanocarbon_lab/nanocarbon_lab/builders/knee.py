@@ -149,6 +149,25 @@ TURN_PER_PAIR = 30.0
 #: the two pentagons and two heptagons a knee is supposed to carry.
 SEAM_SHIFT = -1
 
+#: The two tube lattices an arm can be cut from. ``"zigzag"`` is the
+#: original stack: ``circumference`` mesh vertices around, so the arm is a
+#: ``(k, 0)`` tube with its bonds parallel to the axis. ``"armchair"`` turns
+#: the lattice 30 deg: ``circumference`` is then ``n`` of an ``(n, n)``
+#: tube, ``2n`` columns of mesh vertices around, and the bonds lie across
+#: the axis.
+ARM_LATTICES = ("zigzag", "armchair")
+
+#: The seam offset that gives an armchair arm its pentagon knee. One step
+#: is not the zigzag rule moved over: on an armchair arm a one-step seam
+#: fuses the two pentagons OR the two heptagons, depending on the radius.
+#: Two steps put **one hexagon between the two pentagons and one between
+#: the two heptagons**, with no ring of either touching the other -- the
+#: arrangement of the separately generated coils this mode reproduces
+#: (measured on them: pentagon to pentagon two rings, heptagon to
+#: heptagon two, pentagon to heptagon two or three, no two defect rings
+#: sharing an atom).
+ARMCHAIR_SEAM_SHIFT = -2
+
 #: The smallest shape that is exact **and** measures sound: 492 atoms,
 #: R/r 4.02, bonds 1.400-1.444 Å, angles 106.6-121.5 deg (the 106.6 being
 #: the interior angle of a cap pentagon, which is the right answer rather
@@ -187,7 +206,8 @@ PREFERRED_ASPECT = 4.5
 
 
 def _ring_stack(circumference: int, rows: int, radius: float, spacing: float,
-                mirror: bool = False) -> tuple[np.ndarray, list[tuple[int, int, int]]]:
+                mirror: bool = False,
+                arm: str = "zigzag") -> tuple[np.ndarray, list[tuple[int, int, int]]]:
     """A triangulated cylinder: every interior vertex degree 6, exactly.
 
     The rows climb by half a step, always the same way, and the band joins
@@ -198,6 +218,8 @@ def _ring_stack(circumference: int, rows: int, radius: float, spacing: float,
     mirrored stack is what a mitre needs on the far side of a knee, so the
     arms alternate handedness, which is why the knee count must be even.
     """
+    if arm == "armchair":
+        return _armchair_stack(circumference, rows * spacing, radius, mirror)
     verts: list[list[float]] = []
     idx: dict[tuple[int, int], int] = {}
     tris: list[tuple[int, int, int]] = []
@@ -236,6 +258,97 @@ def _ring_stack(circumference: int, rows: int, radius: float, spacing: float,
         points[:, 1] *= -1.0
         tris = [(c, b, a) for a, b, c in tris]
     return points, tris
+
+
+def _armchair_stack(n: int, length: float, radius: float, mirror: bool = False,
+                    edge: float | None = None,
+                    ) -> tuple[np.ndarray, list[tuple[int, int, int]]]:
+    """A triangulated ``(n, n)`` cylinder at least ``length`` long.
+
+    ``2n`` columns of mesh vertices around, one mesh edge apart along the
+    axis, odd columns half an edge up: the triangular lattice turned 30 deg
+    from :func:`_ring_stack`'s, so its dual has bonds across the axis
+    rather than along it. Centred on ``z = 0`` and symmetric under
+    ``z -> -z`` (even columns at whole steps, odd ones at half steps), which
+    is what the mitre reflection needs; unlike the zigzag stack it is also
+    symmetric under ``y -> -y``, so ``mirror`` maps it onto itself and is
+    kept only so both lattices answer the same call.
+
+    ``radius`` should be :func:`arm_tube_radius` of ``n``: the chord
+    between neighbouring columns is then ``sqrt(3)/2`` of an edge, and
+    with the half-edge rise every diagonal is exactly one edge.
+    """
+    edge = MESH_EDGE * CC_BOND if edge is None else edge
+    cols = 2 * n
+    half = int(np.ceil(length / edge / 2.0)) + 1
+    verts: list[list[float]] = []
+    idx: dict[tuple[int, int], int] = {}
+    for c in range(cols):
+        angle = 2.0 * np.pi * c / cols
+        for r in range(-half, half + (0 if c % 2 else 1)):
+            idx[(c, r)] = len(verts)
+            verts.append([radius * np.cos(angle), radius * np.sin(angle),
+                          (r + 0.5 * (c % 2)) * edge])
+    raw: list[tuple[tuple[int, int], ...]] = []
+    for c in range(cols):
+        d = (c + 1) % cols
+        for r in range(-half - 1, half + 1):
+            if c % 2 == 0:      # column d sits half an edge above column c
+                raw += [((c, r), (d, r), (c, r + 1)),
+                        ((d, r - 1), (d, r), (c, r))]
+            else:               # column d sits half an edge below column c
+                raw += [((c, r), (d, r + 1), (c, r + 1)),
+                        ((c, r), (d, r), (d, r + 1))]
+    points = np.asarray(verts, dtype=float)
+    tris: set[tuple[int, int, int]] = set()
+    for corners in raw:
+        if not all(x in idx for x in corners):
+            continue
+        a, b, c = (idx[x] for x in corners)
+        # Wound outward, as the zigzag stack is, so every directed edge
+        # appears once and `dual_honeycomb`'s ring walk reads it.
+        normal = np.cross(points[b] - points[a], points[c] - points[a])
+        centre = (points[a] + points[b] + points[c]) / 3.0
+        tris.add((a, b, c) if normal @ np.array([centre[0], centre[1], 0.0]) > 0
+                 else (a, c, b))
+    out = sorted(tris)
+    if mirror:
+        points[:, 1] *= -1.0
+        out = [(c, b, a) for a, b, c in out]
+    return points, out
+
+
+def arm_tube_radius(circumference: int, bond: float = CC_BOND,
+                    arm: str = "zigzag") -> float:
+    """Mesh radius of an arm: ``(k, 0)`` for zigzag, ``(n, n)`` for armchair.
+
+    Both are chord-exact, so the mesh edges around the tube are one mesh
+    edge long rather than one arc. ``ValueError`` for an unknown lattice.
+    """
+    edge = MESH_EDGE * bond
+    if arm == "zigzag":
+        return float(edge / (2.0 * np.sin(np.pi / circumference)))
+    if arm == "armchair":
+        return float(np.sqrt(3.0) / 2.0 * edge
+                     / (2.0 * np.sin(np.pi / (2 * circumference))))
+    raise ValueError(f"arm must be one of {ARM_LATTICES}, not {arm!r}.")
+
+
+def arm_seam_shift(knee: str, arm: str) -> int:
+    """The seam offset of a knee type on an arm lattice (see the constants)."""
+    if knee not in ("pentagon", "octagon"):
+        raise ValueError(f"knee must be 'pentagon' or 'octagon', not {knee!r}.")
+    if arm not in ARM_LATTICES:
+        raise ValueError(f"arm must be one of {ARM_LATTICES}, not {arm!r}.")
+    if knee == "octagon":
+        return 0
+    return SEAM_SHIFT if arm == "zigzag" else ARMCHAIR_SEAM_SHIFT
+
+
+def tube_label(circumference: int, arm: str) -> str:
+    """``"(10,0)"`` or ``"(5,5)"``: the arm's tube in the usual notation."""
+    return (f"({circumference},0)" if arm == "zigzag"
+            else f"({circumference},{circumference})")
 
 
 def _frame(axis: np.ndarray, outward: np.ndarray) -> np.ndarray:
@@ -359,6 +472,7 @@ def knee_path_mesh(
     closed: bool = True,
     references: np.ndarray | None = None,
     period: np.ndarray | None = None,
+    arm: str = "zigzag",
 ) -> tuple[np.ndarray, list[tuple[int, int, int]], list[int]]:
     """Mitre a tube along **any** equal-step polyline: ring, helix or arc.
 
@@ -384,6 +498,11 @@ def knee_path_mesh(
     :mod:`~nanocarbon_lab.builders.centerline` sweeps with, and it is
     needed for the same reason -- a frame chosen fresh at each step
     accumulates a twist the structure did not ask for.
+
+    ``arm`` picks the tube lattice the arms are cut from (see
+    :data:`ARM_LATTICES`); ``circumference`` is ``k`` of a ``(k, 0)`` arm or
+    ``n`` of an ``(n, n)`` one, and ``tube_radius`` should be
+    :func:`arm_tube_radius` of it.
 
     Returns ``(vertices, triangles, owner)``, ``owner[i]`` naming the arm
     each vertex came from.
@@ -473,7 +592,7 @@ def knee_path_mesh(
         middle = 0.5 * (corner(q) + corner(q + 1))
         local, local_tris = _ring_stack(circumference, rows_built,
                                         tube_radius, spacing,
-                                        mirror=bool(q % 2))
+                                        mirror=bool(q % 2), arm=arm)
         placed = middle + local @ _frame(axes[q], refs[q]).T
         keep = np.ones(len(placed), dtype=bool)
         if q in normals:
@@ -1102,6 +1221,8 @@ def build_knee_toroid(
         # no fused heptagon pair, no 5-7 dislocation. Measured, not assumed.
         "like_sign_pairs": int(contacts["like"]),
         "fused_dipoles": int(contacts["fused"]),
+        "isolated_disclinations": bool(contacts["like"] == 0
+                                       and contacts["fused"] == 0),
         # Curvature is not the whole story: the outer parallel of a torus
         # is (R+r)/(R-r) times longer than the inner one, so a net with
         # uniform bonds needs that many times more rows out there. A mitre
@@ -3049,6 +3170,7 @@ def build_knee_coil(
     turns: int = 2,
     circumference: int = 8,
     knee: str = "pentagon",
+    arm: str = "zigzag",
     bond: float = CC_BOND,
     vacuum: float = DEFAULT_VACUUM_1D,
     relax: bool = True,
@@ -3090,11 +3212,18 @@ def build_knee_coil(
     turns
         How many turns to build.
     circumference
-        Mesh vertices around the tube, which sets the tube radius.
+        Mesh vertices around the tube, which sets the tube radius: ``k``
+        of a ``(k, 0)`` arm, or ``n`` of an ``(n, n)`` one.
     knee
         ``"pentagon"`` for two pentagons on the outside of each bend and
         two heptagons on the inside, ``"octagon"`` for a square outside
         and an octagon inside. See :func:`knee_polygon_mesh`.
+    arm
+        Only ``"zigzag"`` here; ``"armchair"`` is refused, because on an
+        open helix it puts squares and octagons at the knees (see
+        :func:`build_knee_periodic_coil`, where it works). The finite
+        zigzag coil already rings every pentagon and heptagon with
+        hexagons.
     bond, vacuum
         C-C length and the padding around the finished molecule (Å).
     relax, relax_iterations
@@ -3114,9 +3243,19 @@ def build_knee_coil(
         if the path's knees are too sharp for the arms to meet -- in which
         case the message says to widen the coil or use more sides.
     """
-    if knee not in ("pentagon", "octagon"):
+    shift = arm_seam_shift(knee, arm)
+    if arm != "zigzag":
+        # Measured, not assumed: every armchair helix tried -- (4,4) to
+        # (6,6), 6 to 10 sides, the lattice's azimuthal phase stepped
+        # across a whole column -- came out with squares and octagons at
+        # the knees. The open path never closes the frame, so nothing
+        # pins the seam to a lattice step; the periodic cell does, and
+        # there the armchair arm has clean windows.
         raise ValueError(
-            f"knee must be 'pentagon' or 'octagon', not {knee!r}."
+            "armchair arms are offered for the PERIODIC knee coil only: on "
+            "a finite helix every shape tried put squares and octagons at "
+            "the knees. Use build_knee_periodic_coil(arm='armchair'), or "
+            "zigzag arms here (whose pentagons are already isolated)."
         )
     if turns < 1 or sides_per_turn < 3:
         raise ValueError(
@@ -3124,7 +3263,7 @@ def build_knee_coil(
             f"({turns} and {sides_per_turn} given)."
         )
     spacing = MESH_EDGE * bond * np.sqrt(3.0) / 2.0
-    tube_radius = MESH_EDGE * bond / (2.0 * np.sin(np.pi / circumference))
+    tube_radius = arm_tube_radius(circumference, bond, arm)
     if pitch <= 2.0 * tube_radius:
         raise ValueError(
             f"a pitch of {pitch:.1f} Å does not clear a tube of radius "
@@ -3137,9 +3276,9 @@ def build_knee_coil(
     points = np.column_stack([coil_radius * np.cos(angle),
                               coil_radius * np.sin(angle),
                               pitch * angle / (2.0 * np.pi)])
-    shift = SEAM_SHIFT if knee == "pentagon" else 0
     vertices, tris, _ = knee_path_mesh(points, circumference, tube_radius,
-                                       spacing, seam_shift=shift, closed=False)
+                                       spacing, seam_shift=shift, closed=False,
+                                       arm=arm)
 
     census, degrees, broken = mesh_census(vertices, tris)
     contacts = defect_contacts(vertices, tris, skip_rim=True)
@@ -3180,6 +3319,8 @@ def build_knee_coil(
         "builder": "knee_coil",
         "structure_type": "nanocoil",
         "knee": knee,
+        "arm": arm,
+        "arm_tube": tube_label(circumference, arm),
         "knees": int(knees),
         "sides_per_turn": int(sides_per_turn),
         "turns": int(turns),
@@ -3197,6 +3338,8 @@ def build_knee_coil(
         "disclinations_placed": round(float(placed), 4),
         "like_sign_pairs": int(contacts["like"]),
         "fused_dipoles": int(contacts["fused"]),
+        "isolated_disclinations": bool(contacts["like"] == 0
+                                       and contacts["fused"] == 0),
         # The rims are two-coordinate by construction, as a nanocone's is.
         "rim_atoms": [int(x) for x in rim],
         "terminal_atoms": [int(x) for x in rim],
@@ -3231,12 +3374,18 @@ def build_knee_coil(
 #: single-wall band the coil papers report. Not every shape closes -- the
 #: wrap knee has to land on a lattice step -- and
 #: :func:`clean_periodic_coils` is the list that does.
-#: Measured: 672 atoms, ``{5: 12, 6: 648, 7: 12}``, bonds 1.376-1.495 Å,
-#: angles 107.0-123.5, zero contacts, CLEAN, every disclination on its own
-#: side, and ``D/d = 3.52`` -- inside the 3.5-3.9 band Popovic and Liu
-#: report for the single-wall coils. It was picked by relaxing the
-#: in-band shapes and keeping the tightest, not by rounding.
-SOUND_PERIODIC_COIL = (6, 10, 15.0, 14.0)
+#: Measured: 720 atoms, ``{5: 12, 6: 336, 7: 12}``, bonds 1.405-1.446 Å,
+#: angles 107.1-122.0, every disclination on its own side, ``D/d = 3.86``
+#: -- inside the 3.5-3.9 band Popovic and Liu report for the single-wall
+#: coils -- and **every pentagon and heptagon ringed by hexagons alone**.
+#: It replaced R = 14.0 (672 atoms) in the same window family, whose six
+#: knees each carry two pentagons SHARING A BOND: the census was exact and
+#: the sp2 report clean, so neither saw it. A coil the user generated
+#: separately had the pentagons apart, and measuring every shape here
+#: showed the fused pair is the exception the old radius happened to be
+#: in -- the second window of the same cell is isolated, and the softest
+#: wall measured.
+SOUND_PERIODIC_COIL = (6, 10, 15.0, 15.35)
 
 
 @dataclass(frozen=True)
@@ -3248,7 +3397,8 @@ class MeasuredCoil:
     package's own sp2 report after relaxation; ``hole`` is how close the
     wall comes to the axis, which is the failure the census cannot see.
     ``sound`` is the verdict those three give together, and ``note`` says
-    what it turns on.
+    what it turns on. ``arm`` is the tube lattice and ``isolated`` whether
+    every pentagon and heptagon is ringed by hexagons alone.
     """
 
     atoms: int
@@ -3264,15 +3414,20 @@ class MeasuredCoil:
     sound: bool
     verdict: str
     note: str
+    arm: str = "zigzag"
+    isolated: bool = False
 
     @property
     def label(self) -> str:
         """One line for a menu, and short enough to read in a narrow
         panel: the size, the shape and the verdict in three words. The
         numbers behind it go in the panel's own line, which wraps."""
-        return (f"{self.atoms} atoms · {self.sides_per_turn}×k"
-                f"{self.circumference} · p{self.pitch:g} R{self.coil_radius:g}"
-                f" · {self.verdict}")
+        tube = tube_label(self.circumference, self.arm)
+        # IPR: the isolated-pentagon rule, here kept by heptagons too.
+        apart = " · IPR" if self.isolated else ""
+        return (f"{self.atoms} C · {self.sides_per_turn}×{tube}"
+                f" p{self.pitch:g} R{self.coil_radius:g}"
+                f" · {self.verdict}{apart}")
 
 
 #: Periodic coils that have been built, relaxed and measured, smallest
@@ -3286,7 +3441,20 @@ class MeasuredCoil:
 #: 0.80 Å from the axis, a shut hole rather than a coil, and the 300-atom
 #: shape -- the smallest found inside the published 3.5-3.9 D/d band --
 #: relaxes to 1.19-1.66 Å bonds. A list of shapes that close would have
-#: recommended both.
+#: recommended both. A third, the armchair 540, is isolated and sp2 and
+#: still fails: its window only opens at a 9-10 Å pitch, and the turns
+#: come within 2.2 Å of each other -- a contact neither the census nor the
+#: bond report sees, measured as the closest pair more than three bonds
+#: apart.
+#:
+#: ``isolated`` is the arrangement a separately generated pair of coils
+#: showed and this catalogue did not record until then: **every pentagon
+#: and heptagon ringed by hexagons**, with one hexagon between the two
+#: pentagons of a knee. Measured over the whole periodic family (both arm
+#: lattices, 6-12 sides, pitch 10-20 Å, R in 0.05 Å steps), it is common
+#: from (7,0) up -- (6,0) never has it -- and on armchair arms it appears
+#: only for (5,5) at six knees a turn. Every entry not marked isolated
+#: has its pentagons fused in pairs.
 #:
 #: The sp2 band the verdict uses is :data:`SP2_BOND_RANGE` with angles
 #: 100-135 deg, which is the bar the rest of this package judges a wall
@@ -3299,11 +3467,18 @@ MEASURED_PERIODIC_COILS: tuple[MeasuredCoil, ...] = (
     MeasuredCoil(204, 6, 6, 15.0, 7.75, 3.15, ((5, 12), (6, 78), (7, 12)),
                  (1.344, 1.527), (105.9, 127.9), 2.31, True,
                  "sound",
-                 "smallest sound cell; tighter than the published band"),
+                 "smallest sound cell; tighter than the published band; "
+                 "pentagons fused in pairs"),
     MeasuredCoil(208, 6, 6, 15.0, 8.55, 3.48, ((5, 12), (6, 80), (7, 12)),
                  (1.333, 1.547), (105.3, 129.8), 2.34, True,
                  "sound",
-                 "far end of the same window, at the edge of the band"),
+                 "far end of the same window, at the edge of the band; "
+                 "pentagons fused in pairs"),
+    MeasuredCoil(252, 6, 7, 14.0, 8.95, 3.16, ((5, 12), (6, 102), (7, 12)),
+                 (1.366, 1.499), (106.4, 124.7), 2.69, True,
+                 "sound",
+                 "smallest cell with every 5 and 7 isolated; (6,0) has none",
+                 isolated=True),
     MeasuredCoil(300, 10, 7, 7.75, 11.05, 3.90, ((5, 20), (6, 110), (7, 20)),
                  (1.192, 1.661), (91.5, 137.9), 3.04, False,
                  "strained",
@@ -3312,18 +3487,81 @@ MEASURED_PERIODIC_COILS: tuple[MeasuredCoil, ...] = (
                  (1.340, 1.505), (106.3, 125.4), 6.31, True,
                  "sound",
                  "open coil, well above the published band"),
+    MeasuredCoil(392, 8, 8, 16.0, 11.9, 3.70, ((5, 16), (6, 164), (7, 16)),
+                 (1.343, 1.504), (104.2, 127.4), 4.15, True,
+                 "sound",
+                 "(8,0) arms, eight knees a turn, isolated 5s and 7s",
+                 isolated=True),
+    MeasuredCoil(400, 8, 8, 20.0, 11.9, 3.70, ((5, 16), (6, 168), (7, 16)),
+                 (1.344, 1.509), (104.1, 128.9), 2.90, True,
+                 "sound",
+                 "the same coil stretched to a 20 Å pitch",
+                 isolated=True),
+    MeasuredCoil(468, 6, 8, 17.0, 12.5, 3.89, ((5, 12), (6, 210), (7, 12)),
+                 (1.353, 1.520), (105.2, 126.6), 5.61, True,
+                 "sound",
+                 "(8,0) arms, six knees, isolated, inside the band",
+                 isolated=True),
     MeasuredCoil(492, 6, 6, 15.0, 17.0, 6.91, ((5, 12), (6, 222), (7, 12)),
                  (1.326, 1.534), (104.7, 127.5), 9.71, True,
                  "sound",
                  "a wide spring rather than a coil"),
+    MeasuredCoil(532, 6, 9, 16.0, 12.6, 3.50, ((5, 12), (6, 242), (7, 12)),
+                 (1.350, 1.508), (106.1, 127.9), 6.02, True,
+                 "sound",
+                 "(9,0) arms, isolated, at the low edge of the band",
+                 isolated=True),
+    MeasuredCoil(540, 6, 5, 10.0, 13.425, 3.90, ((5, 12), (6, 246), (7, 12)),
+                 (1.377, 1.494), (105.7, 124.7), 5.74, False,
+                 "touching",
+                 "armchair (5,5) arms, isolated, but its window only opens "
+                 "at pitch 9-10.25 Å and the turns come within 2.2 Å",
+                 arm="armchair", isolated=True),
+    MeasuredCoil(612, 10, 10, 16.0, 14.6, 3.67, ((5, 20), (6, 266), (7, 20)),
+                 (1.346, 1.523), (104.0, 127.7), 4.50, True,
+                 "sound",
+                 "(10,0) arms, ten knees a turn, isolated",
+                 isolated=True),
     MeasuredCoil(672, 6, 10, 15.0, 14.0, 3.52, ((5, 12), (6, 312), (7, 12)),
                  (1.376, 1.495), (107.0, 123.5), 6.12, True,
                  "sound",
-                 "the DFT-ready preset, inside the published band"),
+                 "the former DFT-ready preset: pentagons fused in pairs"),
     MeasuredCoil(720, 6, 10, 15.0, 15.35, 3.86, ((5, 12), (6, 336), (7, 12)),
                  (1.405, 1.446), (107.1, 122.0), 6.67, True,
                  "sound",
-                 "the soundest wall measured, second window of the preset"),
+                 "the DFT-ready preset: softest wall measured, isolated",
+                 isolated=True),
+    MeasuredCoil(720, 6, 10, 19.0, 15.2, 3.82, ((5, 12), (6, 336), (7, 12)),
+                 (1.385, 1.473), (106.8, 123.9), 6.53, True,
+                 "sound",
+                 "the same tube and knees at a 19 Å pitch",
+                 isolated=True),
+    MeasuredCoil(780, 6, 5, 13.5, 18.3, 5.31, ((5, 12), (6, 366), (7, 12)),
+                 (1.382, 1.484), (106.0, 124.8), 10.12, True,
+                 "sound",
+                 "armchair (5,5) arms like the separately generated coils; "
+                 "an open coil, D/d above the band",
+                 arm="armchair", isolated=True),
+    MeasuredCoil(800, 12, 11, 19.0, 16.85, 3.86, ((5, 24), (6, 352), (7, 24)),
+                 (1.344, 1.548), (104.9, 130.1), 5.93, True,
+                 "sound",
+                 "(11,0) arms, twelve knees a turn, isolated",
+                 isolated=True),
+    MeasuredCoil(816, 6, 11, 16.0, 15.9, 3.64, ((5, 12), (6, 384), (7, 12)),
+                 (1.401, 1.445), (106.8, 122.9), 6.99, True,
+                 "sound",
+                 "(11,0) arms, six knees, isolated",
+                 isolated=True),
+    MeasuredCoil(960, 8, 12, 17.0, 16.95, 3.57, ((5, 16), (6, 448), (7, 16)),
+                 (1.375, 1.493), (105.4, 127.4), 8.51, True,
+                 "sound",
+                 "(12,0) arms, eight knees, isolated",
+                 isolated=True),
+    MeasuredCoil(1104, 6, 12, 15.0, 18.35, 3.86, ((5, 12), (6, 528), (7, 12)),
+                 (1.373, 1.488), (107.3, 123.2), 9.50, True,
+                 "sound",
+                 "(12,0) arms, six knees, isolated, the widest tube here",
+                 isolated=True),
 )
 
 
@@ -3362,6 +3600,11 @@ class CoilWindow:
         one -- what the caller can nudge within.
     tried, elapsed
         Meshes built and seconds spent, so a GUI can report both.
+    isolated
+        Whether every pentagon and heptagon of the radius found is ringed
+        by hexagons alone (see ``isolated_disclinations`` in
+        :func:`build_knee_periodic_coil`). Within a window the search
+        prefers such a radius after a law-exact census.
     """
 
     coil_radius: float
@@ -3371,6 +3614,7 @@ class CoilWindow:
     window: tuple[float, float]
     tried: int
     elapsed: float
+    isolated: bool = False
 
 
 def _check_turn_sides(sides_per_turn: int) -> None:
@@ -3406,8 +3650,8 @@ def _check_turn_sides(sides_per_turn: int) -> None:
 
 def _periodic_coil_mesh(coil_radius: float, pitch: float, sides_per_turn: int,
                         circumference: int, knee: str = "pentagon",
-                        bond: float = CC_BOND):
-    """``(closes, census_exact, atoms)`` for one shape, mesh only.
+                        bond: float = CC_BOND, arm: str = "zigzag"):
+    """``(closes, census_exact, atoms, isolated)`` for one shape, mesh only.
 
     The cheap half of :func:`build_knee_periodic_coil`: it stops at the
     mesh, so there is no dual, no relaxation and no geometry report. That
@@ -3416,27 +3660,29 @@ def _periodic_coil_mesh(coil_radius: float, pitch: float, sides_per_turn: int,
     welds at all, and whether the census is the law's.
     """
     spacing = MESH_EDGE * bond * np.sqrt(3.0) / 2.0
-    tube_radius = MESH_EDGE * bond / (2.0 * np.sin(np.pi / circumference))
+    tube_radius = arm_tube_radius(circumference, bond, arm)
     if pitch <= 2.0 * tube_radius:
-        return False, False, 0
+        return False, False, 0, False
     angle = 2.0 * np.pi * np.arange(sides_per_turn) / sides_per_turn
     points = np.column_stack([coil_radius * np.cos(angle),
                               coil_radius * np.sin(angle),
                               pitch * angle / (2.0 * np.pi)])
-    shift = SEAM_SHIFT if knee == "pentagon" else 0
+    shift = arm_seam_shift(knee, arm)
     try:
         vertices, tris, _ = knee_path_mesh(
             points, circumference, tube_radius, spacing, seam_shift=shift,
-            period=np.array([0.0, 0.0, float(pitch)]))
+            period=np.array([0.0, 0.0, float(pitch)]), arm=arm)
     except (ValueError, StopIteration, KeyError):
-        return False, False, 0
+        return False, False, 0, False
     census, _, broken = mesh_census(vertices, tris)
     deficit = sum((6 - size) * count for size, count in census.items())
     if broken or set(census) - {5, 6, 7} or deficit != 0:
-        return False, False, 0
+        return False, False, 0, False
     want = sides_per_turn * PAIRS_PER_KNEE
     exact = census.get(5, 0) == census.get(7, 0) == want
-    return True, bool(exact), int(len(tris))
+    contacts = defect_contacts(vertices, tris)
+    isolated = contacts["like"] == 0 and contacts["fused"] == 0
+    return True, bool(exact), int(len(tris)), bool(isolated)
 
 
 def nearest_closing_coil(
@@ -3451,6 +3697,7 @@ def nearest_closing_coil(
     prefer_exact: bool = True,
     callback=None,
     should_stop=None,
+    arm: str = "zigzag",
 ) -> CoilWindow | None:
     """The closest coil radius to ``coil_radius`` that actually closes.
 
@@ -3475,7 +3722,7 @@ def nearest_closing_coil(
     ----------
     coil_radius, pitch, sides_per_turn, circumference
         The shape asked for; left out, :data:`SOUND_PERIODIC_COIL`.
-    knee
+    knee, arm
         As :func:`build_knee_periodic_coil`.
     bond
         C-C length (A).
@@ -3519,7 +3766,7 @@ def nearest_closing_coil(
 
     started = time.perf_counter()
     tried = 0
-    hit: tuple[float, bool, int] | None = None
+    hit: tuple[float, bool, int, bool] | None = None
     for offset in offsets:
         if should_stop is not None and should_stop():
             break
@@ -3527,12 +3774,12 @@ def nearest_closing_coil(
         if radius <= 0.0:
             continue
         tried += 1
-        closes, exact, atoms = _periodic_coil_mesh(
-            radius, pitch, sides_per_turn, circumference, knee, bond)
+        closes, exact, atoms, isolated = _periodic_coil_mesh(
+            radius, pitch, sides_per_turn, circumference, knee, bond, arm)
         if callback is not None and tried % 5 == 0:
             callback(tried, len(offsets), time.perf_counter() - started)
         if closes:
-            hit = (radius, exact, atoms)
+            hit = (radius, exact, atoms, isolated)
             break
     if hit is None:
         if callback is not None:
@@ -3553,16 +3800,18 @@ def nearest_closing_coil(
             if radius <= 0.0:
                 break
             tried += 1
-            closes, exact, atoms = _periodic_coil_mesh(
-                radius, pitch, sides_per_turn, circumference, knee, bond)
+            closes, exact, atoms, isolated = _periodic_coil_mesh(
+                radius, pitch, sides_per_turn, circumference, knee, bond, arm)
             if callback is not None and tried % 5 == 0:
                 callback(tried, len(offsets), time.perf_counter() - started)
             if not closes:
                 break
             low = min(low, radius)
             high = max(high, radius)
-            if prefer_exact and exact and not best[1]:
-                best = (radius, exact, atoms)
+            # Law-exact first, then isolated disclinations: the census is
+            # the stronger claim, and a wall can be exact with a fused pair.
+            if prefer_exact and (exact, isolated) > (best[1], best[3]):
+                best = (radius, exact, atoms, isolated)
     elapsed = time.perf_counter() - started
     if callback is not None:
         callback(tried, len(offsets), elapsed)
@@ -3570,7 +3819,8 @@ def nearest_closing_coil(
                       requested=float(requested),
                       census_exact=bool(best[1]), atoms=int(best[2]),
                       window=(round(float(low), 4), round(float(high), 4)),
-                      tried=int(tried), elapsed=float(elapsed))
+                      tried=int(tried), elapsed=float(elapsed),
+                      isolated=bool(best[3]))
 
 
 COIL_PITCHES = tuple(float(x) for x in range(8, 19))
@@ -3642,6 +3892,7 @@ def build_knee_periodic_coil(
     sides_per_turn: int | None = None,
     circumference: int | None = None,
     knee: str = "pentagon",
+    arm: str = "zigzag",
     bond: float = CC_BOND,
     vacuum: float = DEFAULT_VACUUM_1D,
     relax: bool = True,
@@ -3689,6 +3940,13 @@ def build_knee_periodic_coil(
     knee
         ``"pentagon"`` puts a pentagon outside and a heptagon inside, as
         the coil papers describe; ``"octagon"`` is the other seam offset.
+    arm
+        ``"zigzag"`` arms (``circumference`` = k of ``(k, 0)``, the two
+        pentagons of a knee share an edge) or ``"armchair"`` ones
+        (``circumference`` = n of ``(n, n)``, a hexagon between the two
+        pentagons and another between the two heptagons). Each has its
+        own closing windows: the holonomy is measured in steps of its own
+        lattice.
     bond
         C-C length (Å).
     vacuum
@@ -3708,10 +3966,7 @@ def build_knee_periodic_coil(
         If the pitch does not clear the tube, or the shape does not close
         -- in which case the message names shapes that do.
     """
-    if knee not in ("pentagon", "octagon"):
-        raise ValueError(
-            f"knee must be 'pentagon' or 'octagon', not {knee!r}."
-        )
+    shift = arm_seam_shift(knee, arm)
     fallback = SOUND_PERIODIC_COIL
     sides_per_turn = (fallback[0] if sides_per_turn is None
                       else int(sides_per_turn))
@@ -3721,7 +3976,7 @@ def build_knee_periodic_coil(
     coil_radius = fallback[3] if coil_radius is None else float(coil_radius)
     _check_turn_sides(sides_per_turn)
     spacing = MESH_EDGE * bond * np.sqrt(3.0) / 2.0
-    tube_radius = MESH_EDGE * bond / (2.0 * np.sin(np.pi / circumference))
+    tube_radius = arm_tube_radius(circumference, bond, arm)
     if pitch <= 2.0 * tube_radius:
         raise ValueError(
             f"a pitch of {pitch:.1f} Å does not clear a tube of radius "
@@ -3733,13 +3988,12 @@ def build_knee_periodic_coil(
     points = np.column_stack([coil_radius * np.cos(angle),
                               coil_radius * np.sin(angle),
                               pitch * angle / (2.0 * np.pi)])
-    shift = SEAM_SHIFT if knee == "pentagon" else 0
     period = np.array([0.0, 0.0, float(pitch)])
     want = sides_per_turn * PAIRS_PER_KNEE
     try:
         vertices, tris, _ = knee_path_mesh(points, circumference, tube_radius,
                                            spacing, seam_shift=shift,
-                                           period=period)
+                                           period=period, arm=arm)
     except (ValueError, StopIteration, KeyError) as problem:
         raise ValueError(
             f"{sides_per_turn} sides of circumference {circumference} at "
@@ -3801,6 +4055,8 @@ def build_knee_periodic_coil(
         "structure_type": "coil",
         "kind": "periodic",
         "knee": knee,
+        "arm": arm,
+        "arm_tube": tube_label(circumference, arm),
         "knees": int(sides_per_turn),
         "sides_per_turn": int(sides_per_turn),
         "bend_per_knee_deg": round(360.0 / sides_per_turn, 2),
@@ -3821,6 +4077,10 @@ def build_knee_periodic_coil(
         "disclinations_placed": round(float(placed), 4),
         "like_sign_pairs": int(contacts["like"]),
         "fused_dipoles": int(contacts["fused"]),
+        # Every pentagon and heptagon ringed by hexagons alone: no two of
+        # them share a bond (and so, in a honeycomb, no atom either).
+        "isolated_disclinations": bool(contacts["like"] == 0
+                                       and contacts["fused"] == 0),
         "rings": [[int(x) for x in ring] for ring in rings],
         "bonds": sorted(bonds),
         "relaxed": bool(relax),

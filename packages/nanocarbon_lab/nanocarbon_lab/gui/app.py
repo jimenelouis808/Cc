@@ -780,6 +780,9 @@ class NanocarbonGUI:
             "kc_k", tk.DoubleVar(value=KNEE_DEFAULTS["kc_k"]))
         self.var_kc_turns = self._var(
             "kc_turns", tk.DoubleVar(value=KNEE_DEFAULTS["kc_turns"]))
+        # The arms' tube lattice. Registered, so a preset can choose it;
+        # zigzag is every shape measured before armchair existed.
+        self.var_kc_arm = self._var("kc_arm", tk.StringVar(value="zigzag"))
         # Deliberately NOT registered: picking a measured shape sets the
         # four real parameters and is then done with. Registering it would
         # put a menu caption into saved settings and into presets, where
@@ -1373,6 +1376,16 @@ class NanocarbonGUI:
             command=self.on_find_closing_radius)
         self.btn_kc_search.grid(row=9, column=0, columnspan=2, sticky="ew",
                                 pady=(6, 0))
+        ttk.Label(self.frame_knee_coil,
+                  text="Arm lattice (zigzag: k of (k,0); armchair: n of (n,n))",
+                  wraplength=230, justify="left").grid(
+            row=13, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        box_arm = ttk.Combobox(self.frame_knee_coil,
+                               textvariable=self.var_kc_arm,
+                               values=["zigzag", "armchair"], state="readonly")
+        box_arm.grid(row=14, column=0, columnspan=2, sticky="ew")
+        box_arm.bind("<<ComboboxSelected>>",
+                     lambda _e: self._update_knee_coil_hint())
         self.lbl_knee_coil = ttk.Label(
             self.frame_knee_coil, text="", foreground=MUTED,
             font=("TkDefaultFont", 8), wraplength=230, justify="left")
@@ -3119,8 +3132,12 @@ class NanocarbonGUI:
                  "do, and the census is exact at all of them.",
             foreground=MUTED)
 
-    def _tube_radius(self, circumference: int, bond: float = 1.42) -> float:
+    def _tube_radius(self, circumference: int, bond: float = 1.42,
+                     arm: str = "zigzag") -> float:
         """Radius of the mesh tube at this circumference (Å)."""
+        if arm == "armchair":
+            return (math.sqrt(3.0) / 2.0 * MESH_EDGE * bond
+                    / (2.0 * math.sin(math.pi / (2 * circumference))))
         return MESH_EDGE * bond / (2.0 * math.sin(math.pi / circumference))
 
     def _update_knee_toroid_hint(self) -> None:
@@ -3175,7 +3192,8 @@ class NanocarbonGUI:
             return
         if circumference < 3 or sides < 3:
             return
-        tube = self._tube_radius(circumference)
+        arm = self.var_kc_arm.get() or "zigzag"
+        tube = self._tube_radius(circumference, arm=arm)
         ratio = coil_radius / tube
         if mode == "coil (knees, periodic)":
             what = ("One turn welded through the cell: periodic along the "
@@ -3230,6 +3248,7 @@ class NanocarbonGUI:
         # and the hint describes whatever is in the boxes at the time.
         self.var_kc_sides.set(chosen.sides_per_turn)
         self.var_kc_k.set(chosen.circumference)
+        self.var_kc_arm.set(chosen.arm)
         self.var_kc_pitch.set(chosen.pitch)
         self.var_kc_radius.set(chosen.coil_radius)
         low, high = chosen.bonds
@@ -3289,7 +3308,8 @@ class NanocarbonGUI:
         try:
             found = nearest_closing_coil(
                 coil_radius=requested, pitch=pitch, sides_per_turn=sides,
-                circumference=circumference, callback=progress)
+                circumference=circumference, callback=progress,
+                arm=self.var_kc_arm.get() or "zigzag")
         except Exception:  # noqa: BLE001 - shown, never fatal
             self._show_error("The search failed", traceback.format_exc())
             return
@@ -3316,6 +3336,9 @@ class NanocarbonGUI:
         low, high = found.window
         law = ("census is the law’s 2 pairs per knee" if found.census_exact
                else "census is NOT the law’s, though sum(6-n) is still 0")
+        law += ("; every pentagon and heptagon isolated in hexagons"
+                if found.isolated else
+                "; some pentagons or heptagons share a bond")
         self.lbl_knee_coil.config(
             text=f"{found.coil_radius:.2f} Å closes ({moved:+.2f} Å from "
                  f"{requested:.2f}): {found.atoms} atoms, {law}. The window "

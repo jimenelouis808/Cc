@@ -5853,3 +5853,40 @@ crust of blobs on the graphite.
 * The element rule stays as the fallback for a structure that carries no
   list, and a test pins that both seleniums then read alike -- which is
   the ambiguity, stated rather than hidden.
+
+## A clean census can hide fused pentagons: periodic coils now say so
+
+The periodic knee coil's DFT-ready preset (R 14.0, 672 atoms) had an exact
+census, every 5 outside and every 7 inside, and a clean sp2 report -- and
+its six knees each carried **two pentagons sharing a bond**. A pair of
+coils the user generated separately had them one hexagon apart. Nothing
+here measured it, because nothing asked.
+
+- `isolated_disclinations` is now in the info of the periodic coil, the
+  finite coil and the toroid: no two non-hexagons share a bond (in a
+  honeycomb, two rings sharing an atom share a bond, so that is the whole
+  test). `nearest_closing_coil` prefers an isolated radius inside a window,
+  after a law-exact census, and reports it (`CoilWindow.isolated`).
+- **Measured over the whole periodic family** (6-12 sides, k 6-12, pitch
+  10-20 Å, R in 0.05 Å steps): isolated windows are common from (7,0) up;
+  (6,0) never has one. The old preset sat in a fused window; the second
+  window of the same cell (R 15.35, 720 atoms) is isolated and the softest
+  wall in the catalogue, so `SOUND_PERIODIC_COIL` and the DFT-ready preset
+  moved there. The 204-atom "smallest" stays (6,0) and fused, and says so;
+  the smallest isolated cell is (7,0), 252 atoms.
+- **Armchair arms** (`arm="armchair"`, `circumference` = n of (n,n)): the
+  user's coils are (5,5), bonds across the tube axis; ours were all zigzag.
+  `_armchair_stack` is the triangular lattice turned 30 deg, chord-exact at
+  `arm_tube_radius`. Its pentagon knee is a **two-step seam**
+  (`ARMCHAIR_SEAM_SHIFT`); one step fuses a pair. On a periodic helix only
+  (5,5) at six knees has isolated windows (540 and 780 atoms; the 540 opens
+  at pitch 9-10 Å where the turns are 2.2 Å apart). On a **finite** helix
+  every armchair shape tried, phase stepped over a whole column, put
+  squares and octagons at the knees, so `build_knee_coil` refuses it.
+- Twelve presets "Nanocoil isolated 5/7: ..." cover tube (7,0)-(12,0) and
+  (5,5), pitch 14-20 Å and 6-12 knees per turn; each is a
+  `MEASURED_PERIODIC_COILS` entry (now with `arm` and `isolated`) whose
+  relaxed bonds, angles and hole the slow test rebuilds. A further
+  criterion the catalogue now applies: the closest pair of atoms more than
+  three bonds apart, which is what caught the touching turns. Files and a
+  comparison figure: `catalogo/nanoespirales/`.
