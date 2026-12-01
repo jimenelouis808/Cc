@@ -59,10 +59,12 @@ def point(args) -> dict:
                               equilibration=equilibration, production=production,
                               seed=seed, cutoff=12.0, wall_grids=grids)
     return {"case": case, "potential": potential, "kpa": kpa,
-            "mmol_g": [1000.0 * x for x in result.mol_per_kg],
-            "mmol_g_error": [1000.0 * x * e / m if m else 0.0 for x, e, m in
+            # mol/kg IS mmol/g.
+            "mmol_g": list(result.mol_per_kg),
+            "mmol_g_error": [x * e / m if m else 0.0 for x, e, m in
                              zip(result.mol_per_kg, result.count_errors,
                                  result.mean_counts)],
+            "unidades": "mmol/g",
             "molecules": result.mean_counts,
             "selectivity": result.selectivity,
             "selectivity_error": result.selectivity_error,
@@ -79,6 +81,14 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
     done = json.loads(RESULTS.read_text()) if RESULTS.exists() else []
+    # The first run stored mol/kg times 1000 under "mmol_g": put those right.
+    for row in done:
+        if "unidades" not in row:
+            row["mmol_g"] = [x / 1000.0 for x in row["mmol_g"]]
+            row["mmol_g_error"] = [x / 1000.0 for x in row["mmol_g_error"]]
+            row["unidades"] = "mmol/g"
+    if done:
+        RESULTS.write_text(json.dumps(done, indent=1))
     have = {(r["case"], r["potential"], r["kpa"]) for r in done}
     # Most expensive (most molecules) first, so the pool ends evenly.
     todo = sorted(((c, p, k) for (c, p), table in PAPER.items() for k in table

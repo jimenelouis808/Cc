@@ -1,0 +1,122 @@
+[
+ {
+  "case": "N2",
+  "potential": "ab_initio",
+  "kpa": 10000,
+  "mmol_g": [
+   7045.131950804356
+  ],
+  "mmol_g_error": [
+   64.3794690187235
+  ],
+  "molecules": [
+   454.9121733333333
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.004710699780278314,
+   "delete": 0.0007746965771739402,
+   "swap": 0.0,
+   "move": 0.18479316613951635,
+   "rotate": 0.5636656862089712
+  },
+  "drift_k": 2.7241185307502747e-08,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 7.8
+ },
+ {
+  "case": "N2",
+  "potential": "steele",
+  "kpa": 10000,
+  "mmol_g": [
+   7374.092866096292
+  ],
+  "mmol_g_error": [
+   18.051164800243985
+  ],
+  "molecules": [
+   476.1535533333333
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.006801587036975294,
+   "delete": 0.0027848882292613375,
+   "swap": 0.0,
+   "move": 0.22452172321109087,
+   "rotate": 0.6342116269343371
+  },
+  "drift_k": 3.67872416973114e-08,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 7.5
+ },
+ {
+  "case": "N2",
+  "potential": "ab_initio",
+  "kpa": 1000,
+  "mmol_g": [
+   6532.335283678455
+  ],
+  "mmol_g_error": [
+   52.51801501131095
+  ],
+  "molecules": [
+   421.80031
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.0060043987656695575,
+   "delete": 0.002380873097798941,
+   "swap": 0.0,
+   "move": 0.20099856518457698,
+   "rotate": 0.5889763385636391
+  },
+  "drift_k": 2.0954757928848267e-08,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 7.0
+ },
+ {
+  "case": "N2",
+  "potential": "steele",
+  "kpa": 1000,
+  "mmol_g": [
+   5417.7708752096305
+  ],
+  "mmol_g_error": [
+   29.06807895805064
+  ],
+  "molecules": [
+   349.83162
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.01689682645067056,
+   "delete": 0.013928179185942025,
+   "swap": 0.0,
+   "move": 0.2745156855393076,
+   "rotate": 0.6614982549304477
+  },
+  "drift_k": 1.7462298274040222e-08,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 5.5
+ }
+]
