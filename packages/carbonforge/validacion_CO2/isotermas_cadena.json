@@ -576,5 +576,36 @@
    0.9,
    23
   ]
+ },
+ {
+  "case": "N2",
+  "potential": "ab_initio",
+  "kpa": 1,
+  "mmol_g": [
+   0.31486813757362636
+  ],
+  "unidades": "mmol/g",
+  "mmol_g_error": [
+   0.010311521224219022
+  ],
+  "molecules": [
+   20.331393333333335
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.06511453716996442,
+   "delete": 0.0649009514896272,
+   "swap": 0.0,
+   "move": 0.3706161196718031,
+   "rotate": 0.7125798267868078
+  },
+  "drift_k": 1.0186340659856796e-10,
+  "warnings": [],
+  "moves": [
+   500000,
+   300000
+  ],
+  "paper": 0.3
  }
 ]
