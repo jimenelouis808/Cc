@@ -138,6 +138,12 @@ Qué dice:
   favorables en una celda poco densa. No es buena para un ciclo de vacío.
 - **Goldberg P GC(2,0) sube con la carga.** Su S pasa de 13 a 18 y su CO₂ crece casi en
   proporción a la presión hasta 1 bar, con 2.0 mmol/g de capacidad de trabajo, la segunda.
+  **El punto de 1 bar se repitió sin cadena**, desde caja vacía, con otra semilla y con 8×10⁵ y
+  4×10⁵ movimientos. Dio 2.05 mmol/g de CO₂ y S = 15.7 ± 0.4, frente a 2.27 y 18.0 ± 0.4 de la
+  cadena. Las dos corridas difieren más que su error por bloques, que en esta caja pequeña (unas
+  40 moléculas de CO₂) subestima la incertidumbre real. Que S sube con la carga es robusto, pues
+  las dos quedan por encima de 13. Lo que no está fijado es cuánto: a 1 bar S va de 16 a 18, y la
+  capacidad de trabajo de 1.8 a 2.0 mmol/g. Sigue siendo la segunda.
   Su PLD de 3.3 Å la deja al límite del diámetro cinético del CO₂: la difusión será lenta, y
   eso el GCMC no lo ve.
 - **Goldberg D GC(2,0)** tiene la S más baja (9 a 11) y la tercera capacidad (1.55 mmol/g).
