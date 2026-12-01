@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -60,6 +61,9 @@ def main() -> None:
                   [r["CO2"]["steele"]["K_H"] for r in sel], c=col, label=fam, s=28)
     a.axvline(CO2_KINETIC, color="0.5", ls=":", lw=1)
     a.set_xscale("log")
+    a.set_xticks([3, 5, 10, 20, 40])
+    a.xaxis.set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    a.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     a.set_xlabel("diámetro limitante de poro, PLD (Å)")
     a.set_ylabel("S0 = K_H(CO₂)/K_H(N₂), Steele")
     b.set_yscale("log")
