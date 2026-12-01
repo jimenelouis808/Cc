@@ -1,0 +1,134 @@
+[
+ {
+  "species": "N2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 0,
+  "K_H_mol_kg_kPa": 0.352766745792872,
+  "q_st0_kJ_mol": 28.833529433656164,
+  "paper_q_st0": 28.85,
+  "paper_K_H": 0.34
+ },
+ {
+  "species": "N2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 1,
+  "K_H_mol_kg_kPa": 0.35834054422773554,
+  "q_st0_kJ_mol": 28.86950837510131,
+  "paper_q_st0": 28.85,
+  "paper_K_H": 0.34
+ },
+ {
+  "species": "N2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 2,
+  "K_H_mol_kg_kPa": 0.35879614987271696,
+  "q_st0_kJ_mol": 28.88025517840469,
+  "paper_q_st0": 28.85,
+  "paper_K_H": 0.34
+ },
+ {
+  "species": "CO2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 0,
+  "K_H_mol_kg_kPa": 28.61915221004667,
+  "q_st0_kJ_mol": 42.86694978893323,
+  "paper_q_st0": 43.36,
+  "paper_K_H": 34.42
+ },
+ {
+  "species": "CO2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 1,
+  "K_H_mol_kg_kPa": 30.454138687479624,
+  "q_st0_kJ_mol": 43.086279081406495,
+  "paper_q_st0": 43.36,
+  "paper_K_H": 34.42
+ },
+ {
+  "species": "CO2",
+  "potential": "ab_initio",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 2,
+  "K_H_mol_kg_kPa": 30.30024533606404,
+  "q_st0_kJ_mol": 43.15056183608394,
+  "paper_q_st0": 43.36,
+  "paper_K_H": 34.42
+ },
+ {
+  "species": "N2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 0,
+  "K_H_mol_kg_kPa": 0.03805913137477268,
+  "q_st0_kJ_mol": 21.96906873574334,
+  "paper_q_st0": 21.98,
+  "paper_K_H": 0.038
+ },
+ {
+  "species": "N2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 1,
+  "K_H_mol_kg_kPa": 0.038739411148905875,
+  "q_st0_kJ_mol": 22.022106385790742,
+  "paper_q_st0": 21.98,
+  "paper_K_H": 0.038
+ },
+ {
+  "species": "N2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 2,
+  "K_H_mol_kg_kPa": 0.038690758218985,
+  "q_st0_kJ_mol": 22.02282531083581,
+  "paper_q_st0": 21.98,
+  "paper_K_H": 0.038
+ },
+ {
+  "species": "CO2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 0,
+  "K_H_mol_kg_kPa": 0.587104434871838,
+  "q_st0_kJ_mol": 32.13372088380218,
+  "paper_q_st0": 32.45,
+  "paper_K_H": 0.68
+ },
+ {
+  "species": "CO2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 1,
+  "K_H_mol_kg_kPa": 0.6148520618267849,
+  "q_st0_kJ_mol": 32.33576329129097,
+  "paper_q_st0": 32.45,
+  "paper_K_H": 0.68
+ },
+ {
+  "species": "CO2",
+  "potential": "steele",
+  "cutoff": 21.8,
+  "samples": 1000000,
+  "seed": 2,
+  "K_H_mol_kg_kPa": 0.6093084648036688,
+  "q_st0_kJ_mol": 32.34193547890212,
+  "paper_q_st0": 32.45,
+  "paper_K_H": 0.68
+ }
+]

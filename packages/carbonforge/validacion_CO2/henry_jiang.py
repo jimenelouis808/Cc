@@ -3,9 +3,11 @@ CO2 and N2 in C168 at 300 K, with their ab initio and Steele framework potential
 
     python henry_jiang.py [--samples 200000] [--workers 4]
 
-Widom insertion of rigid molecules (random centre and orientation) in their 2x2x2 box,
-the Lennard-Jones cut at 21.8 A as theirs (without their long-range correction) and at
-12 A to show what the cut costs. At zero coverage only the framework counts, and C168
+Widom insertion of rigid molecules (random centre and orientation) in their 2x2x2 box.
+The wall energy is tabulated (``wall_grids_for``, cubic, 0.15 A) at their 21.8 A cutoff
+with the LJ tail beyond it, which is their long-range correction; ``--cutoffs 21.8 12``
+shows what a 12 A cut would cost. The direct neighbour sum gave the same numbers to the
+tail (N2 ab initio K_H 0.338 direct without tail, 0.348 grid with it). At zero coverage only the framework counts, and C168
 carries no charge, so the Coulomb part of the model does not enter. Results go to
 ``henry_jiang.json`` beside this script.
 """
@@ -18,10 +20,14 @@ from pathlib import Path
 
 from ase.io import read
 
-from carbonforge.adsorption.co2 import henry_co2, jiang_sandler
+from carbonforge.adsorption.co2 import henry_co2, jiang_sandler, wall_grids_for
 
 HERE = Path(__file__).resolve().parent
-C168 = HERE.parents[2] / "catalogo" / "xyz" / "goldberg-diamond_m1n1.xyz"
+#: Vanderbilt & Tersoff's own coordinates (their Table I, a = 21.8 A), written by
+#: nanocarbon_lab's ``c168_atoms``. The catalogue's Goldberg D GC(1,1) is the same net
+#: relaxed by another force field (bonds 1.406-1.455 against 1.388-1.454 A), and that
+#: alone moved N2's Henry constant by 7 % and CO2's by 12 %.
+C168 = HERE / "c168_vanderbilt_tersoff.extxyz"
 TEMPERATURE = 300.0
 #: Their Table 2: q_st0 (kJ/mol), K_H (mol/kg/kPa).
 PAPER = {("N2", "ab_initio"): (28.85, 0.34), ("CO2", "ab_initio"): (43.36, 34.42),
@@ -30,21 +36,24 @@ PAPER = {("N2", "ab_initio"): (28.85, 0.34), ("CO2", "ab_initio"): (43.36, 34.42
 
 def one(args):
     name, potential, cutoff, samples, seed = args
-    framework = read(C168).repeat(2)
-    k_h, q_st = henry_co2(framework, TEMPERATURE, samples=samples, seed=seed,
-                          cutoff=cutoff, species=jiang_sandler(name, potential))
+    cell = read(C168)
+    species = jiang_sandler(name, potential)
+    grids = wall_grids_for(cell, (species,), cutoff)
+    k_h, q_st = henry_co2(cell.repeat(2), TEMPERATURE, samples=samples, seed=seed,
+                          cutoff=12.0, species=species, wall_grids=grids)
     return {"species": name, "potential": potential, "cutoff": cutoff, "samples": samples,
             "seed": seed, "K_H_mol_kg_kPa": k_h / 1000.0, "q_st0_kJ_mol": q_st}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--samples", type=int, default=200_000)
+    parser.add_argument("--samples", type=int, default=1_000_000)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--seeds", type=int, default=2,
+    parser.add_argument("--cutoffs", type=float, nargs="+", default=[21.8])
+    parser.add_argument("--seeds", type=int, default=3,
                         help="independent runs per case, for the spread")
     args = parser.parse_args()
-    jobs = [(n, p, c, args.samples, s) for n, p in PAPER for c in (21.8, 12.0)
+    jobs = [(n, p, c, args.samples, s) for n, p in PAPER for c in args.cutoffs
             for s in range(args.seeds)]
     with ProcessPoolExecutor(args.workers) as pool:
         rows = list(pool.map(one, jobs))

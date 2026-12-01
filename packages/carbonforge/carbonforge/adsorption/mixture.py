@@ -119,6 +119,7 @@ def run_mixture_gcmc(
     cutoff: float = CUTOFF,
     wall: dict | None = None,
     keep_configuration: bool = False,
+    wall_grids: dict | None = None,
 ) -> MixtureResult:
     """Grand-canonical mixture in a rigid framework.
 
@@ -142,6 +143,11 @@ def run_mixture_gcmc(
     wall
         :func:`~carbonforge.adsorption.co2.wall_parameters` of the
         framework for a typed, charged wall; ``None`` is neutral Steele.
+    wall_grids
+        :func:`~carbonforge.adsorption.co2.wall_grids_for` of ONE cell of
+        the framework and these ``species``: the wall energy by
+        interpolation, at the grid's own (long) cutoff with the LJ tail.
+        ``cutoff`` then governs only molecule-molecule terms.
 
     Returns
     -------
@@ -162,7 +168,8 @@ def run_mixture_gcmc(
     if ns < 2 or len(fractions) != ns:
         raise ValueError("a mixture needs two or more species and one "
                          "fraction per species")
-    system = CO2System(framework, box, cutoff, wall, species=species)
+    system = CO2System(framework, box, cutoff, wall, species=species,
+                       wall_grids=wall_grids)
     beta = 1.0 / temperature
     _z, phi = peng_robinson_mixture(temperature, pressure_mpa, species,
                                     fractions)

@@ -456,8 +456,16 @@ class CO2System:
 
     def __init__(self, framework: Atoms | None, edges: np.ndarray,
                  cutoff: float = CUTOFF, wall: dict | None = None,
-                 species: tuple[Species, ...] = (CO2,)):
+                 species: tuple[Species, ...] = (CO2,),
+                 wall_grids: dict | None = None):
         edges = np.asarray(edges, dtype=float)
+        # Tabulated wall energies, {(species index, site): WallGrid}, from
+        # :func:`wall_grids_for`. They replace the neighbour sum against
+        # the wall; only for a neutral, untyped one.
+        if wall_grids is not None and wall is not None:
+            raise ValueError("wall grids are for a neutral, untyped wall: "
+                             "a typed wall carries charges a grid cannot hold.")
+        self.wall_grids = wall_grids
         if edges.min() < 2.0 * cutoff:
             raise ValueError(
                 f"the shortest cell edge is {edges.min():.2f} A: the minimum "
@@ -539,6 +547,9 @@ class CO2System:
     def wall_energy(self, sites: np.ndarray, kind: int = 0) -> float:
         if self.wall_tree is None:
             return 0.0
+        if self.wall_grids is not None:
+            return float(sum(self.wall_grids[kind, s].energy(sites[s])[0]
+                             for s in range(3) if (kind, s) in self.wall_grids))
         total = 0.0
         for s in range(3):
             near = self.wall_tree.query_ball_point(sites[s] % self.edges,
@@ -831,10 +842,13 @@ def run_co2_gcmc(
 def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
               seed: int = 0, cutoff: float = CUTOFF,
               wall: dict | None = None,
-              species: Species = CO2) -> tuple[float, float]:
+              species: Species = CO2,
+              wall_grids: dict | None = None) -> tuple[float, float]:
     """Widom estimate of a molecule's Henry constant and zero-coverage q_st.
 
-    ``species`` defaults to TraPPE CO2. Random centre and orientation. With a charged ``wall`` the
+    ``species`` defaults to TraPPE CO2. Random centre and orientation.
+    ``wall_grids`` (:func:`wall_grids_for`, built for ``(species,)``)
+    replaces the neighbour sum against the wall by interpolation. With a charged ``wall`` the
     energy includes the Ewald interaction with the wall's charges (and
     the molecule's own periodic images, which are negligible in a cell
     of 24 A or more). Returns ``(K_H in mol/kg/MPa, q_st in kJ/mol)`` on the
@@ -842,7 +856,8 @@ def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
     """
     rng = np.random.default_rng(seed)
     cell = np.diag(np.asarray(framework.cell, dtype=float))
-    system = CO2System(framework, cell, cutoff, wall, species=(species,))
+    system = CO2System(framework, cell, cutoff, wall, species=(species,),
+                       wall_grids=wall_grids)
     energies = np.empty(samples)
     for i in range(samples):
         sites = place(species, rng.random(3) * cell, random_rotation(rng))
@@ -859,3 +874,38 @@ def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
     mean_u = float(np.sum(weight * energies) / np.sum(weight))
     q_st = (-mean_u + temperature) * 8.314462618e-3
     return k_h, q_st
+
+
+def wall_grids_for(cell: Atoms, species: tuple[Species, ...], cutoff: float,
+                   spacing: float | None = None) -> dict:
+    """Wall-energy grids for every LJ site of ``species`` against an
+    untyped carbon wall, ``{(species index, site): WallGrid}``.
+
+    ``cell`` is ONE periodic cell of the framework: the box of a
+    simulation may be several copies of it. Sites with the same
+    parameters share one grid. The cross parameters are the species'
+    fitted ``wall_sigma``/``wall_epsilon`` where it has them and
+    Lorentz-Berthelot with Steele carbon otherwise, as in
+    :class:`CO2System`. The cutoff may exceed half the cell (the grid sums
+    the images), and the LJ tail beyond it is included.
+    """
+    from .grid import SPACING, build_wall_grid
+    built: dict[tuple[float, float], object] = {}
+    grids = {}
+    for k, sp in enumerate(species):
+        for s in range(3):
+            if sp.wall_sigma is not None:
+                sigma, epsilon = sp.wall_sigma[s], sp.wall_epsilon[s]
+            else:
+                sigma = 0.5 * (WALL_SIGMA + sp.sigma[s])
+                epsilon = float(np.sqrt(WALL_EPSILON * sp.epsilon[s]))
+                if sp.sigma[s] == 0.0:
+                    epsilon = 0.0
+            if epsilon == 0.0:
+                continue
+            key = (round(float(sigma), 6), round(float(epsilon), 6))
+            if key not in built:
+                built[key] = build_wall_grid(cell, sigma, epsilon, cutoff,
+                                             spacing or SPACING)
+            grids[k, s] = built[key]
+    return grids
