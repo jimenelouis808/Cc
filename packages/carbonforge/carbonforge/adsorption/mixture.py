@@ -138,8 +138,9 @@ def run_mixture_gcmc(
         Gas-phase mole fractions, in the order of ``species``. The
         default is a dry flue gas, 15 % CO2 in N2.
     species
-        Two or more :class:`~carbonforge.adsorption.co2.Species`. The
-        selectivity reported is of the first over the second.
+        :class:`~carbonforge.adsorption.co2.Species`, one or more. With
+        one it is a pure-gas isotherm point (no swaps, selectivity nan);
+        with more, the selectivity is of the first over the second.
     wall
         :func:`~carbonforge.adsorption.co2.wall_parameters` of the
         framework for a typed, charged wall; ``None`` is neutral Steele.
@@ -165,9 +166,8 @@ def run_mixture_gcmc(
         box = np.asarray(edges, dtype=float)
     species = tuple(species)
     ns = len(species)
-    if ns < 2 or len(fractions) != ns:
-        raise ValueError("a mixture needs two or more species and one "
-                         "fraction per species")
+    if ns < 1 or len(fractions) != ns:
+        raise ValueError("one fraction per species is needed")
     system = CO2System(framework, box, cutoff, wall, species=species,
                        wall_grids=wall_grids)
     beta = 1.0 / temperature
@@ -215,7 +215,7 @@ def run_mixture_gcmc(
         elif choice < 0.6:
             tried["swap"] += 1
             old_k = int(rng.integers(ns))
-            if counts[old_k]:
+            if ns > 1 and counts[old_k]:
                 new_k = int(rng.choice([k for k in range(ns) if k != old_k]))
                 index = int(rng.choice(of_kind(old_k)))
                 old = system.molecules[index]
@@ -272,20 +272,23 @@ def run_mixture_gcmc(
     total = means.sum()
     x = means / total if total else np.zeros(ns)
     # Selectivity per block, so its error is the blocks' scatter.
-    with np.errstate(divide="ignore", invalid="ignore"):
-        block_sel = (block_means[:, 0] / block_means[:, 1]) / (y[0] / y[1])
-        sel = float((means[0] / means[1]) / (y[0] / y[1])) \
-            if means[1] else float("inf")
-    finite = block_sel[np.isfinite(block_sel)]
-    sel_err = (float(finite.std(ddof=1) / np.sqrt(len(finite)))
-               if len(finite) > 1 else float("nan"))
+    if ns > 1:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            block_sel = (block_means[:, 0] / block_means[:, 1]) / (y[0] / y[1])
+            sel = float((means[0] / means[1]) / (y[0] / y[1])) \
+                if means[1] else float("inf")
+        finite = block_sel[np.isfinite(block_sel)]
+        sel_err = (float(finite.std(ddof=1) / np.sqrt(len(finite)))
+                   if len(finite) > 1 else float("nan"))
+    else:                                   # a pure gas: no selectivity
+        sel = sel_err = float("nan")
     warnings: list[str] = []
     for k, sp in enumerate(species):
         if errors[k] > 0.05 * max(means[k], 1.0):
             warnings.append(f"{sp.name}: block error "
                             f"{100 * errors[k] / max(means[k], 1):.0f} % of "
                             "the mean: too short to quote.")
-    if means[1] < 2.0:
+    if ns > 1 and means[1] < 2.0:
         warnings.append(f"{species[1].name} averages {means[1]:.2f} "
                         "molecules: the selectivity rests on too few.")
     if drift > 1e-6 * max(1.0, abs(running)) + 1e-3:

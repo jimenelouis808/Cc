@@ -83,3 +83,21 @@ class TestRigidMolecules:
                              equilibration=500, production=2000, seed=4)
         assert r.energy_drift_k < 1e-6
         assert len(r.mean_counts) == 3
+
+
+def test_one_species_is_a_pure_gas_point():
+    """With a single species the same runner gives a pure isotherm point:
+    no swaps are accepted and there is no selectivity to report."""
+    import math
+
+    import numpy as np
+
+    from carbonforge.adsorption.co2 import N2
+    from carbonforge.adsorption.mixture import run_mixture_gcmc
+
+    result = run_mixture_gcmc(None, 300.0, 1.0, fractions=(1.0,), species=(N2,),
+                              equilibration=300, production=300, seed=3,
+                              edges=np.array([30.0, 30.0, 30.0]))
+    assert result.mean_counts[0] > 0
+    assert result.acceptance["swap"] == 0.0
+    assert math.isnan(result.selectivity)
