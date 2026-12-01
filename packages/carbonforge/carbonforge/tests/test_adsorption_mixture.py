@@ -101,3 +101,28 @@ def test_one_species_is_a_pure_gas_point():
     assert result.mean_counts[0] > 0
     assert result.acceptance["swap"] == 0.0
     assert math.isnan(result.selectivity)
+
+
+def test_a_run_continues_from_an_earlier_configuration():
+    """`initial` loads the molecules of an earlier result: the run starts with
+    them, and the incremental energy (checked against a full sum at the end)
+    starts from theirs, so no drift is reported."""
+    import numpy as np
+
+    from carbonforge.adsorption.co2 import CO2, N2
+    from carbonforge.adsorption.mixture import run_mixture_gcmc
+
+    edges = np.array([30.0, 30.0, 30.0])
+    first = run_mixture_gcmc(None, 300.0, 2.0, fractions=(0.5, 0.5),
+                             species=(CO2, N2), equilibration=400, production=200,
+                             seed=1, edges=edges, keep_configuration=True)
+    assert first.configuration
+    second = run_mixture_gcmc(None, 300.0, 2.0, fractions=(0.5, 0.5),
+                              species=(CO2, N2), equilibration=0, production=1,
+                              seed=2, edges=edges, initial=first.configuration)
+    assert sum(second.mean_counts) == pytest.approx(len(first.configuration), abs=1)
+    assert second.energy_drift_k < 1e-3
+    with pytest.raises(ValueError, match="not among"):
+        run_mixture_gcmc(None, 300.0, 2.0, fractions=(1.0,), species=(N2,),
+                         equilibration=0, production=1, edges=edges,
+                         initial=[{"species": "CO2", "sites": np.zeros((3, 3))}])

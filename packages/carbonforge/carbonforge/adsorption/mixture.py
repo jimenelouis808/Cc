@@ -120,6 +120,7 @@ def run_mixture_gcmc(
     wall: dict | None = None,
     keep_configuration: bool = False,
     wall_grids: dict | None = None,
+    initial: list[dict] | None = None,
 ) -> MixtureResult:
     """Grand-canonical mixture in a rigid framework.
 
@@ -149,6 +150,14 @@ def run_mixture_gcmc(
         the framework and these ``species``: the wall energy by
         interpolation, at the grid's own (long) cutoff with the LJ tail.
         ``cutoff`` then governs only molecule-molecule terms.
+    initial
+        A starting configuration, as ``configuration`` of an earlier
+        result (``keep_configuration``): ``[{"species": name, "sites":
+        (3, 3)}, ...]``. A dense point is reached far sooner from the
+        previous point of an isotherm than from an empty box: at 1 MPa
+        of CO2 in C168, 3e5 moves from empty gave 6.6 mmol/g and 1e6
+        gave 7.0, still climbing, with 0.2 % of insertions accepted.
+        Molecules of a species not in ``species`` are refused.
 
     Returns
     -------
@@ -179,9 +188,20 @@ def run_mixture_gcmc(
     names = ("insert", "delete", "swap", "move", "rotate")
     tried = dict.fromkeys(names, 0)
     accepted = dict.fromkeys(names, 0)
-    running = 0.0
     counts = np.zeros(ns, dtype=int)
     samples: list[np.ndarray] = []
+    index_of = {sp.name: k for k, sp in enumerate(species)}
+    for entry in initial or []:
+        if entry["species"] not in index_of:
+            raise ValueError(f"initial configuration holds {entry['species']}, "
+                             f"which is not among {list(index_of)}")
+        k = index_of[entry["species"]]
+        sites = np.asarray(entry["sites"], dtype=float)
+        _energy, delta = system.insertion(sites, k)
+        system.add(sites, k, delta)
+        counts[k] += 1
+    # The incremental energy starts from the loaded configuration's.
+    running = system.total_energy() if initial else 0.0
 
     def of_kind(k: int) -> list[int]:
         return [i for i, kk in enumerate(system.kinds) if kk == k]

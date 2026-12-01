@@ -46,3 +46,5 @@ packages/tbkit/estudios/dft_portatil/*/tareas/dftb_*/
 
 # Progress logs of validation runs; the results are the .json beside them.
 packages/carbonforge/validacion_*/*.log
+packages/carbonforge/validacion_CO2/configuraciones/
+packages/carbonforge/validacion_CO2/.isotermas_cadena.lock
