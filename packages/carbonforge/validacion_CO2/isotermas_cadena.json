@@ -407,5 +407,36 @@
    0.6,
    20
   ]
+ },
+ {
+  "case": "CO2",
+  "potential": "ab_initio",
+  "kpa": 100,
+  "mmol_g": [
+   6.910721120553515
+  ],
+  "unidades": "mmol/g",
+  "mmol_g_error": [
+   0.0210091488677851
+  ],
+  "molecules": [
+   446.23311333333334
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.0004427013511744056,
+   "delete": 0.00017528154598323557,
+   "swap": 0.0,
+   "move": 0.11625205328869707,
+   "rotate": 0.16338649050289097
+  },
+  "drift_k": 2.468004822731018e-08,
+  "warnings": [],
+  "moves": [
+   500000,
+   300000
+  ],
+  "paper": 7.6
  }
 ]
