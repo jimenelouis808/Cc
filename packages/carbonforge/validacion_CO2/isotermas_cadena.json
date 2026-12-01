@@ -1,0 +1,33 @@
+[
+ {
+  "case": "CO2",
+  "potential": "steele",
+  "kpa": 0.1,
+  "mmol_g": [
+   0.059570528024575374
+  ],
+  "unidades": "mmol/g",
+  "mmol_g_error": [
+   0.0019571892273819156
+  ],
+  "molecules": [
+   3.8465366666666667
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.06295129029238307,
+   "delete": 0.06298804332887717,
+   "swap": 0.0,
+   "move": 0.2836052787570586,
+   "rotate": 0.259915115981073
+  },
+  "drift_k": 4.747562343254685e-10,
+  "warnings": [],
+  "moves": [
+   500000,
+   300000
+  ],
+  "paper": 0.05
+ }
+]
