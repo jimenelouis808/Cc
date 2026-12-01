@@ -252,5 +252,65 @@
    0.9,
    23
   ]
+ },
+ {
+  "case": "N2",
+  "potential": "ab_initio",
+  "kpa": 100,
+  "mmol_g": [
+   4111.659013298657
+  ],
+  "mmol_g_error": [
+   43.99655739955493
+  ],
+  "molecules": [
+   265.4944933333333
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.013831763301048162,
+   "delete": 0.011798179375714441,
+   "swap": 0.0,
+   "move": 0.27487432577759624,
+   "rotate": 0.6485908730324412
+  },
+  "drift_k": 6.05359673500061e-09,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 4.4
+ },
+ {
+  "case": "N2",
+  "potential": "steele",
+  "kpa": 100,
+  "mmol_g": [
+   2096.5274122893966
+  ],
+  "mmol_g_error": [
+   29.39883867809741
+  ],
+  "molecules": [
+   135.37515666666667
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.05702721979862989,
+   "delete": 0.05593719332679097,
+   "swap": 0.0,
+   "move": 0.3584314051648854,
+   "rotate": 0.7064031554212823
+  },
+  "drift_k": 1.0477378964424133e-08,
+  "warnings": [],
+  "moves": [
+   300000,
+   300000
+  ],
+  "paper": 2.0
  }
 ]
