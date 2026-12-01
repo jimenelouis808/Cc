@@ -769,5 +769,36 @@
    300000
   ],
   "paper": 4.4
+ },
+ {
+  "case": "N2",
+  "potential": "steele",
+  "kpa": 100,
+  "mmol_g": [
+   2.035409701738354
+  ],
+  "unidades": "mmol/g",
+  "mmol_g_error": [
+   0.02345645817749112
+  ],
+  "molecules": [
+   131.42871666666667
+  ],
+  "selectivity": NaN,
+  "selectivity_error": NaN,
+  "acceptance": {
+   "insert": 0.05650600683826689,
+   "delete": 0.056018243728718255,
+   "swap": 0.0,
+   "move": 0.3628737349427716,
+   "rotate": 0.705368149024172
+  },
+  "drift_k": 5.529727786779404e-09,
+  "warnings": [],
+  "moves": [
+   500000,
+   300000
+  ],
+  "paper": 2.0
  }
 ]
