@@ -43,3 +43,6 @@ catalogo/cache/
 packages/tbkit/estudios/dft_portatil/*/tareas/qe_*/
 packages/tbkit/estudios/dft_portatil/*/tareas/dftb_*/
 *.gpw
+
+# Progress logs of validation runs; the results are the .json beside them.
+packages/carbonforge/validacion_*/*.log
