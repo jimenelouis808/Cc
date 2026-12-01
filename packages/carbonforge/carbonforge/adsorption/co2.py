@@ -76,6 +76,12 @@ class Species:
     (water: H, O, H). A site with sigma 0 carries charge only (N2's
     centre of mass, water's hydrogens). Critical constants are for the
     Peng-Robinson reservoir.
+
+    ``wall_sigma`` and ``wall_epsilon``, per site, are the cross
+    parameters with the framework's carbon when they were fitted as
+    such rather than combined (Jiang and Sandler's ab initio C168
+    potential, Steele's graphite one): they replace Lorentz-Berthelot
+    against an untyped wall. A typed wall still combines per atom type.
     """
 
     name: str
@@ -88,6 +94,8 @@ class Species:
     pc_mpa: float
     omega: float
     body: tuple | None = None
+    wall_sigma: tuple | None = None
+    wall_epsilon: tuple | None = None
 
     def frame(self) -> np.ndarray:
         """Site positions in the molecule's frame, (3, 3), centre at 0."""
@@ -123,6 +131,36 @@ WATER = Species("H2O", 1.0, (0.0, 3.166, 0.0), (0.0, 78.20, 0.0),
                       (np.sin(_HOH), 0.0, np.cos(_HOH))))
 
 PR_KIJ: dict[frozenset, float] = {frozenset(("CO2", "N2")): -0.017}
+
+#: Jiang and Sandler, J. Am. Chem. Soc. 127 (2005) 11989, Table 1: the
+#: molecules and their two framework potentials for C168. CO2 is Harris
+#: and Yung's EPM2 (C 2.785 A / 28.999 K / +0.6645 e, O 3.064 A /
+#: 82.997 K, C=O 1.161 A); theirs bends (k_theta/k_B 153 355.79 K/rad^2),
+#: this one is RIGID, which removes a degree of freedom their q_st
+#: subtracts back out. N2 is Murthy's (3.32 A / 36.4 K, N-N 1.10 A, -0.482
+#: e on each N and +0.964 e at the centre). Cross parameters with the
+#: framework carbon, per site, O-C-O and N-centre-N:
+#: "ab_initio" is their MP2-based fit to C30 cuts of C168, "steele" the
+#: graphite potential they compare it with.
+JIANG_SANDLER_CROSS = {
+    ("CO2", "ab_initio"): ((3.132, 3.443, 3.132), (55.180, 35.921, 55.180)),
+    ("CO2", "steele"): ((3.16, 3.11, 3.16), (45.6, 27.0, 45.6)),
+    ("N2", "ab_initio"): ((3.542, 0.0, 3.542), (36.902, 0.0, 36.902)),
+    ("N2", "steele"): ((3.36, 0.0, 3.36), (33.4, 0.0, 33.4)),
+}
+CO2_EPM2 = Species("CO2", 1.161, (3.064, 2.785, 3.064), (82.997, 28.999, 82.997),
+                   (-0.33225, 0.6645, -0.33225), 44.0095, 304.13, 7.3773, 0.22394)
+N2_MURTHY = Species("N2", 0.55, (3.32, 0.0, 3.32), (36.4, 0.0, 36.4),
+                    (-0.482, 0.964, -0.482), 28.0134, 126.19, 3.3958, 0.0372)
+
+
+def jiang_sandler(name: str, potential: str) -> Species:
+    """Jiang and Sandler's CO2 or N2 with the "ab_initio" or "steele"
+    framework potential of their Table 1 (see :data:`JIANG_SANDLER_CROSS`)."""
+    from dataclasses import replace
+    base = {"CO2": CO2_EPM2, "N2": N2_MURTHY}[name]
+    sigma, epsilon = JIANG_SANDLER_CROSS[name, potential]
+    return replace(base, wall_sigma=sigma, wall_epsilon=epsilon)
 
 #: Steele graphite carbon.
 WALL_SIGMA: float = 3.40
@@ -464,6 +502,13 @@ class CO2System:
             # LJ (sigma 0, e.g. a hydroxyl H) contributes none.
             self.wall_sig, self.wall_eps = [], []
             for sp in self.species:
+                if wall is None and sp.wall_sigma is not None:
+                    # Fitted cross parameters against framework carbon.
+                    ws = np.tile(np.asarray(sp.wall_sigma, float), (n, 1))
+                    we = np.tile(np.asarray(sp.wall_epsilon, float), (n, 1))
+                    self.wall_sig.append(ws)
+                    self.wall_eps.append(we)
+                    continue
                 ss = np.asarray(sp.sigma)
                 se = np.asarray(sp.epsilon)
                 ws = 0.5 * (sigma[:, None] + ss[None, :])
@@ -785,10 +830,11 @@ def run_co2_gcmc(
 
 def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
               seed: int = 0, cutoff: float = CUTOFF,
-              wall: dict | None = None) -> tuple[float, float]:
-    """Widom estimate of CO2's Henry constant and zero-coverage q_st.
+              wall: dict | None = None,
+              species: Species = CO2) -> tuple[float, float]:
+    """Widom estimate of a molecule's Henry constant and zero-coverage q_st.
 
-    Random centre and orientation. With a charged ``wall`` the
+    ``species`` defaults to TraPPE CO2. Random centre and orientation. With a charged ``wall`` the
     energy includes the Ewald interaction with the wall's charges (and
     the molecule's own periodic images, which are negligible in a cell
     of 24 A or more). Returns ``(K_H in mol/kg/MPa, q_st in kJ/mol)`` on the
@@ -796,10 +842,10 @@ def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
     """
     rng = np.random.default_rng(seed)
     cell = np.diag(np.asarray(framework.cell, dtype=float))
-    system = CO2System(framework, cell, cutoff, wall)
+    system = CO2System(framework, cell, cutoff, wall, species=(species,))
     energies = np.empty(samples)
     for i in range(samples):
-        sites = molecule(rng.random(3) * cell, random_axis(rng))
+        sites = place(species, rng.random(3) * cell, random_rotation(rng))
         if system.wall_charge is None:
             energies[i] = system.wall_energy(sites)
         else:

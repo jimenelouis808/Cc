@@ -168,3 +168,25 @@ class TestTheChargedWall:
         plain = co2.henry_co2(stack, 298.0, samples=3000, seed=0)
         assert typed[0] == pytest.approx(plain[0], rel=0.05)
         assert typed[0] != pytest.approx(plain[0], rel=1e-6)
+
+
+def test_fitted_cross_parameters_replace_lorentz_berthelot():
+    """Jiang and Sandler's species carry their own carbon cross parameters
+    (Table 1); against an untyped wall those are used site by site, and a
+    species without them still combines with Steele carbon."""
+    import numpy as np
+    from ase import Atoms
+
+    from carbonforge.adsorption.co2 import (CO2, CO2System, WALL_EPSILON,
+                                            WALL_SIGMA, jiang_sandler)
+
+    wall = Atoms("C2", positions=[[0, 0, 0], [5, 5, 5]], cell=[30, 30, 30],
+                 pbc=True)
+    ab_initio = jiang_sandler("CO2", "ab_initio")
+    system = CO2System(wall, np.array([30.0] * 3), species=(ab_initio, CO2))
+    assert np.allclose(system.wall_sig[0][0], (3.132, 3.443, 3.132))
+    assert np.allclose(system.wall_eps[0][1], (55.180, 35.921, 55.180))
+    assert np.isclose(system.wall_sig[1][0, 1], 0.5 * (WALL_SIGMA + 2.80))
+    assert np.isclose(system.wall_eps[1][0, 1], np.sqrt(WALL_EPSILON * 27.0))
+    n2 = jiang_sandler("N2", "steele")
+    assert n2.wall_epsilon[1] == 0.0 and n2.charge[1] == 0.964
