@@ -1,4 +1,4 @@
 relajadas/*.log
 *.log
 __pycache__/
-dft/
+dft/*.chk

@@ -2,7 +2,7 @@
 
 PySCF environment, after ``dft_cargas.py`` (it reads the fragment's checkpoint):
 
-    python ajuste_local.py NAME ...   -> dft/cargas_locales.json
+    python ajuste_local.py NAME ... [--extra FILE]   -> dft/cargas_locales.json
 
 The ESP fit over a whole H-capped fragment cannot be put back into the periodic wall: the
 caps carry several electrons of charge (+3.6 e in GoldbergP_Npir). So the tbkit charges are
@@ -11,11 +11,16 @@ on the shell points within 4 A of the group, with their sum fixed (the wall stay
 a free constant (a neutral molecule feels the field, not an offset) and a weak restraint
 towards tbkit. ``carbonforge/cribado_CO2/pared/gcmc_pared.py`` uses them as its ``dft``
 charge set.
+
+Every charge set is also scored by the same centred RMS: tbkit, the refit, IAO and the
+fragment's own ESP fit (from ``dft_cargas.py``), no charges, and any set in ``--extra``, a
+JSON ``{fragment: {set: [charge per atom]}}`` (carbonforge's ``tabla`` comes this way, from
+``cribado_CO2/pared/cargas_tabla.py``: a file, not an import).
 """
 from __future__ import annotations
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +40,7 @@ def centred_rms(model: np.ndarray, v: np.ndarray) -> float:
     return float(np.sqrt(np.mean(((model - model.mean()) - (v - v.mean())) ** 2)) * HARTREE_KJ)
 
 
-def refit(name: str) -> dict:
+def refit(name: str, extra: dict) -> dict:
     frag = read(HERE / "fragmentos" / f"{name}.extxyz")
     symbols = frag.get_chemical_symbols()
     xyz = frag.get_positions()
@@ -67,10 +72,15 @@ def refit(name: str) -> dict:
     fitted = np.linalg.solve(lhs, rhs)[:n]
     q = q0.copy()
     q[loc] = fitted
-    rms = {"tbkit": centred_rms(a @ q0, v), "local": centred_rms(a @ q, v),
-           "ceros": centred_rms(np.zeros_like(v), v)}
+    saved = json.loads((HERE / "dft" / f"{name}.json").read_text())["cargas"]
+    sets = {"tbkit": q0, "local": q, "iao": np.array(saved["iao"]),
+            "esp": np.array(saved["esp"]), "ceros": np.zeros(len(frag)),
+            **{k: np.array(x) for k, x in extra.get(name, {}).items()}}
+    rms = {k: centred_rms(a @ x, v) for k, x in sets.items()}
     print(f"{name}: {n} átomos; RMS centrado (kJ/mol/e) tbkit {rms['tbkit']:.1f} "
-          f"local {rms['local']:.1f} ceros {rms['ceros']:.1f}")
+          f"local {rms['local']:.1f} ceros {rms['ceros']:.1f}"
+          + "".join(f" {k} {x:.1f}" for k, x in rms.items()
+                    if k not in ("tbkit", "local", "ceros")))
     for i, qi in zip(loc, fitted):
         if symbols[i] != "C" or abs(qi - q0[i]) > 0.15:
             print(f"   {i:3d} {symbols[i]:2s} {q0[i]:+.3f} -> {qi:+.3f}")
@@ -83,9 +93,14 @@ def refit(name: str) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("names", nargs="+")
+    parser.add_argument("--extra", type=Path)
+    args = parser.parse_args()
+    extra = json.loads(args.extra.read_text()) if args.extra else {}
     done = json.loads(OUT.read_text()) if OUT.exists() else {}
-    for name in sys.argv[1:]:
-        done[name] = refit(name)
+    for name in args.names:
+        done[name] = refit(name, extra)
     OUT.write_text(json.dumps(done, indent=1, ensure_ascii=False))
 
 
