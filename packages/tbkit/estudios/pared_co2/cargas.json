@@ -1,0 +1,802 @@
+[
+ {
+  "nombre": "C168_B_667_p01",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p0.1",
+  "energia_eV": -1357.2519315860918,
+  "carga_total": -1.8602897000619123e-12,
+  "carga_por_elemento": {
+   "B": -0.1992,
+   "C": 0.1992
+  },
+  "q_max": 0.19916680689119648,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "C168_B_667_p06",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p0.6",
+  "energia_eV": -1357.1428722430092,
+  "carga_total": 4.1300296516055823e-14,
+  "carga_por_elemento": {
+   "B": -0.2558,
+   "C": 0.2558
+  },
+  "q_max": 0.25577941211240907,
+  "relativa_eV": 0.10905934308266296
+ },
+ {
+  "nombre": "C168_B_667_p15",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p1.5",
+  "energia_eV": -1356.8737723028771,
+  "carga_total": 2.0872192862952943e-14,
+  "carga_por_elemento": {
+   "B": -0.2573,
+   "C": 0.2573
+  },
+  "q_max": 0.2572608411615609,
+  "relativa_eV": 0.3781592832146998
+ },
+ {
+  "nombre": "C168_B_667_p25",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p2.5",
+  "energia_eV": -1357.1960770557907,
+  "carga_total": 1.4788170688007085e-13,
+  "carga_por_elemento": {
+   "B": -0.2049,
+   "C": 0.2049
+  },
+  "q_max": 0.2048918178735999,
+  "relativa_eV": 0.05585453030107601
+ },
+ {
+  "nombre": "C168_B_667_p57",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p5.7",
+  "energia_eV": -1356.970117175143,
+  "carga_total": -1.3722356584366935e-13,
+  "carga_por_elemento": {
+   "B": -0.2657,
+   "C": 0.2657
+  },
+  "q_max": 0.26572955701388334,
+  "relativa_eV": 0.2818144109487548
+ },
+ {
+  "nombre": "C168_B_667_p81",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p8.1",
+  "energia_eV": -1356.8718692775365,
+  "carga_total": 2.7533531010703882e-14,
+  "carga_por_elemento": {
+   "B": -0.2424,
+   "C": 0.2424
+  },
+  "q_max": 0.24237187760191192,
+  "relativa_eV": 0.3800623085553525
+ },
+ {
+  "nombre": "C168_B_667_p85",
+  "marco": "C168",
+  "quimica": "B",
+  "clase": "6-6-7_p8.5",
+  "energia_eV": -1356.907359687486,
+  "carga_total": -1.7763568394002505e-14,
+  "carga_por_elemento": {
+   "B": -0.2737,
+   "C": 0.2737
+  },
+  "q_max": 0.2737455049055262,
+  "relativa_eV": 0.3445718986058637
+ },
+ {
+  "nombre": "C168_COOH_667_p01",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p0.1",
+  "energia_eV": -1475.350258654229,
+  "carga_total": 6.228351168147128e-14,
+  "carga_por_elemento": {
+   "C": 0.5768,
+   "H": 0.3346,
+   "O": -0.9114
+  },
+  "q_max": 0.4901014919696882,
+  "relativa_eV": 0.13057046969515795
+ },
+ {
+  "nombre": "C168_COOH_667_p06",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p0.6",
+  "energia_eV": -1475.0695939106035,
+  "carga_total": -5.573319583618286e-14,
+  "carga_por_elemento": {
+   "C": 0.5619,
+   "H": 0.3319,
+   "O": -0.8937
+  },
+  "q_max": 0.4773370594158024,
+  "relativa_eV": 0.4112352133206514
+ },
+ {
+  "nombre": "C168_COOH_667_p15",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p1.5",
+  "energia_eV": -1475.0965724428806,
+  "carga_total": -1.2456702336294256e-13,
+  "carga_por_elemento": {
+   "C": 0.5746,
+   "H": 0.3312,
+   "O": -0.9058
+  },
+  "q_max": 0.48605229114309356,
+  "relativa_eV": 0.3842566810435528
+ },
+ {
+  "nombre": "C168_COOH_667_p25",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p2.5",
+  "energia_eV": -1475.3568232345415,
+  "carga_total": -9.992007221626409e-14,
+  "carga_por_elemento": {
+   "C": 0.5777,
+   "H": 0.3358,
+   "O": -0.9135
+  },
+  "q_max": 0.4914878452925935,
+  "relativa_eV": 0.1240058893827154
+ },
+ {
+  "nombre": "C168_COOH_667_p57",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p5.7",
+  "energia_eV": -1475.2928336087189,
+  "carga_total": -2.886579864025407e-14,
+  "carga_por_elemento": {
+   "C": 0.5774,
+   "H": 0.3351,
+   "O": -0.9125
+  },
+  "q_max": 0.49236606893696333,
+  "relativa_eV": 0.18799551520532987
+ },
+ {
+  "nombre": "C168_COOH_667_p81",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p8.1",
+  "energia_eV": -1475.4808291239242,
+  "carga_total": 3.241851231905457e-14,
+  "carga_por_elemento": {
+   "C": 0.5849,
+   "H": 0.3386,
+   "O": -0.9235
+  },
+  "q_max": 0.5190185486258225,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "C168_COOH_667_p85",
+  "marco": "C168",
+  "quimica": "COOH",
+  "clase": "6-6-7_p8.5",
+  "energia_eV": -1475.3167465266051,
+  "carga_total": -7.66053886991358e-15,
+  "carga_por_elemento": {
+   "C": 0.5779,
+   "H": 0.3361,
+   "O": -0.914
+  },
+  "q_max": 0.49832023095633193,
+  "relativa_eV": 0.16408259731906583
+ },
+ {
+  "nombre": "C168_Npir_667_p01",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p0.1",
+  "energia_eV": -1424.0483009233258,
+  "carga_total": -6.998845947236987e-13,
+  "carga_por_elemento": {
+   "C": 1.1191,
+   "N": -1.1191
+  },
+  "q_max": 0.3832801704083222,
+  "relativa_eV": 0.02623354094930619
+ },
+ {
+  "nombre": "C168_Npir_667_p06",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p0.6",
+  "energia_eV": -1422.9122552929025,
+  "carga_total": 1.3367085216486885e-13,
+  "carga_por_elemento": {
+   "C": 1.1315,
+   "N": -1.1315
+  },
+  "q_max": 0.3784759499793058,
+  "relativa_eV": 1.1622791713725746
+ },
+ {
+  "nombre": "C168_Npir_667_p15",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p1.5",
+  "energia_eV": -1423.8406366922013,
+  "carga_total": -1.212363542890671e-13,
+  "carga_por_elemento": {
+   "C": 1.1345,
+   "N": -1.1345
+  },
+  "q_max": 0.38955906209049207,
+  "relativa_eV": 0.23389777207376028
+ },
+ {
+  "nombre": "C168_Npir_667_p25",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p2.5",
+  "energia_eV": -1423.2976673541884,
+  "carga_total": -1.283417816466681e-13,
+  "carga_por_elemento": {
+   "C": 1.1224,
+   "N": -1.1224
+  },
+  "q_max": 0.37960257521671714,
+  "relativa_eV": 0.7768671100866413
+ },
+ {
+  "nombre": "C168_Npir_667_p57",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p5.7",
+  "energia_eV": -1423.584364822837,
+  "carga_total": -5.329070518200751e-15,
+  "carga_por_elemento": {
+   "C": 1.1076,
+   "N": -1.1076
+  },
+  "q_max": 0.38716480134910825,
+  "relativa_eV": 0.4901696414381149
+ },
+ {
+  "nombre": "C168_Npir_667_p81",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p8.1",
+  "energia_eV": -1424.074534464275,
+  "carga_total": -1.0480505352461478e-13,
+  "carga_por_elemento": {
+   "C": 1.1084,
+   "N": -1.1084
+  },
+  "q_max": 0.37311286245432385,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "C168_Npir_667_p85",
+  "marco": "C168",
+  "quimica": "Npir",
+  "clase": "6-6-7_p8.5",
+  "energia_eV": -1423.727609461033,
+  "carga_total": -1.8829382497642655e-13,
+  "carga_por_elemento": {
+   "C": 1.0953,
+   "N": -1.0953
+  },
+  "q_max": 0.38583054487253854,
+  "relativa_eV": 0.3469250032421769
+ },
+ {
+  "nombre": "C168_OH_667_p01",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p0.1",
+  "energia_eV": -1419.134400800399,
+  "carga_total": -7.072120666862247e-14,
+  "carga_por_elemento": {
+   "C": 0.2083,
+   "H": 0.2957,
+   "O": -0.504
+  },
+  "q_max": 0.5040206696636105,
+  "relativa_eV": 0.10463251519468031
+ },
+ {
+  "nombre": "C168_OH_667_p06",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p0.6",
+  "energia_eV": -1418.8254420983722,
+  "carga_total": -5.995204332975845e-14,
+  "carga_por_elemento": {
+   "C": 0.2056,
+   "H": 0.2956,
+   "O": -0.5012
+  },
+  "q_max": 0.5011758632104684,
+  "relativa_eV": 0.41359121722143755
+ },
+ {
+  "nombre": "C168_OH_667_p15",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p1.5",
+  "energia_eV": -1418.7848215964668,
+  "carga_total": 5.1736392947532295e-14,
+  "carga_por_elemento": {
+   "C": 0.2125,
+   "H": 0.293,
+   "O": -0.5054
+  },
+  "q_max": 0.5054276010247936,
+  "relativa_eV": 0.4542117191267607
+ },
+ {
+  "nombre": "C168_OH_667_p25",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p2.5",
+  "energia_eV": -1419.1681327826218,
+  "carga_total": -1.3011813848606835e-13,
+  "carga_por_elemento": {
+   "C": 0.2002,
+   "H": 0.2967,
+   "O": -0.497
+  },
+  "q_max": 0.49698247151193353,
+  "relativa_eV": 0.07090053297179111
+ },
+ {
+  "nombre": "C168_OH_667_p57",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p5.7",
+  "energia_eV": -1419.0071087929555,
+  "carga_total": -1.270095140171179e-13,
+  "carga_por_elemento": {
+   "C": 0.2083,
+   "H": 0.2958,
+   "O": -0.5041
+  },
+  "q_max": 0.5041392595559362,
+  "relativa_eV": 0.23192452263810992
+ },
+ {
+  "nombre": "C168_OH_667_p81",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p8.1",
+  "energia_eV": -1419.2390333155936,
+  "carga_total": -6.283862319378386e-14,
+  "carga_por_elemento": {
+   "C": 0.1988,
+   "H": 0.296,
+   "O": -0.4948
+  },
+  "q_max": 0.4948100504575237,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "C168_OH_667_p85",
+  "marco": "C168",
+  "quimica": "OH",
+  "clase": "6-6-7_p8.5",
+  "energia_eV": -1419.0702024332568,
+  "carga_total": -6.23945339839338e-14,
+  "carga_por_elemento": {
+   "C": 0.2018,
+   "H": 0.2964,
+   "O": -0.4982
+  },
+  "q_max": 0.49816905137891876,
+  "relativa_eV": 0.1688308823368061
+ },
+ {
+  "nombre": "C168_epoxi_e66_p01_p15",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p0.1_p1.5",
+  "energia_eV": -1415.8085313975198,
+  "carga_total": -9.414691248821327e-14,
+  "carga_por_elemento": {
+   "C": 0.482,
+   "O": -0.482
+  },
+  "q_max": 0.48195646575816653,
+  "relativa_eV": 1.4608715621343435
+ },
+ {
+  "nombre": "C168_epoxi_e66_p06_p25",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p0.6_p2.5",
+  "energia_eV": -1415.7985319386007,
+  "carga_total": -1.1146639167236572e-13,
+  "carga_por_elemento": {
+   "C": 0.461,
+   "O": -0.461
+  },
+  "q_max": 0.4609682086966469,
+  "relativa_eV": 1.4708710210534264
+ },
+ {
+  "nombre": "C168_epoxi_e66_p57_p85",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p5.7_p8.5",
+  "energia_eV": -1416.150418606093,
+  "carga_total": -2.220446049250313e-14,
+  "carga_por_elemento": {
+   "C": 0.4321,
+   "O": -0.4321
+  },
+  "q_max": 0.4321408428126041,
+  "relativa_eV": 1.1189843535612454
+ },
+ {
+  "nombre": "C168_epoxi_e66_p81_p81",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p8.1_p8.1",
+  "energia_eV": -1415.928203210713,
+  "carga_total": -8.038014698286133e-14,
+  "carga_por_elemento": {
+   "C": 0.4445,
+   "O": -0.4445
+  },
+  "q_max": 0.4445325143669825,
+  "relativa_eV": 1.3411997489411078
+ },
+ {
+  "nombre": "C168_epoxi_e67_p01_p06",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p0.1_p0.6",
+  "energia_eV": -1415.5516696816376,
+  "carga_total": -5.551115123125783e-14,
+  "carga_por_elemento": {
+   "C": 0.4915,
+   "O": -0.4915
+  },
+  "q_max": 0.49146728108159277,
+  "relativa_eV": 1.717733278016567
+ },
+ {
+  "nombre": "C168_epoxi_e67_p01_p85",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p0.1_p8.5",
+  "energia_eV": -1417.251454379605,
+  "carga_total": -1.270095140171179e-13,
+  "carga_por_elemento": {
+   "C": 0.3109,
+   "O": -0.3109
+  },
+  "q_max": 0.3109402339747067,
+  "relativa_eV": 0.01794858004905109
+ },
+ {
+  "nombre": "C168_epoxi_e67_p06_p25",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p0.6_p2.5",
+  "energia_eV": -1415.3934749106038,
+  "carga_total": -4.1744385725905886e-14,
+  "carga_por_elemento": {
+   "C": 0.489,
+   "O": -0.489
+  },
+  "q_max": 0.48898319686773384,
+  "relativa_eV": 1.8759280490503443
+ },
+ {
+  "nombre": "C168_epoxi_e67_p15_p81",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p1.5_p8.1",
+  "energia_eV": -1417.2694029596541,
+  "carga_total": 1.0169642905566434e-13,
+  "carga_por_elemento": {
+   "C": 0.3268,
+   "O": -0.3268
+  },
+  "q_max": 0.326786890939859,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "C168_epoxi_e67_p15_p85",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p1.5_p8.5",
+  "energia_eV": -1415.166823452907,
+  "carga_total": -7.105427357601002e-14,
+  "carga_por_elemento": {
+   "C": 0.4847,
+   "O": -0.4847
+  },
+  "q_max": 0.4846569962581109,
+  "relativa_eV": 2.1025795067471336
+ },
+ {
+  "nombre": "C168_epoxi_e67_p25_p57",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "clase": "enlace 6-7_p2.5_p5.7",
+  "energia_eV": -1415.5939701245798,
+  "carga_total": -4.3520742565306136e-14,
+  "carga_por_elemento": {
+   "C": 0.4185,
+   "O": -0.4185
+  },
+  "q_max": 0.41846966682285114,
+  "relativa_eV": 1.675432835074389
+ },
+ {
+  "nombre": "C168_limpia",
+  "marco": null,
+  "quimica": null,
+  "clase": null,
+  "energia_eV": -1371.2524035136003,
+  "carga_total": -9.814371537686384e-14,
+  "carga_por_elemento": {
+   "C": -0.0
+  },
+  "q_max": 0.004169919425968338
+ },
+ {
+  "nombre": "GoldbergP_B_666_p38",
+  "marco": "GoldbergP",
+  "quimica": "B",
+  "clase": "6-6-6_p3.8",
+  "energia_eV": -1551.8459204140609,
+  "carga_total": -3.730349362740526e-14,
+  "carga_por_elemento": {
+   "B": -0.2334,
+   "C": 0.2334
+  },
+  "q_max": 0.23337441864138153,
+  "relativa_eV": 0.2147349033066348
+ },
+ {
+  "nombre": "GoldbergP_B_666_p69",
+  "marco": "GoldbergP",
+  "quimica": "B",
+  "clase": "6-6-6_p6.9",
+  "energia_eV": -1551.8003566415036,
+  "carga_total": 3.907985046680551e-14,
+  "carga_por_elemento": {
+   "B": -0.2706,
+   "C": 0.2706
+  },
+  "q_max": 0.27056961860664197,
+  "relativa_eV": 0.2602986758638508
+ },
+ {
+  "nombre": "GoldbergP_B_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "B",
+  "clase": "6-6-8_p6.7",
+  "energia_eV": -1552.0606553173675,
+  "carga_total": -1.7541523789077473e-13,
+  "carga_por_elemento": {
+   "B": -0.2125,
+   "C": 0.2125
+  },
+  "q_max": 0.21249546321177837,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "GoldbergP_COOH_666_p38",
+  "marco": "GoldbergP",
+  "quimica": "COOH",
+  "clase": "6-6-6_p3.8",
+  "energia_eV": -1670.6145591894829,
+  "carga_total": -4.582112467232946e-12,
+  "carga_por_elemento": {
+   "C": 0.5548,
+   "H": 0.334,
+   "O": -0.8888
+  },
+  "q_max": 0.47396420993430777,
+  "relativa_eV": 0.5391723893571907
+ },
+ {
+  "nombre": "GoldbergP_COOH_666_p69",
+  "marco": "GoldbergP",
+  "quimica": "COOH",
+  "clase": "6-6-6_p6.9",
+  "energia_eV": -1670.6129592457146,
+  "carga_total": -1.3709033908071433e-12,
+  "carga_por_elemento": {
+   "C": 0.5507,
+   "H": 0.334,
+   "O": -0.8847
+  },
+  "q_max": 0.47012933274979574,
+  "relativa_eV": 0.5407723331254601
+ },
+ {
+  "nombre": "GoldbergP_COOH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "COOH",
+  "clase": "6-6-8_p6.7",
+  "energia_eV": -1671.15373157884,
+  "carga_total": -7.66053886991358e-15,
+  "carga_por_elemento": {
+   "C": 0.588,
+   "H": 0.3388,
+   "O": -0.9268
+  },
+  "q_max": 0.5289378067169332,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "GoldbergP_Npir_666_p38",
+  "marco": "GoldbergP",
+  "quimica": "Npir",
+  "clase": "6-6-6_p3.8",
+  "energia_eV": -1619.3788900311783,
+  "carga_total": -2.000621890374532e-12,
+  "carga_por_elemento": {
+   "C": 1.0849,
+   "N": -1.0849
+  },
+  "q_max": 0.36411052703500246,
+  "relativa_eV": 1.135976748696521
+ },
+ {
+  "nombre": "GoldbergP_Npir_666_p69",
+  "marco": "GoldbergP",
+  "quimica": "Npir",
+  "clase": "6-6-6_p6.9",
+  "energia_eV": -1619.6680604180547,
+  "carga_total": -2.6645352591003757e-15,
+  "carga_por_elemento": {
+   "C": 0.9986,
+   "N": -0.9986
+  },
+  "q_max": 0.33578497585434075,
+  "relativa_eV": 0.8468063618201995
+ },
+ {
+  "nombre": "GoldbergP_Npir_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "Npir",
+  "clase": "6-6-8_p6.7",
+  "energia_eV": -1620.5148667798749,
+  "carga_total": -4.218847493575595e-14,
+  "carga_por_elemento": {
+   "C": 1.0109,
+   "N": -1.0109
+  },
+  "q_max": 0.34516900824187235,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "GoldbergP_OH_666_p38",
+  "marco": "GoldbergP",
+  "quimica": "OH",
+  "clase": "6-6-6_p3.8",
+  "energia_eV": -1614.3030672888253,
+  "carga_total": 7.327471962526033e-15,
+  "carga_por_elemento": {
+   "C": 0.2035,
+   "H": 0.2964,
+   "O": -0.4998
+  },
+  "q_max": 0.49984894021467685,
+  "relativa_eV": 0.8219598520036016
+ },
+ {
+  "nombre": "GoldbergP_OH_666_p69",
+  "marco": "GoldbergP",
+  "quimica": "OH",
+  "clase": "6-6-6_p6.9",
+  "energia_eV": -1614.2888544745992,
+  "carga_total": -4.2299497238218464e-14,
+  "carga_por_elemento": {
+   "C": 0.2013,
+   "H": 0.2968,
+   "O": -0.498
+  },
+  "q_max": 0.4980162333996949,
+  "relativa_eV": 0.836172666229686
+ },
+ {
+  "nombre": "GoldbergP_OH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "OH",
+  "clase": "6-6-8_p6.7",
+  "energia_eV": -1615.125027140829,
+  "carga_total": -5.88418203051333e-14,
+  "carga_por_elemento": {
+   "C": 0.1649,
+   "H": 0.3036,
+   "O": -0.4685
+  },
+  "q_max": 0.46851404966793275,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "GoldbergP_epoxi_e66_p38_p38",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p3.8_p3.8",
+  "energia_eV": -1610.903137426214,
+  "carga_total": -1.1546319456101628e-14,
+  "carga_por_elemento": {
+   "C": 0.4856,
+   "O": -0.4856
+  },
+  "q_max": 0.48562786996614093,
+  "relativa_eV": 0.8553720383497421
+ },
+ {
+  "nombre": "GoldbergP_epoxi_e66_p38_p69",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p3.8_p6.9",
+  "energia_eV": -1610.563921533757,
+  "carga_total": -4.618527782440651e-14,
+  "carga_por_elemento": {
+   "C": 0.475,
+   "O": -0.475
+  },
+  "q_max": 0.47495796888787467,
+  "relativa_eV": 1.194587930806847
+ },
+ {
+  "nombre": "GoldbergP_epoxi_e66_p67_p69",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "clase": "enlace 6-6_p6.7_p6.9",
+  "energia_eV": -1611.1424740109605,
+  "carga_total": -1.6919798895287386e-13,
+  "carga_por_elemento": {
+   "C": 0.4714,
+   "O": -0.4714
+  },
+  "q_max": 0.4713604702209775,
+  "relativa_eV": 0.6160354536032173
+ },
+ {
+  "nombre": "GoldbergP_epoxi_e68_p67_p67",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "clase": "enlace 6-8_p6.7_p6.7",
+  "energia_eV": -1611.7585094645638,
+  "carga_total": -9.192646643896296e-14,
+  "carga_por_elemento": {
+   "C": 0.409,
+   "O": -0.409
+  },
+  "q_max": 0.4089991153206318,
+  "relativa_eV": 0.0
+ },
+ {
+  "nombre": "GoldbergP_limpia",
+  "marco": null,
+  "quimica": null,
+  "clase": null,
+  "energia_eV": -1566.846735531586,
+  "carga_total": -6.261657858885883e-14,
+  "carga_por_elemento": {
+   "C": -0.0
+  },
+  "q_max": 0.001069925666119076
+ }
+]

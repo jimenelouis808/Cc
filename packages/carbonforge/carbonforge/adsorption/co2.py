@@ -548,8 +548,15 @@ class CO2System:
         if self.wall_tree is None:
             return 0.0
         if self.wall_grids is not None:
-            return float(sum(self.wall_grids[kind, s].energy(sites[s])[0]
-                             for s in range(3) if (kind, s) in self.wall_grids))
+            total = float(sum(self.wall_grids[kind, s].energy(sites[s])[0]
+                              for s in range(3) if (kind, s) in self.wall_grids))
+            phi = self.wall_grids.get("phi")
+            if phi is not None:
+                q = self.site_q[kind]
+                charged = q != 0.0
+                if np.any(charged):
+                    total += float(q[charged] @ phi.energy(sites[charged]))
+            return total
         total = 0.0
         for s in range(3):
             near = self.wall_tree.query_ball_point(sites[s] % self.edges,
@@ -877,21 +884,38 @@ def henry_co2(framework: Atoms, temperature: float, samples: int = 200_000,
 
 
 def wall_grids_for(cell: Atoms, species: tuple[Species, ...], cutoff: float,
-                   spacing: float | None = None) -> dict:
-    """Wall-energy grids for every LJ site of ``species`` against an
-    untyped carbon wall, ``{(species index, site): WallGrid}``.
+                   spacing: float | None = None, wall: dict | None = None,
+                   charges=None) -> dict:
+    """Wall-energy grids for every LJ site of ``species``,
+    ``{(species index, site): WallGrid}``, plus ``"phi"`` for a charged wall.
 
     ``cell`` is ONE periodic cell of the framework: the box of a
     simulation may be several copies of it. Sites with the same
-    parameters share one grid. The cross parameters are the species'
-    fitted ``wall_sigma``/``wall_epsilon`` where it has them and
+    parameters share one grid. The cross parameters with carbon are the
+    species' fitted ``wall_sigma``/``wall_epsilon`` where it has them and
     Lorentz-Berthelot with Steele carbon otherwise, as in
     :class:`CO2System`. The cutoff may exceed half the cell (the grid sums
     the images), and the LJ tail beyond it is included.
+
+    A typed wall (``wall``, from :func:`wall_parameters`) changes two
+    things. Its non-carbon atoms (O, H, N, B...) get Lorentz-Berthelot
+    with their own table parameters, per atom; every CARBON keeps the
+    carbon cross parameters above, whatever its type, so a decorated wall
+    and its bare parent share the same carbon-gas potential and differ
+    only by what was added. And its charges -- ``wall["charge"]``, or
+    ``charges`` (one per atom, e.g. from DFT or tight binding) when given
+    -- go into ``"phi"``, the wall's Ewald potential
+    (:func:`~carbonforge.adsorption.grid.build_potential_grid`): a site of
+    charge q at r then has energy ``q * phi(r)``. Use such grids with
+    ``wall=None`` in :class:`CO2System`: the typing is in the grids.
     """
-    from .grid import SPACING, build_wall_grid
-    built: dict[tuple[float, float], object] = {}
-    grids = {}
+    from .grid import SPACING, build_potential_grid, build_wall_grid
+    built: dict = {}
+    grids: dict = {}
+    if wall is not None:
+        is_c = np.array([s == "C" for s in cell.get_chemical_symbols()])
+        w_sig = np.asarray(wall["sigma"], float)
+        w_eps = np.asarray(wall["epsilon"], float)
     for k, sp in enumerate(species):
         for s in range(3):
             if sp.wall_sigma is not None:
@@ -901,6 +925,21 @@ def wall_grids_for(cell: Atoms, species: tuple[Species, ...], cutoff: float,
                 epsilon = float(np.sqrt(WALL_EPSILON * sp.epsilon[s]))
                 if sp.sigma[s] == 0.0:
                     epsilon = 0.0
+            if wall is not None:
+                lb_sig = 0.5 * (w_sig + sp.sigma[s])
+                lb_eps = np.sqrt(w_eps * sp.epsilon[s])
+                lb_eps[(w_sig == 0.0) | (sp.sigma[s] == 0.0)] = 0.0
+                sig_atoms = np.where(is_c, sigma, lb_sig)
+                eps_atoms = np.where(is_c, epsilon, lb_eps)
+                if not np.any(eps_atoms > 0.0):
+                    continue
+                key = ("typed", round(float(sp.sigma[s]), 6), round(float(sp.epsilon[s]), 6),
+                       round(float(sigma), 6), round(float(epsilon), 6))
+                if key not in built:
+                    built[key] = build_wall_grid(cell, sig_atoms, eps_atoms, cutoff,
+                                                 spacing or SPACING)
+                grids[k, s] = built[key]
+                continue
             if epsilon == 0.0:
                 continue
             key = (round(float(sigma), 6), round(float(epsilon), 6))
@@ -908,4 +947,8 @@ def wall_grids_for(cell: Atoms, species: tuple[Species, ...], cutoff: float,
                 built[key] = build_wall_grid(cell, sigma, epsilon, cutoff,
                                              spacing or SPACING)
             grids[k, s] = built[key]
+    if wall is not None:
+        q = np.asarray(wall["charge"] if charges is None else charges, float)
+        if np.any(q != 0.0):
+            grids["phi"] = build_potential_grid(cell, q, spacing or SPACING)
     return grids

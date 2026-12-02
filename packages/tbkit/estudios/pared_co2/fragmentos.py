@@ -63,10 +63,17 @@ def fragment(atoms: Atoms, centre_atoms: list[int], radius: float) -> Atoms:
     pos, nbr = unwrap_piece(atoms, within, seed)
     keep = set(pos)
     # Framework atoms need two framework neighbours inside; groups hang on their anchor.
+    # A carbon bonded to O or H belongs to a group (the carboxyl C), not to the wall: it
+    # hangs on its anchor and must not be pruned for having one framework neighbour.
+    grouped = {a for a in keep if symbols[a] == "C"
+               and any(symbols[b] in ("O", "H") for b, _ in nbr.get(a, []))
+               and sum(1 for b, _ in nbr.get(a, []) if symbols[b] in FRAMEWORK) < 2}
     changed = True
     while changed:
         changed = False
         for a in list(keep):
+            if a in grouped:
+                continue
             if symbols[a] in FRAMEWORK:
                 inside = sum(1 for b, _ in nbr[a] if b in keep and symbols[b] in FRAMEWORK)
                 if inside < 2:

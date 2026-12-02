@@ -60,3 +60,71 @@ def test_a_typed_wall_refuses_a_grid():
     with pytest.raises(ValueError, match="neutral, untyped"):
         CO2System(box, np.diag(box.cell), 10.0, wall={"sigma": []},
                   wall_grids={})
+
+
+class TestTypedAndChargedWalls:
+    """Per-atom LJ grids and the wall's Ewald potential on a grid."""
+
+    def test_per_atom_parameters_equal_to_a_scalar_give_the_same_grid(self):
+        unit = _slit()
+        a = build_wall_grid(unit, 3.3, 40.0, 10.0, spacing=0.3)
+        b = build_wall_grid(unit, np.full(len(unit), 3.3), np.full(len(unit), 40.0),
+                            10.0, spacing=0.3)
+        assert np.allclose(a.values, b.values)
+        assert a.tail_k == pytest.approx(b.tail_k)
+
+    def test_a_typed_bare_carbon_wall_is_the_untyped_one(self):
+        """Carbons keep the species' carbon cross parameters whatever their type."""
+        from carbonforge.adsorption.co2 import wall_parameters
+        unit = _slit()
+        co2 = jiang_sandler("CO2", "steele")
+        plain = wall_grids_for(unit, (co2,), 10.0, spacing=0.3)
+        typed = wall_grids_for(unit, (co2,), 10.0, spacing=0.3,
+                               wall=wall_parameters(unit))
+        assert "phi" not in typed
+        for key in plain:
+            assert np.allclose(plain[key].values, typed[key].values)
+
+    def test_the_potential_grid_is_the_ewald_wall_molecule_energy(self):
+        """q phi(r) summed over a CO2's sites equals what the GCMC's own Ewald
+        gives for the same charged wall: insertion energy with the charges
+        minus without them (real space plus the reciprocal cross term).
+        Measured over 300 insertions, energies -940 to +610 K: 0.005 K mean,
+        0.02 K worst."""
+        from carbonforge.adsorption.co2 import CO2, CO2System, place, random_rotation
+        from carbonforge.adsorption.grid import build_potential_grid
+        unit = _slit()
+        rng = np.random.default_rng(3)
+        q_unit = np.zeros(len(unit))
+        picked = rng.choice(len(unit), 8, replace=False)
+        q_unit[picked] = [0.3, -0.3, 0.2, -0.2, 0.25, -0.25, 0.1, -0.1]
+        phi = build_potential_grid(unit, q_unit, spacing=0.15)
+        reps = (3, 3, 2)
+        box = unit.repeat(reps)
+        edges = np.diag(box.cell[:])
+        q_box = np.tile(q_unit, int(np.prod(reps)))
+        zeros = np.zeros(len(box))
+        charged = CO2System(box, edges, 12.0, {"sigma": zeros, "epsilon": zeros,
+                                               "charge": q_box})
+        neutral = CO2System(box, edges, 12.0, {"sigma": zeros, "epsilon": zeros,
+                                               "charge": zeros})
+        q_sites = np.asarray(CO2.charge)
+        tested = 0
+        while tested < 40:
+            sites = place(CO2, rng.random(3) * edges, random_rotation(rng))
+            d = np.linalg.norm(((box.positions[None] - sites[:, None]) + edges / 2)
+                               % edges - edges / 2, axis=-1)
+            if d.min() < 2.8:
+                continue
+            ewald = charged.insertion(sites)[0] - neutral.insertion(sites)[0]
+            grid = float(q_sites @ phi.energy(sites))
+            assert grid == pytest.approx(ewald, abs=max(1.0, 0.01 * abs(ewald)))
+            tested += 1
+
+    def test_a_charged_framework_must_be_neutral(self):
+        from carbonforge.adsorption.grid import build_potential_grid
+        unit = _slit()
+        q = np.zeros(len(unit))
+        q[0] = 0.1
+        with pytest.raises(ValueError, match="neutralise"):
+            build_potential_grid(unit, q)
