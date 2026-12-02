@@ -102,61 +102,126 @@ coordenadas de Vanderbilt y Tersoff como referencia validada.
 - Mismo modelo que la validación: pared en malla a 21.8 Å más la cola, LJ entre moléculas a
   12 Å, Ewald y reservorio de Peng-Robinson.
 - Caja: la celda repetida hasta que cada arista mide al menos 24 Å.
-- 5×10⁵ movimientos de equilibrado y 3×10⁵ de producción por punto.
+- 5×10⁵ movimientos de equilibrado y 3×10⁵ de producción por punto. La deriva de energía es
+  menor de 10⁻⁷ K en todos los puntos.
 
 Las seis tienen 0 % de peso bloqueado en el cribado. Eso importa porque `run_mixture_gcmc`
 inserta en cualquier parte de la caja y no puede excluir bolsillos.
 
-**Magnitudes que se reportan:**
+**Réplicas.** La primera campaña tenía una cadena por estructura (semilla 11). Una repetición de
+Goldberg P GC(2,0) a 1 bar dio S = 15.7 ± 0.4 frente a 18.0 ± 0.4: el error por bloques de una
+cadena subestimaba la incertidumbre real. Por eso las cuatro finalistas (C168, Goldberg P
+GC(2,0), Goldberg D GC(2,0) y la rodilla D) se corrieron con tres cadenas más (semillas 21, 22 y
+23). En la tabla, n es el número de réplicas y el ± es el error estándar entre ellas.
+
+No se agrandaron las cajas. Para la rodilla D y Goldberg D GC(2,0) habría que pasar a 2×2×2
+celdas, ocho veces el volumen. n réplicas independientes dan la estadística de una caja n veces
+mayor, a menor costo por movimiento.
+
+**Magnitudes que se reportan** (`analizar_humos.py`, que escribe `tabla_humos.md` y
+`gcmc_humos.png`):
 - **S = (x_CO₂/x_N₂)/(y_CO₂/y_N₂):** la selectividad de la mezcla.
-- **ΔN CO₂:** la capacidad de trabajo de un ciclo de vacío con la mezcla, carga a 1 bar menos
-  carga a 0.1 bar (Bae y Snurr, *Angew. Chem. Int. Ed.* **50**, 11586, 2011).
+- **Métricas de un ciclo de vacío**, con adsorción a 1 bar y desorción a 0.1 bar del mismo gas
+  (Bae y Snurr, *Angew. Chem. Int. Ed.* **50**, 11586, 2011):
+  - **ΔN:** la capacidad de trabajo, N(1 bar) − N(0.1 bar);
+  - **R = ΔN_CO₂/N_CO₂(1 bar):** la regenerabilidad;
+  - **S_sp = (S_ads²/S_des)(ΔN_CO₂/ΔN_N₂):** el parámetro de selección del adsorbente.
+- **ΔN volumétrica:** ΔN por la densidad del armazón.
+- **q_st del CO₂ a cada carga:** sale de las fluctuaciones del GCMC (ver abajo).
 
-`analizar_humos.py` escribe `tabla_humos.md` y `gcmc_humos.png`. Las cargas están en mmol/g y
-el ± es el error por bloques:
+Cargas en mmol/g:
 
-| estructura | S0 Henry | S 0.1 bar | S 1 bar | CO₂ 0.1 bar | CO₂ 1 bar | N₂ 1 bar | **ΔN CO₂ (1→0.1 bar)** | CO₂ por celda de simulación a 0.1 bar |
-|---|---|---|---|---|---|---|---|---|
-| C168 (Vanderbilt-Tersoff) | — | 15.8 ± 0.4 | 16.8 ± 0.2 | 0.75 | 2.99 | 1.01 | **2.23 ± 0.03** | 48.7 |
-| C168 (catálogo) | 16.3 | 16.6 ± 0.5 | 17.1 ± 0.5 | 0.70 | 2.90 | 0.96 | **2.20 ± 0.05** | 45.2 |
-| Goldberg P GC(2,0) | 11.3 | 13.0 ± 0.6 | 18.0 ± 0.4 | 0.26 | 2.27 | 0.72 | **2.01 ± 0.03** | 4.8 |
-| Goldberg D GC(2,0) | 9.1 | 9.0 ± 0.3 | 10.7 ± 0.2 | 0.29 | 1.84 | 0.98 | **1.55 ± 0.04** | 3.1 |
-| rodilla lonsdaleíta k18 | 10.1 | 10.4 ± 0.3 | 10.7 ± 0.2 | 0.15 | 1.09 | 0.58 | **0.94 ± 0.03** | 5.3 |
-| súper-bcc | 10.7 | 10.5 ± 0.2 | 12.3 ± 0.3 | 0.13 | 0.98 | 0.45 | **0.85 ± 0.03** | 2.3 |
-| rodilla D k18 | 13.1 | 14.5 ± 0.5 | 11.9 ± 0.4 | 0.24 | 1.08 | 0.52 | **0.84 ± 0.05** | 4.2 |
+| estructura | n | S0 Henry | S 0.1 bar | S 1 bar | CO₂ 1 bar | **ΔN CO₂** | ΔN (mmol/cm³) | R | S_sp | q_st CO₂ 0.1 → 1 bar (kJ/mol) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C168 (Vanderbilt-Tersoff) | 1 | — | 15.8 ± 0.4 | 16.8 ± 0.2 | 2.99 | **2.23 ± 0.03** | 2.89 | 75 % | 55 | — |
+| C168 (catálogo) | 4 | 16.3 | 16.3 ± 0.1 | 17.1 ± 0.3 | 2.93 | **2.21 ± 0.05** | 2.85 | 75 % | 55 | 31.6 ± 0.2 → 31.5 ± 0.7 |
+| Goldberg P GC(2,0) | 4 | 11.3 | 12.5 ± 0.4 | 16.7 ± 0.6 | 2.15 | **1.89 ± 0.05** | 2.45 | 88 % | 69 | 28.3 ± 0.4 → 29.0 ± 0.3 |
+| Goldberg D GC(2,0) | 4 | 9.1 | 9.0 ± 0.1 | 10.5 ± 0.1 | 1.81 | **1.52 ± 0.02** | 1.79 | 84 % | 23 | 27.3 ± 0.0 → 26.6 ± 0.1 |
+| rodilla lonsdaleíta k18 | 1 | 10.1 | 10.4 ± 0.3 | 10.7 ± 0.2 | 1.09 | **0.94 ± 0.03** | 1.00 | 86 % | 21 | — |
+| rodilla D k18 | 4 | 13.1 | 14.1 ± 0.3 | 11.7 ± 0.1 | 1.08 | **0.85 ± 0.02** | 0.91 | 78 % | 19 | 30.4 ± 0.1 → 26.8 ± 0.3 |
+| súper-bcc | 1 | 10.7 | 10.5 ± 0.2 | 12.3 ± 0.3 | 0.98 | **0.85 ± 0.03** | 1.08 | 86 % | 32 | — |
 
 ![GCMC de gases de combustión](gcmc_humos.png)
 
+**q_st con carga.** `MixtureResult.isosteric_heat` calcula q_st,i = RT − ∂U/∂N_i, con
+∂U/∂N = C⁻¹b, donde C es la covarianza de los conteos y b la de la energía con cada conteo, sobre
+las muestras de producción (Karavias y Myers, *Langmuir* **7**, 3118, 1991; Vlugt et al.,
+*J. Chem. Theory Comput.* **4**, 1107, 2008). Tres tests lo comprueban:
+- da RT en un gas ideal diluido;
+- recupera las pendientes exactas de una energía lineal en los conteos;
+- coincide con el q_st de Widom en una rendija de grafito a baja carga.
+
+A 0.1 bar empalma con el cribado de Henry: C168 da 31.6 frente a 32.1, la rodilla D 30.4 frente
+a 30.4, y Goldberg D GC(2,0) 27.3 frente a 27.2 kJ/mol.
+
 Qué dice:
 
-- **C168 gana en las dos cosas.** Tiene S de 16 a 17 en todo el intervalo, igual a su S0, y la
-  mayor capacidad de trabajo (2.2 mmol/g). Las dos geometrías de C168 coinciden: la del
-  catálogo y la de Vanderbilt y Tersoff difieren entre 3 y 7 % en carga y dentro del error en S.
-  A carga finita la geometría pesa menos que en K_H.
-- **La rodilla D pierde con la carga.** Su S baja de 14.5 a 11.9 al llenarse sus mejores sitios,
-  y su capacidad de trabajo es la menor (0.84 mmol/g). Su S0 alto viene de pocos sitios muy
-  favorables en una celda poco densa. No es buena para un ciclo de vacío.
-- **Goldberg P GC(2,0) sube con la carga.** Su S pasa de 13 a 18 y su CO₂ crece casi en
-  proporción a la presión hasta 1 bar, con 2.0 mmol/g de capacidad de trabajo, la segunda.
-  **El punto de 1 bar se repitió sin cadena**, desde caja vacía, con otra semilla y con 8×10⁵ y
-  4×10⁵ movimientos. Dio 2.05 mmol/g de CO₂ y S = 15.7 ± 0.4, frente a 2.27 y 18.0 ± 0.4 de la
-  cadena. Las dos corridas difieren más que su error por bloques, que en esta caja pequeña (unas
-  40 moléculas de CO₂) subestima la incertidumbre real. Que S sube con la carga es robusto, pues
-  las dos quedan por encima de 13. Lo que no está fijado es cuánto: a 1 bar S va de 16 a 18, y la
-  capacidad de trabajo de 1.8 a 2.0 mmol/g. Sigue siendo la segunda.
-  Su PLD de 3.3 Å la deja al límite del diámetro cinético del CO₂: la difusión será lenta, y
-  eso el GCMC no lo ve.
-- **Goldberg D GC(2,0)** tiene la S más baja (9 a 11) y la tercera capacidad (1.55 mmol/g).
-  Sus poros más anchos dejan entrar más N₂.
-- **La lonsdaleíta y súper-bcc** se quedan en S de 10 a 12 y menos de 1 mmol/g de capacidad.
-- **S0 no ordena la capacidad de trabajo.** La rodilla D es la segunda en S0 y la última en
-  ΔN; Goldberg D GC(2,0) es la última en S0 y la tercera en ΔN. Para un ciclo de vacío, el
-  cribado de Henry sirve para descartar estructuras, no para ordenarlas.
-- **Pocas moléculas en las celdas pequeñas.** A 0.1 bar hay de 2 a 5 CO₂ y de 1 a 3 N₂ por caja
-  en todas salvo C168. Los avisos de `gcmc_humos.json` lo dicen punto por punto: ahí S tiene un
-  error del 3 al 5 %, y el error por bloques del CO₂ llega al 5–7 %.
-- **q_st a carga finita no se reporta**, porque `run_mixture_gcmc` no lo devuelve. El único q_st
-  disponible es el de dilución infinita del cribado.
+- **C168 gana en todo.** Es la mejor en selectividad (S = 16 a 17, igual a su S0), en capacidad de
+  trabajo (2.2 mmol/g y 2.85 mmol/cm³) y en q_st, que se mantiene en 31.5 ± 1 kJ/mol hasta 1 bar.
+  La caída de sitios de la pared la compensa la atracción entre moléculas de CO₂. Las dos
+  geometrías de C168 difieren entre 2 y 7 % en carga y coinciden en S y ΔN dentro del error.
+- **Goldberg P GC(2,0) es la segunda, y mejora con la carga.** Su S sube de 12.5 ± 0.4 a
+  16.7 ± 0.6, y su q_st de 28.3 a 29.0 kJ/mol. Es la firma de la atracción CO₂-CO₂ en canales
+  estrechos: cada CO₂ adsorbido hace más favorable el siguiente, y al N₂ no le pasa lo mismo.
+  Tiene el mejor S_sp (69) y la mayor regenerabilidad (88 %), con ΔN = 1.89 ± 0.05 mmol/g. Con
+  cuatro réplicas, el valor de una sola cadena (18.0) era optimista.
+- **La rodilla D pierde con la carga.** Su S baja de 14.1 a 11.7 y su q_st de 30.4 a 26.8 kJ/mol:
+  tiene pocos sitios profundos, que se llenan pronto, y después adsorbe como una superficie
+  abierta. Su ΔN es el menor (0.85 mmol/g). Su S0 alto venía de esos pocos sitios.
+- **Goldberg D GC(2,0)** tiene la S más baja (9 a 10.5), pero la tercera capacidad de trabajo
+  (1.52 mmol/g). Sus poros más anchos dejan entrar más N₂.
+- **La lonsdaleíta y súper-bcc** se quedan en S de 10 a 12 y menos de 1 mmol/g. Tienen una sola
+  réplica.
+- **S0 no ordena la capacidad de trabajo.** La rodilla D es la segunda en S0 y la última en ΔN.
+  Goldberg D GC(2,0) es la última en S0 y la tercera en ΔN. Para un ciclo de vacío, el cribado
+  de Henry sirve para descartar estructuras, no para ordenarlas.
+
+## Barreras de difusión (`barreras.py`)
+
+El GCMC dice cuánto cabe, no cuánto tarda en entrar. Goldberg P GC(2,0) y súper-bcc tienen un
+PLD de 3.3 Å, el diámetro cinético del CO₂. La barrera se calcula con el método de Haldoupis, Nair
+y Sholl (*J. Am. Chem. Soc.* **132**, 7528, 2010):
+
+1. Se tabula la energía sobre la celda.
+2. Se busca el nivel E* más bajo al que la región por debajo de él percola a través de la celda
+   periódica.
+3. La barrera es E* menos el mínimo de esa región.
+
+Las moléculas son lineales, así que el paisaje es la energía libre orientacional del centro,
+A(r) = −kT ln⟨exp(−U(r, ω)/kT)⟩_ω, sobre 300 ejes repartidos en un hemisferio. Se usan las mismas
+mallas de pared que el GCMC, a una molécula sola y 298 K.
+
+**Convergencia** (Goldberg P GC(2,0), CO₂ / N₂ en kJ/mol):
+
+| ejes | CO₂ / N₂ |
+|---|---|
+| 30 | 9.71 / 5.43 |
+| 100 | 8.46 / 5.89 |
+| 300 | 8.32 / 5.99 |
+| 1000 | 8.25 / 6.01 |
+
+En el cuello la molécula tiene que alinearse con el canal, y un conjunto escaso de orientaciones
+lo pierde. Con malla de 0.3 Å o de 0.15 Å la barrera cambia 0.1 kJ/mol. Una malla gruesa puede
+saltarse el punto de silla y dar la barrera un poco alta, nunca baja.
+
+| estructura | PLD (Å) | barrera CO₂ | barrera N₂ |
+|---|---|---|---|
+| súper-bcc | 3.3 | 5.6 kJ/mol (2.3 kT) | 4.4 kJ/mol (1.8 kT) |
+| C168 (catálogo) | 4.1 | 6.0 kJ/mol (2.4 kT) | 5.1 kJ/mol (2.1 kT) |
+| rodilla lonsdaleíta k18 | 7.9 | 7.1 kJ/mol (2.9 kT) | 7.3 kJ/mol (3.0 kT) |
+| Goldberg D GC(2,0) | 5.0 | 7.2 kJ/mol (2.9 kT) | 7.0 kJ/mol (2.8 kT) |
+| Goldberg P GC(2,0) | 3.3 | 8.3 kJ/mol (3.4 kT) | 6.0 kJ/mol (2.4 kT) |
+| rodilla D k18 | 6.5 | 9.5 kJ/mol (3.9 kT) | 7.1 kJ/mol (2.9 kT) |
+
+- **Ninguna está limitada por difusión a 298 K:** todas las barreras quedan por debajo de 4 kT.
+  El PLD de 3.3 Å, medido con esferas duras, era más pesimista que el paisaje de energía: un CO₂
+  alineado con el canal pasa.
+- **La barrera no sigue al PLD.** La más alta es la de la rodilla D, con el poro más ancho, porque
+  la barrera se mide desde el sitio más profundo hasta el cuello. Sus sitios profundos son los
+  mismos que dominan su S0 y que se llenan primero en el GCMC.
+- **Las barreras son para una molécula sola**, en paredes rígidas, y sin el prefactor de la
+  teoría del estado de transición. Sirven para ordenar y descartar, no para dar coeficientes de
+  difusión.
 
 ## Siguiente paso: química de pared
 

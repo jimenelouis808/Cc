@@ -1,0 +1,122 @@
+{
+ "goldberg-diamond_m1n1@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -3134.4350076046335,
+   "A_min_K": -3854.067469447441,
+   "A_min_global_K": -3854.067469447441,
+   "barrera_kJ_mol": 5.983357202691335,
+   "barrera_kT": 2.4148740330295553
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -2224.6124462917037,
+   "A_min_K": -2835.6169471614508,
+   "A_min_global_K": -2835.919893595618,
+   "barrera_kJ_mol": 5.08017408191126,
+   "barrera_kT": 2.050350674059554
+  }
+ },
+ "knee-schwarzite-diamond_k18_r5@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -2617.963485503423,
+   "A_min_K": -3765.3344152312266,
+   "A_min_global_K": -3765.3344152312266,
+   "barrera_kJ_mol": 9.539772704201729,
+   "barrera_kT": 3.850238019220818
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -2003.893741480415,
+   "A_min_K": -2854.644764080891,
+   "A_min_global_K": -2854.644764080891,
+   "barrera_kJ_mol": 7.073537574636932,
+   "barrera_kT": 2.8548692033573024
+  }
+ },
+ "goldberg-primitive_m2n0@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -2396.587963876317,
+   "A_min_K": -3397.6189080327727,
+   "A_min_global_K": -3399.904227870466,
+   "barrera_kJ_mol": 8.323034364650095,
+   "barrera_kT": 3.3591642421357566
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -1611.3238202365235,
+   "A_min_K": -2331.8826416535235,
+   "A_min_global_K": -2333.8680040325507,
+   "barrera_kJ_mol": 5.991059384741784,
+   "barrera_kT": 2.417982622204698
+  }
+ },
+ "super-bcc_m2n0_f3_r1_w1@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -2434.543650285745,
+   "A_min_K": -3104.8582846906556,
+   "A_min_global_K": -3422.5714684828577,
+   "barrera_kJ_mol": 5.573305970057965,
+   "barrera_kT": 2.249377967801713
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -1942.4383430883015,
+   "A_min_K": -2473.8045706694306,
+   "A_min_global_K": -2626.106885966049,
+   "barrera_kJ_mol": 4.418024635690979,
+   "barrera_kT": 1.7831081462453997
+  }
+ },
+ "knee-schwarzite-lonsdaleite_k18_r5@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -2580.0580473640575,
+   "A_min_K": -3437.3797477955327,
+   "A_min_global_K": -3444.7817833857966,
+   "barrera_kJ_mol": 7.128169229837694,
+   "barrera_kT": 2.8769184578237423
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -2012.7119413308988,
+   "A_min_K": -2891.4336885753946,
+   "A_min_global_K": -2891.4336885753946,
+   "barrera_kJ_mol": 7.306099119088006,
+   "barrera_kT": 2.9487306954513284
+  }
+ },
+ "goldberg-diamond_m2n0@0.3A@300dir": {
+  "espaciado_A": 0.3,
+  "direcciones": 300,
+  "CO2": {
+   "percola": true,
+   "E_star_K": -2510.0371202533047,
+   "A_min_K": -3379.0807412800773,
+   "A_min_global_K": -3403.0529820388374,
+   "barrera_kJ_mol": 7.22563070043846,
+   "barrera_kT": 2.9162537618348074
+  },
+  "N2": {
+   "percola": true,
+   "E_star_K": -1931.2826411783428,
+   "A_min_K": -2777.4575957092093,
+   "A_min_global_K": -2777.4575957092093,
+   "barrera_kJ_mol": 7.035490027734739,
+   "barrera_kT": 2.839513270237807
+  }
+ }
+}
