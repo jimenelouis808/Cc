@@ -1,0 +1,3 @@
+relajadas/*.log
+*.log
+__pycache__/

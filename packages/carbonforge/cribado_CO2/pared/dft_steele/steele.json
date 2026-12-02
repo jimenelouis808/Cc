@@ -1,0 +1,69 @@
+{
+ "C168": [
+  {
+   "carpeta": "C168_sitio1_m0.3",
+   "sitio": 1,
+   "desplazamiento_A": -0.3,
+   "distancia_C_mas_cercano_A": 3.201745857282532,
+   "steele_kJ_mol": -37.979886431033464
+  },
+  {
+   "carpeta": "C168_sitio1_p0.0",
+   "sitio": 1,
+   "desplazamiento_A": 0.0,
+   "distancia_C_mas_cercano_A": 3.5017458572825317,
+   "steele_kJ_mol": -39.080610142306874
+  },
+  {
+   "carpeta": "C168_sitio1_p0.3",
+   "sitio": 1,
+   "desplazamiento_A": 0.3,
+   "distancia_C_mas_cercano_A": 3.8017458572825316,
+   "steele_kJ_mol": -37.9966228283984
+  },
+  {
+   "carpeta": "C168_sitio2_m0.3",
+   "sitio": 2,
+   "desplazamiento_A": -0.3,
+   "distancia_C_mas_cercano_A": 2.9794958363834163,
+   "steele_kJ_mol": -24.932404097208373
+  },
+  {
+   "carpeta": "C168_sitio2_p0.0",
+   "sitio": 2,
+   "desplazamiento_A": 0.0,
+   "distancia_C_mas_cercano_A": 3.279495836383416,
+   "steele_kJ_mol": -26.639127197124587
+  },
+  {
+   "carpeta": "C168_sitio2_p0.3",
+   "sitio": 2,
+   "desplazamiento_A": 0.3,
+   "distancia_C_mas_cercano_A": 3.579495836383416,
+   "steele_kJ_mol": -25.934333697694367
+  }
+ ],
+ "GoldbergP": [
+  {
+   "carpeta": "GoldbergP_sitio1_m0.3",
+   "sitio": 1,
+   "desplazamiento_A": -0.3,
+   "distancia_C_mas_cercano_A": 3.146758227426847,
+   "steele_kJ_mol": -34.67137824903911
+  },
+  {
+   "carpeta": "GoldbergP_sitio1_p0.0",
+   "sitio": 1,
+   "desplazamiento_A": 0.0,
+   "distancia_C_mas_cercano_A": 3.4467582274268467,
+   "steele_kJ_mol": -37.771312934231446
+  },
+  {
+   "carpeta": "GoldbergP_sitio1_p0.3",
+   "sitio": 1,
+   "desplazamiento_A": 0.3,
+   "distancia_C_mas_cercano_A": 3.7467582274268465,
+   "steele_kJ_mol": -34.671378253120594
+  }
+ ]
+}

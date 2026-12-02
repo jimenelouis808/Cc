@@ -1,0 +1,37 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "C168_pared",
+ "origen": {
+  "programa": "carbonforge",
+  "fecha": "2026-12-02 05:11",
+  "motivo": "CO2 en la pared limpia: PBE-D3 periódico frente al Steele de Jiang y Sandler"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "pw",
+  "ecut_ev": 500,
+  "kpts": [
+   1,
+   1,
+   1
+  ],
+  "gamma": true,
+  "ensanchamiento_ev": 0.05,
+  "espin": false,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj"
+ },
+ "tareas": [
+  {
+   "id": "sp",
+   "tipo": "punto_simple"
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 16
+ }
+}

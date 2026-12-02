@@ -1,0 +1,574 @@
+{
+ "C168": {
+  "atomos": 168,
+  "clases": {
+   "6-6-7_p8.5": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 4.66,
+    "theta_p_max": 4.66
+   },
+   "6-6-7_p8.1": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 3.74,
+    "theta_p_max": 3.74
+   },
+   "6-6-7_p1.5": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 0.72,
+    "theta_p_max": 0.72
+   },
+   "6-6-7_p2.5": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 2.55,
+    "theta_p_max": 2.55
+   },
+   "6-6-7_p0.6": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 1.77,
+    "theta_p_max": 1.77
+   },
+   "6-6-7_p5.7": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 3.25,
+    "theta_p_max": 3.25
+   },
+   "6-6-7_p0.1": {
+    "atomos": 24,
+    "kappa": -0.02381,
+    "theta_p_min": 1.57,
+    "theta_p_max": 1.57
+   }
+  },
+  "suma_kappa": -4.0,
+  "candidatos": [
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p0.1",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_OH_667_p01.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p0.1",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_COOH_667_p01.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p0.1",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_B_667_p01.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p0.1",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_Npir_667_p01.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p0.6",
+    "ancla": 109,
+    "kappa": -0.02381,
+    "theta_p": 1.77,
+    "archivo": "C168_OH_667_p06.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p0.6",
+    "ancla": 109,
+    "kappa": -0.02381,
+    "theta_p": 1.77,
+    "archivo": "C168_COOH_667_p06.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p0.6",
+    "ancla": 109,
+    "kappa": -0.02381,
+    "theta_p": 1.77,
+    "archivo": "C168_B_667_p06.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p0.6",
+    "ancla": 109,
+    "kappa": -0.02381,
+    "theta_p": 1.77,
+    "archivo": "C168_Npir_667_p06.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p1.5",
+    "ancla": 93,
+    "kappa": -0.02381,
+    "theta_p": 0.72,
+    "archivo": "C168_OH_667_p15.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p1.5",
+    "ancla": 93,
+    "kappa": -0.02381,
+    "theta_p": 0.72,
+    "archivo": "C168_COOH_667_p15.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p1.5",
+    "ancla": 93,
+    "kappa": -0.02381,
+    "theta_p": 0.72,
+    "archivo": "C168_B_667_p15.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p1.5",
+    "ancla": 93,
+    "kappa": -0.02381,
+    "theta_p": 0.72,
+    "archivo": "C168_Npir_667_p15.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p2.5",
+    "ancla": 164,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_OH_667_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p2.5",
+    "ancla": 164,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_COOH_667_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p2.5",
+    "ancla": 164,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_B_667_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p2.5",
+    "ancla": 164,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_Npir_667_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p5.7",
+    "ancla": 96,
+    "kappa": -0.02381,
+    "theta_p": 3.25,
+    "archivo": "C168_OH_667_p57.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p5.7",
+    "ancla": 96,
+    "kappa": -0.02381,
+    "theta_p": 3.25,
+    "archivo": "C168_COOH_667_p57.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p5.7",
+    "ancla": 96,
+    "kappa": -0.02381,
+    "theta_p": 3.25,
+    "archivo": "C168_B_667_p57.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p5.7",
+    "ancla": 96,
+    "kappa": -0.02381,
+    "theta_p": 3.25,
+    "archivo": "C168_Npir_667_p57.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p8.1",
+    "ancla": 50,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_OH_667_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p8.1",
+    "ancla": 50,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_COOH_667_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p8.1",
+    "ancla": 50,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_B_667_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p8.1",
+    "ancla": 50,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_Npir_667_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "OH",
+    "clase": "6-6-7_p8.5",
+    "ancla": 0,
+    "kappa": -0.02381,
+    "theta_p": 4.66,
+    "archivo": "C168_OH_667_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "COOH",
+    "clase": "6-6-7_p8.5",
+    "ancla": 0,
+    "kappa": -0.02381,
+    "theta_p": 4.66,
+    "archivo": "C168_COOH_667_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "B",
+    "clase": "6-6-7_p8.5",
+    "ancla": 0,
+    "kappa": -0.02381,
+    "theta_p": 4.66,
+    "archivo": "C168_B_667_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "Npir",
+    "clase": "6-6-7_p8.5",
+    "ancla": 0,
+    "kappa": -0.02381,
+    "theta_p": 4.66,
+    "archivo": "C168_Npir_667_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p0.1_p1.5",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_epoxi_e66_p01_p15.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p0.6_p2.5",
+    "ancla": 130,
+    "kappa": -0.02381,
+    "theta_p": 1.77,
+    "archivo": "C168_epoxi_e66_p06_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p5.7_p8.5",
+    "ancla": 5,
+    "kappa": -0.02381,
+    "theta_p": 3.25,
+    "archivo": "C168_epoxi_e66_p57_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p8.1_p8.1",
+    "ancla": 57,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_epoxi_e66_p81_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p0.1_p0.6",
+    "ancla": 104,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_epoxi_e67_p01_p06.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p0.1_p8.5",
+    "ancla": 27,
+    "kappa": -0.02381,
+    "theta_p": 1.57,
+    "archivo": "C168_epoxi_e67_p01_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p0.6_p2.5",
+    "ancla": 101,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_epoxi_e67_p06_p25.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p1.5_p8.1",
+    "ancla": 85,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": "C168_epoxi_e67_p15_p81.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p1.5_p8.5",
+    "ancla": 0,
+    "kappa": -0.02381,
+    "theta_p": 4.66,
+    "archivo": "C168_epoxi_e67_p15_p85.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p2.5_p5.7",
+    "ancla": 31,
+    "kappa": -0.02381,
+    "theta_p": 2.55,
+    "archivo": "C168_epoxi_e67_p25_p57.extxyz"
+   },
+   {
+    "marco": "C168",
+    "quimica": "epoxi",
+    "clase": "enlace 6-7_p5.7_p8.1",
+    "ancla": 1,
+    "kappa": -0.02381,
+    "theta_p": 3.74,
+    "archivo": null,
+    "descartado": "el grupo choca con la pared por los dos lados"
+   }
+  ]
+ },
+ "GoldbergP": {
+  "atomos": 192,
+  "clases": {
+   "6-6-6_p3.8": {
+    "atomos": 48,
+    "kappa": 0.0,
+    "theta_p_min": 2.0,
+    "theta_p_max": 2.0
+   },
+   "6-6-6_p6.9": {
+    "atomos": 48,
+    "kappa": 0.0,
+    "theta_p_min": 3.99,
+    "theta_p_max": 3.99
+   },
+   "6-6-8_p6.7": {
+    "atomos": 96,
+    "kappa": -0.04167,
+    "theta_p_min": 6.9,
+    "theta_p_max": 6.9
+   }
+  },
+  "suma_kappa": -4.0,
+  "candidatos": [
+   {
+    "marco": "GoldbergP",
+    "quimica": "OH",
+    "clase": "6-6-6_p3.8",
+    "ancla": 40,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_OH_666_p38.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "COOH",
+    "clase": "6-6-6_p3.8",
+    "ancla": 40,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_COOH_666_p38.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "B",
+    "clase": "6-6-6_p3.8",
+    "ancla": 40,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_B_666_p38.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "Npir",
+    "clase": "6-6-6_p3.8",
+    "ancla": 40,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_Npir_666_p38.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "OH",
+    "clase": "6-6-6_p6.9",
+    "ancla": 173,
+    "kappa": 0.0,
+    "theta_p": 3.99,
+    "archivo": "GoldbergP_OH_666_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "COOH",
+    "clase": "6-6-6_p6.9",
+    "ancla": 173,
+    "kappa": 0.0,
+    "theta_p": 3.99,
+    "archivo": "GoldbergP_COOH_666_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "B",
+    "clase": "6-6-6_p6.9",
+    "ancla": 173,
+    "kappa": 0.0,
+    "theta_p": 3.99,
+    "archivo": "GoldbergP_B_666_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "Npir",
+    "clase": "6-6-6_p6.9",
+    "ancla": 173,
+    "kappa": 0.0,
+    "theta_p": 3.99,
+    "archivo": "GoldbergP_Npir_666_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "OH",
+    "clase": "6-6-8_p6.7",
+    "ancla": 39,
+    "kappa": -0.04167,
+    "theta_p": 6.9,
+    "archivo": "GoldbergP_OH_668_p67.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "COOH",
+    "clase": "6-6-8_p6.7",
+    "ancla": 39,
+    "kappa": -0.04167,
+    "theta_p": 6.9,
+    "archivo": "GoldbergP_COOH_668_p67.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "B",
+    "clase": "6-6-8_p6.7",
+    "ancla": 39,
+    "kappa": -0.04167,
+    "theta_p": 6.9,
+    "archivo": "GoldbergP_B_668_p67.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "Npir",
+    "clase": "6-6-8_p6.7",
+    "ancla": 39,
+    "kappa": -0.04167,
+    "theta_p": 6.9,
+    "archivo": "GoldbergP_Npir_668_p67.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p3.8_p3.8",
+    "ancla": 36,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_epoxi_e66_p38_p38.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p3.8_p6.9",
+    "ancla": 172,
+    "kappa": 0.0,
+    "theta_p": 2.0,
+    "archivo": "GoldbergP_epoxi_e66_p38_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "epoxi",
+    "clase": "enlace 6-6_p6.7_p6.9",
+    "ancla": 29,
+    "kappa": 0.0,
+    "theta_p": 3.99,
+    "archivo": "GoldbergP_epoxi_e66_p67_p69.extxyz"
+   },
+   {
+    "marco": "GoldbergP",
+    "quimica": "epoxi",
+    "clase": "enlace 6-8_p6.7_p6.7",
+    "ancla": 39,
+    "kappa": -0.04167,
+    "theta_p": 6.9,
+    "archivo": "GoldbergP_epoxi_e68_p67_p67.extxyz"
+   }
+  ]
+ }
+}
