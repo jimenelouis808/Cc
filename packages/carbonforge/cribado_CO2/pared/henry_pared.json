@@ -1,0 +1,386 @@
+[
+ {
+  "pared": "C168_limpia",
+  "marco": "C168",
+  "quimica": "limpia",
+  "cargas": "tabla",
+  "atomos": 672,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.6916704854178429,
+   "q_st_kJ_mol": 32.33859884544679
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.04178101224246456,
+   "q_st_kJ_mol": 22.051640215074357
+  },
+  "S0": 16.55466079672566
+ },
+ {
+  "pared": "C168_limpia",
+  "marco": "C168",
+  "quimica": "limpia",
+  "cargas": "tbkit",
+  "atomos": 672,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.6924691236682691,
+   "q_st_kJ_mol": 32.35781965422058
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.041771740355136186,
+   "q_st_kJ_mol": 22.05287946716957
+  },
+  "S0": 16.57745446517227
+ },
+ {
+  "pared": "C168_B_667_p01",
+  "marco": "C168",
+  "quimica": "B",
+  "cargas": "tabla",
+  "atomos": 672,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.7976340794862096,
+   "q_st_kJ_mol": 32.89506843090205
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.04305853002286946,
+   "q_st_kJ_mol": 22.17481355413988
+  },
+  "S0": 18.524415001221968
+ },
+ {
+  "pared": "C168_B_667_p01",
+  "marco": "C168",
+  "quimica": "B",
+  "cargas": "tbkit",
+  "atomos": 672,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.758357093091475,
+   "q_st_kJ_mol": 32.93908972483962
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.04258858004565928,
+   "q_st_kJ_mol": 22.115592563075783
+  },
+  "S0": 17.806583179773526
+ },
+ {
+  "pared": "C168_COOH_667_p81",
+  "marco": "C168",
+  "quimica": "COOH",
+  "cargas": "tabla",
+  "atomos": 688,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.67176850966206,
+   "q_st_kJ_mol": 33.33211826666833
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.035907751297153394,
+   "q_st_kJ_mol": 22.112796741246292
+  },
+  "S0": 18.70817540488298
+ },
+ {
+  "pared": "C168_COOH_667_p81",
+  "marco": "C168",
+  "quimica": "COOH",
+  "cargas": "tbkit",
+  "atomos": 688,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.7485927252094329,
+   "q_st_kJ_mol": 34.1310600977136
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.03607333227145761,
+   "q_st_kJ_mol": 22.139214371334596
+  },
+  "S0": 20.75197044664886
+ },
+ {
+  "pared": "C168_Npir_667_p81",
+  "marco": "C168",
+  "quimica": "Npir",
+  "cargas": "tabla",
+  "atomos": 668,
+  "CO2": {
+   "K_H_mol_kg_kPa": 2.247146600900822,
+   "q_st_kJ_mol": 39.751369260679425
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.046034602125689605,
+   "q_st_kJ_mol": 22.49458756492231
+  },
+  "S0": 48.814293968814425
+ },
+ {
+  "pared": "C168_Npir_667_p81",
+  "marco": "C168",
+  "quimica": "Npir",
+  "cargas": "tbkit",
+  "atomos": 668,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.8060566814115703,
+   "q_st_kJ_mol": 33.020846203628835
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.043033257421994014,
+   "q_st_kJ_mol": 22.137027167215226
+  },
+  "S0": 18.73101711792796
+ },
+ {
+  "pared": "C168_OH_667_p81",
+  "marco": "C168",
+  "quimica": "OH",
+  "cargas": "tabla",
+  "atomos": 680,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.6787166002013726,
+   "q_st_kJ_mol": 32.733481978766754
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.03959873051578764,
+   "q_st_kJ_mol": 22.08487033213489
+  },
+  "S0": 17.139857549998343
+ },
+ {
+  "pared": "C168_OH_667_p81",
+  "marco": "C168",
+  "quimica": "OH",
+  "cargas": "tbkit",
+  "atomos": 680,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.6820000577098878,
+   "q_st_kJ_mol": 32.9558761359569
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.03951012029000526,
+   "q_st_kJ_mol": 22.081741894223224
+  },
+  "S0": 17.261401704271982
+ },
+ {
+  "pared": "C168_epoxi_e67_p15_p81",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "cargas": "tabla",
+  "atomos": 676,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.7220813284757456,
+   "q_st_kJ_mol": 32.49181908537589
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.04148273887252356,
+   "q_st_kJ_mol": 22.12551941077536
+  },
+  "S0": 17.40679010358263
+ },
+ {
+  "pared": "C168_epoxi_e67_p15_p81",
+  "marco": "C168",
+  "quimica": "epoxi",
+  "cargas": "tbkit",
+  "atomos": 676,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.6926969512780856,
+   "q_st_kJ_mol": 32.292164338249044
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.04139227479646975,
+   "q_st_kJ_mol": 22.117516388916183
+  },
+  "S0": 16.734933141127197
+ },
+ {
+  "pared": "GoldbergP_limpia",
+  "marco": "GoldbergP",
+  "quimica": "limpia",
+  "cargas": "tabla",
+  "atomos": 192,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.25173406043089436,
+   "q_st_kJ_mol": 29.45386000811095
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017722708646234073,
+   "q_st_kJ_mol": 18.62947357963133
+  },
+  "S0": 14.204039882153438
+ },
+ {
+  "pared": "GoldbergP_limpia",
+  "marco": "GoldbergP",
+  "quimica": "limpia",
+  "cargas": "tbkit",
+  "atomos": 192,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.25310754033711996,
+   "q_st_kJ_mol": 29.52388895567941
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017718647936588307,
+   "q_st_kJ_mol": 18.629567384513987
+  },
+  "S0": 14.284811191178019
+ },
+ {
+  "pared": "GoldbergP_B_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "B",
+  "cargas": "tabla",
+  "atomos": 192,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.2599314388752745,
+   "q_st_kJ_mol": 29.262212768247682
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017948864196973776,
+   "q_st_kJ_mol": 18.681911671380174
+  },
+  "S0": 14.481776452411935
+ },
+ {
+  "pared": "GoldbergP_B_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "B",
+  "cargas": "tbkit",
+  "atomos": 192,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.26890093952806077,
+   "q_st_kJ_mol": 29.999430507651944
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.01776484729716866,
+   "q_st_kJ_mol": 18.630812274733213
+  },
+  "S0": 15.136687359587823
+ },
+ {
+  "pared": "GoldbergP_COOH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "COOH",
+  "cargas": "tabla",
+  "atomos": 196,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.24086197751779456,
+   "q_st_kJ_mol": 29.13148358240183
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.01772737212409814,
+   "q_st_kJ_mol": 18.778491949566675
+  },
+  "S0": 13.587009728891115
+ },
+ {
+  "pared": "GoldbergP_COOH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "COOH",
+  "cargas": "tbkit",
+  "atomos": 196,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.24204377875216163,
+   "q_st_kJ_mol": 29.23584777488777
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017719185001393946,
+   "q_st_kJ_mol": 18.782911846022852
+  },
+  "S0": 13.659983725725553
+ },
+ {
+  "pared": "GoldbergP_Npir_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "Npir",
+  "cargas": "tabla",
+  "atomos": 191,
+  "CO2": {
+   "K_H_mol_kg_kPa": 1.3556079725835528,
+   "q_st_kJ_mol": 41.26108022514938
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.01941087318699175,
+   "q_st_kJ_mol": 19.115050052213505
+  },
+  "S0": 69.83755751348771
+ },
+ {
+  "pared": "GoldbergP_Npir_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "Npir",
+  "cargas": "tbkit",
+  "atomos": 191,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.31515241702722324,
+   "q_st_kJ_mol": 31.10994798474479
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.018350237479065584,
+   "q_st_kJ_mol": 18.773664535739144
+  },
+  "S0": 17.174296375551386
+ },
+ {
+  "pared": "GoldbergP_OH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "OH",
+  "cargas": "tabla",
+  "atomos": 194,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.23573463563426225,
+   "q_st_kJ_mol": 28.954705711969833
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017756324698307284,
+   "q_st_kJ_mol": 18.65302740226437
+  },
+  "S0": 13.276093991271454
+ },
+ {
+  "pared": "GoldbergP_OH_668_p67",
+  "marco": "GoldbergP",
+  "quimica": "OH",
+  "cargas": "tbkit",
+  "atomos": 194,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.24123445276532765,
+   "q_st_kJ_mol": 29.09741455715582
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017786293870383024,
+   "q_st_kJ_mol": 18.66081747723138
+  },
+  "S0": 13.562940909630473
+ },
+ {
+  "pared": "GoldbergP_epoxi_e68_p67_p67",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "cargas": "tabla",
+  "atomos": 193,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.2416679097142737,
+   "q_st_kJ_mol": 29.022313200687417
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017901746881608425,
+   "q_st_kJ_mol": 18.684308170044215
+  },
+  "S0": 13.499683093081499
+ },
+ {
+  "pared": "GoldbergP_epoxi_e68_p67_p67",
+  "marco": "GoldbergP",
+  "quimica": "epoxi",
+  "cargas": "tbkit",
+  "atomos": 193,
+  "CO2": {
+   "K_H_mol_kg_kPa": 0.235563574214738,
+   "q_st_kJ_mol": 28.985089860944388
+  },
+  "N2": {
+   "K_H_mol_kg_kPa": 0.017821642924521396,
+   "q_st_kJ_mol": 18.663368363251227
+  },
+  "S0": 13.21783716643869
+ }
+]

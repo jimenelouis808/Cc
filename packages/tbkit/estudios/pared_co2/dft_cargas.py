@@ -151,9 +151,13 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     names = sys.argv[1:]
     paths = sorted((HERE / "fragmentos").glob("*.extxyz"))
-    paths = [p for p in paths if not names or p.stem in names]
-    # Smallest first: a failure shows up early.
-    paths.sort(key=lambda p: len(read(p)))
+    if names:
+        # In the order given: the decisive fragments first.
+        by_name = {p.stem: p for p in paths}
+        paths = [by_name[n] for n in names if n in by_name]
+    else:
+        # Smallest first: a failure shows up early.
+        paths.sort(key=lambda p: len(read(p)))
     for p in paths:
         target = OUT / f"{p.stem}.json"
         if target.exists():
