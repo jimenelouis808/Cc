@@ -1,7 +1,7 @@
 """Flue-gas GCMC (CO2:N2 = 15:85, 298 K, 0.1-1 bar) on the Henry screening's top six.
 
     python gcmc_humos.py [--workers 4] [--equilibration 500000] [--production 300000]
-                         [--potential steele]
+                         [--potential steele] [--seeds 11] [--only NAME ...]
 
 Same model as ``henry_catalogo.py`` and ``validacion_CO2/isotermas_cadena.py``: EPM2 CO2 and
 Murthy N2, Jiang and Sandler's cross parameters, wall energy on a grid at 21.8 A plus the LJ
@@ -13,6 +13,15 @@ least 24 A (twice the 12 A cutoff).
 
 The six have NO blocked weight in the screening (``henry_catalogo.jsonl``), which matters:
 ``run_mixture_gcmc`` inserts anywhere in the box and cannot exclude a pocket.
+
+**Replicas.** ``--seeds 21 22 23`` runs one independent chain per seed and structure. In the
+small boxes (2-5 CO2 at 0.1 bar) the block error of one chain under-states the real scatter:
+Goldberg P GC(2,0) at 1 bar gave S = 18.0 +- 0.4 in the chain and 15.7 +- 0.4 from an empty box
+with another seed. The spread between replicas is the honest error; n replicas of a box carry
+the statistics of one box n times larger, at a fraction of the cost per move.
+
+Each row also carries the isosteric heat at that loading, from the fluctuations of U and N
+(``MixtureResult.isosteric_heat``).
 
 Rows go to ``gcmc_humos.json`` as each point lands; final configurations to
 ``configuraciones/`` (not versioned); a rerun continues each chain from its last point.
@@ -55,6 +64,7 @@ def path_of(name: str) -> Path:
 
 def chain(args) -> list[dict]:
     name, potential, equilibration, production, seed = args
+    tag = "" if seed == 11 else f"_s{seed}"          # seed 11 is the first campaign
     cell = read(path_of(name))
     species = (jiang_sandler("CO2", potential), jiang_sandler("N2", potential))
     grids = wall_grids_for(cell, species, 21.8)
@@ -63,7 +73,7 @@ def chain(args) -> list[dict]:
     box = cell.repeat(reps)
     rows, initial = [], None
     for bar in BAR:
-        config = CONFIGS / f"{name}_{potential}_{bar:g}bar.json"
+        config = CONFIGS / f"{name}_{potential}_{bar:g}bar{tag}.json"
         if config.exists():
             initial = json.loads(config.read_text())
             continue
@@ -80,7 +90,8 @@ def chain(args) -> list[dict]:
                                 zip(r.mol_per_kg, r.count_errors, r.mean_counts)],
                "moleculas": r.mean_counts, "selectividad": r.selectivity,
                "selectividad_error": r.selectivity_error, "aceptacion": r.acceptance,
-               "deriva_K": r.energy_drift_k, "avisos": r.warnings,
+               "deriva_K": r.energy_drift_k, "avisos": r.warnings, "semilla": seed,
+               "q_st_kJ_mol": r.isosteric_heat, "q_st_error": r.isosteric_heat_error,
                "movimientos": [equilibration, production]}
         with open(HERE / ".gcmc_humos.lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -88,7 +99,8 @@ def chain(args) -> list[dict]:
             done.append(row)
             RESULTS.write_text(json.dumps(done, indent=1))
         print(f"{name:36s} {bar:4g} bar: CO2 {row['mmol_g'][0]:.3f} N2 {row['mmol_g'][1]:.3f}"
-              f" mmol/g, S {r.selectivity:.1f}", flush=True)
+              f" mmol/g, S {r.selectivity:.1f}, q_st {r.isosteric_heat[0]:.1f} kJ/mol"
+              f" (semilla {seed})", flush=True)
         rows.append(row)
     return rows
 
@@ -99,13 +111,13 @@ def main() -> None:
     parser.add_argument("--equilibration", type=int, default=500_000)
     parser.add_argument("--production", type=int, default=300_000)
     parser.add_argument("--potential", default="steele", choices=("steele", "ab_initio"))
-    parser.add_argument("--seed", type=int, default=11)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[11])
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
     CONFIGS.mkdir(exist_ok=True)
     names = [n for n in TOP if not args.only or n in args.only]
-    jobs = [(n, args.potential, args.equilibration, args.production, args.seed)
-            for n in names]
+    jobs = [(n, args.potential, args.equilibration, args.production, s)
+            for n in names for s in args.seeds]
     with ProcessPoolExecutor(args.workers) as pool:
         list(pool.map(chain, jobs))
 

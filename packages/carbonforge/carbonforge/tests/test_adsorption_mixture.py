@@ -126,3 +126,42 @@ def test_a_run_continues_from_an_earlier_configuration():
         run_mixture_gcmc(None, 300.0, 2.0, fractions=(1.0,), species=(N2,),
                          equilibration=0, production=1, edges=edges,
                          initial=[{"species": "CO2", "sites": np.zeros((3, 3))}])
+
+
+class TestTheIsostericHeat:
+    def test_an_ideal_gas_has_rt(self):
+        """No wall and a dilute gas: U barely changes with N, so q_st = RT.
+        (At 0.5 MPa the molecules' mutual attraction already adds 0.15.)"""
+        r = run_mixture_gcmc(None, 300.0, 0.05, (0.3, 0.7),
+                             edges=np.array([30.0, 30.0, 30.0]),
+                             equilibration=4000, production=40000, seed=1)
+        rt = 8.314462618e-3 * 300.0
+        assert r.isosteric_heat == pytest.approx([rt, rt], abs=0.03)
+
+    def test_the_formula_on_a_known_linear_energy(self):
+        """U = -a N1 - c N2 exactly: the slopes come back, whatever the
+        counts' correlation."""
+        from carbonforge.adsorption.mixture import isosteric_heat
+        rng = np.random.default_rng(0)
+        n1 = rng.poisson(5, 4000)
+        n2 = rng.poisson(3, 4000) + n1 // 2
+        u = -1500.0 * n1 - 800.0 * n2
+        q = isosteric_heat(np.c_[n1, n2], u, 298.0)
+        r = 8.314462618e-3
+        assert q == pytest.approx([(298 + 1500) * r, (298 + 800) * r], rel=1e-9)
+        assert np.all(np.isnan(isosteric_heat(np.c_[n1, 0 * n1], u, 298.0)))
+
+    def test_low_loading_meets_widom(self):
+        """N2 in a graphite slit at low pressure: the fluctuation q_st is the
+        zero-coverage Widom value."""
+        from carbonforge.tests.test_adsorption_grid import _slit
+        unit = _slit()
+        box = unit.repeat((3, 3, 2))
+        n2 = co2.jiang_sandler("N2", "steele")
+        grids = co2.wall_grids_for(unit, (n2,), 10.0, spacing=0.15)
+        _k, widom = co2.henry_co2(box, 300.0, samples=20_000, seed=2,
+                                  cutoff=10.0, species=n2, wall_grids=grids)
+        r = run_mixture_gcmc(box, 300.0, 0.05, (1.0,), species=(n2,),
+                             equilibration=5000, production=60000, seed=4,
+                             cutoff=10.0, wall_grids=grids)
+        assert r.isosteric_heat[0] == pytest.approx(widom, abs=1.0)

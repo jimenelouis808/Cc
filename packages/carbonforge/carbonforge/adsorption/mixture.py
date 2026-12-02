@@ -18,6 +18,14 @@ this module adds is the reservoir and the moves a mixture needs:
   the same centre and orientation, so the composition equilibrates
   through moves that do not need a hole. Acceptance is
   ``(f_new N_old) / (f_old (N_new + 1)) exp(-beta dU)``.
+* **The isosteric heat at finite loading comes from fluctuations.**
+  ``q_st,i = RT - dU/dN_i`` with ``dU/dN = C^-1 b``, where
+  ``C_jk = <N_j N_k> - <N_j><N_k>`` and ``b_j = <U N_j> - <U><N_j>``
+  over the production samples (Karavias and Myers, *Langmuir* **7**,
+  3118, 1991; Vlugt et al., *J. Chem. Theory Comput.* **4**, 1107, 2008).
+  ``U`` is the whole adsorbed phase's energy, wall and molecule-molecule;
+  the gas is taken as ideal, which at 1 bar is within the error bar.
+  At zero loading it tends to the Widom q_st.
 * **Selectivity is the adsorbed ratio over the gas ratio**,
   ``(x_1/x_2) / (y_1/y_2)``, from absolute amounts. At 0.1 MPa the bulk
   gas in the pore is a fraction of a per cent of what is adsorbed, so
@@ -35,6 +43,31 @@ from .co2 import (AVOGADRO, BOLTZMANN, CO2, CUTOFF, N2, PR_KIJ, CO2System,
                   Species, place, random_rotation)
 
 R_SI = 8.314462618
+
+
+def isosteric_heat(counts: np.ndarray, energies: np.ndarray,
+                   temperature: float) -> np.ndarray:
+    """Isosteric heats in kJ/mol from grand-canonical fluctuations.
+
+    ``counts`` is ``(samples, species)``, ``energies`` the adsorbed
+    phase's total energy in K at the same samples. Returns
+    ``R (T - C^-1 b)`` per species, with ``C`` the covariance of the
+    counts and ``b`` that of the energy with each count (Karavias and
+    Myers 1991; Vlugt et al. 2008). Ideal gas reservoir. All nan when
+    ``C`` is singular, i.e. some species did not fluctuate.
+    """
+    n = np.asarray(counts, float)
+    u = np.asarray(energies, float)
+    if n.ndim != 2 or len(n) < 2:
+        return np.full(n.shape[-1] if n.ndim == 2 else 1, np.nan)
+    dn = n - n.mean(axis=0)
+    cov = dn.T @ dn / len(n)
+    b = dn.T @ (u - u.mean()) / len(n)
+    nan = np.full(n.shape[1], np.nan)
+    if (not np.all(np.isfinite(cov))
+            or np.any(np.diag(cov) < 1e-9) or np.linalg.cond(cov) > 1e8):
+        return nan
+    return (temperature - np.linalg.solve(cov, b)) * R_SI * 1e-3
 
 
 def peng_robinson_mixture(temperature: float, pressure_mpa: float,
@@ -100,6 +133,11 @@ class MixtureResult:
     acceptance: dict[str, float]
     energy_drift_k: float
     warnings: list[str] = field(default_factory=list)
+    #: Isosteric heat of each species at this loading, kJ/mol, from the
+    #: fluctuations of U and N (nan when a species barely fluctuates),
+    #: and its error from the scatter of the blocks.
+    isosteric_heat: list[float] = field(default_factory=list)
+    isosteric_heat_error: list[float] = field(default_factory=list)
     #: Final configuration, only with ``keep_configuration``: one entry
     #: per molecule, ``{"species": name, "sites": (3, 3) list}``.
     configuration: list[dict] | None = None
@@ -190,6 +228,7 @@ def run_mixture_gcmc(
     accepted = dict.fromkeys(names, 0)
     counts = np.zeros(ns, dtype=int)
     samples: list[np.ndarray] = []
+    energy_samples: list[float] = []
     index_of = {sp.name: k for k, sp in enumerate(species)}
     for entry in initial or []:
         if entry["species"] not in index_of:
@@ -281,6 +320,7 @@ def run_mixture_gcmc(
                     accepted[kind] += 1
         if step >= equilibration:
             samples.append(counts.copy())
+            energy_samples.append(running)
 
     drift = abs(running - system.total_energy())
     sampled = np.asarray(samples, dtype=float)            # (steps, ns)
@@ -288,6 +328,15 @@ def run_mixture_gcmc(
     block_means = np.array([b.mean(axis=0) for b in split])
     means = sampled.mean(axis=0)
     errors = block_means.std(axis=0, ddof=1) / np.sqrt(blocks)
+    u_sampled = np.asarray(energy_samples)
+    heat = isosteric_heat(sampled, u_sampled, temperature)
+    block_heat = np.array([isosteric_heat(b, u, temperature) for b, u in
+                           zip(split, np.array_split(u_sampled, blocks))])
+    heat_err = np.full(ns, np.nan)
+    for k in range(ns):
+        ok = block_heat[:, k][np.isfinite(block_heat[:, k])]
+        if len(ok) > 1:
+            heat_err[k] = ok.std(ddof=1) / np.sqrt(len(ok))
     y = np.asarray(fractions, float)
     total = means.sum()
     x = means / total if total else np.zeros(ns)
@@ -328,6 +377,8 @@ def run_mixture_gcmc(
         acceptance={k: accepted[k] / tried[k] if tried[k] else 0.0
                     for k in tried},
         energy_drift_k=drift, warnings=warnings,
+        isosteric_heat=list(map(float, heat)),
+        isosteric_heat_error=list(map(float, heat_err)),
         configuration=([{"species": system.species[k].name,
                         "sites": np.asarray(m).tolist()}
                        for m, k in zip(system.molecules, system._all_kinds())]
