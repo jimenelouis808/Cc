@@ -60,7 +60,12 @@ def dft_potential(mol, dm, points):
     bohr = points / BOHR
     nuclear = sum(mol.atom_charge(i) / np.linalg.norm(bohr - mol.atom_coord(i), axis=1)
                   for i in range(mol.natm))
-    electronic = np.einsum("pij,ij->p", mol.intor("int1e_grids", grids=bohr), dm)
+    # In chunks: the integrals are (points, nao, nao) and a whole shell
+    # of a 100-atom fragment does not fit in memory at once.
+    step = max(1, int(2e8 // dm.size))
+    electronic = np.concatenate([
+        np.einsum("pij,ij->p", mol.intor("int1e_grids", grids=bohr[k:k + step]), dm)
+        for k in range(0, len(bohr), step)])
     return nuclear - electronic                           # hartree / e
 
 
@@ -112,6 +117,11 @@ def run(path: Path) -> dict:
     mf.xc = "pbe"
     mf.max_cycle = 300
     mf.conv_tol = 1e-7
+    # A checkpoint, so a crash after the SCF does not cost the SCF.
+    chk = OUT / f"{path.stem}.chk"
+    mf.chkfile = str(chk)
+    if chk.exists():
+        mf.init_guess = "chkfile"
     mf.kernel()
     if not mf.converged:
         mf = mf.newton()
