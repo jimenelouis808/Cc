@@ -223,13 +223,103 @@ saltarse el punto de silla y dar la barrera un poco alta, nunca baja.
   teoría del estado de transición. Sirven para ordenar y descartar, no para dar coeficientes de
   difusión.
 
-## Siguiente paso: química de pared
+## Paso 3: química de pared (`pared/`)
 
-Se pondrán grupos en la pared según su curvatura: N piridínico, –OH, –COOH, epóxido y B. Las
-cargas saldrán de tbkit SCC, comprobadas contra GPAW. Con paredes cargadas no se puede usar la
-malla, y el Coulomb pared-molécula entra por Ewald. Así se pondrá a prueba la pregunta que dejó
-el potencial "ab initio": si la química, y no solo la curvatura, cambia el orden entre C168 y
-la rodilla D.
+Un grupo por celda en las dos finalistas: C168 (168 C, primitiva) y Goldberg P GC(2,0)
+(192 C, cúbica), es decir un grupo por cada 170–190 carbonos. Los grupos son N piridínico,
+–OH, –COOH, epóxido y B sustitucional. Los scripts y lo que hace cada uno:
+
+| script | qué hace |
+|---|---|
+| `funcionalizar.py` | separa los sitios por curvatura y piramidalización (`sitios.json`) y escribe las paredes decoradas en `estructuras/` |
+| tbkit, `estudios/pared_co2/relajar.py` | relaja cada pared con tight binding SCC y da las cargas `tbkit` (se lee el extxyz, no se importa nada) |
+| `cargas_tabla.py` | pasa las cargas de tabla de `wall_parameters` a los fragmentos de la DFT |
+| `gcmc_pared.py` | Henry (Widom) y GCMC de humos con LJ por tipo de átomo y Coulomb por Ewald en malla; `--cargas tabla\|tbkit\|dft` |
+| `analizar_pared.py` | `tabla_pared.md` y `gcmc_pared.png` |
+
+### Dónde va cada grupo
+
+Según la energía de tbkit:
+
+- **En Goldberg P**, las cinco químicas eligen el carbono junto al octógono, el de curvatura
+  negativa, con una ventaja de 0.2 a 1.1 eV.
+- **En C168**, OH, COOH y N piridínico prefieren los carbonos más piramidalizados
+  (θp ≈ 8°). El B prefiere el más plano.
+
+### La geometría relajada ya cambia Goldberg P
+
+Relajadas con tbkit y sin grupos, las dos paredes cambian:
+
+- **Goldberg P**: el K_H de CO₂ sube un 55 % (0.162 → 0.252 mol/kg/kPa) y S0 pasa de 11.3 a 14.2.
+  En el GCMC de humos, la carga de CO₂ a 1 bar sube de 2.15 a 2.50 mmol/g.
+- **C168** cambia poco: S a 1 bar pasa de 17.1 a 17.9 y CO₂ a 1 bar de 2.93 a 3.06 mmol/g.
+
+Lo que se gana con la química hay que medirlo contra la pared limpia relajada, no contra el
+catálogo.
+
+### Qué cargas usar: la DFT decide
+
+En el N piridínico todo depende de las cargas. Con las cargas de tabla, S0 es 49–70; con las
+de tbkit, 17–19. Para decidir:
+
+- `tbkit/estudios/pared_co2/dft_cargas.py` calcula fragmentos con tapas de H (63–100 átomos)
+  en PBE/def2-SVP con PySCF.
+- Compara el potencial electrostático de cada juego de cargas con el de la DFT, en los puntos
+  a menos de 4 Å del grupo.
+- La medida es el RMS con la media quitada, porque una molécula neutra siente el campo y no
+  una constante.
+
+| RMS centrado (kJ/mol/e) | C168 Npir | Goldberg P Npir |
+|---|---|---|
+| tabla | 52.3 | 47.3 |
+| tbkit | 13.1 | 13.0 |
+| sin cargas | 17.8 | 14.7 |
+| tbkit + ajuste local a DFT | 3.7 | 3.6 |
+
+Las cargas de tabla dan un campo peor que no poner cargas. Las de tbkit están cerca de la DFT.
+
+El ajuste ESP del fragmento entero no se puede devolver a la pared periódica, porque las tapas
+se llevan +3.6 e. Por eso `ajuste_local.py` hace otra cosa:
+
+- conserva tbkit fuera de 3 Å del grupo;
+- dentro de ese radio reajusta las cargas al potencial DFT, con la suma fija y una restricción
+  débil hacia tbkit.
+
+En el N, el ajuste da −0.21 a −0.31 e, frente a −0.32 a −0.38 e de tbkit. Ese es el juego `dft`
+del GCMC.
+
+### Resultado: la química pesa poco
+
+S de CO₂/N₂ en humos (15:85, 298 K, 1 bar). En la tabla, "–" significa que esa combinación no
+se ha calculado: el juego `dft` solo existe donde ya hay DFT del grupo.
+
+| pared | limpia | Npir tabla / tbkit / dft | –OH | –COOH | epóxido | B |
+|---|---|---|---|---|---|---|
+| C168 | 17.9 | 26.5 / 18.9 / 18.0 | 19.1 / 19.2 | 17.5 / 18.7 | 19.0 / 18.3 | 19.9 / 18.4 |
+| Goldberg P | 17.1 | 28.7 / 20.3 / 20.5 | 17.8 / 18.4 | 18.6 / 18.2 | 19.5 / 18.1 | 20.9 / 18.6 |
+
+Las columnas de –OH a B dan tabla / tbkit. Los errores son de 0.3 a 0.9; la tabla completa,
+con S0, q_st, carga y ΔN, está en `pared/tabla_pared.md`.
+
+- **N piridínico.** Con cargas realistas, C168 no gana nada (18.0 frente a 17.9). Goldberg P
+  gana unos 3 puntos a 1 bar (20.5 frente a 17.1), pero no a 0.1 bar (14.5 frente a 14.5). La
+  ganancia del 50 % que dan las cargas de tabla es un artefacto.
+- **–OH, –COOH, epóxido y B** mueven S como mucho 1–2 puntos con cualquiera de los dos juegos.
+  Es del orden del error. La capacidad de trabajo ΔN apenas cambia (1.97–2.49 mmol/g).
+- **El orden de las finalistas no cambia.** C168 sigue teniendo más capacidad: 3.0–3.2 mmol/g
+  de CO₂ a 1 bar, frente a 2.4–2.9 en Goldberg P.
+
+Con un grupo por cada 170–190 carbonos, la química de pared no compite con la geometría del
+poro. Densidades de grupo mayores quedan sin probar.
+
+### Preguntas abiertas
+
+- **El epóxido de C168 se abre en éter** en los enlaces 6-7: el C–C bajo el O pasa a 2.1 Å
+  con tbkit. Puede ser física real o un límite del modelo de tight binding. Hay que mirarlo
+  con DFT.
+- **Falta la comprobación DFT de las cargas de las paredes limpias y de los otros grupos.** Está
+  en marcha con PySCF. Cuando termine, `ajuste_local.py` añadirá esos grupos al juego `dft`.
+- **Falta comparar Steele con PBE-D3.** `pared/dft_steele/` espera a correr en la máquina con GPAW.
 
 ## Límites
 
@@ -238,4 +328,5 @@ la rodilla D.
 - Steele es un potencial de grafito plano y no sabe de curvatura ni de defectos.
 - Moléculas y paredes son rígidas.
 - K_H es un límite de carga cero, y S0 no es la selectividad a 1 bar.
-- El GCMC usa paredes rígidas y neutras, con Steele. No hay agua: será el paso 4.
+- El GCMC usa paredes rígidas. Las del catálogo son neutras y con Steele; las decoradas del
+  paso 3 llevan LJ por átomo y cargas. No hay agua: será el paso 4.
