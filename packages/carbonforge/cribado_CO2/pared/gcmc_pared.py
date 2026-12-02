@@ -17,8 +17,10 @@ grids at 21.8 A plus the tail, Ewald between molecules), and:
 * **charges**, two sets, as the wall's Ewald potential on a grid (``build_potential_grid``):
   ``tabla``, carbonforge's adsorption force field (published charges for OH and COOH,
   representative ones for pyridinic N, B and epoxide, the net charge spread over the sp2
-  carbons), and ``tbkit``, the self-consistent Mulliken charges of ``xu_chnob``. Neither is
-  settled: ``tbkit/estudios/pared_co2/dft_cargas.py`` compares both with DFT.
+  carbons), ``tbkit``, the self-consistent Mulliken charges of ``xu_chnob``, and ``dft``,
+  tbkit's charges with the atoms within 3 A of the group refitted to the DFT electrostatic
+  potential (``tbkit/estudios/pared_co2/ajuste_local.py``, ``dft/cargas_locales.json``), only
+  for the walls that file covers.
 
 ``henry`` writes ``henry_pared.json``; ``gcmc`` appends to ``gcmc_pared.json`` as points land,
 with configurations in ``configuraciones/`` (a rerun continues every chain).
@@ -80,8 +82,18 @@ def cubic(atoms: Atoms) -> Atoms:
     return big
 
 
-def load(wall: dict) -> Atoms:
+def local_charges() -> dict:
+    path = TB / "dft" / "cargas_locales.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def load(wall: dict, charges: str = "tbkit") -> Atoms:
     atoms = read(TB / "relajadas" / "cargas" / wall["archivo"])
+    if charges == "dft":
+        fit = local_charges()[wall["pared"]]
+        q = atoms.get_initial_charges()
+        q[fit["indices_pared"]] = fit["cargas"]
+        atoms.set_initial_charges(q)
     atoms.pbc = True
     atoms = cubic(atoms)
     if len(atoms.get_initial_charges()) != len(atoms):
@@ -91,12 +103,12 @@ def load(wall: dict) -> Atoms:
 
 def grids_for(wall: dict, charges: str) -> tuple[Atoms, dict, tuple]:
     """Atoms, grids for (CO2, N2) and the species, for one wall and charge set."""
-    atoms = load(wall)
+    atoms = load(wall, charges)
     species = (jiang_sandler("CO2", "steele"), jiang_sandler("N2", "steele"))
     if wall["quimica"] == "limpia" and charges == "tabla":
         return atoms, wall_grids_for(atoms, species, CUTOFF), species
     params = wall_parameters(atoms)
-    q = None if charges == "tabla" else atoms.get_initial_charges()
+    q = None if charges == "tabla" else atoms.get_initial_charges()  # tbkit or dft
     if q is not None:
         q = q - q.mean()               # exact neutrality for the Ewald sum
     return atoms, wall_grids_for(atoms, species, CUTOFF, wall=params, charges=q), species
@@ -167,14 +179,16 @@ def main() -> None:
     parser.add_argument("modo", choices=("henry", "gcmc"))
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--seeds", type=int, nargs="+", default=[11])
-    parser.add_argument("--cargas", nargs="+", default=["tabla", "tbkit"])
+    parser.add_argument("--cargas", nargs="+", default=["tabla", "tbkit"],
+                        choices=("tabla", "tbkit", "dft"))
     parser.add_argument("--equilibration", type=int, default=500_000)
     parser.add_argument("--production", type=int, default=300_000)
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
     todo = [w for w in walls() if not args.only or w["pared"] in args.only]
     if args.modo == "henry":
-        jobs = [(w, c) for w in todo for c in args.cargas]
+        jobs = [(w, c) for w in todo for c in args.cargas
+                if c != "dft" or w["pared"] in local_charges()]
         with ProcessPoolExecutor(args.workers) as pool:
             rows = list(pool.map(henry, jobs))
         (HERE / "henry_pared.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
@@ -182,7 +196,8 @@ def main() -> None:
     CONFIGS.mkdir(exist_ok=True)
     jobs = [(w, c, args.equilibration, args.production, s)
             for w in todo for c in args.cargas for s in args.seeds
-            if not (w["quimica"] == "limpia" and c == "tbkit")]
+            if not (w["quimica"] == "limpia" and c != "tabla")
+            and (c != "dft" or w["pared"] in local_charges())]
     with ProcessPoolExecutor(args.workers) as pool:
         list(pool.map(chain, jobs))
 
