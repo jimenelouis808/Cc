@@ -2,3 +2,5 @@ configuraciones/
 *.log
 .gcmc_pared.lock
 gcmc_pared.json
+tabla_pared.md
+gcmc_pared.png
