@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -117,7 +118,11 @@ def apply(module: ModuleType, args: argparse.Namespace, record: Path | None = No
                         "command": " ".join(sys.argv),
                         "changed": {k: _jsonable(v) for k, v in changed.items()},
                         "values": current_values(module)})
-        path.write_text(json.dumps(history, indent=1, ensure_ascii=False), encoding="utf-8")
+        # Parallel parts of one recipe record at the same moment: write aside and rename,
+        # so a reader never sees a half-written file (an entry may be lost, never the file).
+        tmp = path.with_name(f".{path.name}.{os.getpid()}")
+        tmp.write_text(json.dumps(history, indent=1, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
     return changed
 
 
