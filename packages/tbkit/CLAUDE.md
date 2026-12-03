@@ -60,6 +60,8 @@ tbkit/
 │                     #   coil_xps: C 1s/N 1s of the 204-atom coils by site class, GPAW ΔSCF inputs
 │                     #   coil_raman_check: GPAW finite-field static dα/dQ (x, y) along chosen
 │                     #     coil modes against doped_raman's resonant tensors (activity order only)
+│                     #   coil_spectra: doped_raman's line lists -> validation/coil204_spectra_tb.json
+│                     #     (summary with the first build's definitions, and the change from it)
 │                     #   pipeline: a recipe of one's own (structure + model + tasks), from «Nueva receta…»
 │                     #   study: any set of systems (0D-3D), changes embedded in their host: modes,
 │                     #     resonant Raman, IR, report, DFT request of the modes that matter
