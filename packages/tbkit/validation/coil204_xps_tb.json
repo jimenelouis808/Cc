@@ -3418,7 +3418,7 @@
    }
   },
   "amine": {
-   "sites_done": 113,
+   "sites_done": 186,
    "sites_total": 186,
    "rows": [
     {
@@ -5452,6 +5452,60 @@
      "shift_eV": -0.12464956248649539
     },
     {
+     "index": 116,
+     "element": "C",
+     "ionisation_eV": -3.968333713416087,
+     "initial_eV": 0.4372782431990313,
+     "relaxation_eV": -4.405611956615118,
+     "members": [
+      116
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.33083483084774956
+    },
+    {
+     "index": 117,
+     "element": "C",
+     "ionisation_eV": -3.893378350682269,
+     "initial_eV": 0.4397903978814823,
+     "relaxation_eV": -4.333168748563751,
+     "members": [
+      117
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.40579019358156776
+    },
+    {
+     "index": 118,
+     "element": "C",
+     "ionisation_eV": -4.007978167603824,
+     "initial_eV": 0.3204698772566451,
+     "relaxation_eV": -4.328448044860469,
+     "members": [
+      118
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.2911903766600128
+    },
+    {
      "index": 119,
      "element": "C",
      "ionisation_eV": -4.305462922760171,
@@ -5468,24 +5522,1285 @@
      ],
      "environment": "solo hexágonos",
      "shift_eV": -0.006294378496334296
+    },
+    {
+     "index": 121,
+     "element": "C",
+     "ionisation_eV": -4.259298099139187,
+     "initial_eV": 0.13757772389747944,
+     "relaxation_eV": -4.396875823036666,
+     "members": [
+      121
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.039870445124649656
+    },
+    {
+     "index": 124,
+     "element": "C",
+     "ionisation_eV": -4.347963544470531,
+     "initial_eV": 0.299968095864653,
+     "relaxation_eV": -4.647931640335184,
+     "members": [
+      124
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.04879500020669436
+    },
+    {
+     "index": 125,
+     "element": "C",
+     "ionisation_eV": -4.391271050192017,
+     "initial_eV": 0.14541722026595966,
+     "relaxation_eV": -4.536688270457977,
+     "members": [
+      125
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.09210250592818081
+    },
+    {
+     "index": 126,
+     "element": "C",
+     "ionisation_eV": -4.073046423275173,
+     "initial_eV": 0.26473078683360807,
+     "relaxation_eV": -4.337777210108781,
+     "members": [
+      126
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.2261221209886637
+    },
+    {
+     "index": 127,
+     "element": "C",
+     "ionisation_eV": -4.02605853848695,
+     "initial_eV": 0.31471475875237453,
+     "relaxation_eV": -4.340773297239324,
+     "members": [
+      127
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.2731100057768865
+    },
+    {
+     "index": 128,
+     "element": "C",
+     "ionisation_eV": -3.8931342798500737,
+     "initial_eV": 0.44130768339278953,
+     "relaxation_eV": -4.334441963242863,
+     "members": [
+      128
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.4060342644137629
+    },
+    {
+     "index": 129,
+     "element": "C",
+     "ionisation_eV": -3.9571684969178023,
+     "initial_eV": 0.4464810653674077,
+     "relaxation_eV": -4.40364956228521,
+     "members": [
+      129
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.3420000473460343
+    },
+    {
+     "index": 130,
+     "element": "C",
+     "ionisation_eV": -4.4151466903260825,
+     "initial_eV": 0.3802912342766669,
+     "relaxation_eV": -4.79543792460275,
+     "members": [
+      130
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.11597814606224599
+    },
+    {
+     "index": 131,
+     "element": "C",
+     "ionisation_eV": -4.580654452273848,
+     "initial_eV": -0.1020738497828044,
+     "relaxation_eV": -4.478580602491044,
+     "members": [
+      131
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.28148590801001117
+    },
+    {
+     "index": 132,
+     "element": "C",
+     "ionisation_eV": -5.04339893726933,
+     "initial_eV": -0.4475320715977564,
+     "relaxation_eV": -4.595866865671574,
+     "members": [
+      132
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      5,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.7442303930054939
+    },
+    {
+     "index": 134,
+     "element": "C",
+     "ionisation_eV": -4.021550122472036,
+     "initial_eV": 0.398802129480029,
+     "relaxation_eV": -4.420352251952065,
+     "members": [
+      134
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.27761842179180096
+    },
+    {
+     "index": 135,
+     "element": "C",
+     "ionisation_eV": -4.66475495074792,
+     "initial_eV": -0.06837833831132611,
+     "relaxation_eV": -4.596376612436593,
+     "members": [
+      135
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.36558640648408325
+    },
+    {
+     "index": 136,
+     "element": "C",
+     "ionisation_eV": -4.169256007046897,
+     "initial_eV": 0.2899899065243303,
+     "relaxation_eV": -4.459245913571228,
+     "members": [
+      136
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.1299125372169394
+    },
+    {
+     "index": 137,
+     "element": "C",
+     "ionisation_eV": -4.527033509740704,
+     "initial_eV": -0.05839714302312887,
+     "relaxation_eV": -4.4686363667175755,
+     "members": [
+      137,
+      203
+     ],
+     "multiplicity": 2,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.22786496547686763
+    },
+    {
+     "index": 138,
+     "element": "C",
+     "ionisation_eV": -4.54238187309511,
+     "initial_eV": -0.12809847136154273,
+     "relaxation_eV": -4.414283401733567,
+     "members": [
+      138
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.24321332883127322
+    },
+    {
+     "index": 140,
+     "element": "C",
+     "ionisation_eV": -4.552367255178524,
+     "initial_eV": -0.13186376143815695,
+     "relaxation_eV": -4.420503493740367,
+     "members": [
+      140
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.2531987109146874
+    },
+    {
+     "index": 141,
+     "element": "C",
+     "ionisation_eV": -4.276685491090575,
+     "initial_eV": 0.28461402239276923,
+     "relaxation_eV": -4.561299513483344,
+     "members": [
+      141
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.022483053173261602
+    },
+    {
+     "index": 142,
+     "element": "C",
+     "ionisation_eV": -4.161472323121416,
+     "initial_eV": 0.215183407770152,
+     "relaxation_eV": -4.376655730891567,
+     "members": [
+      142
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.13769622114242086
+    },
+    {
+     "index": 143,
+     "element": "C",
+     "ionisation_eV": -4.266808297620173,
+     "initial_eV": 0.0839153814509824,
+     "relaxation_eV": -4.350723679071155,
+     "members": [
+      143
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.03236024664366344
+    },
+    {
+     "index": 144,
+     "element": "C",
+     "ionisation_eV": -4.255281985488409,
+     "initial_eV": 0.1332649057067877,
+     "relaxation_eV": -4.388546891195197,
+     "members": [
+      144
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.04388655877542735
+    },
+    {
+     "index": 145,
+     "element": "C",
+     "ionisation_eV": -4.28576962305101,
+     "initial_eV": 0.1095345671396454,
+     "relaxation_eV": -4.3953041901906555,
+     "members": [
+      145
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.013398921212826487
+    },
+    {
+     "index": 146,
+     "element": "C",
+     "ionisation_eV": -4.138170731240734,
+     "initial_eV": 0.22839237400769197,
+     "relaxation_eV": -4.366563105248426,
+     "members": [
+      146
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.16099781302310223
+    },
+    {
+     "index": 147,
+     "element": "C",
+     "ionisation_eV": -4.225211229881097,
+     "initial_eV": 0.38468972592229383,
+     "relaxation_eV": -4.609900955803391,
+     "members": [
+      147
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.07395731438273945
+    },
+    {
+     "index": 148,
+     "element": "C",
+     "ionisation_eV": -4.125378602203455,
+     "initial_eV": 0.2950878973375933,
+     "relaxation_eV": -4.420466499541048,
+     "members": [
+      148
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.1737899420603819
+    },
+    {
+     "index": 149,
+     "element": "C",
+     "ionisation_eV": -3.982931126318818,
+     "initial_eV": 0.3712037385182546,
+     "relaxation_eV": -4.354134864837072,
+     "members": [
+      149
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.3162374179450187
+    },
+    {
+     "index": 150,
+     "element": "C",
+     "ionisation_eV": -4.0051230319804745,
+     "initial_eV": 0.30156418491279025,
+     "relaxation_eV": -4.306687216893264,
+     "members": [
+      150
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.29404551228336206
+    },
+    {
+     "index": 151,
+     "element": "C",
+     "ionisation_eV": -4.187924625599408,
+     "initial_eV": 0.2773933823138577,
+     "relaxation_eV": -4.4653180079132655,
+     "members": [
+      151,
+      196
+     ],
+     "multiplicity": 2,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.11124391866442895
+    },
+    {
+     "index": 152,
+     "element": "C",
+     "ionisation_eV": -4.256907066432632,
+     "initial_eV": 0.14405900007474254,
+     "relaxation_eV": -4.400966066507374,
+     "members": [
+      152
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.04226147783120471
+    },
+    {
+     "index": 153,
+     "element": "C",
+     "ionisation_eV": -4.082886898536344,
+     "initial_eV": 0.2428205595381553,
+     "relaxation_eV": -4.3257074580745,
+     "members": [
+      153
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.2162816457274923
+    },
+    {
+     "index": 154,
+     "element": "C",
+     "ionisation_eV": -4.222677710759399,
+     "initial_eV": 0.12422911448723593,
+     "relaxation_eV": -4.346906825246635,
+     "members": [
+      154
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.07649083350443764
+    },
+    {
+     "index": 155,
+     "element": "C",
+     "ionisation_eV": -4.240923029332862,
+     "initial_eV": 0.15142906695885916,
+     "relaxation_eV": -4.392352096291721,
+     "members": [
+      155,
+      178
+     ],
+     "multiplicity": 2,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.05824551493097463
+    },
+    {
+     "index": 156,
+     "element": "C",
+     "ionisation_eV": -4.26874877821956,
+     "initial_eV": 0.08961361901796495,
+     "relaxation_eV": -4.358362397237525,
+     "members": [
+      156
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.03041976604427621
+    },
+    {
+     "index": 157,
+     "element": "C",
+     "ionisation_eV": -4.177915501619964,
+     "initial_eV": 0.21803964061786232,
+     "relaxation_eV": -4.395955142237826,
+     "members": [
+      157,
+      180
+     ],
+     "multiplicity": 2,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.12125304264387271
+    },
+    {
+     "index": 158,
+     "element": "C",
+     "ionisation_eV": -4.307533522585572,
+     "initial_eV": 0.3343484982063187,
+     "relaxation_eV": -4.641882020791891,
+     "members": [
+      158
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.008364978321735883
+    },
+    {
+     "index": 159,
+     "element": "C",
+     "ionisation_eV": -4.147821919297712,
+     "initial_eV": 0.2332520658184831,
+     "relaxation_eV": -4.3810739851161955,
+     "members": [
+      159
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.1513466249661244
+    },
+    {
+     "index": 160,
+     "element": "C",
+     "ionisation_eV": -3.9764844148685374,
+     "initial_eV": 0.29723794513006546,
+     "relaxation_eV": -4.273722359998603,
+     "members": [
+      160
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.3226841293952991
+    },
+    {
+     "index": 161,
+     "element": "C",
+     "ionisation_eV": -3.9971206098596213,
+     "initial_eV": 0.25445867605874983,
+     "relaxation_eV": -4.251579285918371,
+     "members": [
+      161
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.3020479344042153
+    },
+    {
+     "index": 162,
+     "element": "C",
+     "ionisation_eV": -4.025398476312603,
+     "initial_eV": 0.24591353975340327,
+     "relaxation_eV": -4.271312016066006,
+     "members": [
+      162
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.2737700679512338
+    },
+    {
+     "index": 163,
+     "element": "C",
+     "ionisation_eV": -4.320313174642706,
+     "initial_eV": 0.14293309668045096,
+     "relaxation_eV": -4.4632462713231575,
+     "members": [
+      163
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.0211446303788696
+    },
+    {
+     "index": 164,
+     "element": "C",
+     "ionisation_eV": -4.305323141857116,
+     "initial_eV": 0.3017269306189466,
+     "relaxation_eV": -4.607050072476063,
+     "members": [
+      164
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.0061545975932792985
+    },
+    {
+     "index": 166,
+     "element": "C",
+     "ionisation_eV": -5.01494736241807,
+     "initial_eV": -0.40774903979200294,
+     "relaxation_eV": -4.607198322626067,
+     "members": [
+      166,
+      173
+     ],
+     "multiplicity": 2,
+     "rings": [
+      5,
+      5,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.7157788181542335
+    },
+    {
+     "index": 167,
+     "element": "C",
+     "ionisation_eV": -4.51689753961864,
+     "initial_eV": -0.1041095263675567,
+     "relaxation_eV": -4.412788013251083,
+     "members": [
+      167
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.21772899535480317
+    },
+    {
+     "index": 168,
+     "element": "C",
+     "ionisation_eV": -4.075814690158722,
+     "initial_eV": 0.35916664843720053,
+     "relaxation_eV": -4.434981338595923,
+     "members": [
+      168
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.2233538541051141
+    },
+    {
+     "index": 169,
+     "element": "C",
+     "ionisation_eV": -4.481133961643536,
+     "initial_eV": -0.006322672577932176,
+     "relaxation_eV": -4.474811289065604,
+     "members": [
+      169
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.18196541737969962
+    },
+    {
+     "index": 170,
+     "element": "C",
+     "ionisation_eV": -4.06826547521905,
+     "initial_eV": 0.36244330665549884,
+     "relaxation_eV": -4.430708781874549,
+     "members": [
+      170
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.2309030690447864
+    },
+    {
+     "index": 171,
+     "element": "C",
+     "ionisation_eV": -4.488593081385488,
+     "initial_eV": -0.0054448442140910824,
+     "relaxation_eV": -4.483148237171397,
+     "members": [
+      171
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.18942453712165186
+    },
+    {
+     "index": 174,
+     "element": "C",
+     "ionisation_eV": -4.516265238237793,
+     "initial_eV": -0.10456268585479589,
+     "relaxation_eV": -4.411702552382997,
+     "members": [
+      174
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.21709669397395626
+    },
+    {
+     "index": 175,
+     "element": "C",
+     "ionisation_eV": -4.304897907228224,
+     "initial_eV": 0.306344298979384,
+     "relaxation_eV": -4.611242206207607,
+     "members": [
+      175
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.005729362964387086
+    },
+    {
+     "index": 176,
+     "element": "C",
+     "ionisation_eV": -4.0864128334405905,
+     "initial_eV": 0.24201361387757006,
+     "relaxation_eV": -4.328426447318161,
+     "members": [
+      176
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.21275571082324607
+    },
+    {
+     "index": 177,
+     "element": "C",
+     "ionisation_eV": -4.227710997105532,
+     "initial_eV": 0.12405535462638548,
+     "relaxation_eV": -4.351766351731918,
+     "members": [
+      177
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.0714575471583041
+    },
+    {
+     "index": 179,
+     "element": "C",
+     "ionisation_eV": -4.264739248347951,
+     "initial_eV": 0.09146238256889819,
+     "relaxation_eV": -4.356201630916849,
+     "members": [
+      179
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.03442929591588584
+    },
+    {
+     "index": 181,
+     "element": "C",
+     "ionisation_eV": -4.306789047884649,
+     "initial_eV": 0.33361451604767023,
+     "relaxation_eV": -4.64040356393232,
+     "members": [
+      181
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.007620503620812791
+    },
+    {
+     "index": 182,
+     "element": "C",
+     "ionisation_eV": -4.16144966604611,
+     "initial_eV": 0.22487428600399362,
+     "relaxation_eV": -4.386323952050104,
+     "members": [
+      182
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.13771887821772655
+    },
+    {
+     "index": 183,
+     "element": "C",
+     "ionisation_eV": -3.980761680360956,
+     "initial_eV": 0.29003645980366094,
+     "relaxation_eV": -4.270798140164617,
+     "members": [
+      183
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.31840686390288075
+    },
+    {
+     "index": 184,
+     "element": "C",
+     "ionisation_eV": -3.9958430741742172,
+     "initial_eV": 0.25773811393725987,
+     "relaxation_eV": -4.253581188111477,
+     "members": [
+      184
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.3033254700896193
+    },
+    {
+     "index": 185,
+     "element": "C",
+     "ionisation_eV": -4.009423492689848,
+     "initial_eV": 0.25692964289600584,
+     "relaxation_eV": -4.266353135585854,
+     "members": [
+      185
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.28974505157398855
+    },
+    {
+     "index": 186,
+     "element": "C",
+     "ionisation_eV": -4.300492823058448,
+     "initial_eV": 0.15828598849138004,
+     "relaxation_eV": -4.458778811549828,
+     "members": [
+      186
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": -0.0013242787946117218
+    },
+    {
+     "index": 187,
+     "element": "C",
+     "ionisation_eV": -4.162805191732332,
+     "initial_eV": 0.21594093984958385,
+     "relaxation_eV": -4.378746131581916,
+     "members": [
+      187
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.13636335253150467
+    },
+    {
+     "index": 188,
+     "element": "C",
+     "ionisation_eV": -4.271095309270095,
+     "initial_eV": 0.0822102239024919,
+     "relaxation_eV": -4.353305533172587,
+     "members": [
+      188
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.028073234993741814
+    },
+    {
+     "index": 189,
+     "element": "C",
+     "ionisation_eV": -4.258194030826871,
+     "initial_eV": 0.13207712428173468,
+     "relaxation_eV": -4.390271155108606,
+     "members": [
+      189
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.04097451343696523
+    },
+    {
+     "index": 190,
+     "element": "C",
+     "ionisation_eV": -4.282724892030501,
+     "initial_eV": 0.11041892673649895,
+     "relaxation_eV": -4.393143818767,
+     "members": [
+      190
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.01644365223333555
+    },
+    {
+     "index": 191,
+     "element": "C",
+     "ionisation_eV": -4.1283606165193305,
+     "initial_eV": 0.2354370744896121,
+     "relaxation_eV": -4.363797691008942,
+     "members": [
+      191
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.17080792774450604
+    },
+    {
+     "index": 192,
+     "element": "C",
+     "ionisation_eV": -4.221112434016277,
+     "initial_eV": 0.38691454587940244,
+     "relaxation_eV": -4.608026979895679,
+     "members": [
+      192
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.07805611024755965
+    },
+    {
+     "index": 194,
+     "element": "C",
+     "ionisation_eV": -3.981309021958168,
+     "initial_eV": 0.3780050544603082,
+     "relaxation_eV": -4.359314076418476,
+     "members": [
+      194
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.3178595223056684
+    },
+    {
+     "index": 195,
+     "element": "C",
+     "ionisation_eV": -3.99118751220135,
+     "initial_eV": 0.31157860701881,
+     "relaxation_eV": -4.30276611922016,
+     "members": [
+      195
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      6
+     ],
+     "environment": "solo hexágonos",
+     "shift_eV": 0.3079810320624867
+    },
+    {
+     "index": 197,
+     "element": "C",
+     "ionisation_eV": -4.236846758534057,
+     "initial_eV": 0.1605812705702101,
+     "relaxation_eV": -4.397428029104267,
+     "members": [
+      197
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.062321785729779755
+    },
+    {
+     "index": 198,
+     "element": "C",
+     "ionisation_eV": -4.271942239342707,
+     "initial_eV": 0.29169271063278746,
+     "relaxation_eV": -4.563634949975494,
+     "members": [
+      198
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.027226304921129874
+    },
+    {
+     "index": 199,
+     "element": "C",
+     "ionisation_eV": -4.541348957009632,
+     "initial_eV": -0.12637904107746076,
+     "relaxation_eV": -4.414969915932171,
+     "members": [
+      199
+     ],
+     "multiplicity": 1,
+     "rings": [
+      5,
+      6,
+      6
+     ],
+     "environment": "pentágono",
+     "shift_eV": -0.24218041274579516
+    },
+    {
+     "index": 202,
+     "element": "C",
+     "ionisation_eV": -4.158283275347912,
+     "initial_eV": 0.2943681308468437,
+     "relaxation_eV": -4.452651406194756,
+     "members": [
+      202
+     ],
+     "multiplicity": 1,
+     "rings": [
+      6,
+      6,
+      7
+     ],
+     "environment": "heptágono",
+     "shift_eV": 0.14088526891592412
+    },
+    {
+     "index": 204,
+     "element": "N",
+     "ionisation_eV": -5.658960412817123,
+     "initial_eV": -1.9100519928448678,
+     "relaxation_eV": -3.7489084199722553,
+     "members": [
+      204
+     ],
+     "multiplicity": 1,
+     "rings": [],
+     "environment": "fuera de anillos",
+     "shift_eV": -1.3597918685532866
     }
    ],
    "c1s_by_environment": {
     "pentágono": {
-     "atoms": 34,
-     "mean_eV": -0.4006096299875348,
+     "atoms": 48,
+     "mean_eV": -0.38425262063874666,
      "min_eV": -0.827800813217066,
-     "max_eV": -0.2122624806143838
+     "max_eV": -0.18196541737969962
     },
     "heptágono": {
-     "atoms": 48,
-     "mean_eV": 0.15249168111636013,
+     "atoms": 84,
+     "mean_eV": 0.14947849618928172,
      "min_eV": -0.219730334862418,
      "max_eV": 0.9891631093934459
     },
     "solo hexágonos": {
-     "atoms": 45,
-     "mean_eV": 0.08350348235923118,
+     "atoms": 72,
+     "mean_eV": 0.10209808109204814,
      "min_eV": -0.029863160968800706,
      "max_eV": 0.3273563096787777
     }

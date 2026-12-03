@@ -367,6 +367,22 @@ Un pico gaussiano (σ 0,35 eV) por sitio inequivalente calculado, sin multiplici
 
 ![Espectros C 1s](figuras/xps_espectros.png)
 
+### XPS C 1s de la coil de 204 átomos (tbkit, sin validar aún)
+
+Método del hueco con xu_chn (SCC, k 4, kT 0,05 eV) en cada clase de sitio, pesada por su multiplicidad; gaussianas de σ 0,15 eV. Celdas periódicas cargadas: el término G = 0 suma la misma constante a cada sitio, así que todo va respecto a la media C 1s de la coil sin dopar. La comparación con GPAW ΔSCF de 29 sitios está preparada en `validation/legion/xps_coil204` y no se ha corrido.
+
+![XPS C 1s de la coil](figuras/coil_xps.png)
+
+Media por entorno, eV (mínimo a máximo):
+
+| coil | pentágono | heptágono | solo hexágonos |
+|---|---|---|---|
+| sin dopar | -0,38 (-0,78 a -0,19) | 0,13 (-0,13 a 0,40) | 0,10 (-0,02 a 0,29) |
+| N grafítico | -0,34 (-0,87 a 0,50) | 0,07 (-0,24 a 0,35) | 0,07 (-0,06 a 0,35) |
+| amina (-NH₂ + H) | -0,38 (-0,83 a -0,18) | 0,15 (-0,22 a 0,99) | 0,10 (-0,03 a 0,33) |
+
+N 1s: el N de la amina sale 0,28 eV por encima del N grafítico (sin calibrar). El C unido al N de la amina (C48) es el C 1s más alto de las tres coils, 0,99 eV.
+
 ### Coil: sitio preferido del dopante
 
 Energía de cada sitio respecto al más estable, GPAW en la geometría TB.
