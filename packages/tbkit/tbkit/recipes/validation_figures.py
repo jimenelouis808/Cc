@@ -982,6 +982,46 @@ def xps_spectra(plt) -> str:
             f"![Espectros C 1s]({image})\n")
 
 
+def coil_xps(plt) -> str:
+    data = json.loads((VALIDATION / "coil204_xps_tb.json").read_text())["structures"]
+    names = {"pristine": "sin dopar", "N": "N grafítico", "amine": "amina (-NH₂ + H)"}
+    grid = np.linspace(-1.6, 1.6, 641)
+    sigma = 0.15
+    fig, ax = plt.subplots(figsize=(7.5, 3.4), constrained_layout=True)
+    for colour, (name, label) in zip(SERIES, names.items()):
+        rows = [r for r in data[name]["rows"] if r["element"] == "C"]
+        y = sum(r["multiplicity"] * np.exp(-0.5 * ((grid - r["shift_eV"]) / sigma) ** 2)
+                for r in rows)
+        ax.plot(grid, y, color=colour, lw=1.4, label=label)
+    ax.set_xlabel("desplazamiento C 1s respecto a la media sin dopar (eV)")
+    ax.set_yticks([])
+    ax.grid(axis="x", color=GRID, lw=0.5)
+    _top_legend(fig, ax, 3)
+    image = _save(fig, "coil_xps")
+    plt.close(fig)
+    envs = ("pentágono", "heptágono", "solo hexágonos")
+    table = []
+    for name, label in names.items():
+        by = data[name]["c1s_by_environment"]
+        table.append([label] + [f"{_f(by[e]['mean_eV'])} ({_f(by[e]['min_eV'])} a "
+                                f"{_f(by[e]['max_eV'])})" for e in envs])
+    n_rows = {name: r for name in ("N", "amine") for r in data[name]["rows"]
+              if r["element"] == "N"}
+    n_diff = n_rows["amine"]["shift_eV"] - n_rows["N"]["shift_eV"]
+    return ("### XPS C 1s de la coil de 204 átomos (tbkit, sin validar aún)\n\n"
+            "Método del hueco con xu_chn (SCC, k 4, kT 0,05 eV) en cada clase de sitio, "
+            "pesada por su multiplicidad; gaussianas de σ 0,15 eV. Celdas periódicas cargadas: "
+            "el término G = 0 suma la misma constante a cada sitio, así que todo va respecto a "
+            "la media C 1s de la coil sin dopar. La comparación con GPAW ΔSCF de 29 sitios "
+            "está preparada en `validation/legion/xps_coil204` y no se ha corrido.\n\n"
+            f"![XPS C 1s de la coil]({image})\n\n"
+            "Media por entorno, eV (mínimo a máximo):\n\n"
+            + _md_table(["coil", *envs], table)
+            + f"\n\nN 1s: el N de la amina sale {_f(n_diff)} eV por encima del N grafítico "
+            "(sin calibrar). El C unido al N de la amina (C48) es el C 1s más alto de las "
+            f"tres coils, {_f(max(r['shift_eV'] for r in data['amine']['rows'] if r['element'] == 'C'))} eV.\n")
+
+
 def coil_sites(plt) -> str:
     n = json.loads((VALIDATION / "coil204_N_graphitic.json").read_text())["comparison"]
     a = json.loads((VALIDATION / "coil204_amine_tb.json").read_text())["gpaw_check"]
@@ -1010,7 +1050,7 @@ SECTIONS = {"bandas": ("carbon_bands", "graphene_strain_bands", "layer_bands", "
                       "spin_profiles", "xps", "xtb_table", "xtb_layers", "timing",
                       ),
             "espectros": ("spectra_header", "graphene_raman", "nanotube_raman", "coil_raman",
-                          "coil_ir", "xps_spectra", "coil_sites"),
+                          "coil_ir", "xps_spectra", "coil_xps", "coil_sites"),
             "no_adoptado": ("not_adopted",)}
 
 

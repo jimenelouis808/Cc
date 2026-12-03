@@ -1,0 +1,76 @@
+{
+ "sites": [
+  0,
+  1,
+  5,
+  11,
+  14,
+  20,
+  31,
+  43,
+  101,
+  198
+ ],
+ "tb": {
+  "0": {
+   "element": "N",
+   "shift_eV": -1.6436804837590833,
+   "environment": "pentágono",
+   "multiplicity": 1
+  },
+  "1": {
+   "element": "C",
+   "shift_eV": 0.4997970931673601,
+   "environment": "pentágono",
+   "multiplicity": 1
+  },
+  "5": {
+   "element": "C",
+   "shift_eV": 0.3462330377709866,
+   "environment": "solo hexágonos",
+   "multiplicity": 1
+  },
+  "11": {
+   "element": "C",
+   "shift_eV": 0.3515337259570126,
+   "environment": "heptágono",
+   "multiplicity": 1
+  },
+  "14": {
+   "element": "C",
+   "shift_eV": 0.10472808710724824,
+   "environment": "solo hexágonos",
+   "multiplicity": 1
+  },
+  "20": {
+   "element": "C",
+   "shift_eV": -0.24404213147349108,
+   "environment": "heptágono",
+   "multiplicity": 1
+  },
+  "31": {
+   "element": "C",
+   "shift_eV": -0.29135949419386886,
+   "environment": "pentágono",
+   "multiplicity": 1
+  },
+  "43": {
+   "element": "C",
+   "shift_eV": -0.060195833600658055,
+   "environment": "solo hexágonos",
+   "multiplicity": 3
+  },
+  "101": {
+   "element": "C",
+   "shift_eV": -0.8689429751248943,
+   "environment": "pentágono",
+   "multiplicity": 2
+  },
+  "198": {
+   "element": "C",
+   "shift_eV": 0.073202984730103,
+   "environment": "heptágono",
+   "multiplicity": 1
+  }
+ }
+}

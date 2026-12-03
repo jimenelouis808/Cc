@@ -1,0 +1,69 @@
+{
+ "sites": [
+  11,
+  13,
+  14,
+  30,
+  37,
+  38,
+  56,
+  61,
+  64
+ ],
+ "tb": {
+  "11": {
+   "element": "C",
+   "shift_eV": 0.39590426444729676,
+   "environment": "heptágono",
+   "multiplicity": 4
+  },
+  "13": {
+   "element": "C",
+   "shift_eV": -0.13177054755655515,
+   "environment": "heptágono",
+   "multiplicity": 4
+  },
+  "14": {
+   "element": "C",
+   "shift_eV": -0.01597116641468599,
+   "environment": "solo hexágonos",
+   "multiplicity": 4
+  },
+  "30": {
+   "element": "C",
+   "shift_eV": 0.12741370863560153,
+   "environment": "heptágono",
+   "multiplicity": 4
+  },
+  "37": {
+   "element": "C",
+   "shift_eV": -0.7812458900590107,
+   "environment": "pentágono",
+   "multiplicity": 4
+  },
+  "38": {
+   "element": "C",
+   "shift_eV": -0.24888986822165204,
+   "environment": "pentágono",
+   "multiplicity": 4
+  },
+  "56": {
+   "element": "C",
+   "shift_eV": 0.06915872795426115,
+   "environment": "solo hexágonos",
+   "multiplicity": 4
+  },
+  "61": {
+   "element": "C",
+   "shift_eV": 0.29216420466869497,
+   "environment": "solo hexágonos",
+   "multiplicity": 4
+  },
+  "64": {
+   "element": "C",
+   "shift_eV": -0.19095059202035625,
+   "environment": "pentágono",
+   "multiplicity": 4
+  }
+ }
+}
