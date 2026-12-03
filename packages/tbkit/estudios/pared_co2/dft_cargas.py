@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 from ase.io import read
 from pyscf import dft, gto, lo
+from pyscf.scf import chkfile
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "dft"
@@ -115,17 +116,21 @@ def run(path: Path) -> dict:
     t0 = time.time()
     mf = dft.UKS(mol).density_fit()
     mf.xc = "pbe"
-    mf.max_cycle = 300
     mf.conv_tol = 1e-7
     # A checkpoint, so a crash after the SCF does not cost the SCF.
     chk = OUT / f"{path.stem}.chk"
     mf.chkfile = str(chk)
-    if chk.exists():
+    if chk.exists() and float(chkfile.load(str(chk), "scf/e_tot")) < 0:
         mf.init_guess = "chkfile"
+    # Plain DIIS can run away on an open-shell fragment (GoldbergP_COOH reached +3000 Ha
+    # after 300 cycles). So a damped, level-shifted pass first, then the second-order
+    # solver from its density; the converged state is the same, only the path changes.
+    mf.level_shift, mf.damp, mf.diis_start_cycle, mf.max_cycle = 0.3, 0.5, 8, 80
     mf.kernel()
-    if not mf.converged:
-        mf = mf.newton()
-        mf.kernel()
+    mf.level_shift, mf.damp, mf.max_cycle = 0.0, 0.0, 300
+    # Always: a level shift can meet the energy criterion early; cheap if already there.
+    mf = mf.newton()
+    mf.kernel(mf.make_rdm1())
     dm = mf.make_rdm1()
     dm = dm[0] + dm[1]
     points = shell_points(coords, symbols)
