@@ -57,6 +57,9 @@ tbkit/
 │                     #   xtb_comparison: the sets vs GFN1/GFN2-xTB (tblite, optional) on the same GPAW data
 │                     #   core_constants: core-valence J per element (GPAW atom, never fitted)
 │                     #   xps_validation: hole/Z+1 shifts vs GPAW ΔSCF (core-hole setups it makes)
+│                     #   coil_xps: C 1s/N 1s of the 204-atom coils by site class, GPAW ΔSCF inputs
+│                     #   coil_raman_check: GPAW finite-field static dα/dQ (x, y) along chosen
+│                     #     coil modes against doped_raman's resonant tensors (activity order only)
 │                     #   pipeline: a recipe of one's own (structure + model + tasks), from «Nueva receta…»
 │                     #   study: any set of systems (0D-3D), changes embedded in their host: modes,
 │                     #     resonant Raman, IR, report, DFT request of the modes that matter
