@@ -31,6 +31,7 @@ Generado por `analizar_pared.py`. S0 y q_st0 a carga cero (Widom); S, carga y q_
 | GoldbergP_OH_668_p67 | dft | – | – | 13.8 ± 0.4 | 18.6 ± 0.6 | 2.58 | 2.24 | 28.7 |
 | GoldbergP_COOH_668_p67 | tabla | 13.6 | 29.1 | 13.8 ± 0.4 | 18.6 ± 0.6 | 2.49 | 2.14 | 28.8 |
 | GoldbergP_COOH_668_p67 | tbkit | 13.7 | 29.2 | 12.8 ± 0.4 | 18.2 ± 0.5 | 2.41 | 2.09 | 27.9 |
+| GoldbergP_COOH_668_p67 | dft | – | – | 14.4 ± 0.7 | 18.3 ± 0.6 | 2.43 | 2.08 | 29.2 |
 | GoldbergP_epoxi_e68_p67_p67 | tabla | 13.5 | 29.0 | 13.6 ± 0.5 | 19.5 ± 0.4 | 2.65 | 2.30 | 28.7 |
 | GoldbergP_epoxi_e68_p67_p67 | tbkit | 13.2 | 29.0 | 13.0 ± 0.6 | 18.1 ± 0.5 | 2.63 | 2.30 | 28.9 |
 | GoldbergP_epoxi_e68_p67_p67 | dft | – | – | 12.8 ± 0.6 | 17.5 ± 0.7 | 2.47 | 2.15 | 29.2 |
@@ -50,6 +51,7 @@ RMS (kJ/mol/e) del potencial de cada juego de cargas frente al DFT en los puntos
 | C168_OH_667_p81 | 16.2 | 8.1 | 17.6 | 2.9 | 3.6 | 33.5 |
 | C168_epoxi_e67_p15_p81 | 32.0 | 14.0 | 17.6 | 4.6 | 4.1 | 15.1 |
 | GoldbergP_B_668_p67 | 21.6 | 11.3 | 11.1 | 3.7 | 3.6 | 10.3 |
+| GoldbergP_COOH_668_p67 | 11.4 | 6.4 | 18.2 | 3.0 | 3.0 | 32.5 |
 | GoldbergP_Npir_668_p67 | 47.3 | 13.0 | 14.0 | 3.6 | 2.5 | 14.7 |
 | GoldbergP_OH_668_p67 | 14.3 | 8.9 | 31.9 | 3.6 | 3.4 | 42.1 |
 | GoldbergP_epoxi_e68_p67_p67 | 17.9 | 10.1 | 18.1 | 5.1 | 3.6 | 21.9 |

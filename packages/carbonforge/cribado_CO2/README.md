@@ -269,15 +269,6 @@ de tbkit, 17–19. Para decidir:
 - La medida es el RMS con la media quitada, porque una molécula neutra siente el campo y no
   una constante.
 
-| RMS centrado (kJ/mol/e) | C168 Npir | Goldberg P Npir |
-|---|---|---|
-| tabla | 52.3 | 47.3 |
-| tbkit | 13.1 | 13.0 |
-| sin cargas | 17.8 | 14.7 |
-| tbkit + ajuste local a DFT | 3.7 | 3.6 |
-
-Las cargas de tabla dan un campo peor que no poner cargas. Las de tbkit están cerca de la DFT.
-
 El ajuste ESP del fragmento entero no se puede devolver a la pared periódica, porque las tapas
 se llevan +3.6 e. Por eso `ajuste_local.py` hace otra cosa:
 
@@ -285,40 +276,70 @@ se llevan +3.6 e. Por eso `ajuste_local.py` hace otra cosa:
 - dentro de ese radio reajusta las cargas al potencial DFT, con la suma fija y una restricción
   débil hacia tbkit.
 
-En el N, el ajuste da −0.21 a −0.31 e, frente a −0.32 a −0.38 e de tbkit. Ese es el juego `dft`
-del GCMC.
+Ese es el juego `dft` del GCMC. RMS centrado (kJ/mol/e) de cada juego frente a la DFT:
+
+| fragmento | tabla | tbkit | sin cargas | tbkit + ajuste local |
+|---|---|---|---|---|
+| C168 N piridínico | 52.3 | 13.1 | 17.8 | 3.7 |
+| Goldberg P N piridínico | 47.3 | 13.0 | 14.7 | 3.6 |
+| C168 –OH | 16.2 | 8.1 | 33.5 | 2.9 |
+| Goldberg P –OH | 14.3 | 8.9 | 42.1 | 3.6 |
+| C168 –COOH | 13.1 | 7.9 | 29.6 | 4.3 |
+| Goldberg P –COOH | 11.4 | 6.4 | 32.5 | 3.0 |
+| C168 epóxido | 32.0 | 14.0 | 15.1 | 4.6 |
+| Goldberg P epóxido | 17.9 | 10.1 | 21.9 | 5.1 |
+| C168 B | 19.5 | 9.0 | 7.6 | 2.6 |
+| Goldberg P B | 21.6 | 11.3 | 10.3 | 3.7 |
+
+- **Las cargas de tabla son las peores en los diez fragmentos.** En el N piridínico y en el
+  epóxido de C168 dan un campo peor que no poner cargas. En el B tienen el signo cambiado
+  (+0.35 e).
+- **tbkit va bien en N piridínico, –OH y –COOH.** El ajuste apenas las mueve: el O del
+  hidroxilo pasa de −0.47…−0.50 a −0.42…−0.45 e, y el N de −0.32…−0.38 a −0.21…−0.31 e.
+- **tbkit se pasa en el B y en el O del epóxido.** El B queda casi neutro con la DFT (−0.06
+  y −0.11 e, frente a −0.24 de tbkit) y el O del epóxido de Goldberg P baja de −0.41 a
+  −0.26 e. En el B, no poner cargas está más cerca de la DFT que tbkit.
+
+Las paredes limpias también se compararon (sin grupo, en todo el fragmento): tbkit queda a
+10.8–14.9 kJ/mol/e de la DFT.
 
 ### Resultado: la química pesa poco
 
-S de CO₂/N₂ en humos (15:85, 298 K, 1 bar). En la tabla, "–" significa que esa combinación no
-se ha calculado: el juego `dft` solo existe donde ya hay DFT del grupo.
+S de CO₂/N₂ en humos (15:85, 298 K, 1 bar), con cargas tabla / tbkit / dft:
 
-| pared | limpia | Npir tabla / tbkit / dft | –OH | –COOH | epóxido | B |
+| pared | limpia | N piridínico | –OH | –COOH | epóxido | B |
 |---|---|---|---|---|---|---|
-| C168 | 17.9 | 26.5 / 18.9 / 18.0 | 19.1 / 19.2 | 17.5 / 18.7 | 19.0 / 18.3 | 19.9 / 18.4 |
-| Goldberg P | 17.1 | 28.7 / 20.3 / 20.5 | 17.8 / 18.4 | 18.6 / 18.2 | 19.5 / 18.1 | 20.9 / 18.6 |
+| C168 | 17.9 | 26.5 / 18.9 / 18.0 | 19.1 / 19.2 / 18.7 | 17.5 / 18.7 / 17.8 | 19.0 / 18.3 / 18.6 | 19.9 / 18.4 / 17.4 |
+| Goldberg P | 17.1 | 28.7 / 20.3 / 20.5 | 17.8 / 18.4 / 18.6 | 18.6 / 18.2 / 18.3 | 19.5 / 18.1 / 17.5 | 20.9 / 18.6 / 18.2 |
 
-Las columnas de –OH a B dan tabla / tbkit. Los errores son de 0.3 a 0.9; la tabla completa,
-con S0, q_st, carga y ΔN, está en `pared/tabla_pared.md`.
+Los errores son de 0.2 a 0.9. La tabla completa, con S0, q_st, carga y ΔN, está en
+`pared/tabla_pared.md`, y las barras en `pared/gcmc_pared.png`.
 
 - **N piridínico.** Con cargas realistas, C168 no gana nada (18.0 frente a 17.9). Goldberg P
   gana unos 3 puntos a 1 bar (20.5 frente a 17.1), pero no a 0.1 bar (14.5 frente a 14.5). La
   ganancia del 50 % que dan las cargas de tabla es un artefacto.
-- **–OH, –COOH, epóxido y B** mueven S como mucho 1–2 puntos con cualquiera de los dos juegos.
-  Es del orden del error. La capacidad de trabajo ΔN apenas cambia (1.97–2.49 mmol/g).
-- **El orden de las finalistas no cambia.** C168 sigue teniendo más capacidad: 3.0–3.2 mmol/g
-  de CO₂ a 1 bar, frente a 2.4–2.9 en Goldberg P.
+- **–OH, –COOH, epóxido y B**, con las cargas `dft`, mueven S entre −0.5 y +1.5 puntos. Es del
+  orden del error. Las cargas de tabla los inflan hasta 4 puntos. La capacidad de trabajo ΔN
+  apenas cambia (1.99–2.49 mmol/g).
+- **El orden de las finalistas no cambia.** C168 sigue teniendo más capacidad: 2.8–3.1 mmol/g
+  de CO₂ a 1 bar con cargas `dft`, frente a 2.4–2.9 en Goldberg P.
 
 Con un grupo por cada 170–190 carbonos, la química de pared no compite con la geometría del
 poro. Densidades de grupo mayores quedan sin probar.
 
+### Una trampa del SCF
+
+En GoldbergP_COOH, el guess de PySCF para un UKS de espín 0 rompe la simetría y pone 236
+electrones beta en lugar de 227. El SCF se fue a +3000 Ha y ni el amortiguamiento ni el
+smearing lo recuperaban. `dft_cargas.py` parte ahora de la densidad atómica (minao) repartida
+a partes iguales entre los dos espines, con una pasada amortiguada y Newton al final. Los
+otros fragmentos, calculados antes, convergieron a energías sanas y no cambian.
+
 ### Preguntas abiertas
 
 - **El epóxido de C168 se abre en éter** en los enlaces 6-7: el C–C bajo el O pasa a 2.1 Å
-  con tbkit. Puede ser física real o un límite del modelo de tight binding. Hay que mirarlo
-  con DFT.
-- **Falta la comprobación DFT de las cargas de las paredes limpias y de los otros grupos.** Está
-  en marcha con PySCF. Cuando termine, `ajuste_local.py` añadirá esos grupos al juego `dft`.
+  con tbkit. La DFT de cargas es un cálculo en un punto sobre esa geometría, así que no lo
+  resuelve: hace falta relajar el fragmento con DFT.
 - **Falta comparar Steele con PBE-D3.** `pared/dft_steele/` espera a correr en la máquina con GPAW.
 
 ## Límites
