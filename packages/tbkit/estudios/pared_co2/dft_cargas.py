@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 from ase.io import read
-from pyscf import dft, gto, lo
+from pyscf import dft, gto, lo, scf
 from pyscf.scf import chkfile
 
 HERE = Path(__file__).resolve().parent
@@ -121,12 +121,17 @@ def run(path: Path) -> dict:
     chk = OUT / f"{path.stem}.chk"
     mf.chkfile = str(chk)
     if chk.exists() and float(chkfile.load(str(chk), "scf/e_tot")) < 0:
-        mf.init_guess = "chkfile"
-    # Plain DIIS can run away on an open-shell fragment (GoldbergP_COOH reached +3000 Ha
-    # after 300 cycles). So a damped, level-shifted pass first, then the second-order
-    # solver from its density; the converged state is the same, only the path changes.
+        dm0 = mf.from_chk(str(chk))
+    else:
+        # The atomic density split evenly between the spins. PySCF's own guess for a
+        # spin-0 UKS breaks the symmetry and, in GoldbergP_COOH, put 236 electrons in
+        # the beta channel instead of 227; the SCF then ran away to +3000 Ha.
+        half = scf.hf.init_guess_by_minao(mol) / 2
+        dm0 = np.array([half, half])
+    # A damped, level-shifted pass first, then the second-order solver from its
+    # density: the converged state is the same, only the path is steadier.
     mf.level_shift, mf.damp, mf.diis_start_cycle, mf.max_cycle = 0.3, 0.5, 8, 80
-    mf.kernel()
+    mf.kernel(dm0)
     mf.level_shift, mf.damp, mf.max_cycle = 0.0, 0.0, 300
     # Always: a level shift can meet the energy criterion early; cheap if already there.
     mf = mf.newton()
