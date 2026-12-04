@@ -4,6 +4,9 @@ Run from packages/tbkit (each step resumable, files in out/helix480/<name>/)::
 
     python -m tbkit.recipes.helix_study relax   pristine
     python -m tbkit.recipes.helix_study hessian pristine [--part r/n]
+    python -m tbkit.recipes.helix_study symmetry pristine     # |m| of every mode
+    python -m tbkit.recipes.helix_study raman pristine [--part r/n]
+    python -m tbkit.recipes.helix_study born pristine
     python -m tbkit.recipes.helix_study electronic pristine
     python -m tbkit.recipes.helix_study gpaw-inputs validation/legion/helix480
 
@@ -44,6 +47,11 @@ KT = 0.05
 FMAX = 0.02
 DELTA = 0.005
 NK = 21
+LASERS_EV = (1.96, 2.33, 2.54)
+ETA = 0.1
+RAMAN_DELTA = 0.005
+MIN_CM1 = 900.0
+FIELD = 0.002
 
 PARAMS = [
     Param("MODEL", "modelo de TB", "", "xu_chn: C, H y N con SCC; en carbono es Xu + cargas",
@@ -57,6 +65,15 @@ PARAMS = [
           "el de doped_raman", "convergencia"),
     Param("ORDER", "orden del tornillo (rodillas por vuelta)", "", "10 rodillas por período",
           "cálculo"),
+    Param("LASERS_EV", "energías del láser", "eV", "633, 532 y 488 nm, como la coil de 204",
+          "cálculo"),
+    Param("ETA", "ensanchamiento de la resonancia", "eV", "el de la coil de 204", "cálculo"),
+    Param("RAMAN_DELTA", "desplazamiento a lo largo de cada modo", "Å",
+          "≤ 0,005 Å (guardarraíl de resonance)", "convergencia"),
+    Param("MIN_CM1", "frecuencia mínima de los modos Raman", "cm⁻¹",
+          "región D/G y estiramientos C–N, N–H, como la coil de 204", "cálculo"),
+    Param("FIELD", "campo de las cargas de Born", "V/Å", "el valor por omisión de born_by_field",
+          "convergencia"),
 ]
 
 
@@ -144,6 +161,71 @@ def hessian(name: str = "pristine", part=(0, 1)):
     full = S.expand_rows(screw, reps, rows)
     np.save(folder(name) / "hessian.npy", full)
     return full
+
+
+def vibrations(name: str = "pristine"):
+    from ..modes import Vibrations
+
+    path = folder(name) / "hessian.npy"
+    if not path.exists():
+        raise RuntimeError(f"{name}: falta la hessiana (paso hessian).")
+    return Vibrations.from_hessian(relaxed(name), np.load(path), source=f"{MODEL} {name}")
+
+
+def mode_symmetry(name: str = "pristine") -> dict:
+    """|m| of every mode under the screw and its purity (pristine only: a dopant breaks it)."""
+    from .. import screw as S
+
+    out = folder(name) / "modes_m.json"
+    if out.exists():
+        return json.loads(out.read_text())
+    vib = vibrations(name)
+    m, purity = S.mode_m(screw_of(vib.atoms), vib.modes)
+    data = {"frequencies_cm1": vib.frequencies.tolist(), "m": m.tolist(),
+            "purity": purity.tolist()}
+    out.write_text(json.dumps(data))
+    return data
+
+
+def raman_modes(name: str = "pristine") -> list[int]:
+    """Modes above MIN_CM1; in the pristine helix only those with |m| ≤ 2 (the others
+    cannot change α by symmetry)."""
+    vib = vibrations(name)
+    chosen = np.flatnonzero(vib.frequencies > MIN_CM1)
+    if name == "pristine":
+        sym = mode_symmetry(name)
+        m = np.asarray(sym["m"])
+        chosen = [k for k in chosen if m[k] <= 2]
+    return [int(k) for k in chosen]
+
+
+def raman(name: str = "pristine", part=(0, 1), limit: int | None = None):
+    from ..params import load_parameters
+    from ..progress import Progress
+    from ..resonance import resonant_raman
+
+    vib = vibrations(name)
+    chosen = [k for k in raman_modes(name) if k % part[1] == part[0]][:limit]
+    with Progress(len(chosen), f"Raman {name}, parte {part[0] + 1}/{part[1]}",
+                  status=folder(name) / f"progreso_raman_{part[0]}.json") as bar:
+        return resonant_raman(vib.atoms, load_parameters(MODEL), LASERS_EV, eta=ETA, kmesh=KZ,
+                              kT=KT, phonons=(vib.frequencies, vib.modes), select=chosen,
+                              cache_dir=folder(name) / "tensors", delta=RAMAN_DELTA,
+                              progress=bar.callback())
+
+
+def born(name: str = "pristine") -> np.ndarray:
+    """Born charges by field (2 SCC solutions per open axis, x and y)."""
+    from ..infrared import born_by_field
+    from ..params import load_parameters
+
+    path = folder(name) / "born.npy"
+    if path.exists():
+        return np.load(path)
+    z = born_by_field(relaxed(name), load_parameters(MODEL), kmesh=KZ, kT=KT, field=FIELD,
+                      folder=folder(name) / "born_field")
+    np.save(path, z)
+    return z
 
 
 def start_geometry():
@@ -329,10 +411,13 @@ def gpaw_inputs(directory: Path, geometry: str = "relaxed") -> None:
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("relax", "hessian", "electronic", "gpaw-inputs"))
+    parser.add_argument("step", choices=("relax", "hessian", "symmetry", "raman", "born",
+                                           "electronic", "gpaw-inputs"))
     parser.add_argument("name", nargs="?", default="pristine",
                         help="estructura (relax, hessian, electronic) o carpeta (gpaw-inputs)")
     parser.add_argument("--part", default="0/1", help="r/n: esta parte de n procesos")
+    parser.add_argument("--limite", type=int, default=None,
+                        help="raman: solo los primeros N modos de esta parte (para medir)")
     parser.add_argument("--geometria", choices=("relaxed", "start"), default="relaxed",
                         help="gpaw-inputs: la hélice relajada aquí o la del archivo simetrizada")
     add_arguments(parser)
@@ -345,6 +430,16 @@ def main(argv=None) -> None:
     elif args.step == "hessian":
         h = hessian(args.name, part)
         print("hessiana", "completa" if h is not None else "parcial (faltan partes)")
+    elif args.step == "symmetry":
+        sym = mode_symmetry(args.name)
+        m = np.asarray(sym["m"])
+        print("modos por |m|:", np.bincount(m).tolist(), "pureza mínima",
+              round(min(sym["purity"]), 4))
+    elif args.step == "raman":
+        raman(args.name, part, args.limite)
+    elif args.step == "born":
+        z = born(args.name)
+        print("cargas de Born: regla de suma", np.round(z[:, :, :2].sum(axis=0), 4).tolist())
     elif args.step == "electronic":
         e = electronic(args.name)
         print(f"gap {e['gap_eV']:.3f} eV")
