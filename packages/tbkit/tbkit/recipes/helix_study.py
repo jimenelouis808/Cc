@@ -4,6 +4,8 @@ Run from packages/tbkit (each step resumable, files in out/helix480/<name>/)::
 
     python -m tbkit.recipes.helix_study relax   pristine
     python -m tbkit.recipes.helix_study hessian pristine [--part r/n]
+    python -m tbkit.recipes.helix_study electronic pristine
+    python -m tbkit.recipes.helix_study gpaw-inputs validation/legion/helix480
 
 The structure is ``recipes/data/helix480_p8.219.extxyz``: 480 C, (5,5) armchair arms, ten
 knees a turn, every pentagon and heptagon ringed by hexagons, period 8.219 Å so that the
@@ -41,6 +43,7 @@ KZ = 2
 KT = 0.05
 FMAX = 0.02
 DELTA = 0.005
+NK = 21
 
 PARAMS = [
     Param("MODEL", "modelo de TB", "", "xu_chn: C, H y N con SCC; en carbono es Xu + cargas",
@@ -131,10 +134,176 @@ def hessian(name: str = "pristine", part=(0, 1)):
     return full
 
 
+def electronic(name: str = "pristine") -> dict:
+    """Bands Γ–Z (21 points), DOS and gap of the relaxed structure, with the SCC charges of
+    its ground state frozen in (the model's band structure as the Raman sees it)."""
+    from ..analysis import bands
+    from ..hamiltonian import System
+
+    out_json = folder(name) / "electronic.json"
+    if out_json.exists():
+        return json.loads(out_json.read_text())
+    from .. import scc as scc_module
+    from ..kpoints import mesh
+    from ..params import load_parameters
+
+    atoms = relaxed(name)
+    system = System.build(atoms, load_parameters(MODEL))
+    kpts, weights = mesh(system, KZ)
+    result = scc_module.self_consistent(system, kT=KT, tol=1e-8, kpts=kpts, weights=weights)
+    solution = result.solution
+    line = np.c_[np.zeros(NK), np.zeros(NK), np.linspace(0, 0.5, NK)]
+    shift = result.shift if system.model.orthogonal else None     # S = 1: a diagonal shift
+    eps = bands(system, line, None if shift is None else [shift])[0]
+    eps = eps - solution.fermi
+    occupied, empty = eps[eps <= 0].max(), eps[eps > 0].min()
+    result = {"model": MODEL, "kz_ground": KZ, "fermi_eV": float(solution.fermi),
+              "gap_eV": float(empty - occupied), "vbm_eV": float(occupied),
+              "cbm_eV": float(empty), "scc_in_bands": shift is not None,
+              "scc_iterations": result.iterations,
+              "k_path": "Γ→Z, 21 puntos", "bands_eV": eps.tolist()}
+    out_json.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+    return result
+
+
+GPAW_SCRIPT = """\"\"\"GPAW reference for the 480-atom helix (written by tbkit.recipes.helix_study).
+
+    python gpaw_helix.py ground      # SCF at k (1,1,4): energy, forces, gap; ground.gpw
+    python gpaw_helix.py bands       # non-self-consistent bands Γ→Z (21 points)
+
+LCAO dzp, PBE, h 0.2 Å, Fermi-Dirac 0.05 eV, non-periodic across the axis (zero boundary)
+and periodic along it. The forces at tbkit's geometry measure how far tbkit's relaxed
+structure is from a PBE minimum; the bands and gap check the electronic structure the
+resonant Raman rests on (tbkit's gap 0.35 eV; GPAW gave 0.47 eV at the 16.09 Å period).
+Every step writes its JSON and is skipped if that JSON exists, so run.sh resumes.
+\"\"\"
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from ase.io import read
+from gpaw import GPAW, FermiDirac
+
+STRUCTURE = Path(__file__).with_name("structure.extxyz")
+SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 4),
+                occupations=FermiDirac(0.05), convergence={"density": 1e-5})
+
+
+def ground():
+    if Path("ground.json").exists():
+        return
+    atoms = read(STRUCTURE)
+    atoms.calc = GPAW(txt="ground.txt", **SETTINGS)
+    energy = atoms.get_potential_energy()
+    forces = atoms.get_forces()
+    calc = atoms.calc
+    fermi = calc.get_fermi_level()
+    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(len(calc.get_ibz_k_points()))])
+    vbm, cbm = eps[eps <= fermi].max(), eps[eps > fermi].min()
+    calc.write("ground.gpw")
+    norms = np.linalg.norm(forces, axis=1)
+    Path("ground.json").write_text(json.dumps({
+        "energy_eV": float(energy), "fermi_eV": float(fermi), "gap_eV": float(cbm - vbm),
+        "fmax_eV_A": float(norms.max()), "frms_eV_A": float(np.sqrt((norms ** 2).mean())),
+        "forces_eV_A": forces.tolist()}, indent=1))
+
+
+def bands():
+    if Path("bands.json").exists():
+        return
+    line = np.c_[np.zeros(21), np.zeros(21), np.linspace(0, 0.5, 21)]
+    calc = GPAW("ground.gpw").fixed_density(kpts=line, symmetry="off", txt="bands.txt")
+    fermi = json.loads(Path("ground.json").read_text())["fermi_eV"]
+    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(21)]) - fermi
+    occupied, empty = eps[eps <= 0].max(), eps[eps > 0].min()
+    Path("bands.json").write_text(json.dumps({
+        "gap_eV": float(empty - occupied), "vbm_eV": float(occupied), "cbm_eV": float(empty),
+        "bands_eV": eps.tolist()}, indent=1))
+
+
+if __name__ == "__main__":
+    {"ground": ground, "bands": bands}[sys.argv[1]]()
+"""
+
+COMPARE_SCRIPT = """\"\"\"tbkit against GPAW for the helix: gap, band edges along Γ→Z, forces at tbkit's
+geometry. Run after gpaw_helix.py; writes compare.json and compare.png.\"\"\"
+import json
+from pathlib import Path
+
+import numpy as np
+
+tb = json.loads(Path("tb_electronic.json").read_text())
+g = json.loads(Path("ground.json").read_text())
+out = {"gap_tb_eV": tb["gap_eV"], "gap_gpaw_eV": g["gap_eV"],
+       "fmax_gpaw_at_tb_geometry_eV_A": g["fmax_eV_A"],
+       "frms_gpaw_at_tb_geometry_eV_A": g["frms_eV_A"]}
+if Path("bands.json").exists():
+    b = json.loads(Path("bands.json").read_text())
+    out["gap_gpaw_path_eV"] = b["gap_eV"]
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(4.5, 5))
+    x = np.linspace(0, 1, 21)
+    for e in np.array(b["bands_eV"]).T:
+        ax.plot(x, e, color="#0b0b0b", lw=1.4)
+    for e in np.array(tb["bands_eV"]).T:
+        ax.plot(x, e, color="#2a78d6", lw=1.1)
+    ax.set_ylim(-1.5, 1.5); ax.set_xticks([0, 1], ["Γ", "Z"])
+    ax.set_ylabel("E − E_F (eV)"); ax.set_title("negro GPAW, azul tbkit", loc="left")
+    fig.savefig("compare.png", dpi=150, bbox_inches="tight")
+Path("compare.json").write_text(json.dumps(out, indent=1))
+print(json.dumps(out, indent=1))
+"""
+
+README_GPAW = """# Hélice de 480 C: referencia GPAW (L1 y L2)
+
+Escrito por `python -m tbkit.recipes.helix_study gpaw-inputs`. `structure.extxyz` es la
+hélice relajada por tbkit (xu_chn + SCC, simetría de tornillo de orden 10, período 8.219 Å,
+vueltas a 3.405 Å).
+
+```bash
+NP=8 bash run.sh        # SCF (energía, fuerzas, gap) y bandas Γ→Z
+python compare.py       # tbkit frente a GPAW: compare.json y compare.png
+```
+
+- `NP`: procesos MPI (núcleos físicos). Si GPAW se lanza sin `gpaw python`:
+  `RUN="mpiexec -n 8 python3" bash run.sh`.
+- Se reanuda: cada paso deja su JSON y se salta si ya existe. Para pausar, Ctrl-C; el paso
+  en curso se repite entero.
+- Memoria: LCAO dzp con 480 C es del orden de 5-10 GB; tiempo, del orden de horas por SCF
+  con 8 núcleos (no medido aún en la laptop: anota el tiempo de `ground.txt`).
+- Qué medir: las fuerzas de PBE en la geometría de tbkit (cuánto se aleja de un mínimo PBE)
+  y el gap y las bandas cerca de E_F (sobre ellas descansa el Raman resonante).
+
+Manda `compare.json`, `compare.png` y `ground.json` (sin el `.gpw`).
+"""
+
+
+def gpaw_inputs(directory: Path) -> None:
+    atoms = relaxed("pristine")
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    write(directory / "structure.extxyz", atoms)
+    (directory / "gpaw_helix.py").write_text(GPAW_SCRIPT)
+    (directory / "compare.py").write_text(COMPARE_SCRIPT)
+    (directory / "LEEME.md").write_text(README_GPAW)
+    tb = electronic("pristine")
+    (directory / "tb_electronic.json").write_text(json.dumps(tb, indent=1, ensure_ascii=False))
+    (directory / "run.sh").write_text(
+        "#!/bin/bash\n# GPAW de la hélice de 480 C: SCF y bandas (se reanuda)\nset -e\n"
+        "cd \"$(dirname \"$0\")\"\nNP=${NP:-4}\nRUN=${RUN:-\"mpiexec -n $NP gpaw python\"}\n"
+        "$RUN gpaw_helix.py ground\n$RUN gpaw_helix.py bands\npython compare.py\n")
+    (directory / "run.sh").chmod(0o755)
+    print("entradas GPAW ->", directory)
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("relax", "hessian"))
-    parser.add_argument("name", nargs="?", default="pristine")
+    parser.add_argument("step", choices=("relax", "hessian", "electronic", "gpaw-inputs"))
+    parser.add_argument("name", nargs="?", default="pristine",
+                        help="estructura (relax, hessian, electronic) o carpeta (gpaw-inputs)")
     parser.add_argument("--part", default="0/1", help="r/n: esta parte de n procesos")
     add_arguments(parser)
     args = parser.parse_args(argv)
@@ -146,6 +315,11 @@ def main(argv=None) -> None:
     elif args.step == "hessian":
         h = hessian(args.name, part)
         print("hessiana", "completa" if h is not None else "parcial (faltan partes)")
+    elif args.step == "electronic":
+        e = electronic(args.name)
+        print(f"gap {e['gap_eV']:.3f} eV")
+    elif args.step == "gpaw-inputs":
+        gpaw_inputs(Path(args.name))
 
 
 if __name__ == "__main__":
