@@ -146,20 +146,28 @@ def hessian(name: str = "pristine", part=(0, 1)):
     return full
 
 
-def electronic(name: str = "pristine") -> dict:
+def start_geometry():
+    """The file's helix, symmetrised under the screw (before any relaxation here)."""
+    from .. import screw as S
+
+    atoms, _ = S.symmetrize(read(STRUCTURE), ORDER)
+    return atoms
+
+
+def electronic(name: str = "pristine", atoms=None, out_json: Path | None = None) -> dict:
     """Bands Γ–Z (21 points), DOS and gap of the relaxed structure, with the SCC charges of
     its ground state frozen in (the model's band structure as the Raman sees it)."""
     from ..analysis import bands
     from ..hamiltonian import System
 
-    out_json = folder(name) / "electronic.json"
+    out_json = out_json or folder(name) / "electronic.json"
     if out_json.exists():
         return json.loads(out_json.read_text())
     from .. import scc as scc_module
     from ..kpoints import mesh
     from ..params import load_parameters
 
-    atoms = relaxed(name)
+    atoms = relaxed(name) if atoms is None else atoms
     system = System.build(atoms, load_parameters(MODEL))
     kpts, weights = mesh(system, KZ)
     result = scc_module.self_consistent(system, kT=KT, tol=1e-8, kpts=kpts, weights=weights)
@@ -271,9 +279,7 @@ print(json.dumps(out, indent=1))
 
 README_GPAW = """# Hélice de 480 C: referencia GPAW (L1 y L2)
 
-Escrito por `python -m tbkit.recipes.helix_study gpaw-inputs`. `structure.extxyz` es la
-hélice relajada por tbkit (xu_chn + SCC, simetría de tornillo de orden 10, período 8.219 Å,
-vueltas a 3.405 Å).
+Escrito por `python -m tbkit.recipes.helix_study gpaw-inputs`. {geometry_note}
 
 ```bash
 NP=8 bash run.sh        # SCF (energía, fuerzas, gap) y bandas Γ→Z
@@ -293,15 +299,25 @@ Manda `compare.json`, `compare.png` y `ground.json` (sin el `.gpw`).
 """
 
 
-def gpaw_inputs(directory: Path) -> None:
-    atoms = relaxed("pristine")
+def gpaw_inputs(directory: Path, geometry: str = "relaxed") -> None:
+    """GPAW inputs on tbkit's relaxed helix, or (``geometry="start"``) on the file's
+    helix symmetrised, which needs no relaxation here first."""
+    atoms = relaxed("pristine") if geometry == "relaxed" else start_geometry()
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     write(directory / "structure.extxyz", atoms)
     (directory / "gpaw_helix.py").write_text(GPAW_SCRIPT)
     (directory / "compare.py").write_text(COMPARE_SCRIPT)
-    (directory / "LEEME.md").write_text(README_GPAW)
-    tb = electronic("pristine")
+    note = ("`structure.extxyz` es la hélice relajada por tbkit (xu_chn + SCC, tornillo de "
+            "orden 10, período 8.219 Å, vueltas a 3.405 Å)." if geometry == "relaxed" else
+            "`structure.extxyz` es la hélice del archivo (relajada antes con Xu, sin cargas) "
+            "simetrizada al tornillo de orden 10 (átomos movidos ≤ 0.09 Å), período 8.219 Å. "
+            "`tb_electronic.json` es tbkit (xu_chn + SCC) en esta misma geometría, así que la "
+            "comparación de bandas es directa; las fuerzas de PBE aquí miden la distancia de "
+            "esta geometría a un mínimo PBE, no la de la relajación final de tbkit.")
+    (directory / "LEEME.md").write_text(README_GPAW.replace("{geometry_note}", note))
+    tb = electronic("pristine", atoms, folder("pristine") / f"electronic_{geometry}.json")
+    tb["geometry"] = geometry
     (directory / "tb_electronic.json").write_text(json.dumps(tb, indent=1, ensure_ascii=False))
     (directory / "run.sh").write_text(
         "#!/bin/bash\n# GPAW de la hélice de 480 C: SCF y bandas (se reanuda)\nset -e\n"
@@ -317,6 +333,8 @@ def main(argv=None) -> None:
     parser.add_argument("name", nargs="?", default="pristine",
                         help="estructura (relax, hessian, electronic) o carpeta (gpaw-inputs)")
     parser.add_argument("--part", default="0/1", help="r/n: esta parte de n procesos")
+    parser.add_argument("--geometria", choices=("relaxed", "start"), default="relaxed",
+                        help="gpaw-inputs: la hélice relajada aquí o la del archivo simetrizada")
     add_arguments(parser)
     args = parser.parse_args(argv)
     apply(sys.modules[__name__], args, record=WORK)
@@ -331,7 +349,7 @@ def main(argv=None) -> None:
         e = electronic(args.name)
         print(f"gap {e['gap_eV']:.3f} eV")
     elif args.step == "gpaw-inputs":
-        gpaw_inputs(Path(args.name))
+        gpaw_inputs(Path(args.name), args.geometria)
 
 
 if __name__ == "__main__":
