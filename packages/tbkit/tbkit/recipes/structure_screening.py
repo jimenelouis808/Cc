@@ -27,6 +27,7 @@ import numpy as np
 from ase.io import read, write
 
 MAX_STEPS = 400                   # BFGS steps per relaxation (--max-steps)
+OPTIMIZER = "bfgs"                # "precon": ASE PreconLBFGS (Exp), far fewer steps on big cells
 
 
 def _free_mask(atoms, host_atoms: int | None, radius: float | None) -> np.ndarray | None:
@@ -54,11 +55,23 @@ def relax_one(path: Path, model, workdir: Path, kmesh: int, kT: float, fmax: flo
         return json.loads(out.read_text())
     atoms = read(path)
     free = _free_mask(atoms, host_atoms, radius)
+    trajectory = workdir / f"{path.stem}.traj"
+    if trajectory.exists() and trajectory.stat().st_size > 0:
+        try:                                   # resume: the last frame of a stopped run
+            atoms.set_positions(read(trajectory, -1).get_positions())
+        except Exception:
+            pass
     if free is not None:
         atoms.set_constraint(FixAtoms(mask=~free))
     atoms.calc = TBCalculator(model, kpts=kmesh, kT=kT)
-    opt = BFGS(atoms, logfile=str(workdir / f"{path.stem}.log"),
-               trajectory=str(workdir / f"{path.stem}.traj"))
+    if OPTIMIZER == "precon":
+        from ase.optimize.precon import Exp, PreconLBFGS
+        opt = PreconLBFGS(atoms, precon=Exp(A=3), use_armijo=True,
+                          logfile=str(workdir / f"{path.stem}.log"),
+                          trajectory=str(trajectory), append_trajectory=True)
+    else:
+        opt = BFGS(atoms, logfile=str(workdir / f"{path.stem}.log"),
+                   trajectory=str(trajectory), append_trajectory=True)
     from ..progress import Progress, watch_optimizer
 
     with Progress(None, f"relajando {path.stem}",
@@ -118,6 +131,8 @@ def main(argv=None) -> None:
                         help="relajar solo los átomos a menos de R Å del grupo (vacío: todos)")
     parser.add_argument("--part", default="0/1")
     parser.add_argument("--max-steps", type=int, default=400, help="pasos máximos de BFGS")
+    parser.add_argument("--optimizador", choices=("bfgs", "precon"), default="bfgs",
+                        help="precon: PreconLBFGS de ASE, muchos menos pasos en celdas grandes")
     parser.add_argument("--prefilter", type=int, default=None,
                         help="un punto simple por estructura y relajar solo las K más bajas")
     parser.add_argument("--prefilter-sin-scc", action="store_true",
@@ -125,8 +140,9 @@ def main(argv=None) -> None:
                              "un conjunto SCC; ordena dentro de un motivo, la relajación sí "
                              "usa SCC): deja K holgado")
     args = parser.parse_args(argv)
-    global MAX_STEPS
+    global MAX_STEPS, OPTIMIZER
     MAX_STEPS = args.max_steps
+    OPTIMIZER = args.optimizador
     args.workdir.mkdir(parents=True, exist_ok=True)
     model = load_model(args.model)
     r, n = (int(x) for x in args.part.split("/"))
