@@ -23,7 +23,9 @@ import numpy as np
 STRUCTURES = Path("validation/legion/xps_coil204")
 XPS = Path("validation/coil204_xps_tb.json")
 FIGURES = Path("docs/figuras")
-NAMES = {"pristine": "sin dopar", "N": "N grafítico", "amine": "amina (–NH₂ + H)"}
+#: The amine's rebuilt geometry was never finished (its Hessian check failed twice), so the
+#: figures show the two coils whose rebuild reproduced the published numbers.
+NAMES = {"pristine": "sin dopar", "N": "N grafítico"}
 ENV_COLOURS = {"pentágono": "#eb6834", "heptágono": "#2a78d6", "solo hexágonos": "#b9b8b0",
                "fuera de anillos": "#b9b8b0"}
 ELEMENT_COLOURS = {"N": "#7a3fb5", "H": "#ffffff"}
@@ -167,7 +169,7 @@ def draw_faces(ax, atoms, periods=2, highlight=(), view=None):
 
 
 def figure_structure(plt, out: Path = FIGURES / "coil_estructura.png") -> Path:
-    fig, axes = plt.subplots(1, 3, figsize=(12, 6.2), constrained_layout=True)
+    fig, axes = plt.subplots(1, len(NAMES), figsize=(4 * len(NAMES), 6.2), constrained_layout=True)
     reference = structure("N")
     view = facing(reference, reference.get_chemical_symbols().index("N"))
     for ax, (name, label) in zip(axes, NAMES.items()):
@@ -198,7 +200,7 @@ def figure_xps(plt, out: Path = FIGURES / "coil_xps_mapa.png") -> Path:
 
     cmap = colormaps["RdBu_r"]
     norm = TwoSlopeNorm(vcenter=0.0, vmin=-1.0, vmax=1.0)
-    fig, axes = plt.subplots(1, 3, figsize=(12, 6.6), constrained_layout=True)
+    fig, axes = plt.subplots(1, len(NAMES), figsize=(4 * len(NAMES), 6.6), constrained_layout=True)
     reference = structure("N")
     view = facing(reference, reference.get_chemical_symbols().index("N"))
     saved = dict(RING_COLOURS)
@@ -270,7 +272,7 @@ def pick_modes(name: str) -> list[tuple[str, int]]:
     return out
 
 
-def figure_modes(plt, names=("pristine", "N", "amine"),
+def figure_modes(plt, names=("pristine", "N"),
                  out: Path = FIGURES / "coil_modos_flechas.png") -> Path:
     """Each mode seen from the side of its largest displacement: atoms of the near wall
     coloured and sized by amplitude (e/√m, max = 1), arrows where it exceeds 0.3 (largest
