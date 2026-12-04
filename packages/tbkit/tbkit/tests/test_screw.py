@@ -91,3 +91,17 @@ def test_fix_screw_keeps_forces_symmetric():
     constraint.adjust_forces(probe, adjusted)
     for k in range(6):                                     # F(g^k i) = R_k F(i)
         assert np.allclose(adjusted[screw.perms[k]], adjusted @ screw.rotation(k).T, atol=1e-10)
+
+
+def test_modes_of_the_symmetric_hessian_have_pure_m():
+    from tbkit.modes import Vibrations
+
+    atoms = helix(radius=1.0, length=6.0)
+    screw = S.find(atoms, 6)
+    reps = screw.representatives()
+    vib = Vibrations.from_hessian(atoms, S.expand_rows(screw, reps, _rows(atoms, reps)))
+    m, purity = S.mode_m(screw, vib.modes)
+    assert purity.min() > 0.999
+    counts = np.bincount(m, minlength=4)          # |m| = 0, 1, 2, 3 of a 6-fold screw
+    per_m = 3 * len(reps)                         # one block per m, 3 dof per orbit
+    assert counts.tolist() == [per_m, 2 * per_m, 2 * per_m, per_m]

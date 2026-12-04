@@ -65,6 +65,8 @@ tbkit/
 │                     #     (summary with the first build's definitions, and the change from it)
 │                     #   coil_figures: article figures of the coil (rings by size, XPS site map,
 │                     #     mode amplitudes/arrows) from validation/ (+ out/doped_raman Hessians)
+│                     #   helix_study: the article's 480-atom armchair helix (isolated 5/7, turns
+│                     #     3.405 Å apart), xu_chn+SCC, relaxed and Hessian under its C10 screw
 │                     #   pipeline: a recipe of one's own (structure + model + tasks), from «Nueva receta…»
 │                     #   study: any set of systems (0D-3D), changes embedded in their host: modes,
 │                     #     resonant Raman, IR, report, DFT request of the modes that matter

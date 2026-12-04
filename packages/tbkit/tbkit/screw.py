@@ -196,3 +196,30 @@ def expand_rows(screw: Screw, representatives: list[int], rows: np.ndarray) -> n
         raise ValueError(f"Faltan filas de {int((~filled).sum())} átomos: los representantes "
                          "no cubren todas las órbitas.")
     return 0.5 * (hessian + hessian.T)
+
+
+def mode_m(screw: Screw, modes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Quasi-angular momentum |m| (0 … order/2) of each mode and how purely it has it.
+
+    ``modes`` is (M, N, 3). The weight of m is ‖P_m e‖² / ‖e‖² with
+    P_m = (1/n) Σ_k e^{-2πi m k / n} G_k and (G_k e)_{g^k i} = R_k e_i; ±m are summed
+    (a real mode of a degenerate pair mixes them). Returns (|m| with the largest weight,
+    that weight). On an exactly symmetric Hessian every weight is 1.
+
+    Selection rules: the polarizability carries |m| = 0, 1, 2 (zz and xx+yy; xz, yz;
+    xx−yy, xy), the dipole |m| = 0 (along the axis) and 1 (across it). Other modes are
+    Raman and IR silent by symmetry."""
+    modes = np.asarray(modes, float)
+    n = screw.order
+    images = np.zeros((n,) + modes.shape)
+    for k in range(n):
+        moved = modes @ screw.rotation(k).T                       # R_k e_i
+        images[k][:, screw.perms[k], :] = moved
+    norms = (modes ** 2).sum(axis=(1, 2))
+    weights = np.zeros((n // 2 + 1, len(modes)))
+    for m in range(-(n // 2) + (1 - n % 2), n // 2 + 1):
+        phase = np.exp(-2j * np.pi * m * np.arange(n) / n)
+        projected = np.tensordot(phase, images, axes=(0, 0)) / n
+        weights[abs(m)] += (np.abs(projected) ** 2).sum(axis=(1, 2)) / norms
+    best = weights.argmax(axis=0)
+    return best, weights[best, np.arange(len(modes))]
