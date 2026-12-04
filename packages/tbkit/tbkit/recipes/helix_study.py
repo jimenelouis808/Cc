@@ -187,25 +187,26 @@ def mode_symmetry(name: str = "pristine") -> dict:
     return data
 
 
-def raman_modes(name: str = "pristine") -> list[int]:
+def raman_modes(name: str = "pristine", only_m: int | None = None) -> list[int]:
     """Modes above MIN_CM1; in the pristine helix only those with |m| ≤ 2 (the others
-    cannot change α by symmetry)."""
+    cannot change α by symmetry), or only those with ``|m| == only_m``."""
     vib = vibrations(name)
     chosen = np.flatnonzero(vib.frequencies > MIN_CM1)
     if name == "pristine":
         sym = mode_symmetry(name)
         m = np.asarray(sym["m"])
-        chosen = [k for k in chosen if m[k] <= 2]
+        chosen = [k for k in chosen if m[k] <= 2 and (only_m is None or m[k] == only_m)]
     return [int(k) for k in chosen]
 
 
-def raman(name: str = "pristine", part=(0, 1), limit: int | None = None):
+def raman(name: str = "pristine", part=(0, 1), limit: int | None = None,
+          only_m: int | None = None):
     from ..params import load_parameters
     from ..progress import Progress
     from ..resonance import resonant_raman
 
     vib = vibrations(name)
-    chosen = [k for k in raman_modes(name) if k % part[1] == part[0]][:limit]
+    chosen = [k for k in raman_modes(name, only_m) if k % part[1] == part[0]][:limit]
     with Progress(len(chosen), f"Raman {name}, parte {part[0] + 1}/{part[1]}",
                   status=folder(name) / f"progreso_raman_{part[0]}.json") as bar:
         return resonant_raman(vib.atoms, load_parameters(MODEL), LASERS_EV, eta=ETA, kmesh=KZ,
@@ -418,6 +419,8 @@ def main(argv=None) -> None:
     parser.add_argument("--part", default="0/1", help="r/n: esta parte de n procesos")
     parser.add_argument("--limite", type=int, default=None,
                         help="raman: solo los primeros N modos de esta parte (para medir)")
+    parser.add_argument("--m", type=int, default=None, dest="only_m",
+                        help="raman: solo los modos con este |m| (prístina)")
     parser.add_argument("--geometria", choices=("relaxed", "start"), default="relaxed",
                         help="gpaw-inputs: la hélice relajada aquí o la del archivo simetrizada")
     add_arguments(parser)
@@ -436,7 +439,7 @@ def main(argv=None) -> None:
         print("modos por |m|:", np.bincount(m).tolist(), "pureza mínima",
               round(min(sym["purity"]), 4))
     elif args.step == "raman":
-        raman(args.name, part, args.limite)
+        raman(args.name, part, args.limite, args.only_m)
     elif args.step == "born":
         z = born(args.name)
         print("cargas de Born: regla de suma", np.round(z[:, :, :2].sum(axis=0), 4).tolist())
