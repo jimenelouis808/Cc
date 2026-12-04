@@ -16,18 +16,67 @@ The coil is periodic along z; GPAW cannot solve a charged cell with mixed period
 zero boundaries, so the cell is made periodic in all three directions (≈23 Å of vacuum
 across). The hole repeats every 15 Å along z and GPAW neutralises the charged cell with a
 uniform background: the same constant for every site.
+
+Pausing and moving: every result (ground.json, site_*.json) carries a fingerprint of
+structure.extxyz (atoms, positions to 1e-4 Å, cell). A step whose result exists with the
+same fingerprint is skipped; results of another geometry (an older structure.extxyz after
+a git pull) are moved to superseded/ and recomputed, never mixed. A job stopped mid-way
+leaves no result and is repeated from its start. To pause: Ctrl-C (or kill the mpiexec);
+to resume, here or after copying the whole folder elsewhere: run run.sh again.
 """
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+import hashlib
+
 import gpaw
+import numpy as np
 from ase.io import read
 from gpaw import GPAW, FermiDirac
 
 STRUCTURE = Path(__file__).with_name("structure.extxyz")
 SETUPS = Path(__file__).with_name("setups")
+STAMP = Path("geometry.json")
+#: Geometries of results written before fingerprints existed (pristine and N never
+#: changed; the amine did, twice): unstamped results are kept only for these.
+LEGACY_OK = {"10930dd75eb470c6", "deffd6395d535a77"}
+
+
+def fingerprint():
+    a = read(STRUCTURE)
+    h = hashlib.sha256()
+    h.update(np.asarray(a.numbers, np.int64).tobytes())
+    h.update((np.round(a.positions, 4) + 0.0).astype(np.float64).tobytes())
+    h.update((np.round(np.asarray(a.cell), 4) + 0.0).astype(np.float64).tobytes())
+    return h.hexdigest()[:16]
+
+
+def check_results():
+    """Move results of another geometry to superseded/ (they are never mixed)."""
+    current = fingerprint()
+    results = sorted(Path(".").glob("site_*.json")) + [p for p in [Path("ground.json")]
+                                                         if p.exists()]
+    if STAMP.exists():
+        stamped = json.loads(STAMP.read_text())["fingerprint"]
+    elif results:
+        stamped = current if current in LEGACY_OK else "sin_huella"
+    else:
+        stamped = current
+    if stamped != current:
+        old = Path("superseded") / stamped
+        old.mkdir(parents=True, exist_ok=True)
+        for p in results + sorted(Path(".").glob("site_*.txt")) +                 [p for p in [Path("ground.txt"), Path("report.json")] if p.exists()]:
+            p.rename(old / p.name)
+        print(f"resultados de otra geometría movidos a {old}: se recalculan", flush=True)
+    STAMP.write_text(json.dumps({"fingerprint": current}))
+    return current
+
+
+def done(path):
+    return path.exists() and json.loads(path.read_text()).get("fingerprint") in (
+        None, fingerprint())
 
 
 def make_setups():
@@ -66,18 +115,30 @@ def main():
         make_setups()
         return
     use_setups()
+    from gpaw.mpi import world
+    if world.rank == 0:
+        check_results()
+    world.barrier()
+    stamp = fingerprint()
     if step == "ground":
+        if done(Path("ground.json")):
+            return
         e = energy({}, "ground.txt")
-        Path("ground.json").write_text(json.dumps({"energy_eV": e}))
+        if world.rank == 0:
+            Path("ground.json").write_text(json.dumps({"energy_eV": e, "fingerprint": stamp}))
     elif step == "site":
         i = int(sys.argv[2])
         out = Path(f"site_{i:04d}.json")
-        if out.exists():
+        if done(out):
             return
         symbol = read(STRUCTURE)[i].symbol
         e = energy({i: "1s1ch"}, f"site_{i:04d}.txt")
-        out.write_text(json.dumps({"index": i, "element": symbol, "energy_eV": e}))
+        if world.rank == 0:
+            out.write_text(json.dumps({"index": i, "element": symbol, "energy_eV": e,
+                                       "fingerprint": stamp}))
     if step == "report":
+        if not Path("ground.json").exists():
+            sys.exit("falta ground.json de esta geometría: corre  run.sh")
         ground = json.loads(Path("ground.json").read_text())["energy_eV"]
         rows = [json.loads(p.read_text()) for p in sorted(Path(".").glob("site_*.json"))]
         for r in rows:

@@ -205,18 +205,68 @@ The coil is periodic along z; GPAW cannot solve a charged cell with mixed period
 zero boundaries, so the cell is made periodic in all three directions (≈23 Å of vacuum
 across). The hole repeats every 15 Å along z and GPAW neutralises the charged cell with a
 uniform background: the same constant for every site.
+
+Pausing and moving: every result (ground.json, site_*.json) carries a fingerprint of
+structure.extxyz (atoms, positions to 1e-4 Å, cell). A step whose result exists with the
+same fingerprint is skipped; results of another geometry (an older structure.extxyz after
+a git pull) are moved to superseded/ and recomputed, never mixed. A job stopped mid-way
+leaves no result and is repeated from its start. To pause: Ctrl-C (or kill the mpiexec);
+to resume, here or after copying the whole folder elsewhere: run run.sh again.
 """
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+import hashlib
+
 import gpaw
+import numpy as np
 from ase.io import read
 from gpaw import GPAW, FermiDirac
 
 STRUCTURE = Path(__file__).with_name("structure.extxyz")
 SETUPS = Path(__file__).with_name("setups")
+STAMP = Path("geometry.json")
+#: Geometries of results written before fingerprints existed (pristine and N never
+#: changed; the amine did, twice): unstamped results are kept only for these.
+LEGACY_OK = {"10930dd75eb470c6", "deffd6395d535a77"}
+
+
+def fingerprint():
+    a = read(STRUCTURE)
+    h = hashlib.sha256()
+    h.update(np.asarray(a.numbers, np.int64).tobytes())
+    h.update((np.round(a.positions, 4) + 0.0).astype(np.float64).tobytes())
+    h.update((np.round(np.asarray(a.cell), 4) + 0.0).astype(np.float64).tobytes())
+    return h.hexdigest()[:16]
+
+
+def check_results():
+    """Move results of another geometry to superseded/ (they are never mixed)."""
+    current = fingerprint()
+    results = sorted(Path(".").glob("site_*.json")) + [p for p in [Path("ground.json")]
+                                                         if p.exists()]
+    if STAMP.exists():
+        stamped = json.loads(STAMP.read_text())["fingerprint"]
+    elif results:
+        stamped = current if current in LEGACY_OK else "sin_huella"
+    else:
+        stamped = current
+    if stamped != current:
+        old = Path("superseded") / stamped
+        old.mkdir(parents=True, exist_ok=True)
+        for p in results + sorted(Path(".").glob("site_*.txt")) + \
+                [p for p in [Path("ground.txt"), Path("report.json")] if p.exists()]:
+            p.rename(old / p.name)
+        print(f"resultados de otra geometría movidos a {old}: se recalculan", flush=True)
+    STAMP.write_text(json.dumps({"fingerprint": current}))
+    return current
+
+
+def done(path):
+    return path.exists() and json.loads(path.read_text()).get("fingerprint") in (
+        None, fingerprint())
 
 
 def make_setups():
@@ -255,18 +305,30 @@ def main():
         make_setups()
         return
     use_setups()
+    from gpaw.mpi import world
+    if world.rank == 0:
+        check_results()
+    world.barrier()
+    stamp = fingerprint()
     if step == "ground":
+        if done(Path("ground.json")):
+            return
         e = energy({}, "ground.txt")
-        Path("ground.json").write_text(json.dumps({"energy_eV": e}))
+        if world.rank == 0:
+            Path("ground.json").write_text(json.dumps({"energy_eV": e, "fingerprint": stamp}))
     elif step == "site":
         i = int(sys.argv[2])
         out = Path(f"site_{i:04d}.json")
-        if out.exists():
+        if done(out):
             return
         symbol = read(STRUCTURE)[i].symbol
         e = energy({i: "1s1ch"}, f"site_{i:04d}.txt")
-        out.write_text(json.dumps({"index": i, "element": symbol, "energy_eV": e}))
+        if world.rank == 0:
+            out.write_text(json.dumps({"index": i, "element": symbol, "energy_eV": e,
+                                       "fingerprint": stamp}))
     if step == "report":
+        if not Path("ground.json").exists():
+            sys.exit("falta ground.json de esta geometría: corre  run.sh")
         ground = json.loads(Path("ground.json").read_text())["energy_eV"]
         rows = [json.loads(p.read_text()) for p in sorted(Path(".").glob("site_*.json"))]
         for r in rows:
@@ -295,7 +357,7 @@ def gpaw_inputs(directory: Path) -> None:
                  "set -e", "cd \"$(dirname \"$0\")\"", "NP=${NP:-4}",
                  'RUN=${RUN:-"mpiexec -n $NP gpaw python"}',
                  "python gpaw_dscf.py setups",
-                 "[ -f ground.json ] || $RUN gpaw_dscf.py ground"]
+                 "$RUN gpaw_dscf.py ground"]
         lines += [f"$RUN gpaw_dscf.py site {i}" for i in picks]
         lines += ["python gpaw_dscf.py report"]
         (folder / "run.sh").write_text("\n".join(lines) + "\n")
@@ -338,7 +400,13 @@ python compare.py               # en cualquier momento; usa lo que ya terminó
 
 - `NP`: procesos MPI por cálculo (los núcleos físicos de la laptop). Si tu GPAW se lanza
   sin `gpaw python`: `RUN="mpiexec -n 8 python3" bash run_all.sh`.
-- Se reanuda: cada sitio deja `site_XXXX.json` y se salta si ya existe.
+- Se reanuda: cada sitio deja `site_XXXX.json` y se salta si ya existe con la misma
+  geometría. Cada resultado lleva una huella de `structure.extxyz` (`geometry.json`): si un
+  `git pull` cambia la geometría, los resultados viejos pasan a `superseded/` y se
+  recalculan; nunca se mezclan dos geometrías.
+- Pausar: Ctrl-C (o matar el `mpiexec`). El cálculo en curso se pierde y se repite entero;
+  los terminados quedan. Reanudar, aquí o en otra máquina: copia la carpeta completa
+  (`setups/` incluida, o se regenera) y vuelve a correr `run.sh` o `run_all.sh`.
 - El primer paso genera en `setups/` el setup C (y N) con hueco 1s y su base dzp
   (`gpaw dataset --core-hole=1s,1.0`, `gpaw basis`), sin MPI.
 - Memoria: unos 4 GB por cálculo con 204 átomos. Tiempo: del orden de 10-30 min por

@@ -17,7 +17,13 @@ python compare.py               # en cualquier momento; usa lo que ya terminó
 
 - `NP`: procesos MPI por cálculo (los núcleos físicos de la laptop). Si tu GPAW se lanza
   sin `gpaw python`: `RUN="mpiexec -n 8 python3" bash run_all.sh`.
-- Se reanuda: cada sitio deja `site_XXXX.json` y se salta si ya existe.
+- Se reanuda: cada sitio deja `site_XXXX.json` y se salta si ya existe con la misma
+  geometría. Cada resultado lleva una huella de `structure.extxyz` (`geometry.json`): si un
+  `git pull` cambia la geometría, los resultados viejos pasan a `superseded/` y se
+  recalculan; nunca se mezclan dos geometrías.
+- Pausar: Ctrl-C (o matar el `mpiexec`). El cálculo en curso se pierde y se repite entero;
+  los terminados quedan. Reanudar, aquí o en otra máquina: copia la carpeta completa
+  (`setups/` incluida, o se regenera) y vuelve a correr `run.sh` o `run_all.sh`.
 - El primer paso genera en `setups/` el setup C (y N) con hueco 1s y su base dzp
   (`gpaw dataset --core-hole=1s,1.0`, `gpaw basis`), sin MPI.
 - Memoria: unos 4 GB por cálculo con 204 átomos. Tiempo: del orden de 10-30 min por

@@ -1,19 +1,6 @@
 #!/bin/bash
-# ΔSCF of the chosen sites, one after another (resumable)
-set -e
-cd "$(dirname "$0")"
-NP=${NP:-4}
-RUN=${RUN:-"mpiexec -n $NP gpaw python"}
-python gpaw_dscf.py setups
-[ -f ground.json ] || $RUN gpaw_dscf.py ground
-$RUN gpaw_dscf.py site 14
-$RUN gpaw_dscf.py site 37
-$RUN gpaw_dscf.py site 48
-$RUN gpaw_dscf.py site 58
-$RUN gpaw_dscf.py site 80
-$RUN gpaw_dscf.py site 102
-$RUN gpaw_dscf.py site 155
-$RUN gpaw_dscf.py site 169
-$RUN gpaw_dscf.py site 201
-$RUN gpaw_dscf.py site 204
-python gpaw_dscf.py report
+# La geometría de la amina se está rehaciendo (la anterior tenía un H del NH2 contra la
+# pared de la coil). Este archivo se reemplaza con los sitios nuevos en cuanto tbkit termine
+# su XPS: haz git pull más tarde. Las coils sin dopar y con N no cambian.
+echo "amina pendiente: haz git pull más tarde (la geometría se está rehaciendo)" >&2
+exit 0
