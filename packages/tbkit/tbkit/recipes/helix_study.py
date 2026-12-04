@@ -91,19 +91,31 @@ def relaxed(name: str = "pristine"):
         return read(path)
     if name != "pristine":
         raise ValueError("Solo la hélice sin dopar se relaja con el tornillo.")
-    trajectory = folder(name) / "relax.traj"
+    frames = folder(name) / "relax_frames.extxyz"      # plain frames: a constraint-free resume
     start = read(STRUCTURE)
-    if trajectory.exists() and trajectory.stat().st_size > 0:
+    if frames.exists() and frames.stat().st_size > 0:
         try:
-            start = read(trajectory, -1)
+            start = read(frames, -1)
         except Exception:                                   # truncated by a restart
             pass
     atoms, screw = S.symmetrize(start, ORDER)
-    moved = float(np.abs(atoms.positions - start.positions).max())
+    moved = float(np.abs(atoms.positions - read(STRUCTURE).positions).max())
     atoms.set_constraint(S.FixScrew(S.find(atoms, ORDER), float(atoms.cell[2, 2])))
     atoms.calc = _calc()
-    opt = BFGS(atoms, logfile=str(folder(name) / "relax.log"), trajectory=str(trajectory),
-               append_trajectory=True)
+    try:
+        from ase.optimize.precon import Exp, PreconLBFGS
+        opt = PreconLBFGS(atoms, precon=Exp(A=3), logfile=str(folder(name) / "relax.log"),
+                          use_armijo=True)
+    except ImportError:
+        opt = BFGS(atoms, logfile=str(folder(name) / "relax.log"))
+
+    def save_frame():
+        frame = atoms.copy()
+        frame.set_constraint()
+        frame.calc = None
+        write(frames, frame, append=True)
+
+    opt.attach(save_frame, interval=1)
     converged = bool(opt.run(fmax=FMAX, steps=400))
     energy = float(atoms.get_potential_energy())
     fmax = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
@@ -113,7 +125,7 @@ def relaxed(name: str = "pristine"):
     (folder(name) / "relax.json").write_text(json.dumps({
         "converged": converged, "steps": opt.get_number_of_steps(), "energy_eV": energy,
         "fmax_eV_A": fmax, "start_screw_deviation_A": screw.deviation,
-        "symmetrise_moved_A": moved, "final_screw_deviation_A": S.find(atoms, ORDER).deviation,
+        "moved_from_file_A": moved, "optimizer": type(opt).__name__, "final_screw_deviation_A": S.find(atoms, ORDER).deviation,
         "model": MODEL, "kz": KZ, "kT_eV": KT}, indent=1))
     return atoms
 
