@@ -31,6 +31,7 @@ tbkit/
 ├── infrared.py       # IR: model dipole (SCC charges + intra-atomic dipoles), Born charges
 ├── modes.py          # mode analysis: participation, cylindrical character, symmetry, VDOS
 ├── sites.py          # rings (closing in space), heteroatom groups, projected frequency of a mode
+├── screw.py          # n-fold screw of a wire (find, symmetrize, FixScrew); Hessian from one atom per orbit
 ├── phonopy_bridge.py # phonopy with the model's forces: dispersion, DOS, Γ irreps, thermodynamics
 ├── hybrid.py         # geometry/modes from any ASE calculator (MACE, DFT), α/μ from TB
 ├── delta.py          # linear SOAP Δ correction on a TB set (dscribe, optional): measured, not adopted
