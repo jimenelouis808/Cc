@@ -1,0 +1,7 @@
+# Resultados pesados o reproducibles de GPAW/QE/SIESTA: no se suben.
+*.gpw
+*.traj
+setups/
+superseded/
+*.out
+__pycache__/
