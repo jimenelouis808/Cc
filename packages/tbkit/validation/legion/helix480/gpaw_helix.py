@@ -1,7 +1,7 @@
 """GPAW reference for the 480-atom helix (written by tbkit.recipes.helix_study).
 
     python gpaw_helix.py ground      # SCF at k (1,1,4): energy, forces, gap; ground.gpw
-    python gpaw_helix.py bands       # non-self-consistent bands Γ→Z (21 points)
+    python gpaw_helix.py bands       # non-self-consistent bands Γ→Z (21 points, KCHUNK at a time)
 
 LCAO dzp, PBE, h 0.2 Å, Fermi-Dirac 0.05 eV, non-periodic across the axis (zero boundary)
 and periodic along it. The forces at tbkit's geometry measure how far tbkit's relaxed
@@ -10,6 +10,7 @@ resonant Raman rests on (tbkit's gap 0.35 eV; GPAW gave 0.47 eV at the 16.09 Å 
 Every step writes its JSON and is skipped if that JSON exists, so run.sh resumes.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,35 +24,62 @@ SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 4),
 
 
 def ground():
+    # SCF, then ground.gpw and scf.json at once (before the forces: an out-of-memory in the
+    # forces once lost six hours of SCF), then the forces. A rerun with ground.gpw and no
+    # ground.json reads the SCF back and only does the forces.
     if Path("ground.json").exists():
         return
-    atoms = read(STRUCTURE)
-    atoms.calc = GPAW(txt="ground.txt", **SETTINGS)
-    energy = atoms.get_potential_energy()
+    if Path("ground.gpw").exists() and Path("scf.json").exists():
+        calc = GPAW("ground.gpw", txt="ground_forces.txt")
+        atoms = calc.get_atoms()
+    else:
+        atoms = read(STRUCTURE)
+        atoms.calc = GPAW(txt="ground.txt", **SETTINGS)
+        energy = atoms.get_potential_energy()
+        calc = atoms.calc
+        calc.write("ground.gpw")
+        fermi = calc.get_fermi_level()
+        eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(len(calc.get_ibz_k_points()))])
+        vbm, cbm = eps[eps <= fermi].max(), eps[eps > fermi].min()
+        Path("scf.json").write_text(json.dumps({
+            "energy_eV": float(energy), "fermi_eV": float(fermi), "gap_eV": float(cbm - vbm)},
+            indent=1))
     forces = atoms.get_forces()
-    calc = atoms.calc
-    fermi = calc.get_fermi_level()
-    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(len(calc.get_ibz_k_points()))])
-    vbm, cbm = eps[eps <= fermi].max(), eps[eps > fermi].min()
-    calc.write("ground.gpw")
     norms = np.linalg.norm(forces, axis=1)
     Path("ground.json").write_text(json.dumps({
-        "energy_eV": float(energy), "fermi_eV": float(fermi), "gap_eV": float(cbm - vbm),
+        **json.loads(Path("scf.json").read_text()),
         "fmax_eV_A": float(norms.max()), "frms_eV_A": float(np.sqrt((norms ** 2).mean())),
         "forces_eV_A": forces.tolist()}, indent=1))
 
 
+NK = 21
+CHUNK = int(os.environ.get("KCHUNK", "2"))     # k points per fixed_density call
+
+
 def bands():
+    # Γ→Z in chunks of KCHUNK points (all 21 at once ran out of memory: 30 GB + swap with
+    # 2 processes); each chunk leaves bands_part_XX.json, so a rerun resumes, and the parts
+    # are joined into bands.json.
     if Path("bands.json").exists():
         return
-    line = np.c_[np.zeros(21), np.zeros(21), np.linspace(0, 0.5, 21)]
-    calc = GPAW("ground.gpw").fixed_density(kpts=line, symmetry="off", txt="bands.txt")
+    line = np.c_[np.zeros(NK), np.zeros(NK), np.linspace(0, 0.5, NK)]
     fermi = json.loads(Path("ground.json").read_text())["fermi_eV"]
-    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(21)]) - fermi
+    parts = []
+    for start in range(0, NK, CHUNK):
+        part = Path(f"bands_part_{start:02d}.json")
+        if not part.exists():
+            k = line[start:start + CHUNK]
+            calc = GPAW("ground.gpw").fixed_density(kpts=k, symmetry="off",
+                                                    txt=f"bands_{start:02d}.txt")
+            eps = [calc.get_eigenvalues(kpt=i).tolist() for i in range(len(k))]
+            part.write_text(json.dumps(eps))
+            del calc
+        parts += json.loads(part.read_text())
+    eps = np.array(parts) - fermi
     occupied, empty = eps[eps <= 0].max(), eps[eps > 0].min()
     Path("bands.json").write_text(json.dumps({
         "gap_eV": float(empty - occupied), "vbm_eV": float(occupied), "cbm_eV": float(empty),
-        "bands_eV": eps.tolist()}, indent=1))
+        "k_chunk": CHUNK, "bands_eV": eps.tolist()}, indent=1))
 
 
 if __name__ == "__main__":

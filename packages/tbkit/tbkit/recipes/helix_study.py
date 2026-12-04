@@ -272,7 +272,7 @@ def electronic(name: str = "pristine", atoms=None, out_json: Path | None = None)
 GPAW_SCRIPT = """\"\"\"GPAW reference for the 480-atom helix (written by tbkit.recipes.helix_study).
 
     python gpaw_helix.py ground      # SCF at k (1,1,4): energy, forces, gap; ground.gpw
-    python gpaw_helix.py bands       # non-self-consistent bands Γ→Z (21 points)
+    python gpaw_helix.py bands       # non-self-consistent bands Γ→Z (21 points, KCHUNK at a time)
 
 LCAO dzp, PBE, h 0.2 Å, Fermi-Dirac 0.05 eV, non-periodic across the axis (zero boundary)
 and periodic along it. The forces at tbkit's geometry measure how far tbkit's relaxed
@@ -281,6 +281,7 @@ resonant Raman rests on (tbkit's gap 0.35 eV; GPAW gave 0.47 eV at the 16.09 Å 
 Every step writes its JSON and is skipped if that JSON exists, so run.sh resumes.
 \"\"\"
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -294,35 +295,62 @@ SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 4),
 
 
 def ground():
+    # SCF, then ground.gpw and scf.json at once (before the forces: an out-of-memory in the
+    # forces once lost six hours of SCF), then the forces. A rerun with ground.gpw and no
+    # ground.json reads the SCF back and only does the forces.
     if Path("ground.json").exists():
         return
-    atoms = read(STRUCTURE)
-    atoms.calc = GPAW(txt="ground.txt", **SETTINGS)
-    energy = atoms.get_potential_energy()
+    if Path("ground.gpw").exists() and Path("scf.json").exists():
+        calc = GPAW("ground.gpw", txt="ground_forces.txt")
+        atoms = calc.get_atoms()
+    else:
+        atoms = read(STRUCTURE)
+        atoms.calc = GPAW(txt="ground.txt", **SETTINGS)
+        energy = atoms.get_potential_energy()
+        calc = atoms.calc
+        calc.write("ground.gpw")
+        fermi = calc.get_fermi_level()
+        eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(len(calc.get_ibz_k_points()))])
+        vbm, cbm = eps[eps <= fermi].max(), eps[eps > fermi].min()
+        Path("scf.json").write_text(json.dumps({
+            "energy_eV": float(energy), "fermi_eV": float(fermi), "gap_eV": float(cbm - vbm)},
+            indent=1))
     forces = atoms.get_forces()
-    calc = atoms.calc
-    fermi = calc.get_fermi_level()
-    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(len(calc.get_ibz_k_points()))])
-    vbm, cbm = eps[eps <= fermi].max(), eps[eps > fermi].min()
-    calc.write("ground.gpw")
     norms = np.linalg.norm(forces, axis=1)
     Path("ground.json").write_text(json.dumps({
-        "energy_eV": float(energy), "fermi_eV": float(fermi), "gap_eV": float(cbm - vbm),
+        **json.loads(Path("scf.json").read_text()),
         "fmax_eV_A": float(norms.max()), "frms_eV_A": float(np.sqrt((norms ** 2).mean())),
         "forces_eV_A": forces.tolist()}, indent=1))
 
 
+NK = 21
+CHUNK = int(os.environ.get("KCHUNK", "2"))     # k points per fixed_density call
+
+
 def bands():
+    # Γ→Z in chunks of KCHUNK points (all 21 at once ran out of memory: 30 GB + swap with
+    # 2 processes); each chunk leaves bands_part_XX.json, so a rerun resumes, and the parts
+    # are joined into bands.json.
     if Path("bands.json").exists():
         return
-    line = np.c_[np.zeros(21), np.zeros(21), np.linspace(0, 0.5, 21)]
-    calc = GPAW("ground.gpw").fixed_density(kpts=line, symmetry="off", txt="bands.txt")
+    line = np.c_[np.zeros(NK), np.zeros(NK), np.linspace(0, 0.5, NK)]
     fermi = json.loads(Path("ground.json").read_text())["fermi_eV"]
-    eps = np.array([calc.get_eigenvalues(kpt=k) for k in range(21)]) - fermi
+    parts = []
+    for start in range(0, NK, CHUNK):
+        part = Path(f"bands_part_{start:02d}.json")
+        if not part.exists():
+            k = line[start:start + CHUNK]
+            calc = GPAW("ground.gpw").fixed_density(kpts=k, symmetry="off",
+                                                    txt=f"bands_{start:02d}.txt")
+            eps = [calc.get_eigenvalues(kpt=i).tolist() for i in range(len(k))]
+            part.write_text(json.dumps(eps))
+            del calc
+        parts += json.loads(part.read_text())
+    eps = np.array(parts) - fermi
     occupied, empty = eps[eps <= 0].max(), eps[eps > 0].min()
     Path("bands.json").write_text(json.dumps({
         "gap_eV": float(empty - occupied), "vbm_eV": float(occupied), "cbm_eV": float(empty),
-        "bands_eV": eps.tolist()}, indent=1))
+        "k_chunk": CHUNK, "bands_eV": eps.tolist()}, indent=1))
 
 
 if __name__ == "__main__":
@@ -365,16 +393,19 @@ README_GPAW = """# Hélice de 480 C: referencia GPAW (L1 y L2)
 Escrito por `python -m tbkit.recipes.helix_study gpaw-inputs`. {geometry_note}
 
 ```bash
-NP=8 bash run.sh        # SCF (energía, fuerzas, gap) y bandas Γ→Z
+NP=2 bash run.sh        # SCF (energía, fuerzas, gap) y bandas Γ→Z
 python compare.py       # tbkit frente a GPAW: compare.json y compare.png
 ```
 
-- `NP`: procesos MPI (núcleos físicos). Si GPAW se lanza sin `gpaw python`:
-  `RUN="mpiexec -n 8 python3" bash run.sh`.
-- Se reanuda: cada paso deja su JSON y se salta si ya existe. Para pausar, Ctrl-C; el paso
-  en curso se repite entero.
-- Memoria: LCAO dzp con 480 C es del orden de 5-10 GB; tiempo, del orden de horas por SCF
-  con 8 núcleos (no medido aún en la laptop: anota el tiempo de `ground.txt`).
+- `NP`: procesos MPI. En la Legion (4 núcleos físicos, 31 GB) usa `NP=2` con
+  `OMP_NUM_THREADS=2` (lo que pone `run.sh`): con `NP=4` las fuerzas se quedan sin memoria.
+  Si GPAW se lanza sin `gpaw python`: `RUN="mpiexec -n 2 python3" bash run.sh`.
+- Medido en la Legion (8.219 Å, k 1×1×4, NP=2): ~9.4 GB por proceso (~19 GB en total) en el
+  SCF; 27 iteraciones en ~6 h (~13 min cada una) y ~37 min de fuerzas.
+- Se reanuda: `ground.gpw` y `scf.json` se escriben justo al terminar el SCF, antes de las
+  fuerzas; si las fuerzas fallan, rerun lee el SCF y solo calcula las fuerzas. Las bandas
+  van de `KCHUNK` puntos k en `KCHUNK` (2 por omisión, ~12 GB por proceso, ~14 min por
+  trozo) y cada trozo deja `bands_part_XX.json`. Ctrl-C repite solo el paso en curso.
 - Qué medir: las fuerzas de PBE en la geometría de tbkit (cuánto se aleja de un mínimo PBE)
   y el gap y las bandas cerca de E_F (sobre ellas descansa el Raman resonante).
 
@@ -404,7 +435,7 @@ def gpaw_inputs(directory: Path, geometry: str = "relaxed") -> None:
     (directory / "tb_electronic.json").write_text(json.dumps(tb, indent=1, ensure_ascii=False))
     (directory / "run.sh").write_text(
         "#!/bin/bash\n# GPAW de la hélice de 480 C: SCF y bandas (se reanuda)\nset -e\n"
-        "cd \"$(dirname \"$0\")\"\nNP=${NP:-4}\nRUN=${RUN:-\"mpiexec -n $NP gpaw python\"}\n"
+        "cd \"$(dirname \"$0\")\"\nNP=${NP:-2}\nexport OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}\nRUN=${RUN:-\"mpiexec -n $NP gpaw python\"}\n"
         "$RUN gpaw_helix.py ground\n$RUN gpaw_helix.py bands\npython compare.py\n")
     (directory / "run.sh").chmod(0o755)
     print("entradas GPAW ->", directory)
