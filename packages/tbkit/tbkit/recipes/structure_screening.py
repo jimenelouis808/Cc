@@ -79,15 +79,17 @@ def relax_one(path: Path, model, workdir: Path, kmesh: int, kT: float, fmax: flo
     return row
 
 
-def single_point(path: Path, model, workdir: Path, kmesh: int, kT: float) -> dict:
+def single_point(path: Path, model, workdir: Path, kmesh: int, kT: float,
+                 scc: bool | None = None) -> dict:
     from ..calculator import TBCalculator
 
     out = workdir / f"{path.stem}_sp.json"
     if out.exists():
         return json.loads(out.read_text())
     atoms = read(path)
-    atoms.calc = TBCalculator(model, kpts=kmesh, kT=kT)
-    row = {"name": path.stem, "energy_eV": float(atoms.get_potential_energy())}
+    atoms.calc = TBCalculator(model, kpts=kmesh, kT=kT, scc=scc)
+    row = {"name": path.stem, "energy_eV": float(atoms.get_potential_energy()),
+           "scc": atoms.calc.scc}
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(row))
     tmp.replace(out)
@@ -118,6 +120,10 @@ def main(argv=None) -> None:
     parser.add_argument("--max-steps", type=int, default=400, help="pasos máximos de BFGS")
     parser.add_argument("--prefilter", type=int, default=None,
                         help="un punto simple por estructura y relajar solo las K más bajas")
+    parser.add_argument("--prefilter-sin-scc", action="store_true",
+                        help="los puntos simples del prefiltro sin SCC (20 veces más baratos con "
+                             "un conjunto SCC; ordena dentro de un motivo, la relajación sí "
+                             "usa SCC): deja K holgado")
     args = parser.parse_args(argv)
     global MAX_STEPS
     MAX_STEPS = args.max_steps
@@ -130,7 +136,8 @@ def main(argv=None) -> None:
         raise ValueError(f"Composiciones distintas {sorted(formulas)}: sus energías no se comparan.")
     single = None
     if args.prefilter:
-        single = [single_point(p, model, args.workdir, args.kmesh, args.kT)
+        no_scc = False if args.prefilter_sin_scc else None
+        single = [single_point(p, model, args.workdir, args.kmesh, args.kT, no_scc)
                   for k, p in enumerate(paths) if k % n == r]
         if n > 1 and not all((args.workdir / f"{p.stem}_sp.json").exists() for p in paths):
             print(f"parte {r}/{n}: {len(single)} puntos simples")
