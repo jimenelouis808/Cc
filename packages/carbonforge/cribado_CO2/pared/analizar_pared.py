@@ -33,10 +33,12 @@ CHARGES = ["tabla", "tbkit", "dft"]
 FRAMES = {"C168": "C168", "GoldbergP": "Goldberg P GC(2,0)"}
 
 
+# Número con nd decimales, o «–» si falta.
 def fmt(x, nd=1):
     return "–" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
 
 
+# --- Lectura de resultados: GCMC por (pared, cargas, presión) y Henry por (pared, cargas)
 def gcmc_rows() -> dict:
     path = HERE / "gcmc_pared.json"
     out = {}
@@ -50,6 +52,7 @@ def henry_rows() -> dict:
     return {(r["pared"], r["cargas"]): r for r in json.loads(path.read_text())}
 
 
+# Paredes presentes, ordenadas por marco, química y juego de cargas.
 def walls(gcmc: dict, henry: dict) -> list[tuple[str, str, str]]:
     names = {(k[0], k[1]) for k in gcmc} | set(henry)
     def key(item):
@@ -59,6 +62,7 @@ def walls(gcmc: dict, henry: dict) -> list[tuple[str, str, str]]:
     return sorted(names, key=key)
 
 
+# --- Tabla principal: S0, q_st0, S a 0.1 y 1 bar, carga, ΔN y q_st ----------------------
 def table(gcmc: dict, henry: dict) -> list[str]:
     lines = ["| pared | cargas | S0 | q_st0 | S 0.1 bar | S 1 bar | CO2 1 bar (mol/kg) "
              "| ΔN CO2 | q_st 0.1 bar |", "|---|---|---|---|---|---|---|---|---|"]
@@ -77,6 +81,7 @@ def table(gcmc: dict, henry: dict) -> list[str]:
     return lines
 
 
+# --- Tabla del potencial: error RMS de cada juego de cargas frente a DFT ----------------
 def dft_table() -> list[str]:
     path = TB / "dft" / "cargas_locales.json"
     local = json.loads(path.read_text()) if path.exists() else {}
@@ -89,6 +94,7 @@ def dft_table() -> list[str]:
     return lines
 
 
+# --- Figura: selectividad a 1 bar por química y juego de cargas, un panel por pared -------
 def figure(gcmc: dict) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
     width = 0.27

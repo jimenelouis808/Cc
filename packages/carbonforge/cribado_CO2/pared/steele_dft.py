@@ -39,6 +39,7 @@ from scipy import ndimage
 from carbonforge.adsorption.co2 import jiang_sandler, wall_grids_for
 from carbonforge.exchange.prepare import prepare
 
+# --- Rutas y ajustes del DFT (PBE + D3(BJ), ondas planas 500 eV, solo Γ) ----------------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "dft_steele"
 GAS_R = 8.314462618e-3
@@ -47,6 +48,7 @@ SETTINGS = {"xc": "PBE", "modo": "pw", "ecut_ev": 500, "kpts": [1, 1, 1], "gamma
 OFFSETS = (-0.3, 0.0, 0.3)
 
 
+# Orientaciones del eje del CO2 repartidas en media esfera (espiral áurea).
 def hemisphere(n: int) -> np.ndarray:
     i = np.arange(n) + 0.5
     z = 1.0 - i / n
@@ -55,6 +57,7 @@ def hemisphere(n: int) -> np.ndarray:
     return np.c_[r * np.cos(phi), r * np.sin(phi), z]
 
 
+# CO2 rígido (C=O 1.161 Å, EPM2) centrado en «centre» a lo largo de «axis».
 def co2(centre, axis) -> Atoms:
     half = 1.161
     return Atoms("OCO", positions=[centre - half * axis, centre, centre + half * axis])
@@ -66,6 +69,7 @@ def steele(grids, along, centre, axis) -> float:
     return float(sum(g.energy(pos[s][None])[0] for (_k, s), g in grids.items()))
 
 
+# La pared en una celda ortorrómbica (las rejillas de energía lo necesitan).
 def orthorhombic(wall: Atoms) -> Atoms:
     """The wall in an orthorhombic cell: the grids need one. C168's fcc primitive cell
     (rows a/2 (0,1,1), (1,0,1), (1,1,0)) goes back to its cubic cell."""
@@ -81,6 +85,8 @@ def orthorhombic(wall: Atoms) -> Atoms:
     return cubic
 
 
+# --- Sitios de adsorción: para cada punto de una rejilla, la energía Steele de la mejor
+# orientación; mínimos locales, del más profundo al menos, distintos entre sí -------------
 def sites(wall: Atoms, count: int, spacing: float = 0.3):
     wall = orthorhombic(wall)
     sp = jiang_sandler("CO2", "steele")
@@ -128,6 +134,7 @@ def _mic(wall: Atoms, v: np.ndarray) -> np.ndarray:
     return f @ wall.cell[:]
 
 
+# Escribe una carpeta nanocarbon-dft/1 (estructura + solicitud) y la deja lista con run_dft.py.
 def request(folder: Path, atoms: Atoms, name: str, why: str) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     atoms = atoms.copy()
@@ -155,11 +162,14 @@ def main() -> None:
         wall = read(args.base / f"{frame}_limpia.extxyz")
         wall.pbc = True
         wall.calc = None
+        # Sitios de la pared, y las dos referencias: pared sola y CO2 solo en la misma celda.
         chosen, grids, along = sites(wall, args.sitios)
         why = "CO2 en la pared limpia: PBE-D3 periódico frente al Steele de Jiang y Sandler"
         request(OUT / f"{frame}_pared", wall, f"{frame}_pared", why)
         request(OUT / f"{frame}_co2", Atoms(cell=wall.cell, pbc=True) + co2(
             wall.cell[:].sum(axis=0) / 2, np.array([0.0, 0.0, 1.0])), f"{frame}_co2", why)
+        # Cada sitio a tres distancias (−0.3, 0, +0.3 Å a lo largo de la normal al C más
+        # cercano): una carpeta DFT por configuración y su energía Steele para comparar.
         rows = []
         for n, site in enumerate(chosen, 1):
             # Nearest carbon, in the orthorhombic cell (a rounded fractional vector is the
