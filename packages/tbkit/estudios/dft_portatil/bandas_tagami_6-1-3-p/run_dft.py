@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 
 
 # --------------------------------------------------------------------------- MPI-safe output
+# Con MPI hay varios procesos corriendo este mismo script: solo el proceso 0 escribe archivos
+# e imprime, y los demás esperan en una barrera para no leer un archivo a medio escribir.
 
 def _rank() -> int:
     try:
@@ -58,6 +60,7 @@ def _log(text: str) -> None:
         print(time.strftime("%H:%M:%S"), text, flush=True)
 
 
+# Barra de progreso en progreso.json (la misma que lee `tbkit estado`).
 class Progress:
     """The same status file as ``tbkit.progress`` (``tbkit estado`` reads it)."""
 
@@ -88,6 +91,8 @@ class Progress:
 
 
 # --------------------------------------------------------------------------- engines
+# Construye el calculador de ASE del código pedido (GPAW, Quantum ESPRESSO o DFTB+) con los
+# ajustes de la solicitud, y evalúa energía, fuerzas, dipolo y niveles de una geometría.
 
 #: ``vdw_corr`` names (pw.x's) -> the damping of Grimme's D3 in the ``dftd3`` package. pw.x's
 #: "dft-d3" is the zero-damping D3, so the same request means the same correction in both.
@@ -131,11 +136,14 @@ def _with_dispersion(dft, settings: dict):
 
 def calculator(code: str, settings: dict, label: str):
     """A fresh ASE calculator for ``code`` with the request's settings."""
+    # Ajustes comunes: malla de puntos k y ensanchamiento de las ocupaciones (eV).
     kpts = tuple(settings.get("kpts", (1, 1, 1)))
     width = float(settings.get("ensanchamiento_ev", 0.05))
     if code == "emt":                                   # tests only: no DFT
         from ase.calculators.emt import EMT
         return EMT()
+    # GPAW: LCAO (base atómica, rápido) u ondas planas (PW, con corte ecut_ev), funcional,
+    # puntos k, espín y carga; D3 se suma aparte si la solicitud pide dispersión.
     if code == "gpaw":
         from gpaw import GPAW, PW, FermiDirac
         mode = settings.get("modo", "lcao")
@@ -152,6 +160,8 @@ def calculator(code: str, settings: dict, label: str):
         if not settings.get("vdw_corr"):
             return dft
         return _with_dispersion(dft, settings)
+    # Quantum ESPRESSO (pw.x): cortes en Ry, smearing Fermi-Dirac, carga y espín; los
+    # pseudopotenciales vienen de la solicitud.
     if code == "qe":
         from ase.calculators.espresso import Espresso, EspressoProfile
         command = os.environ.get("ASE_ESPRESSO_COMMAND", "pw.x")
@@ -191,10 +201,12 @@ def calculator(code: str, settings: dict, label: str):
 
 def evaluate(atoms, code: str, settings: dict, label: str) -> dict:
     """Energy, forces and what else the engine gives, for one geometry."""
+    # Energía y fuerzas: siempre.
     atoms = atoms.copy()
     atoms.calc = calculator(code, settings, label)
     out = {"energia": float(atoms.get_potential_energy()),
            "fuerzas": atoms.get_forces().tolist()}
+    # Dipolo: si el motor lo da.
     try:
         out["dipolo"] = [float(x) for x in atoms.get_dipole_moment()]
     except Exception:  # noqa: BLE001  (not every engine has it)
@@ -203,6 +215,7 @@ def evaluate(atoms, code: str, settings: dict, label: str) -> dict:
     calc = getattr(atoms.calc, "dft", atoms.calc)
     if calc is not atoms.calc:
         out["energia_dispersion"] = float(atoms.calc.d3.get_potential_energy(atoms))
+    # Nivel de Fermi y autovalores en cada punto k (para bandas, gap y DOS).
     try:
         out["fermi"] = float(calc.get_fermi_level())
         weights = np.asarray(calc.get_k_point_weights())
@@ -222,7 +235,10 @@ def evaluate(atoms, code: str, settings: dict, label: str) -> dict:
 
 
 # --------------------------------------------------------------------------- tasks
+# Cada tipo de tarea de la solicitud es una función. Todas guardan un archivo por cálculo en
+# tareas/<id>/ y se saltan lo que ya existe: así un trabajo cortado se reanuda.
 
+# Geometría de partida: la de la solicitud, o la final de una relajación anterior («sobre»).
 def _structure(request: dict, results: dict):
     from ase.io import read
     return read(HERE / request["estructura"])
@@ -238,6 +254,7 @@ def _start(task: dict, request: dict, results: dict):
     return read(HERE / results[source]["estructura"])
 
 
+# Punto simple: energía y fuerzas en una geometría.
 def task_single(task, request, results):
     atoms = _start(task, request, results)
     path = HERE / "tareas" / task["id"] / "0.json"
@@ -246,6 +263,7 @@ def task_single(task, request, results):
     return json.loads(path.read_text())
 
 
+# Relajación con BFGS: se puede cortar y reanudar desde la trayectoria y el estado de BFGS.
 def task_relax(task, request, results):
     from ase.io import Trajectory, read, write
     from ase.optimize import BFGS
@@ -263,6 +281,7 @@ def task_relax(task, request, results):
             _log(f"{task['id']}: retomada desde la trayectoria")
         except Exception as error:  # noqa: BLE001  (a trajectory cut mid-write)
             _log(f"{task['id']}: trayectoria ilegible ({error}); empieza de nuevo")
+    # Relaja hasta fmax o hasta «pasos», guardando cada paso en relax.traj.
     atoms.calc = calculator(request["codigo"], request["ajustes"], task["id"])
     steps = int(task.get("pasos", 300))
     bar = Progress(steps, f"{request.get('nombre', 'dft')}: relajación {task['id']}")
@@ -272,6 +291,7 @@ def task_relax(task, request, results):
         optimizer.attach(lambda: bar.step(
             f"|F|máx {np.linalg.norm(atoms.get_forces(), axis=1).max():.3f} eV/Å"), interval=1)
         converged = bool(optimizer.run(fmax=float(task.get("fmax", 0.05)), steps=steps))
+    # Geometría final y un punto simple sobre ella (energía, niveles) en final.json.
     final = folder / "final.extxyz"
     if _rank() == 0:
         write(final, atoms)
@@ -283,6 +303,8 @@ def task_relax(task, request, results):
     return out
 
 
+# Desplazamientos a lo largo de vectores dados (p. ej. modos de tbkit): ± amplitud en cada
+# uno, con el átomo que más se mueve desplazado «amplitud» Å.
 def task_displacements(task, request, results):
     atoms = _start(task, request, results)
     vectors = np.load(HERE / task["vectores"])
@@ -310,6 +332,8 @@ def task_displacements(task, request, results):
     return {"amplitud": amplitude, "escalas": scales, "desplazamientos": rows}
 
 
+# Hessiana por diferencias finitas: cada átomo elegido ±delta en x, y, z; la fila es
+# −(F+ − F−)/2δ. Un archivo por desplazamiento.
 def task_hessian(task, request, results):
     atoms = _start(task, request, results)
     delta = float(task.get("delta", 0.01))
@@ -342,6 +366,8 @@ def task_hessian(task, request, results):
     return {"matriz": str(matrix.relative_to(HERE)), "atomos": chosen, "delta": delta}
 
 
+# Densidad de estados: gaussianas de ancho sigma sobre los autovalores de un punto simple,
+# medidas desde el nivel de Fermi, y el gap entre el último nivel ocupado y el primero vacío.
 def task_dos(task, request, results):
     base = task.get("de", "sp")
     if base not in results or "autovalores" not in results[base]:
@@ -386,9 +412,11 @@ def engine_version(code: str) -> str | None:
 def main() -> int:
     import ase
 
+    # Lee la solicitud y comprueba que es del formato que este script entiende.
     request = json.loads((HERE / "solicitud.json").read_text(encoding="utf-8"))
     if request.get("esquema") != SCHEMA:
         raise SystemExit(f"esquema {request.get('esquema')!r}; este conductor lee {SCHEMA!r}")
+    # Si la solicitud cambió desde que se empezó, los resultados viejos no valen: se para.
     used = HERE / "tareas" / "solicitud_usada.json"
     if used.exists() and json.loads(used.read_text()) != request:
         raise SystemExit("solicitud.json cambió después de empezar: los resultados de tareas/ "
@@ -398,6 +426,7 @@ def main() -> int:
            "version_codigo": engine_version(request["codigo"]), "ase": ase.__version__,
            "unidades": {"energia": "eV", "fuerza": "eV/Å", "distancia": "Å", "dipolo": "e·Å"},
            "terminado": False, "tareas": {}}
+    # Ejecuta las tareas en orden; resultado.json se actualiza tras cada una.
     for task in request["tareas"]:
         kind = task.get("tipo")
         if kind not in TASKS:
