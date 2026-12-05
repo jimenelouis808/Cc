@@ -14,10 +14,13 @@ from ase.io import read
 
 from tbkit.dft_exchange import write_request
 
+# --- Rutas y ajustes del DFT -------------------------------------------------------------
 HERE = Path(__file__).resolve().parent / "boro_gc20"
 OUT = Path(sys.argv[1])
 SETTINGS = {"xc": "PBE", "modo": "lcao", "base": "dzp", "h": 0.2,
             "kpts": [2, 2, 2], "gamma": True, "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
+# Una solicitud por sitio: punto simple GPAW (LCAO dzp, PBE, k 2×2×2 con Γ) sobre la
+# geometría que relajó tbkit.
 for site, label in ((49, "666_mejor"), (19, "667_mejor"), (164, "667_peor")):
     atoms = read(HERE / f"gcd20_B{site}.extxyz")
     atoms.info = {"sitio": site}

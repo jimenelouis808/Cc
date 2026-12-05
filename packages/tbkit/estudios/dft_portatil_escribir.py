@@ -21,10 +21,12 @@ from ase.io import read
 
 from tbkit.dft_exchange import write_request
 
+# --- Rutas y recursos del portátil (4 procesos MPI, 24 GB) --------------------------------
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(sys.argv[1])
 LAPTOP = {"mpi": 4, "hilos": 1, "memoria_gb": 24}
 
+# --- Grupo 1: bordes de banda de las schwarzitas P y Goldberg (punto simple + DOS) -------
 # --- bands: LCAO dzp, the mode tbkit's GPAW references were made in
 BANDS = {"xc": "PBE", "modo": "lcao", "base": "dzp", "h": 0.2,
          "kpts": [2, 2, 2], "gamma": True, "ensanchamiento_ev": 0.02, "espin": False, "carga": 0}
@@ -40,6 +42,7 @@ for name, path in structures.items():
                   code="gpaw", settings=dict(BANDS), resources=LAPTOP, name=name,
                   why="bordes de banda en Γ, X, M y R para validar los modelos π y Xu de tbkit")
 
+# --- Grupo 2: H2 sobre grafeno y BC31 con D3 (referencia de fisisorción) ---------------
 # --- H2 physisorption benchmark, PBE-D3 in plane waves: a localized basis carries a
 # superposition error the size of the few kJ/mol being measured.
 H2 = {"xc": "PBE", "modo": "pw", "ecut_ev": 500.0, "vdw_corr": "dft-d3",
@@ -51,6 +54,7 @@ doped = sheet.copy()
 doped[0].symbol = "B"                                            # BC31, 3.1 % B
 
 
+# Centro de un hexágono que contiene a «atom»: sitio hueco donde se pone el H2.
 def hollow_of(atoms, atom):
     """Centre of a hexagon containing ``atom``: the mean of it and its nearest five around one ring."""
     d = atoms.get_distances(atom, range(len(atoms)), mic=True, vector=True)
@@ -58,12 +62,15 @@ def hollow_of(atoms, atom):
     return atoms.positions[atom] + d[near[0]] + d[near[1]]         # across the ring from atom
 
 
+# La lámina con un H2 vertical a «height» Å sobre ese punto.
 def with_h2(atoms, centre, height=3.0):
     z = atoms.positions[:, 2].mean() + height
     h2 = Atoms("H2", positions=[[centre[0], centre[1], z], [centre[0], centre[1], z + 0.741]])
     return atoms + h2
 
 
+# H2 aislado en una caja (para la energía de enlace), y las cuatro solicitudes de la
+# lámina: sola y con H2 (relajada y luego punto simple), con y sin boro.
 molecule = Atoms("H2", positions=[[0, 0, 0], [0, 0, 0.741]], cell=[15.0, 15.0, 15.0], pbc=True)
 molecule.center()
 centre = hollow_of(sheet, 0)

@@ -22,12 +22,14 @@ from pathlib import Path
 
 import numpy as np
 
+# --- Constantes y referencias de la literatura ------------------------------------------
 KJ_PER_EV = 96.485
 TAGAMI_GAP = {"8-4-2-p": 0.38}          # their DFT; the other three are metals
 H2_LITERATURE = (-7.0, -5.0)            # kJ/mol, PBE-D-type on graphene / B-doped (C 6, 15)
 POINTS = {"Γ": (0, 0, 0), "X": (0.5, 0, 0), "M": (0.5, 0.5, 0), "R": (0.5, 0.5, 0.5)}
 
 
+# Nombre del punto k (Γ, X, M o R) a partir de sus coordenadas fraccionarias.
 def label_of(k) -> str | None:
     """Γ, X, M or R for a fractional k of a cubic cell (any permutation, any sign)."""
     halves = sum(abs(abs(x) % 1.0 - 0.5) < 1e-6 for x in k)
@@ -37,6 +39,7 @@ def label_of(k) -> str | None:
     return "ΓXMR"[halves]
 
 
+# Lee resultado.json de una carpeta (None si aún no hay).
 def read(folder: Path) -> dict | None:
     from tbkit.dft_exchange import read_result
     try:
@@ -45,6 +48,7 @@ def read(folder: Path) -> dict | None:
         return None
 
 
+# Bordes de banda contando electrones: el nivel «occupied» es el último lleno.
 def edges(levels_by_k: dict[str, np.ndarray], occupied: int) -> dict:
     """VBM/CBM over the labelled k points, by electron count (not by the smeared Fermi level)."""
     vbm = max((e[occupied - 1], k) for k, e in levels_by_k.items())
@@ -53,6 +57,7 @@ def edges(levels_by_k: dict[str, np.ndarray], occupied: int) -> dict:
             "medio": float(0.5 * (cbm[0] + vbm[0]))}
 
 
+# Niveles de tbkit (modelo π o Xu) en Γ, X, M y R, para comparar con DFT.
 def tb_levels(atoms, which: str) -> tuple[dict[str, np.ndarray], int]:
     from tbkit.hamiltonian import System
     from tbkit.params import pi_model, xu_carbon
@@ -65,6 +70,7 @@ def tb_levels(atoms, which: str) -> tuple[dict[str, np.ndarray], int]:
     return {k: np.sort(e) for k, e in zip(POINTS, energies)}, occupied
 
 
+# Gap y niveles cerca del gap de DFT, π y Xu para una estructura.
 def bands(folder: Path, result: dict) -> dict:
     from ase.io import read as read_atoms
     atoms = read_atoms(folder / "estructura.extxyz")
@@ -91,6 +97,7 @@ def bands(folder: Path, result: dict) -> dict:
     return out
 
 
+# Energía del punto simple «sp» de un resultado.
 def energy(result: dict | None) -> float | None:
     if not result:
         return None
@@ -103,6 +110,7 @@ def main(root: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    # --- Carpetas: cuáles faltan y cuáles están a medias -----------------------------------
     out_dir = root / "analisis"
     out_dir.mkdir(exist_ok=True)
     folders = sorted(p for p in root.iterdir() if (p / "solicitud.json").exists())
@@ -114,6 +122,7 @@ def main(root: Path) -> None:
     lines = ["# Resultados DFT de la portátil", ""]
 
     # ---------------------------------------------------------------- bands
+    # Tabla de gaps (DFT, π, Xu, publicado) y dos figuras: barras de gap y niveles por punto k.
     for p in folders:
         if p.name.startswith("bandas_") and results[p.name]:
             summary["bandas"][p.name.removeprefix("bandas_")] = bands(p, results[p.name])
@@ -168,6 +177,7 @@ def main(root: Path) -> None:
             plt.close(fig)
 
     # ---------------------------------------------------------------- H2
+    # Energía de enlace: E(lámina + H2) − E(lámina) − E(H2), en kJ/mol, frente a la literatura.
     h2 = energy(results.get("h2_molecula"))
     for sheet in ("grafeno", "grafenoB"):
         bare = energy(results.get(f"h2_{sheet}"))
@@ -195,6 +205,7 @@ def main(root: Path) -> None:
         plt.close(fig)
 
     # ---------------------------------------------------------------- boron
+    # Energía de cada sitio de B relativa al 49, DFT frente a tbkit, en tabla y dispersión.
     tb = {r["site"]: r["E"] for r in json.loads(
         (Path(__file__).resolve().parent / "boro_gc20" / "sitios_relajados.json").read_text())}
     dft = {}
@@ -224,6 +235,7 @@ def main(root: Path) -> None:
         fig.savefig(out_dir / "boro_sitios.png")
         plt.close(fig)
 
+    # --- Resumen en Markdown y JSON -----------------------------------------------------
     lines += ["## Estado", "", f"Pendientes: {', '.join(summary['pendientes']) or 'ninguna'}",
               "", f"Sin terminar: {', '.join(summary['incompletos']) or 'ninguna'}", ""]
     (out_dir / "resumen.md").write_text("\n".join(lines), encoding="utf-8")
