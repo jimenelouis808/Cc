@@ -14,6 +14,8 @@ import numpy as np
 from common import load
 from ramancarbon.xrd.search import find_peaks, identify_phases
 
+# Cada muestra: picos detectados (los 14 más altos con su d) y las fases que la biblioteca
+# identifica a partir de sus posiciones.
 for sample in sys.argv[1:]:
     pattern = load(sample)
     peaks = find_peaks(pattern)

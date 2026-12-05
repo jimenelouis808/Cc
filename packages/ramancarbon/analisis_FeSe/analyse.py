@@ -44,6 +44,7 @@ PRETTY = {
     "C_turbostratico_3.50": "C turbostrático d₀₀₂=3.50 Å",
 }
 
+# --- Muestra, orden del fondo y Rietveld completo ------------------------------------------
 sample = sys.argv[1]
 # The package default of 6 cannot follow the fluorescence hump these
 # patterns sit on: at order 6 the S2 refinement returns 99 % carbon with
@@ -60,6 +61,7 @@ result = auto_refine(pattern, models, background_order=ORDER,
 elapsed = time.perf_counter() - start
 print(f"\n### {sample}: {elapsed:.0f} s", flush=True)
 
+# --- Por fase: fracción en peso (con su error), señal, tamaño, celda, perfil y sitios -----
 weights = result.weight_fractions()
 shares = result.phase_contributions()
 sizes = result.crystallite_sizes()
@@ -99,6 +101,7 @@ for phase in result.phases:
         ],
     })
 
+# --- Comprobaciones: acuerdo de alturas y barrido del orden del fondo -------------------
 agreement = height_agreement(result)
 print(agreement.describe(), flush=True)
 
@@ -108,6 +111,7 @@ sweep = background_order_sensitivity(
     orders=(8, 10, 12, 14, 16, 20))
 print(sweep.summary(), flush=True)
 
+# --- Salidas: columnas del ajuste (CSV), marcas de reflexión y resumen JSON -------------
 columns, table = fit_columns(result)
 np.savetxt(f"{OUT}/{sample}_ajuste.csv", table, delimiter=",",
            header=",".join(columns), comments="")

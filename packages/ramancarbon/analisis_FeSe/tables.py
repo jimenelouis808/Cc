@@ -5,6 +5,7 @@ import sys
 OUT = "/home/user/Cc/packages/ramancarbon/analisis_FeSe"
 
 
+# Resumen guardado por analyse.py.
 def load(sample):
     with open(f"{OUT}/{sample}_resumen.json") as handle:
         return json.load(handle)
@@ -15,6 +16,7 @@ def load(sample):
 UNDETERMINED = 10.0
 
 
+# Fracción con la incertidumbre del barrido del fondo (o «no determinada» si es grande).
 def fraction(row, spread):
     """The fraction with the uncertainty that actually dominates it.
 
@@ -35,6 +37,7 @@ def fraction(row, spread):
     return f"{100 * weight:.1f} ± {100 * spread / 2:.1f}"
 
 
+# Tabla 1: fases, fracción, señal, tamaño y celda.
 def table_phases(summaries):
     lines = [
         "### Tabla 1. Fracciones en peso de la parte cristalina identificada",
@@ -61,6 +64,7 @@ def table_phases(summaries):
     return "\n".join(lines)
 
 
+# Tabla 2: calidad del ajuste (Rwp, GOF...).
 def table_quality(summaries):
     lines = [
         "### Tabla 2. Calidad del ajuste",
@@ -86,6 +90,7 @@ def table_quality(summaries):
     return "\n".join(lines)
 
 
+# Tabla 3: coordenadas atómicas refinadas frente a las publicadas.
 def table_coordinates(summaries):
     lines = [
         "### Tabla 3. Coordenadas atómicas refinadas",
@@ -117,6 +122,7 @@ def table_coordinates(summaries):
     return "\n".join(lines)
 
 
+# Tabla 4: cuánto se mueve cada fracción con el orden del fondo.
 def table_background(summaries):
     lines = [
         "### Tabla 4. Sensibilidad al orden del polinomio de fondo",
@@ -138,6 +144,7 @@ def table_background(summaries):
     return "\n".join(lines)
 
 
+# --- Las cuatro tablas más los avisos del refinamiento, en tablas.md -----------------------
 if __name__ == "__main__":
     samples = sys.argv[1:] or ["S1_900", "S2_1020"]
     summaries = {s: load(s) for s in samples}

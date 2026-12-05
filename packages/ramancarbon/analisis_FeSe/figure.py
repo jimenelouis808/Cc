@@ -34,6 +34,8 @@ TITLES = {
 }
 
 
+# --- Un panel: observado (puntos), calculado (línea), fondo, marcas de reflexión por fase
+# y la diferencia debajo en la misma escala ----------------------------------------------------
 def draw(sample, axis, show_xlabel=True):
     table = np.loadtxt(f"{OUT}/{sample}_ajuste.csv", delimiter=",", skiprows=1)
     two_theta, observed, calculated, background, difference = table[:, :5].T
@@ -119,6 +121,7 @@ def draw(sample, axis, show_xlabel=True):
     return summary
 
 
+# --- Figura con un panel por muestra, en PNG (600 ppp) y PDF --------------------------------
 def main(samples):
     plt.rcParams["font.family"] = "DejaVu Sans"
     height = 3.0 * len(samples)

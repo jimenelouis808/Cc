@@ -9,6 +9,8 @@ from ramancarbon.xrd.rietveld import auto_refine, PhaseModel
 lib = library_map()
 p = load("S1_900")
 base = ["FeSe_tetragonal", "FeSe_hexagonal", "Fe3C_cementita", "Fe_alfa"]
+# Refina la muestra S1 con las fases de hierro y, por turno, cada modelo de carbono (grafito
+# o turbostrático con distintos d002); compara el ajuste (Rwp, GOF) y cuánto se mueve c.
 for carbon in ("grafito_2H", "C_turbostratico_3.36", "C_turbostratico_3.44",
                "C_turbostratico_3.50"):
     models = [PhaseModel(crystal=lib[n]) for n in base + [carbon]]

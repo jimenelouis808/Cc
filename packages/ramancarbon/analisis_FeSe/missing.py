@@ -13,6 +13,7 @@ from common import load, library_map
 from ramancarbon.xrd.powder import reflections
 from ramancarbon.xrd.rietveld import PhaseModel, auto_refine
 
+# --- Paso 1: qué fases de la biblioteca tienen una línea fuerte en esos dos ángulos -------
 WANTED = (42.712, 51.468)
 lib = library_map()
 print("fases de la biblioteca con una línea fuerte en 42.71 o 51.47 deg:")
@@ -27,6 +28,7 @@ for name, crystal in sorted(lib.items()):
     if hits:
         print("  %-24s %s" % (name, "; ".join(hits)))
 
+# --- Paso 2: refinar S2 con cada candidato añadido y ver si el ajuste mejora (ΔRwp) -------
 base = ["C_turbostratico_3.44", "Fe3C_cementita", "Fe_alfa", "FeSe_tetragonal"]
 pattern = load("S2_1020")
 print("\nrefinando con cada candidato añadido:")

@@ -23,12 +23,14 @@ UNEXPLAINED = {
 }
 TOL = 0.012  # Angstrom: about 0.25 deg at these angles.
 
+# Reflexiones de cada fase de la biblioteca (incluidas las débiles), una sola vez.
 lib = library_map()
 cache = {name: reflections(c, wavelength=1.540593,
                            two_theta_range=(10.0, 90.0), normalise=True,
                            min_relative=0.01)
          for name, c in lib.items()}
 
+# Para cada pico sin explicar: fases con una línea a ±TOL Å de su d, de más a menos intensa.
 for sample, peaks in UNEXPLAINED.items():
     print(f"\n===== {sample}")
     for two_theta, d, height in peaks:

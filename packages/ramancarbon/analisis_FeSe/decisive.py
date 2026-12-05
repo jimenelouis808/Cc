@@ -27,6 +27,8 @@ IRON = {
                "Fe_alfa"],
 }
 lib = library_map()
+# Cada muestra: Rietveld solo con las fases de hierro (banda del carbono excluida), con y
+# sin γ-Fe; fracciones, celda, tamaño y si el perfil quedó clavado al techo.
 for sample in sys.argv[1:]:
     pattern = load(sample)
     for label, names in (("declaradas", IRON[sample]),
