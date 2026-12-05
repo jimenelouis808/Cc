@@ -76,3 +76,14 @@ def test_hole_needs_no_z_plus_one_element(chno):
     assert co2.shift_eV is not None
     with pytest.raises(ValueError, match="equivalente"):
         core_levels(molecule("CO2"), chno, [1], reference=ref, method="z+1")
+
+
+def test_mixing_and_start_do_not_change_the_hole_energy(chno):
+    """The hole's SCC from the ground-state charges with slow mixing (what a small-gap
+    wire needs) lands where the default start does."""
+    from tbkit.xps import ionisation_parts
+
+    atoms = molecule("CH3CH2OH")
+    default = ionisation_energy(atoms, chno, 1)
+    initial, relaxation = ionisation_parts(atoms, chno, 1, mixing=0.1)
+    assert initial + relaxation == pytest.approx(default, abs=1e-6)

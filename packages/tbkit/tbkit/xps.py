@@ -82,7 +82,7 @@ def hole_potential(system, index: int, U=None) -> np.ndarray:
     return -row
 
 
-def _scc(system, kT, kpts, charge=0.0, external=None):
+def _scc(system, kT, kpts, charge=0.0, external=None, mixing=0.3, initial_dq=None):
     from .scc import energy_and_forces, self_consistent
 
     weights = None
@@ -92,7 +92,8 @@ def _scc(system, kT, kpts, charge=0.0, external=None):
         kpts, weights = mesh(system, kpts)
     result = self_consistent(system, charge=charge, kT=kT, tol=1e-9, max_iter=1500,
                              kpts=kpts if system.periodic else None, weights=weights,
-                             external_potential=external)
+                             external_potential=external, mixing=mixing,
+                             initial_dq=initial_dq)
     if not result.converged:
         raise RuntimeError("SCC sin converger: " + result.summary())
     return float(energy_and_forces(result, need_forces=False)[0])
@@ -112,13 +113,15 @@ def ground_energy(atoms: Atoms, model, kT: float = 0.01, kpts=None) -> float:
 
 
 def ionisation_parts(atoms: Atoms, model, index: int, kT: float = 0.01, kpts=None,
-                     ground: Optional[float] = None) -> tuple[float, float]:
+                     ground: Optional[float] = None,
+                     mixing: float = 0.3) -> tuple[float, float]:
     """The hole method split: (initial state ``Σ V_B Δq_B`` with the ground-state charges,
-    relaxation = the rest of ``E[hole] − E[ground]``)."""
+    relaxation = the rest of ``E[hole] − E[ground]``). The hole's SCC starts from the
+    ground-state charges; a small-gap periodic wire needs ``mixing`` ≈ 0.1 there (with
+    0.3 the 480-atom helix sloshed ~1 e for hundreds of iterations)."""
     from .hamiltonian import System
     from .scc import self_consistent
 
-    total = ionisation_energy(atoms, model, index, kT, kpts, ground, "hole")
     system = System.build(atoms, model)
     weights = None
     if system.periodic and kpts is not None:
@@ -127,13 +130,18 @@ def ionisation_parts(atoms: Atoms, model, index: int, kT: float = 0.01, kpts=Non
         kpts, weights = mesh(system, kpts)
     result = self_consistent(system, kT=kT, tol=1e-9, max_iter=1500,
                              kpts=kpts if system.periodic else None, weights=weights)
+    total = ionisation_energy(atoms, model, index, kT, kpts, ground, "hole", mixing=mixing,
+                              start_dq=result.dq)
     initial = float(hole_potential(system, index) @ result.dq)
     return initial, total - initial
 
 
 def ionisation_energy(atoms: Atoms, model, index: int, kT: float = 0.01, kpts=None,
-                      ground: Optional[float] = None, method: str = "hole") -> float:
-    """``E[core hole on index] − E[ground]`` (eV) with the model, by ``method``."""
+                      ground: Optional[float] = None, method: str = "hole",
+                      mixing: float = 0.3, start_dq: Optional[np.ndarray] = None) -> float:
+    """``E[core hole on index] − E[ground]`` (eV) with the model, by ``method``.
+    ``mixing`` and ``start_dq`` (starting charges, e.g. the ground state's) steer only the
+    hole's SCC, not where it converges."""
     from .hamiltonian import System
     from .hubbard import _neutral
 
@@ -158,7 +166,8 @@ def ionisation_energy(atoms: Atoms, model, index: int, kT: float = 0.01, kpts=No
                    for a in system.basis.atoms])
     # the SCC energy keeps Σ V_B q_B (all valence electrons); the hole's energy is the
     # interaction with what each atom gained, Σ V_B Δq_B
-    return _scc(system, kT, kpts, external=potential) - float(potential @ q0) - ground
+    return (_scc(system, kT, kpts, external=potential, mixing=mixing, initial_dq=start_dq)
+            - float(potential @ q0) - ground)
 
 
 def xps_calibration(set_name: str, element: str, method: str = "hole") -> dict:
