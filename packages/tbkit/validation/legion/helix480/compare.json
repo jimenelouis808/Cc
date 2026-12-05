@@ -1,0 +1,7 @@
+{
+ "gap_tb_eV": 0.5352380863235386,
+ "gap_gpaw_eV": 0.3711104681988413,
+ "fmax_gpaw_at_tb_geometry_eV_A": 1.5517524395757516,
+ "frms_gpaw_at_tb_geometry_eV_A": 0.7812405979677061,
+ "gap_gpaw_path_eV": 0.33764027415055065
+}
