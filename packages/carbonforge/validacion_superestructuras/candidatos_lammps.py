@@ -37,6 +37,7 @@ PRESSURES = (1.0, 3.8, 10.0)
 EQUILIBRATION = PRODUCTION = 1_500_000
 
 
+# --- Un punto (estructura, presión): GCMC de H2 con LAMMPS fix gcmc ----------------------
 def run_point(out: Path, catalogue: Path, name: str, pressure: float,
               helium: float) -> dict:
     atoms, _how = packed(catalogue / name)
@@ -54,6 +55,7 @@ def run_point(out: Path, catalogue: Path, name: str, pressure: float,
             "warnings": result.warnings}
 
 
+# --- Programa principal: puntos que faltan, en paralelo; cada fila se guarda al terminar ---
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path)

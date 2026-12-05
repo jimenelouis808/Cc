@@ -27,6 +27,7 @@ CHAHINE_M2_G_PER_WT = 500.0   # 1 wt% per 500 m2/g at 77 K
 REPORT_PRESSURE_MPA = 3.8     # the point every family has in common
 
 
+# Exceso de H2 en % de la masa total.
 def excess_weight_percent(point: dict, porosity: dict) -> float:
     """Excess uptake as a percentage of total mass, from the excess mass.
 
@@ -40,6 +41,7 @@ def excess_weight_percent(point: dict, porosity: dict) -> float:
     return 100.0 * excess_mass / (excess_mass + framework)
 
 
+# --- Una fila por estructura a la presión común (3.8 MPa) --------------------------------
 def rows() -> list[dict]:
     """One row per framework, at the common reporting pressure."""
     sources = [
@@ -74,6 +76,7 @@ def rows() -> list[dict]:
     return out
 
 
+# --- Tabla, de poro más estrecho a más ancho -----------------------------------------------
 def main() -> None:
     """Print the comparison, narrowest pore first."""
     data = sorted(rows(), key=lambda r: r["esfera_libre_a"])

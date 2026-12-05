@@ -29,6 +29,7 @@ KOWALCZYK = 3.0
 CHAHINE = 500.0
 
 
+# --- Tabla de cada schwarzita y presión: % en masa frente a Kowalczyk y a Chahine ---------
 def main() -> int:
     print(f"{'estructura':<11} {'P (MPa)':>8} {'wt% total':>10} "
           f"{'wt% /C':>8} {'rho_o':>9} {'N':>8}")
