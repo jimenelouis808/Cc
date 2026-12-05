@@ -61,6 +61,7 @@ CANDIDATES = ("edlc_cpe", "randles_cpe", "zarc", "poroso", "supercondensador",
               "supercondensador_completo")
 
 
+# --- Sesión: electrolito, disco de 3 mm y los tres espectros como serie ------------------
 def build(paths):
     session = EchemSession(name="carbón en H2SO4 0.5 M")
     session.electrode.use_electrolyte(ELECTROLYTE)
@@ -73,6 +74,7 @@ def build(paths):
     return session
 
 
+# Una fila de tabla con los parámetros de un ajuste de circuito.
 def _fit_row(label, fit):
     row = {"muestra": label, "circuito": fit.circuit,
            "residuo_pct": fit.residual_pct, "chi2": fit.chi_squared,
@@ -86,6 +88,8 @@ def _fit_row(label, fit):
     return row
 
 
+# --- Programa principal: por espectro, forma, circuitos recomendados y ajustes; luego las
+# tablas de comparación, parámetros y capacitancias, y el resumen ---------------------------
 def main(paths):
     session = build(paths)
     OUT.mkdir(parents=True, exist_ok=True)
