@@ -94,6 +94,7 @@ def slit(separation: float) -> Atoms:
 
 def measure(atoms: Atoms, label: str, knob: float) -> dict:
     """Henry coefficient, heat and the channel the probe can cross."""
+    # Widom con dos semillas: K_H y q_st; la mitad de la diferencia entre semillas es el error.
     runs = [henry_constant(atoms, temperature=TEMPERATURE,
                            samples=SAMPLES, seed=seed) for seed in SEEDS]
     coefficients = [run.henry_coefficient for run in runs]
@@ -117,12 +118,14 @@ def measure(atoms: Atoms, label: str, knob: float) -> dict:
 
 
 def main() -> None:
+    # --- Las dos series: rendijas por separación y haces de tubos por hueco ------------------
     rows = []
     for separation in SEPARATIONS:
         rows.append(measure(slit(separation), "rendija", separation))
     for gap in GAPS:
         rows.append(measure(levesque_bundle(gap=gap), "haz de tubos", gap))
 
+    # --- Tabla de resultados ------------------------------------------------------------
     print(f"H2 a {TEMPERATURE:.0f} K, limite de cobertura cero, "
           f"{SAMPLES} inserciones\n")
     print("| geometría | mando (Å) | átomos | canal (Å) | "

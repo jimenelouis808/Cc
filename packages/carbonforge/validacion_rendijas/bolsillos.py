@@ -87,6 +87,7 @@ def spread(label: str, atoms: Atoms) -> None:
 
 def pockets(label: str, atoms: Atoms) -> None:
     """How many deep regions there are, and how big each is."""
+    # Energía de H2 en puntos al azar; «profundos» son los de < 80 % del más profundo.
     edges = np.diag(np.asarray(atoms.cell, dtype=float))
     tree = cKDTree(np.mod(atoms.get_positions(), edges), boxsize=edges)
     rng = np.random.default_rng(0)
@@ -116,6 +117,7 @@ def main() -> int:
         return 2
     folder = Path(sys.argv[1])
     names = sys.argv[2:]
+    # Cada estructura metida en su celda.
     loaded = {}
     for name in names:
         source = folder / f"{name}.extxyz"
@@ -124,6 +126,8 @@ def main() -> int:
             return 1
         loaded[name], _repeat, _gap = embed(read(str(source)))
 
+    # Tabla 1: media sobre el volumen frente al punto más profundo (con la rendija de 6.6 Å
+    # como referencia). Tabla 2: cuántos bolsillos profundos hay frente a los vértices.
     print("### Está el pozo repartido, o es una cola\n")
     print("| estructura | media sobre el volumen (K) | más profundo (K) | "
           "razón |")
