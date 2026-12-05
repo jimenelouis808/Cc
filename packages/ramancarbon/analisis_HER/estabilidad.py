@@ -48,6 +48,7 @@ LABELS = {
 }
 
 
+# Columna de potencial de un registro galvanostático (el nombre cambia según la versión).
 def _potential_column(columns: dict) -> np.ndarray:
     """The measured potential of a galvanostatic record."""
     for name in ("Ewe/V", "<Ewe>/V"):
@@ -59,6 +60,7 @@ def _potential_column(columns: dict) -> np.ndarray:
     raise SystemExit("no hay una columna de potencial que se pueda usar")
 
 
+# --- Retenciones a corriente constante (CP_*.mpr): sobrepotencial η en el tiempo y su deriva
 def holds(folder: Path) -> list[dict]:
     out = []
     for path in sorted(folder.glob("CP_*.mpr")):
@@ -80,6 +82,7 @@ def holds(folder: Path) -> list[dict]:
     return out
 
 
+# --- Los espectros de impedancia (PEIS*.mpr) en una sesión como la de la ventana ---------
 def spectra(folder: Path) -> EchemSession:
     session = EchemSession(name="FeSe@C (N,Se) 900 °C")
     session.electrode = Electrode(mass_mg=MASS_MG, area_cm2=AREA,
@@ -97,6 +100,7 @@ def main(folder: Path) -> None:
     session = spectra(folder)
     print(f"{len(runs)} retenciones, {len(session.eis_series)} espectros")
 
+    # --- Informe en Markdown: tabla de retenciones y tabla de espectros (R_s, R_ct, C′) ----
     lines = ["# Estabilidad e impedancia: FeSe@C (N,Se) 900 °C en H2SO4 0.5 M",
              ""]
     lines.append(f"{MASS_MG * 1e3:.0f} µg sobre carbón vítreo de "
@@ -146,6 +150,7 @@ def main(folder: Path) -> None:
                  "explica ningún sobrepotencial.")
     (OUT / "estabilidad.md").write_text("\n".join(lines), encoding="utf-8")
 
+    # --- CSV: resumen de retenciones y la curva η(t) de cada una --------------------------
     with (OUT / "retenciones.csv").open("w", newline="",
                                         encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -169,6 +174,7 @@ def main(folder: Path) -> None:
             for t, e, eta in zip(run["tiempo"], run["potencial"], run["eta"]):
                 writer.writerow([f"{t:.6g}", f"{e:.6g}", f"{eta:.6g}"])
 
+    # --- Informe de texto largo y resumen JSON -------------------------------------------
     report = []
     for run in runs:
         report.append("=" * 72)

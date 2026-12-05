@@ -29,6 +29,7 @@ PANELS = ("eis_nyquist", "eis_rincon", "eis_bode", "eis_capacitancia",
 
 
 def main(paths):
+    # --- Sesión como la de la ventana: electrolito, disco de 3 mm y los tres espectros ----
     session = EchemSession(name="carbón en H2SO4 0.5 M")
     session.electrode.use_electrolyte("H2SO4_0.5M")
     session.electrode.use_disc(3.0)
@@ -36,6 +37,7 @@ def main(paths):
         if not session.add_eis_to_series(path, label=label):
             raise SystemExit(session.messages[-1][1])
 
+    # --- Paneles elegidos, formato de artículo a dos columnas y guardado en PNG y PDF -----
     session.set_figure_panels(PANELS)
     session.use_figure_preset("articulo_2col")
     session.composite.panel_height_in = 3.1

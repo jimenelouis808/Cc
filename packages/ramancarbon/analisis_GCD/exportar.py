@@ -44,6 +44,7 @@ REFERENCE = "Ag/AgCl_sat"
 SCHEDULE = ("GCPL_01", "GCPL_02", "GCPL_03", "GCPL_04", "GCPL_05")
 
 
+# --- Sesión: electrodo (masa, área del disco, electrolito, referencia) y todas las GCD ---
 def build(folder: Path) -> EchemSession:
     session = EchemSession(name="FeSe 900 °C")
     session.electrode = Electrode(
@@ -58,6 +59,7 @@ def build(folder: Path) -> EchemSession:
     return session
 
 
+# --- Tablas en Markdown: un punto por corriente, el ciclado y el archivo asimétrico -------
 def tables(session: EchemSession) -> str:
     lines = ["# GCD: FeSe 900 °C en KOH 3 M", ""]
     lines.append(f"Masa activa {MASS_MG * 1e3:.0f} µg sobre un disco de "
@@ -109,6 +111,7 @@ def main(folder: Path) -> None:
     OUT.mkdir(exist_ok=True)
     (OUT / "tablas.md").write_text(tables(session), encoding="utf-8")
 
+    # --- CSV: tabla por curva, ciclado y cada ciclo de cada archivo ------------------------
     # The per-curve table, as CSV.
     import csv
     with (OUT / "serie.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -140,6 +143,7 @@ def main(folder: Path) -> None:
                                  f"{efficiency:.6g}" if efficiency != ""
                                  else ""])
 
+    # --- Informe de texto con todos los avisos del análisis -------------------------------
     # The report, with everything the analysis refuses to state silently.
     report: list[str] = []
     for curve, analysis, cycling in zip(curves, session.gcd_analyses(),
@@ -157,6 +161,7 @@ def main(folder: Path) -> None:
         report.append("")
     (OUT / "informe.txt").write_text("\n".join(report), encoding="utf-8")
 
+    # --- Figuras con los paneles de la ventana (seis paneles y la de artículo) y sus datos --
     # The figure, from the GUI's own catalogue.
     import matplotlib
     matplotlib.use("Agg")
@@ -196,6 +201,8 @@ def main(folder: Path) -> None:
         columns=2, width_in=7.2, panel_height_in=2.9, dpi=600)
     session.save_figure_data(OUT / "figura")
 
+    # --- Resumen JSON: condiciones y, por curva, capacitancia, resistencia, eficiencia,
+    # energía, potencia y retención con el ciclado --------------------------------------------
     summary = {
         "condiciones": {
             "electrolito": ELECTROLYTE,

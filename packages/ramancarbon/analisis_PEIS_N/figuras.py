@@ -56,6 +56,7 @@ SCALES_PANELS = ("eis_nyquist", "eis_nyquist_log")
 CIRCUIT = "R0-(R1|Q1)-(R2|Q2)"
 
 
+# Etiqueta de cada muestra con el potencial leído del propio archivo.
 def label_for(name: str, path: str) -> str:
     """``E (+0.45 V)``: el nombre y el continuo al que se midió.
 
@@ -71,6 +72,7 @@ def label_for(name: str, path: str) -> str:
     return f"{name} ({float(np.mean(column)):+.2f} V)"
 
 
+# --- Sesión: electrolito, referencia, disco, masa, circuito común y los cuatro espectros ---
 def build(paths):
     session = EchemSession(name="carbones Fe/Fe3C por precursor de N")
     session.electrode.use_electrolyte("H2SO4_0.5M")
@@ -84,6 +86,7 @@ def build(paths):
     return session
 
 
+# --- Guarda una figura con los paneles dados, en PNG y PDF -------------------------------
 def save(session, panels, stem, height_in):
     session.set_figure_panels(panels)
     session.use_figure_preset("articulo_2col")
