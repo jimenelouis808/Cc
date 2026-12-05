@@ -38,6 +38,7 @@ from ase.optimize import FIRE
 from tbkit.calculator import TBCalculator
 from tbkit.params import load_parameters
 
+# --- Rutas y ajustes: estructuras de carbonforge, salida aquí, modelo TB y fuerza máxima --
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[2] / "carbonforge" / "cribado_CO2" / "pared" / "estructuras"
 OUT = HERE / "relajadas"
@@ -45,6 +46,7 @@ MODEL = "xu_chnob"
 FMAX = 0.05
 
 
+# --- Relajar una estructura (se salta si ya está relajada) -------------------------------
 def _relax(args) -> dict:
     path, kpts, radius, steps = args
     atoms = read(path)
@@ -63,6 +65,7 @@ def _relax(args) -> dict:
         d = atoms.get_all_distances(mic=True)[marks].min(axis=0)
         free = d <= radius
         atoms.set_constraint(FixAtoms(mask=~free))
+    # Relaja con FIRE hasta FMAX y guarda la geometría con su energía y si convergió.
     atoms.calc = TBCalculator(load_parameters(MODEL), kpts=kpts)
     t0 = time.time()
     opt = FIRE(atoms, logfile=str(OUT / f"{name}.log"))
@@ -79,6 +82,7 @@ def _relax(args) -> dict:
     return row
 
 
+# --- Punto simple sobre una estructura relajada: energía y cargas de Mulliken -------------
 def _charges(args) -> dict:
     path, kpts = args
     atoms = read(path)
@@ -87,6 +91,8 @@ def _charges(args) -> dict:
     energy = float(atoms.get_potential_energy())
     q = np.asarray(atoms.get_charges())
     info = dict(atoms.info)
+    # Guarda la estructura con las cargas en initial_charges (carbonforge las lee de ahí)
+    # y devuelve un resumen: carga total, por elemento y la mayor en valor absoluto.
     out = atoms.copy()
     out.calc = None
     out.set_initial_charges(q)
@@ -101,6 +107,7 @@ def _charges(args) -> dict:
             "carga_por_elemento": hetero, "q_max": float(np.abs(q).max())}
 
 
+# --- Programa principal: limpias, candidatos o cargas --------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("modo", choices=("limpias", "candidatos", "cargas"))
@@ -110,6 +117,8 @@ def main() -> None:
     parser.add_argument("--pasos", type=int, default=600)
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
+    # cargas: un punto simple por estructura en paralelo; luego la energía de cada candidato
+    # relativa al mejor de su misma química y pared, en cargas.json y en pantalla.
     if args.modo == "cargas":
         (OUT / "cargas").mkdir(exist_ok=True)
         paths = sorted(OUT.glob("*.extxyz"))
@@ -125,6 +134,8 @@ def main() -> None:
             print(f"{r['nombre']:34s} {r.get('relativa_eV', 0):7.3f} eV  "
                   f"Q {r['carga_total']:+.4f}  {r['carga_por_elemento']}")
         return
+    # limpias: las paredes desnudas, todos los átomos libres. candidatos: las decoradas, solo
+    # los átomos cerca de la modificación libres. Todas en paralelo con «workers» procesos.
     if args.modo == "limpias":
         paths = sorted(SOURCE.glob("*_limpia.extxyz"))
         jobs = [(p, args.kpts or 1, 0.0, args.pasos) for p in paths]
@@ -135,6 +146,7 @@ def main() -> None:
         list(pool.map(_relax, jobs))
 
 
+# Agrupa los candidatos por (pared, química): solo dentro de un grupo se comparan energías.
 def _by_chemistry(rows):
     out = {}
     for r in rows:

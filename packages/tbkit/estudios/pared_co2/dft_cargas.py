@@ -34,6 +34,7 @@ from ase.io import read
 from pyscf import dft, gto, lo, scf
 from pyscf.scf import chkfile
 
+# --- Rutas y constantes: radios de van der Waals (Å), Bohr y hartree → kJ/mol -----------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "dft"
 VDW = {"H": 1.20, "B": 1.92, "C": 1.70, "N": 1.55, "O": 1.52}
@@ -43,6 +44,8 @@ HARTREE_KJ = 2625.4996
 NEAR = 4.0
 
 
+# --- Puntos donde se compara el potencial: capas a 1.4-2.0 radios de vdW de cada átomo,
+# 60 direcciones al azar por átomo y capa, sin los que caen dentro de otro átomo ----------
 def shell_points(coords, symbols, seed=0):
     rng = np.random.default_rng(seed)
     pts = []
@@ -57,6 +60,7 @@ def shell_points(coords, symbols, seed=0):
     return pts[np.all(dist >= 1.4 * radii[None] - 1e-9, axis=1)]
 
 
+# --- Potencial electrostático DFT en esos puntos: núcleos menos electrones -------------
 def dft_potential(mol, dm, points):
     bohr = points / BOHR
     nuclear = sum(mol.atom_charge(i) / np.linalg.norm(bohr - mol.atom_coord(i), axis=1)
@@ -70,10 +74,12 @@ def dft_potential(mol, dm, points):
     return nuclear - electronic                           # hartree / e
 
 
+# Potencial que crea una carga unidad en cada átomo, en cada punto (1/r en bohr).
 def coulomb_matrix(points, coords):
     return 1.0 / np.linalg.norm((points[:, None] - coords[None]) / BOHR, axis=-1)
 
 
+# --- Cargas ESP: mínimos cuadrados que reproducen el potencial DFT con la carga total fija -
 def esp_fit(a, v, total):
     n = a.shape[1]
     lhs = np.zeros((n + 1, n + 1))
@@ -82,6 +88,7 @@ def esp_fit(a, v, total):
     return np.linalg.solve(lhs, np.concatenate([a.T @ v, [total]]))[:n]
 
 
+# --- Cargas IAO: población sobre orbitales atómicos intrínsecos, para cada espín --------
 def iao_charges(mol, mf):
     pmol = mol.copy()
     pmol.basis = "minao"
@@ -98,6 +105,7 @@ def iao_charges(mol, mf):
     return charges
 
 
+# --- Comparación de potenciales: RMS, pendiente y R² de un ajuste por el origen ----------
 def compare(v_ref, v):
     slope = float(v @ v_ref / (v @ v)) if v @ v > 0 else float("nan")
     r2 = 1.0 - float(np.sum((v_ref - v) ** 2) / np.sum((v_ref - v_ref.mean()) ** 2))
@@ -106,6 +114,7 @@ def compare(v_ref, v):
 
 
 def run(path: Path) -> dict:
+    # --- Fragmento, cargas de tbkit y molécula de PySCF (doblete si hay electrón impar) --
     frag = read(path)
     symbols = frag.get_chemical_symbols()
     coords = frag.get_positions()
@@ -113,6 +122,7 @@ def run(path: Path) -> dict:
     spin = int(frag.info.get("desapareados", 0))
     mol = gto.M(atom=list(zip(symbols, coords)), basis="def2-svp", spin=spin,
                 unit="Angstrom", verbose=0, max_memory=12000)
+    # --- SCF PBE sin restringir el espín, con ajuste de densidad -------------------------
     t0 = time.time()
     mf = dft.UKS(mol).density_fit()
     mf.xc = "pbe"
@@ -138,6 +148,7 @@ def run(path: Path) -> dict:
     mf.kernel(mf.make_rdm1())
     dm = mf.make_rdm1()
     dm = dm[0] + dm[1]
+    # --- Potencial DFT en las capas, cargas ESP e IAO, y solo los puntos cerca del grupo --
     points = shell_points(coords, symbols)
     v_all = dft_potential(mol, dm, points)
     a_all = coulomb_matrix(points, coords)
@@ -147,8 +158,10 @@ def run(path: Path) -> dict:
     near = np.linalg.norm(points[:, None] - coords[mod][None], axis=-1).min(axis=1) <= NEAR
     v = v_all[near]
     a = a_all[near]
+    # Átomos del grupo y sus primeros vecinos (≤ 1.9 Å), para listar sus cargas.
     first = sorted({j for i in mod for j in np.flatnonzero(
         np.linalg.norm(coords - coords[i], axis=1) <= 1.9)})
+    # --- Resultado: energía, error del potencial de cada juego de cargas y las cargas ------
     result = {
         "nombre": frag.info.get("nombre", path.stem), "marco": frag.info.get("marco"),
         "quimica": frag.info.get("quimica"), "atomos": len(frag), "espin_2S": spin,
@@ -167,6 +180,7 @@ def run(path: Path) -> dict:
     return result
 
 
+# --- Programa principal: cada fragmento una vez (se salta si ya tiene su JSON) ------------
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     names = sys.argv[1:]

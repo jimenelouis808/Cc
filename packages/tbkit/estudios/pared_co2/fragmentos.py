@@ -30,6 +30,7 @@ from ase.neighborlist import neighbor_list
 from tbkit.calculator import TBCalculator
 from tbkit.params import load_parameters
 
+# --- Rutas, elementos que forman la pared y electrones de valencia de cada elemento -------
 HERE = Path(__file__).resolve().parent
 RELAXED = HERE / "relajadas"
 OUT = HERE / "fragmentos"
@@ -55,7 +56,10 @@ def unwrap_piece(atoms: Atoms, keep: set[int], seed: int) -> dict[int, np.ndarra
     return pos, nbr
 
 
+# --- Recorte de un fragmento alrededor de la modificación ---------------------------------
 def fragment(atoms: Atoms, centre_atoms: list[int], radius: float) -> Atoms:
+    # Átomos a menos de «radius» de la modificación, unidos en una sola pieza (sin cortar
+    # por los bordes periódicos de la celda).
     symbols = atoms.get_chemical_symbols()
     dist = atoms.get_all_distances(mic=True)
     within = set(np.flatnonzero(dist[centre_atoms].min(axis=0) <= radius).tolist())
@@ -68,6 +72,8 @@ def fragment(atoms: Atoms, centre_atoms: list[int], radius: float) -> Atoms:
     grouped = {a for a in keep if symbols[a] == "C"
                and any(symbols[b] in ("O", "H") for b, _ in nbr.get(a, []))
                and sum(1 for b, _ in nbr.get(a, []) if symbols[b] in FRAMEWORK) < 2}
+    # Poda: se quitan, una y otra vez, los átomos de pared que quedan con menos de dos
+    # vecinos de pared dentro, y los átomos sueltos que ya no tocan a nadie.
     changed = True
     while changed:
         changed = False
@@ -82,6 +88,7 @@ def fragment(atoms: Atoms, centre_atoms: list[int], radius: float) -> Atoms:
             elif not any(b in keep for b, _ in nbr.get(a, [])):
                 keep.discard(a)
                 changed = True
+    # Cada enlace cortado se cierra con un H a 1.09 Å en la dirección del enlace viejo.
     pos, nbr = unwrap_piece(atoms, keep, seed)
     order = sorted(pos)
     out_sym = [symbols[a] for a in order]
@@ -93,6 +100,7 @@ def fragment(atoms: Atoms, centre_atoms: list[int], radius: float) -> Atoms:
             if b not in pos and symbols[b] in FRAMEWORK:
                 out_sym.append("H")
                 out_pos.append(pos[a] + 1.09 * v / np.linalg.norm(v))
+    # Fragmento centrado en una caja con 8 Å de vacío; guarda qué átomo era cada uno.
     frag = Atoms(out_sym, positions=np.array(out_pos))
     frag.center(vacuum=8.0)
     frag.info["origen"] = [int(a) for a in order]
@@ -107,12 +115,14 @@ def modification(atoms: Atoms, anchor: int) -> list[int]:
     return marks or [anchor]
 
 
+# --- Programa principal ----------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--radio", type=float, default=5.5)
     parser.add_argument("--todas", action="store_true")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
+    # Qué estructuras: el mejor sitio de cada (pared, química) según cargas.json, o todos.
     rows = json.loads((HERE / "cargas.json").read_text())
     chosen = {}
     for r in rows:
@@ -131,6 +141,8 @@ def main() -> None:
         anchor = read(RELAXED / f"{ref['nombre']}.extxyz").info["ancla"]
         jobs.append({"nombre": f"{frame}_limpia", "marco": frame, "quimica": "limpia",
                      "ancla": anchor})
+    # Para cada una: recorta el fragmento, calcula sus cargas SCC con tbkit (finito, sin
+    # periodicidad) y lo guarda con las cargas y cuántos electrones desapareados tiene.
     for r in jobs:
         atoms = read(RELAXED / f"{r['nombre']}.extxyz")
         atoms.pbc = True
