@@ -9,6 +9,7 @@ from ase.optimize import BFGS
 S = str(__import__("pathlib").Path(__file__).resolve().parent) + "/"
 FMAX = 0.05
 
+# --- Calculador TB (xu_chnob, Γ, kT 0.05 eV) y relajación BFGS a celda fija -------------
 def calc(scc=True):
     from tbkit.params import load_parameters
     from tbkit.calculator import TBCalculator
@@ -22,6 +23,7 @@ def relax(atoms, log=None, steps=1000, scc=True):
     f = float(np.abs(atoms.get_forces()).max())
     return atoms, float(atoms.get_potential_energy()), f, opt.get_number_of_steps()
 
+# --- Un sitio: cambia el C i por B, relaja y guarda energía y distancias B–C ------------
 def site(args):
     i, cls = args
     base = read(S + "gc20_pristino_relajado.extxyz")
@@ -39,6 +41,7 @@ def site(args):
 
 if __name__ == "__main__":
     import os
+    # Primero la estructura sin dopar: relajada sin SCC y luego con SCC (una sola vez).
     if not os.path.exists(S + "gc20_pristino_relajado.extxyz"):
         r, e, f, n = relax(read(S + "gc20_primitiva.extxyz"), log=S + "pristine_bfgs0.log", scc=False)
         r, e, f, n = relax(r, log=S + "pristine_bfgs.log")
@@ -52,6 +55,7 @@ if __name__ == "__main__":
     for cls in ("(6, 6, 6)", "(6, 6, 7)"):
         rows = sorted((r for r in old if r["class"] == cls), key=lambda r: r["E"])
         jobs += [(r["site"], cls) for r in rows[:3] + rows[-3:]]
+    # Relaja los sitios elegidos en 4 procesos; sitios_relajados.json se reescribe tras cada uno.
     out = []
     with ProcessPoolExecutor(4) as pool:
         for row in pool.map(site, jobs):
