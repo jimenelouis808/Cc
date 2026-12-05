@@ -22,6 +22,7 @@ OUT = HERE / "escala_D.json"
 
 
 def main() -> None:
+    # Resultados ya hechos (se saltan) y modelo π.
     out = json.loads(OUT.read_text()) if OUT.exists() else {}
     model = pi_model()
     for rows in (5, 7, 9):
@@ -29,6 +30,7 @@ def main() -> None:
         if key in out:
             continue
         t0 = time.time()
+        # Bandas en la malla 2×2×2 centrada en Γ y gap a mitad de llenado.
         atoms = read(str(HERE / "estructuras" / f"{key}.extxyz"))
         system = System.build(atoms, model)
         k, _ = mesh(system, 2)

@@ -37,6 +37,8 @@ CHECK, OUT = HERE / "magnetismo_k8.npz", HERE / "magnetismo_k8.json"
 CHUNK, TOL, MAX_ITER = 10, 1e-6, 3000
 
 
+# --- Media malla: con simetría de inversión temporal n(k) = n(−k), así que basta uno de
+# cada par ±k con el doble de peso --------------------------------------------------------
 def half_mesh(k: np.ndarray, w: np.ndarray):
     """One of each +-k pair (fractional coordinates), weights summed."""
     keys = {}
@@ -55,6 +57,7 @@ def half_mesh(k: np.ndarray, w: np.ndarray):
 def main() -> None:
     system = System.build(structure(NAME), pi_model())
     k, w = half_mesh(*mesh(system, N))
+    # Arranque: el punto de control guardado, o la solución magnética de la malla 4×4.
     if CHECK.exists():
         c = np.load(CHECK)
         pops, done, history = c["pops"], int(c["iterations"]), list(c["history"])
@@ -64,6 +67,7 @@ def main() -> None:
         pops = np.array([0.5 + m / 2, 0.5 - m / 2])       # one π orbital, n0 = 1
         done, history = 0, []
     print(f"{len(k)} k points (8x8 halved by time reversal); resuming at {done}", flush=True)
+    # SCF en tramos de CHUNK iteraciones, guardando las poblaciones tras cada tramo.
     while done < MAX_ITER:
         t0 = time.time()
         r = mean_field(system, U=RATIO * T, kpts=k, weights=w, kT=0.005, guess=pops,
@@ -76,6 +80,7 @@ def main() -> None:
               f"({(time.time() - t0) / r.iterations:.0f} s/it)", flush=True)
         if r.converged:
             break
+    # Resultado final: si el momento sobrevive en 8×8 es real; si decae, era muestreo.
     m = pops[0] - pops[1]
     OUT.write_text(json.dumps({
         "structure": NAME, "kmesh": N, "k_points_used": len(k), "U_over_t": RATIO,

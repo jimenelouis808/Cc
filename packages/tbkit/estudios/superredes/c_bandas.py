@@ -27,12 +27,14 @@ from tbkit.solver import diagonalise
 
 from electronica import STRUCTURES, load
 
+# --- Rutas, caché por punto k y la malla de cada estructura -----------------------------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "resultados_c_bandas.json"
 CACHE = HERE / "cache_c_bandas"
 CASES = {"schwarzite-D": 3, "knee-super-square": 6, "knee-super-graphene": 4}
 
 
+# --- Autovalores punto k a punto k, cada uno guardado en disco al calcularse -------------
 def eigenvalues(system, kpts, folder: Path, tag: str) -> np.ndarray:
     """``[k, band]`` eigenvalues, one cached file per k point."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -61,6 +63,7 @@ def main(names) -> None:
         # Eigenvalues only: 4 orbitals per atom make the eigenvectors of a
         # whole k mesh ~14 GB for Schwarz D, which killed the first run.
         # Neutral carbon fills 2 bands per atom (4 electrons, spin pairs).
+        # Malla k: bordes de banda y DOS (gaussianas de 0.03 eV) en ±3 eV de E_F.
         kpts, weights = mesh(system, CASES[name])
         em = eigenvalues(system, kpts, CACHE / name, "mesh")   # [k, band]
         nocc = 2 * len(atoms)
@@ -71,6 +74,7 @@ def main(names) -> None:
         for wk, ek in zip(weights / weights.sum(), em):
             total += 2 * wk * np.exp(-0.5 * ((grid[:, None] - ek[None]) / 0.03) ** 2
                                      ).sum(axis=1) / (0.03 * np.sqrt(2 * np.pi))
+        # Camino de puntos especiales: bandas y bordes afinados con los puntos del camino.
         bp = band_path(atoms, STRUCTURES[name][1], 60)
         x, sx, labels = bp.get_linear_kpoint_axis()
         ep = eigenvalues(system, bp.kpts, CACHE / name, "path")
@@ -78,6 +82,7 @@ def main(names) -> None:
         cbm = min(cbm, float(ep[:, nocc].min()))
         ef = 0.5 * (vbm + cbm)
         e = ep - ef
+        # Se guardan solo las bandas a menos de 2 eV de E_F.
         near = np.any(np.abs(e) < 2.0, axis=0)
         gap = max(0.0, cbm - vbm)
         results[name] = {"atoms": len(atoms), "kmesh": CASES[name], "fermi": ef,

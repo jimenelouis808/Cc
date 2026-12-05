@@ -21,17 +21,20 @@ HERE = Path(__file__).resolve().parent
 
 
 def main() -> None:
+    # Solo las estructuras con momentos apreciables (el grafeno no los tiene).
     data = json.loads((HERE / "magnetismo_U.json").read_text())
     out = {}
     for key, r in data.items():
         m = np.abs(np.array(r["moments"]))
         if m.sum() < 0.1 or r["structure"].startswith("graphene"):
             continue
+        # Distancia (en enlaces) de cada átomo al heptágono más cercano.
         atoms = structure(r["structure"])
         hept = sorted(ring_atoms(atoms, sizes=(7,))[7])
         i, j = neighbor_list("ij", atoms, 1.7)
         graph = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(atoms),) * 2)
         dist = shortest_path(graph, unweighted=True, indices=hept).min(axis=0)
+        # Momento medio y fracción del total en cada capa de distancia.
         shells = {}
         for lo, hi, label in ((0, 0, "heptagon atoms"), (1, 2, "1-2 bonds away"),
                               (3, 5, "3-5 bonds away"), (6, 99, ">= 6 bonds away")):

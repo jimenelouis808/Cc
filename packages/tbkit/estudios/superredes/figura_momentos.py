@@ -13,6 +13,7 @@ from ase.io import write
 
 from magnetismo import structure
 
+# --- Qué dibujar: nombre de la figura → (estructura, archivo de momentos, clave) ----------
 HERE = Path(__file__).resolve().parent
 CASES = {
     "momentos_super-graphene_2t_k8": ("knee-super-graphene", "magnetismo_k8.json", None),
@@ -21,6 +22,7 @@ CASES = {
 }
 
 
+# Color de cada átomo: gris si |m| ≈ 0, rojo (m > 0) o azul (m < 0) según |m|/máximo.
 def colour(m, top):
     x = min(abs(m) / top, 1.0)
     base = np.array([0.80, 0.82, 0.84])
@@ -34,6 +36,7 @@ def main() -> None:
         moments = np.array((data[key] if key else data)["moments"])
         atoms = structure(name)
         top = float(np.abs(moments).max())
+        # Repite la celda 2×2 y dibuja con ASE, cada átomo con el color de su momento.
         rep = atoms.repeat((2, 2, 1))
         m = np.tile(moments, 4)
         write(str(HERE / "figuras" / f"{out}.png"), rep, rotation="-30x",
