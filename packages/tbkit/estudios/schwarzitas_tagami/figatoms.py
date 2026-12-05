@@ -1,8 +1,12 @@
+"""Lee las figuras .fig de MATLAB del material suplementario de Tagami (2014) y extrae los
+átomos (centro de cada esfera), los enlaces y los anillos; guarda los átomos en *_atoms.npy."""
 import sys, glob, json
 import numpy as np
 from scipy.io import loadmat
 from collections import Counter
 
+# --- Recorre el árbol de objetos de la figura: esfera = átomo, línea 3D = enlace,
+# polígono = anillo (por su número de vértices) ------------------------------------------
 def walk(n, out):
     t = getattr(n, "type", "?"); p = getattr(n, "properties", None)
     if p is not None:
@@ -18,6 +22,7 @@ def walk(n, out):
     if ch is None: return
     for c in (ch.ravel() if isinstance(ch, np.ndarray) else [ch]): walk(c, out)
 
+# --- Cada figura: extrae, resume (átomos, longitudes de enlace, anillos) y guarda ----------
 for f in sorted(glob.glob(sys.argv[1] + "/*.fig")):
     out = {"atoms": [], "bonds": [], "rings": [], "radius": []}
     walk(loadmat(f, squeeze_me=True, struct_as_record=False)["hgS_070000"], out)
