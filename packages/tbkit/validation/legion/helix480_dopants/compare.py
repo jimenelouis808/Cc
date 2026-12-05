@@ -7,17 +7,21 @@ from pathlib import Path
 import numpy as np
 from ase.io import read
 
+# --- Datos de entrada: energías de tbkit (tb.json) y la pristine de GPAW ----------------
 here = Path(__file__).parent
 tb = json.loads((here / "tb.json").read_text())
 pristine = here.parent / "helix480" / "ground.json"
+# --- Por sitio: energía y gap de GPAW, y fuerzas PBE cerca y lejos del dopante -----------
 rows = {}
 for name in tb["order"]:
     g = here / name / "ground.json"
-    if not g.exists():
+    if not g.exists():                       # sitio aún sin calcular: se salta
         continue
     d = json.loads(g.read_text())
     atoms = read(here / name / "structure.extxyz")
     F = np.linalg.norm(np.array(d["forces_eV_A"]), axis=1)
+    # Distancia de cada átomo al dopante más cercano (N o H); "cerca" es a menos de 6 Å,
+    # la misma región que tbkit dejó libre al relajar.
     dop = [i for i, s in enumerate(atoms.get_chemical_symbols()) if s != "C"]
     dist = atoms.get_distances(slice(None), dop[0], mic=True) if dop else np.full(len(atoms), 99.0)
     for k in dop[1:]:
@@ -27,6 +31,8 @@ for name in tb["order"]:
                   "fmax_gpaw": d["fmax_eV_A"], "fmax_near_dopant": float(F[near].max()),
                   "frms_near_dopant": float(np.sqrt((F[near] ** 2).mean())),
                   "frms_far": float(np.sqrt((F[~near] ** 2).mean()))}
+# --- Orden dentro de cada motivo: ΔE respecto al mejor sitio según tbkit -----------------
+# Solo se comparan sitios del mismo motivo (misma fórmula); entre motivos no tiene sentido.
 by_motif = {}
 for name, r in rows.items():
     by_motif.setdefault(r["motif"], []).append(name)
@@ -36,6 +42,7 @@ for motif, names in by_motif.items():
     e_gp = {n: rows[n]["energy_gpaw_eV"] for n in names}
     ref = min(e_tb, key=e_tb.get)
     order[motif] = {n: {"dE_tb_eV": e_tb[n] - e_tb[ref], "dE_gpaw_eV": e_gp[n] - e_gp[ref]} for n in names}
+# --- Salida: compare.json y un resumen en pantalla ----------------------------------------
 out = {"sites": rows, "within_motif_vs_tb_best": order}
 if pristine.exists():
     p = json.loads(pristine.read_text())

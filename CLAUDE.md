@@ -48,6 +48,15 @@ Two things about that command are not optional:
 Tests marked `slow` are mesh-and-relax builds that take minutes each. They run
 nightly in CI, not on every push.
 
+## Comments in scripts
+
+Every Python script that runs or sets up a calculation (tbkit recipes, GPAW/QE/SIESTA
+inputs, adsorption campaigns, analysis scripts, the ones written to `out/`) carries a
+short comment in Spanish above each section saying what it does: the user reads the
+scripts to follow the calculation. New scripts are written that way; existing ones get
+the comments when they are touched or in dedicated passes. Comments only: such a pass
+never changes behaviour.
+
 ## Things that will bite
 
 - **`bpy` pins numpy 1.26.** It is declared as conflicting in the root

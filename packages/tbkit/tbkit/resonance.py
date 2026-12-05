@@ -151,6 +151,20 @@ def _projected(atoms, alpha_of, alpha0, frequencies, modes, internal, select, la
     return result
 
 
+def looks_gapless(atoms: Atoms, model, kmesh: int, kT: float, threshold: float = 0.05) -> bool:
+    """True when some level lies within ``threshold``/2 (eV) of the Fermi level, i.e. the
+    levels either side of it are closer than ``threshold``. ``Solution.gap()`` is not used
+    here: it is 0 as soon as smearing puts a few percent of an electron across a real gap
+    (kT 0.05 eV over a 0.36 eV gap does), which flagged gapped wires as semimetals. A
+    semimetal's Dirac states sit at the Fermi level and still count."""
+    from .kpoints import mesh
+    from .solver import solve
+
+    k, w = mesh(atoms, min(kmesh, 12))
+    solution = solve(System.build(atoms, model), k, w, kT=kT)
+    return float(np.abs(solution.energies - solution.fermi).min()) < 0.5 * threshold
+
+
 def resonant_raman(atoms: Atoms, model: TBModel, lasers_ev, eta: float = 0.1,
                    kmesh: int = 24, kT: float = 0.01, delta: float = 0.01,
                    phonon_delta: float = 0.005, phonons: Optional[tuple] = None,
@@ -182,15 +196,10 @@ def resonant_raman(atoms: Atoms, model: TBModel, lasers_ev, eta: float = 0.1,
     frequencies, modes = phonons_for(atoms, model, kmesh, kT, phonon_delta, phonons, warnings)
     internal = internal_modes(atoms, frequencies, warnings)
     finite = not atoms.get_pbc().any()
-    if not finite:
-        from .kpoints import mesh
-        from .solver import solve
-
-        k, w = mesh(atoms, min(kmesh, 12))
-        if solve(System.build(atoms, model), k, w, kT=kT).gap() < 0.05:
-            warnings.append("Sin gap (semimetal): cerca de los puntos de Dirac la suma en k "
-                            "converge despacio y las diferencias finitas mezclan simetrías. "
-                            "Para el grafeno usa tbkit.graphene (perturbativo, analítico).")
+    if not finite and looks_gapless(atoms, model, kmesh, kT):
+        warnings.append("Sin gap (semimetal): cerca de los puntos de Dirac la suma en k "
+                        "converge despacio y las diferencias finitas mezclan simetrías. "
+                        "Para el grafeno usa tbkit.graphene (perturbativo, analítico).")
 
     scc_state: dict = {}                     # SCC charges carried between displacements
 

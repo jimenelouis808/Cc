@@ -164,3 +164,21 @@ def test_periodic_dynamic_alpha_uses_the_scc_ground_state():
                                            kpts=k, weights=w, kT=0.01, ground_scc=False)[0]
     assert np.allclose(periodic, finite, atol=3e-3)
     assert np.abs(bare - finite).max() > 10 * np.abs(periodic - finite).max()
+
+
+def test_semimetal_warning_ignores_smearing_across_a_real_gap():
+    """Graphene is gapless; diamond is not, even with kT large enough that Solution.gap()
+    reads 0 (a few percent of an electron smeared across the gap)."""
+    from ase.build import graphene
+
+    from tbkit.resonance import looks_gapless
+    from tbkit.solver import solve
+
+    model = xu_carbon()
+    sheet = graphene(a=2.46, vacuum=6.0)
+    sheet.pbc = (True, True, False)
+    assert looks_gapless(sheet, model, 12, 0.05)
+    diamond = bulk("C", "diamond", a=3.56)
+    k, w = mesh(diamond, 4)
+    assert solve(System.build(diamond, model), k, w, kT=1.0).gap() == 0.0
+    assert not looks_gapless(diamond, model, 4, 1.0)
