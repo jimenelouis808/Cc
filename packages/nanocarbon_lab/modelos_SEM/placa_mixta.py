@@ -48,6 +48,7 @@ CLEARANCE = 2.2               # A, core atom to shell carbon. The
 # its core within 3.0 A of the shell: the relaxed shell sits tight.
 
 
+# Fracción de Fe en los 1.5 Å exteriores de cada cara a lo largo de un eje, y en el borde.
 def face_iron(core, axis: int) -> list[float]:
     """Fe fraction in the outer 1.5 A of each face along `axis`, and the rim."""
     symbols = np.asarray(core.get_chemical_symbols())
@@ -59,6 +60,7 @@ def face_iron(core, axis: int) -> list[float]:
     return [float((symbols[m] == "Fe").mean()) for m in (top, bottom, rim)]
 
 
+# --- Programa principal: talla la placa mixta y mide la composición de sus caras ---------
 def main() -> int:
     started = time.time()
     crystal, _ = read_crystal(HERE / "cif" / "FeSe_hexagonal.cif")

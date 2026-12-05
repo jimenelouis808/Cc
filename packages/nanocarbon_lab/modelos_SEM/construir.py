@@ -182,6 +182,7 @@ MAX_VIEW_ATOMS = 4000
 OPT: dict[str, Any] = dict(DEFAULTS)
 
 
+# Grupo funcional de fábrica, o uno derivado por sustitución.
 def group_for(name: str):
     """A shipped group, or one built from a shipped group by swap."""
     if name in EXTRA_GROUPS:
@@ -190,6 +191,7 @@ def group_for(name: str):
     return GROUPS[name]
 
 
+# --- Talla un núcleo inorgánico a partir de su CIF, con la forma y el tamaño pedidos ----
 def core_from(cif: Path, shape: str, params: dict, centre: str = "cell",
               round_by: float = 0.0):
     """Carve one inorganic core and return it with its report.
@@ -218,6 +220,7 @@ def core_from(cif: Path, shape: str, params: dict, centre: str = "cell",
     return core, crystal_report, carve_report, (verdict, why)
 
 
+# Aplica la química de una versión (dopado, grupos) a un objeto de carbono terminado.
 def dress(carbon: Atoms, version: str) -> Atoms:
     """Apply one version's chemistry to a finished carbon object.
 
@@ -240,6 +243,7 @@ def dress(carbon: Atoms, version: str) -> Atoms:
     return out
 
 
+# Escribe el xyz y un PNG y reúne qué es la estructura.
 def record(atoms: Atoms, label: str, notes: dict) -> dict:
     """Write the xyz and a PNG, and collect what the structure is."""
     XYZ.mkdir(parents=True, exist_ok=True)
@@ -272,6 +276,7 @@ def record(atoms: Atoms, label: str, notes: dict) -> dict:
     return row
 
 
+# --- Partícula recubierta de carbono, en sus versiones -----------------------------------
 def coated_particle(label: str, cif: Path, shape: str, params: dict,
                     shells: int, gap: float, rows: list,
                     round_by: float = 0.0) -> dict:
@@ -371,6 +376,7 @@ def coated_particle(label: str, cif: Path, shape: str, params: dict,
     return out
 
 
+# --- Nanotubo con tapas, en sus tres versiones -------------------------------------------
 def coated_tube(label: str, rows: list,
                 record_rows: bool = True) -> dict:
     """A capped nanotube, in the three versions.
@@ -405,6 +411,7 @@ def coated_tube(label: str, rows: list,
     return out
 
 
+# Dónde está la tapa lejana del tubo y hacia dónde apunta.
 def _tip_frame(tube: Atoms,
                outward: bool = True) -> tuple[np.ndarray, np.ndarray]:
     """Where the tube's far cap is, and which way it points there.
@@ -434,6 +441,7 @@ def _tip_frame(tube: Atoms,
     return cap, direction / np.linalg.norm(direction)
 
 
+# Un brazo con el carburo dentro de la punta del tubo.
 def arm_with_particle_inside(tube: Atoms, particle: Atoms,
                              outward: bool = True) -> Atoms:
     """One arm: the carbide sitting INSIDE the tube's tip.
@@ -473,6 +481,7 @@ def arm_with_particle_inside(tube: Atoms, particle: Atoms,
     return arm
 
 
+# --- Escenas compuestas para la portada (ilustraciones, no modelos físicos) --------------
 def compositions(tube: Atoms, particle: Atoms, pieces: dict,
                  rows: list) -> None:
     """The cover scenes. ILLUSTRATIONS, every one of them.
@@ -628,6 +637,7 @@ def compositions(tube: Atoms, particle: Atoms, pieces: dict,
                f"composición: {OPT['brazos']} brazos con Fe encima")
 
 
+# Ángulos de Euler que ponen una pieza de pie y de frente.
 def standing_angles(atoms: Atoms) -> tuple[float, float, float]:
     """Euler angles that stand a piece up and turn it face on.
 
@@ -664,6 +674,7 @@ def standing_angles(atoms: Atoms) -> tuple[float, float, float]:
     return tuple(float(np.degrees(a)) for a in (alpha, beta, gamma))
 
 
+# Piezas de una anémona: brazos repartidos alrededor de un centro.
 def anemone_items(arm: Atoms, arms: int, radius: float,
                   centre=(0.0, 0.0, 0.0), label: str = "brazo",
                   spread: float = 1.0) -> list:
@@ -693,6 +704,7 @@ def anemone_items(arm: Atoms, arms: int, radius: float,
     return items
 
 
+# --- Perlas metálicas sobre la pared de un brazo, repartidas sin hacer filas ------------
 def decorate(arm: Atoms, bead: Atoms, count: int, seed: int,
              contact: float) -> Atoms:
     """Seat metal beads over an arm's wall, spread EVENLY but not in rows.
@@ -819,6 +831,7 @@ def decorate(arm: Atoms, bead: Atoms, count: int, seed: int,
     return out
 
 
+# Cuánto avanzar por la normal para que la perla apoye en la pared.
 def _seating(local: np.ndarray, seat: np.ndarray, normal: np.ndarray,
              wall: cKDTree, contact: float, ceiling: float = 12.0) -> float:
     """How far along the normal a bead has to go to rest on the wall.
@@ -853,6 +866,7 @@ def _seating(local: np.ndarray, seat: np.ndarray, normal: np.ndarray,
     return high
 
 
+# Rotación aleatoria uniforme.
 def _random_rotation(rng: np.random.Generator) -> np.ndarray:
     """A uniform random rotation matrix.
 
@@ -874,6 +888,7 @@ def _random_rotation(rng: np.random.Generator) -> np.ndarray:
     ], dtype=float)
 
 
+# Distancia mínima entre dos asientos.
 def _closest_seat(seats: np.ndarray) -> float:
     """The smallest distance between two seats, in Å.
 
@@ -904,6 +919,7 @@ DECORATION_CANDIDATES = 24
 BROKEN: list[tuple[str, str]] = []
 
 
+# ¿Esta familia entra en la corrida? (--solo la reduce a una)
 def wanted(name: str) -> bool:
     """Is this family in the run? ``--solo`` narrows it to one.
 
@@ -914,6 +930,7 @@ def wanted(name: str) -> bool:
     return not OPT["solo"] or name.startswith(OPT["solo"])
 
 
+# --- Programa principal: construye cada familia pedida y escribe sus archivos -----------
 def main() -> None:
     rows: list = []
     # The finished objects the scenes are built from, kept as they are
@@ -1065,6 +1082,7 @@ def main() -> None:
         print("=" * 68)
 
 
+# Ajustes de la construcción leídos de la línea de órdenes.
 def parse_args(argv: list[str] | None = None) -> dict:
     """Read the build's settings off the command line.
 

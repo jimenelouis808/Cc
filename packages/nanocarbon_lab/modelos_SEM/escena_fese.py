@@ -53,6 +53,7 @@ LOOSE = 3.2
 TRIES = 600
 
 
+# Copo hexagonal de grafeno con bordes zigzag, en el plano xy.
 def graphene_hexagon(circumradius: float) -> np.ndarray:
     """A flat hexagonal graphene flake, zigzag-edged, in the xy plane.
 
@@ -81,6 +82,7 @@ def graphene_hexagon(circumradius: float) -> np.ndarray:
     return np.column_stack((sites, np.zeros(len(sites))))
 
 
+# --- Placa hexagonal de FeSe dentro de su capa grafítica cerrada --------------------------
 def wrapped_plate() -> Atoms:
     """The hexagonal FeSe plate in its CLOSED graphitic shell.
 
@@ -97,6 +99,7 @@ def wrapped_plate() -> Atoms:
     return plate
 
 
+# --- Barra de FeSe tetragonal llenando un nanotubo recto con tapas ----------------------
 def make_rod(freq: int, rings: int) -> Atoms:
     """Tetragonal FeSe filling a straight capped nanotube, axis along z."""
     with warnings.catch_warnings():
@@ -133,6 +136,7 @@ def make_rod(freq: int, rings: int) -> Atoms:
     return piece
 
 
+# Vista ortográfica sombreada (C gris, Fe naranja, Se verde).
 def picture(atoms: Atoms, path: Path, elevation: float,
             azimuth: float) -> None:
     """A depth-shaded orthographic view: C grey, Fe orange, Se green."""
@@ -165,6 +169,7 @@ def picture(atoms: Atoms, path: Path, elevation: float,
     plt.close(fig)
 
 
+# Escribe xyz, extxyz y dos imágenes de una escena e imprime su comprobación.
 def save(scene: Atoms, groups: list[int], name: str, note: str,
          views: tuple) -> None:
     """Write one scene's xyz, extxyz and two pictures; print its check."""
@@ -184,6 +189,7 @@ def save(scene: Atoms, groups: list[int], name: str, note: str,
           f"par más cercano a {closest:.2f} Å")
 
 
+# --- Programa principal: placas y barras de FeSe repartidas en la escena ----------------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

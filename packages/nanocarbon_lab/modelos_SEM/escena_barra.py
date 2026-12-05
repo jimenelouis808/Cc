@@ -39,6 +39,7 @@ OPT: dict[str, float] = {
 }
 
 
+# --- Programa principal: construye la escena de la barra, la escribe y la dibuja --------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

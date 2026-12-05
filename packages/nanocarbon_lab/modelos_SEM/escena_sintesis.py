@@ -72,6 +72,7 @@ PLATE_CORE = 1626
 GRAFTS = (("hydroxyl", 0.05), ("carboxyl", 0.04), ("carbonyl", 0.03))
 
 
+# --- Moléculas precursoras y sus fragmentos: acetonitrilo, ferroceno y selenourea --------
 def acetonitrile() -> tuple[Atoms, list[list[int]]]:
     """CH3-C#N, axis along z, and its two fragments (CH3, CN)."""
     h = []
@@ -121,6 +122,7 @@ def selenourea() -> tuple[Atoms, list[list[int]]]:
 PRECURSORS = (acetonitrile, ferrocene, selenourea)
 
 
+# Placa dopada y funcionalizada alrededor del núcleo.
 def coated_plate(rng: np.random.Generator, window: bool) -> tuple:
     """The doped, functionalised plate around the evenly cut core.
 
@@ -150,11 +152,13 @@ def coated_plate(rng: np.random.Generator, window: bool) -> tuple:
     return core, shell, centre
 
 
+# Posiciones de una pieza girada y colocada.
 def place(local: np.ndarray, where: np.ndarray, turn: np.ndarray):
     """Positions of a piece turned by `turn` and set at `where`."""
     return (local - local.mean(axis=0)) @ turn.T + where
 
 
+# --- Programa principal: la escena de síntesis (precursores → productos) ----------------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

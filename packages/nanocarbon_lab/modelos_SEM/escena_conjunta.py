@@ -45,6 +45,7 @@ OPT: dict[str, float] = {
 }
 
 
+# Desliza una pieza en una dirección hasta que no toque nada de lo ya puesto.
 def place(piece: np.ndarray, everything: np.ndarray, away: np.ndarray,
           gap: float) -> tuple[np.ndarray, float]:
     """`piece` slid along unit `away` until it clears `everything`."""
@@ -56,6 +57,7 @@ def place(piece: np.ndarray, everything: np.ndarray, away: np.ndarray,
     return piece + away * shift, shift
 
 
+# --- Programa principal: placas y barras colocadas sin chocar, archivos e imágenes ------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

@@ -82,6 +82,7 @@ CORE_CLEAR = 7.0
 CANDIDATES = 24
 
 
+# Esfera estequiométrica de Fe3C más grande que cabe en un radio dado.
 def carbide_for(radius: float) -> Atoms | None:
     """The largest stoichiometric Fe3C sphere of at most `radius`, or None."""
     while radius >= 2.0:
@@ -101,6 +102,7 @@ def carbide_for(radius: float) -> Atoms | None:
 LOOSE = 3.0
 
 
+# --- Rellena cada bulbo de la pared con un carburo cortado a su propia cavidad ------------
 def fill_bulbs(carbon: Atoms, contact: float,
                bulb_radius: float) -> tuple[Atoms, list[dict]]:
     """Seat one carbide in each bulb, cut to that bulb's own cavity.
@@ -147,6 +149,7 @@ def fill_bulbs(carbon: Atoms, contact: float,
     return metal, rows
 
 
+# --- Siembra perlas metálicas sobre la pared, repartidas sin hacer filas -----------------
 def decorate(carbon: Atoms, bead: Atoms, count: int, seed: int,
              contact: float, core_radius: float,
              bulb_radius: float) -> tuple[Atoms, int]:
@@ -215,6 +218,7 @@ def decorate(carbon: Atoms, bead: Atoms, count: int, seed: int,
     return out, len(centres)
 
 
+# Vista ortográfica ordenada por profundidad, para ver qué se construyó.
 def picture(atoms: Atoms, path: Path) -> None:
     """A depth-sorted orthographic view, enough to see what was built."""
     import matplotlib
@@ -255,6 +259,7 @@ CARRIED = ("bulb_centres", "bulb_radii", "core_centre", "n_branches",
            "ring_counts", "ring_budget")
 
 
+# --- La pared de carbono de la anémona (o la caché, si nada de lo que depende cambió) ----
 def carbon_wall() -> Atoms:
     """Build the anemone's wall, or reload it if nothing it depends on moved."""
     cache = HERE / "xyz" / "escena_anemona_ligera_carbono.json"
@@ -293,6 +298,7 @@ def carbon_wall() -> Atoms:
     return carbon
 
 
+# --- Programa principal: pared, carburos, perlas, archivos e imagen -----------------------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

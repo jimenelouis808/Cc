@@ -87,6 +87,7 @@ PANEL_INCHES = 5.0
 POINTS_PER_INCH = 72.0
 
 
+# Átomos que el modelo marcó como parte de un sólido.
 def solid_indices(label: str) -> set[int]:
     """Which atoms the model declared part of a solid."""
     sidecar = BUNDLE / f"{label}.json"
@@ -95,11 +96,13 @@ def solid_indices(label: str) -> set[int]:
     return {int(i) for i in json.loads(sidecar.read_text()).get("solid", [])}
 
 
+# Cuánto del encuadre debe llenar la escena.
 def fill_for(label: str) -> float:
     """The frame fill this scene asks for."""
     return float(FILL_BY_SCENE.get(label, FRAME_FILL))
 
 
+# --- Dibuja una escena como la verá su cámara e informa de los números del encuadre -----
 def preview(label: str) -> dict:
     """Draw one scene as its camera will see it, and report the numbers."""
     atoms = read(XYZ / f"{label}.xyz")
@@ -177,6 +180,7 @@ def preview(label: str) -> dict:
             "direccion": [float(v) for v in direction]}
 
 
+# --- Programa principal: una vista previa por escena pedida -----------------------------
 def main(argv: list[str]) -> None:
     names = argv or sorted(p.stem for p in XYZ.glob("escena_*.xyz"))
     style = style_defs.get_style(STYLE)

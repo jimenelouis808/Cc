@@ -72,6 +72,7 @@ BACK = ((-430.0, 260.0, 10.0), (470.0, 380.0, 0.0), (-140.0, 760.0, 30.0),
 TRIES = 300
 
 
+# --- Programa principal: construye el campo de piezas, lo escribe y lo dibuja ----------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

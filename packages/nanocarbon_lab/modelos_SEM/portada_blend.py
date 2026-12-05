@@ -92,6 +92,7 @@ REVISTA_MATERIALS.update({
 })
 REVISTA_BOND = dataclasses.replace(REVISTA_MATERIALS["C"], rim=1.4)
 
+# --- Materiales: especificación a partir de un color y unos pocos parámetros ------------
 def _spec(rgb, metallic=0.9, roughness=0.18, **extra):
     """A MaterialSpec from a colour and the few knobs a palette turns."""
     return style_defs.MaterialSpec(base_color=(*rgb, 1.0), metallic=metallic,
@@ -164,6 +165,7 @@ BALL_RADIUS = {"N": 0.44, "O": 0.42, "H": 0.26, "Se": 0.66, "Fe": 0.72}
 
 #: Bonds between non-metals are drawn in three length classes (X-H,
 #: X-X, X-Se), each with a stick of its own median length.
+# --- Enlaces: corte por par de elementos y búsqueda de pares cercanos -------------------
 def _cutoff(a: str, b: str) -> tuple[float, str]:
     """Bond cutoff and length class for an element pair."""
     pair = {a, b}
@@ -197,6 +199,7 @@ def all_bonds(symbols: np.ndarray, positions: np.ndarray):
     return pairs[keep], np.asarray(classes, dtype=object)[keep]
 
 
+# Estilo de iluminación para una portada.
 def revista_style(base: style_defs.Style) -> style_defs.Style:
     """`base` re-lit for a high-impact cover.
 
@@ -231,6 +234,7 @@ def revista_style(base: style_defs.Style) -> style_defs.Style:
     )
 
 
+# Lee símbolos, posiciones y la columna «grupo» de un extxyz.
 def read_extxyz(path: Path) -> tuple[list[str], np.ndarray, np.ndarray]:
     """Symbols, positions and the `grupo` column (zeros if absent)."""
     lines = path.read_text().splitlines()
@@ -263,6 +267,7 @@ def carbon_bonds(positions: np.ndarray, cutoff: float) -> np.ndarray:
     return np.asarray(pairs, dtype=int).reshape(-1, 2)
 
 
+# --- Objetos de Blender: enlazar a la escena, mallas instanciadas y primitivas ---------
 def link(obj: bpy.types.Object) -> bpy.types.Object:
     bpy.context.scene.collection.objects.link(obj)
     return obj
@@ -293,6 +298,7 @@ def primitive(name: str, make, mat: bpy.types.Material) -> bpy.types.Object:
     return obj
 
 
+# Fondo graduado de ámbar a casi negro.
 def calor_backdrop(invert: bool = False) -> None:
     """The field graded across the frame: amber left, near-black middle,
     cold blue right. With `--calor`; window coordinates, so it stays put
@@ -317,6 +323,7 @@ def calor_backdrop(invert: bool = False) -> None:
     links.new(ramp.outputs["Color"], background.inputs["Color"])
 
 
+# Rótulos 3D leídos del .rotulos.json de la escena, mirando a la cámara.
 def add_labels(path: Path, camera: bpy.types.Object) -> int:
     """3D captions from a scene's `.rotulos.json`, facing the camera.
 
@@ -357,6 +364,7 @@ def add_labels(path: Path, camera: bpy.types.Object) -> int:
     return len(entries)
 
 
+# --- Programa principal: escena en Blender, materiales, cámara, luces y render -----------
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
