@@ -33,6 +33,8 @@ HERE = Path(__file__).resolve().parent
 VDW = {"H": 1.20, "C": 1.70, "N": 1.55}
 
 
+# --- Copo de grafeno: círculo de radio dado, sin átomos colgando, bordes cerrados con H a
+# 1.09 Å y el C central cambiado por N ----------------------------------------------------
 def flake(radius: float):
     """Symbols and positions of an H-terminated flake with N at its centre."""
     sheet = graphene(a=2.46, size=(14, 14, 1), vacuum=10.0)
@@ -62,6 +64,7 @@ def flake(radius: float):
         centre_atom, [int(j) for j in neigh[centre_atom]]
 
 
+# --- Cargas ESP: potencial DFT en capas de vdW y ajuste por mínimos cuadrados (suma 0) ---
 def esp_charges(mol, dm, coords, symbols) -> np.ndarray:
     """Least-squares charges to the ESP on vdW shells, sum fixed at 0."""
     rng = np.random.default_rng(0)
@@ -91,6 +94,7 @@ def esp_charges(mol, dm, coords, symbols) -> np.ndarray:
     return np.linalg.solve(lhs, rhs)[:n]
 
 
+# --- Cargas IAO (población sobre orbitales atómicos intrínsecos, por espín) -------------
 def iao_charges(mol, mf) -> np.ndarray:
     pmol = mol.copy()
     pmol.basis = "minao"
@@ -113,6 +117,7 @@ def main() -> None:
     electrons = sum({"H": 1, "C": 6, "N": 7}[s] for s in symbols)
     mol = gto.M(atom=list(zip(symbols, coords)), basis="def2-svp",
                 spin=electrons % 2, unit="Angstrom", verbose=0)
+    # SCF PBE/def2-SVP sin restringir el espín (doblete: electrón impar del N).
     started = time.time()
     mf = dft.UKS(mol)
     mf.xc = "pbe"
@@ -124,6 +129,7 @@ def main() -> None:
     dm = mf.make_rdm1()
     esp = esp_charges(mol, dm[0] + dm[1], coords, symbols)
     iao = iao_charges(mol, mf)
+    # Resultado: cargas del N, de sus tres C vecinos y media de los C interiores.
     result = {
         "flake": "".join(f"{s}{symbols.count(s)}" for s in ("C", "N", "H")),
         "radius_A": radius, "spin_2S": mol.spin,

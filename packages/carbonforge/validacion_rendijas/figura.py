@@ -60,6 +60,7 @@ SIGMA_H2 = 2.958
 LAYERS = (1, 2, 3)
 
 
+# Exceso de H2 en % de la masa total.
 def excess_weight_percent(point: dict, porosity: dict) -> float:
     """Excess as a percentage of total mass, from the excess mass."""
     volume_cm3 = porosity["cell_volume_a3"] * 1e-24
@@ -68,6 +69,7 @@ def excess_weight_percent(point: dict, porosity: dict) -> float:
     return 100.0 * excess / (excess + framework)
 
 
+# Una isoterma: presión → (canal libre, exceso en %).
 def read_isotherm(path: Path) -> dict[float, tuple[float, float]]:
     """Pressure -> (free width, excess wt%) for one isotherm folder."""
     if not path.exists():
@@ -83,6 +85,7 @@ def main() -> int:
     """Draw the three panels and write the figure beside the data."""
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
 
+    # --- Datos: rendijas, schwarzitas y superestructuras -----------------------------------
     slits = {}
     for path in sorted(root.glob("rendija_*.json"),
                        key=lambda p: float(p.stem.split("_")[1])):
@@ -114,6 +117,7 @@ def main() -> int:
         if got:
             supers[label] = got
 
+    # --- Figura: un panel por presión, exceso frente al ancho de canal ----------------------
     fig, axes = plt.subplots(1, 3, figsize=(11.5, 4.0), sharey=True)
     fig.patch.set_facecolor("#fcfcfb")
 
