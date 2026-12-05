@@ -44,6 +44,7 @@ RIDGES = (1e-6, 1e-5, 1e-4, 1e-3, 1e-2)
 PHONON_KMESH, PHONON_DELTA = 12, 0.005
 
 
+# --- Datos del ajuste: cargas de Born GPAW frente a las del modelo, por estructura --------
 def rows_for(set_name: str) -> list[dict]:
     from ..infrared import born_charges
     from ..params import load_parameters
@@ -79,6 +80,7 @@ def _modes(atoms: Atoms, model, cache: Path):
     return f[keep], L[keep]
 
 
+# Intensidad IR de cada modo a partir de las cargas de Born.
 def _intensity(z, L):
     from ..infrared import DEBYE_PER_EA, KM_PER_MOL
 
@@ -86,6 +88,7 @@ def _intensity(z, L):
     return np.sum(d ** 2, axis=1) * DEBYE_PER_EA ** 2 * KM_PER_MOL
 
 
+# Puntuación IR: mediana de |log10(I/I_GPAW)| y fracción dentro de ×2.
 def ir_scores(rows, set_name, corrections: dict) -> dict:
     """Median |log10(I/I_GPAW)| and fraction within ×2 on modes with I_GPAW > 1 km/mol,
     TB alone and with each correction (held out: θ fitted without that structure)."""
@@ -120,6 +123,7 @@ def ir_scores(rows, set_name, corrections: dict) -> dict:
             "per_structure": per}
 
 
+# La misma puntuación en los modos de la coil, con y sin las correcciones.
 def coil_scores(corrections: dict) -> dict:
     """GPAW IR along the xu_chn coil modes (recipes/doped_gpaw) against TB ± corrections."""
     from ase.io import read
@@ -175,6 +179,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal: ajuste de las correcciones de carga y su evaluación --------------
 def main(argv=None) -> None:
     from .. import charge_model as cm
 

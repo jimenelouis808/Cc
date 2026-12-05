@@ -61,6 +61,7 @@ STATES = {
 
 
 # ---------------------------------------------------------------- geometries
+# --- Geometrías: cintas, copos, H sobre grafeno, O2, CH2; y momentos iniciales ----------
 def _saturate(carbons: np.ndarray) -> Atoms:
     """H on every two-fold carbon, along the outward bisector."""
     d = np.linalg.norm(carbons[:, None] - carbons[None], axis=-1)
@@ -151,6 +152,7 @@ def pattern(atoms: Atoms, kind: str) -> np.ndarray:
     return colour
 
 
+# Nombre de archivo de un punto.
 def _slug(name: str, state: str) -> Path:
     return WORK / name / f"gpaw_{state}.json"
 
@@ -163,6 +165,7 @@ def _write(path: Path, data) -> None:
 
 
 # ---------------------------------------------------------------- GPAW
+# --- GPAW con espín: energía, momentos y gap (reanudable) ----------------------------------
 def run_gpaw(name: str, state: str) -> Path:
     from gpaw import GPAW, PW
 
@@ -221,6 +224,7 @@ def gpaw_gap(data: dict) -> float:
 
 
 # ---------------------------------------------------------------- TB
+# --- tbkit con espín (SCC) y el modelo π con Hubbard de campo medio -----------------------
 def model_for(name: str) -> str:
     return "xu_chno" if name == "O2" else "xu_chn"
 
@@ -286,6 +290,7 @@ FIT_SYSTEM = "zgnr6"
 SCALE_OUT = Path("tbkit/parameters/spin_scale.json")
 
 
+# --- Ajuste del único factor λ de W con el sistema de ajuste (el resto fuera) ------------
 def fit_scale(lo: float = 1.0, hi: float = 2.0, tol: float = 1e-3) -> dict:
     """λ such that the NM − AFM energy of ``FIT_SYSTEM`` equals GPAW's (bisection: the
     difference grows monotonically with λ). Everything else is held out."""
@@ -334,6 +339,7 @@ def _edge_atoms(atoms: Atoms) -> list[int]:
     return [carbons[int(np.argmin(x))], carbons[int(np.argmax(x))]]
 
 
+# --- Informe: energías magnéticas, momentos y gaps frente a GPAW --------------------------
 def report() -> dict:
     out = {"description": "SCC con espín de tbkit (xu_chn; π con Hubbard U = 2,7 eV) frente a "
                           "GPAW PBE con espín, misma geometría. Energías relativas al primer "
@@ -380,6 +386,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("gpaw", "fit", "report", "list"))

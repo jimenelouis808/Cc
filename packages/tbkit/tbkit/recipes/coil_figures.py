@@ -33,6 +33,7 @@ INK, GRID, SURFACE = "#0b0b0b", "#e1e0d9", "#fcfcfb"
 VIEW = (np.array([1.0, 0.35, 0.0]), np.array([0.0, 0.0, 1.0]))   # (viewing direction, up)
 
 
+# --- Datos: estructura, entornos de anillos y desplazamientos XPS de la coil -------------
 def _plt():
     from .validation_figures import _plt as base
 
@@ -55,6 +56,7 @@ def shifts(name: str) -> dict[int, float]:
     return {m: r["shift_eV"] for r in rows for m in r["members"] if r["element"] == "C"}
 
 
+# --- Dibujo: marco de la vista, enlaces, átomos con flechas y caras de anillos coloreadas -
 def _frame(d=None):
     up = VIEW[1]
     d = VIEW[0] if d is None else np.asarray(d, float)
@@ -168,6 +170,7 @@ def draw_faces(ax, atoms, periods=2, highlight=(), view=None):
     ax.axis("off")
 
 
+# --- Figura 1: la estructura con los anillos por tamaño ----------------------------------
 def figure_structure(plt, out: Path = FIGURES / "coil_estructura.png") -> Path:
     fig, axes = plt.subplots(1, len(NAMES), figsize=(4 * len(NAMES), 6.2), constrained_layout=True)
     reference = structure("N")
@@ -193,6 +196,7 @@ def figure_structure(plt, out: Path = FIGURES / "coil_estructura.png") -> Path:
     return out
 
 
+# --- Figura 2: mapa de desplazamientos C 1s sobre la pared cercana ----------------------
 def figure_xps(plt, out: Path = FIGURES / "coil_xps_mapa.png") -> Path:
     """Rings in grey, every C of the near wall coloured by its C 1s shift."""
     from matplotlib import colormaps
@@ -236,6 +240,7 @@ def figure_xps(plt, out: Path = FIGURES / "coil_xps_mapa.png") -> Path:
     return out
 
 
+# --- Figura 3: los modos que vale la pena dibujar y sus desplazamientos ------------------
 def pick_modes(name: str) -> list[tuple[str, int]]:
     """(label, mode index) of the modes worth drawing, chosen from doped_raman's results:
     the strongest Raman line at 2.33 eV (G region), the strongest breathing-weighted line in
@@ -320,6 +325,7 @@ def figure_modes(plt, names=("pristine", "N"),
     return out
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("figura", choices=("estructura", "xps", "modos", "todas"))

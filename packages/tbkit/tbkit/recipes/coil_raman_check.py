@@ -47,6 +47,7 @@ PARAMS = [Param("STRONG", "modos más intensos de tbkit a validar (unión sobre 
           Param("FIELD", "campo eléctrico de GPAW", "V/Å", "", "diferencias finitas")]
 
 
+# --- Actividades Raman de tbkit a lo largo de los modos de la coil ---------------------
 def tb_raman(name: str):
     from . import doped_raman
 
@@ -56,6 +57,7 @@ def tb_raman(name: str):
     return vib, result, chosen
 
 
+# Elige los modos a comprobar.
 def choose(name: str = "pristine") -> dict:
     vib, r, chosen = tb_raman(name)
     acts = r.activities                      # (lasers, modes)
@@ -282,6 +284,7 @@ Manda `compare.json` y `compare.png` para agregarlos a docs/GRAFICOS.md.
 """
 
 
+# --- Entradas GPAW: α por campo finito a lo largo de cada modo elegido -------------------
 def gpaw_inputs(directory: Path) -> None:
     from ase.io import write
 
@@ -317,6 +320,7 @@ def gpaw_inputs(directory: Path) -> None:
     print(n, "modos ->", directory)
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("choose", "gpaw-inputs"))

@@ -65,6 +65,7 @@ DISP_UPPER = (5.0, 10.0, 200.0, 6.0)
 
 
 # ---------------------------------------------------------------- models
+# --- Parámetros de los saltos lejanos y de la dispersión entre capas ---------------------
 def far_entries(p) -> list[dict]:
     names = {"pps": "ppσ", "ppp": "ppπ"}
     return [{"pair": ["C", "C"], "bond": bond,
@@ -76,6 +77,7 @@ def far_entries(p) -> list[dict]:
             for bond, v, b in (("pps", p[0], p[1]), ("ppp", p[2], p[3]))]
 
 
+# --- Referencias GPAW (bandas y energías) y bandas/energías del modelo ------------------
 def _read(name: str) -> dict:
     from ..params import read_parameter_file
 
@@ -163,6 +165,7 @@ def _aligned(data: dict):
     return eps - bv.reference_level(eps, n, data["fermi_eV"]), n
 
 
+# --- Residuos: bandas en el camino y niveles en K ----------------------------------------
 def band_residuals(ref: dict, tb: dict, window) -> np.ndarray:
     a, n_a = _aligned(ref)
     b, n_b = _aligned(tb)
@@ -207,6 +210,7 @@ def k_residuals(ref: dict, tb: dict, index: int) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- energies
+# --- Energías de enlace entre capas: electrónica más dispersión ----------------------------
 def tb_energy(name: str, model) -> float:
     from ..forces import energy_and_forces
     from ..hamiltonian import System
@@ -238,6 +242,7 @@ def target(name: str, mono: dict) -> float:
 
 
 # ---------------------------------------------------------------- fits
+# --- Ajustes: c_capas a las bandas y xu_capas a las energías ------------------------------
 def fit_bands() -> dict:
     from scipy.optimize import least_squares
 
@@ -315,6 +320,7 @@ def fit_energy() -> dict:
 
 
 # ---------------------------------------------------------------- report
+# Mínimo de una curva de energía (spline cúbico).
 def _equilibrium(ds, es) -> tuple[float, float]:
     """Minimum of a cubic spline through the curve (Å, meV/atom)."""
     from scipy.interpolate import CubicSpline
@@ -325,6 +331,7 @@ def _equilibrium(ds, es) -> tuple[float, float]:
     return float(fine[i]), float(spline(fine[i]))
 
 
+# Errores de ambos conjuntos, incluidos los sistemas fuera del ajuste.
 def report() -> dict:
     from ..params import load_parameters
 
@@ -385,6 +392,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("bands", "energy", "report"))
