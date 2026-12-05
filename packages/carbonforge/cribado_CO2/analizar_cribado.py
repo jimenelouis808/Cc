@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 CO2_KINETIC = 3.3
 
 
+# Familia de cada estructura por el prefijo de su nombre (para los colores).
 def family(name: str) -> str:
     for key in ("goldberg", "knee", "wythoff", "super"):
         if name.startswith(key):
@@ -30,6 +31,8 @@ def family(name: str) -> str:
 
 
 def main() -> None:
+    # --- Tabla: todas las estructuras ordenadas por selectividad de Henry (Steele); ⚠ si el
+    # poro limitante es más estrecho que el CO2 ---------------------------------------------
     rows = [json.loads(line) for line in
             (HERE / "henry_catalogo.jsonl").read_text().splitlines()]
     rows.sort(key=lambda r: -r["S0_steele"])
@@ -48,6 +51,7 @@ def main() -> None:
             f"{r['S0_ab_initio']:.0f} | {100 * blk:.0f} % |")
     (HERE / "tabla_cribado.md").write_text(head + "\n".join(lines) + "\n")
 
+    # --- Figura: S0 frente al PLD, y K_H frente a q_st del CO2, por familia ---------------
     colours = {"goldberg": "#1b6ca8", "knee": "#c0392b", "wythoff": "#27ae60",
                "super": "#8e44ad", "otro": "#7f8c8d"}
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.4))

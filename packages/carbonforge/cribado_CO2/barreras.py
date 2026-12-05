@@ -41,6 +41,7 @@ from ase.io import read
 from carbonforge.adsorption.co2 import jiang_sandler, wall_grids_for
 from henry_catalogo import _percolating_labels
 
+# --- Rutas, temperatura y las seis estructuras finalistas del cribado --------------------
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE.parents[2] / "catalogo" / "xyz"
 C168 = HERE.parent / "validacion_CO2" / "c168_vanderbilt_tersoff.extxyz"
@@ -51,6 +52,7 @@ TOP = ("goldberg-diamond_m1n1", "knee-schwarzite-diamond_k18_r5", "goldberg-prim
        "goldberg-diamond_m2n0")
 
 
+# Direcciones del eje de la molécula repartidas por igual en media esfera (espiral áurea).
 def hemisphere(n: int) -> np.ndarray:
     """``n`` unit vectors spread evenly over the upper hemisphere (golden spiral)."""
     i = np.arange(n) + 0.5
@@ -62,6 +64,7 @@ def hemisphere(n: int) -> np.ndarray:
 
 def landscape(cell_atoms, name: str, spacing: float, directions: int) -> np.ndarray:
     """A(r) in K on a grid over the cell, for species ``name`` with Steele."""
+    # Rejillas de energía de pared (Steele) de cada sitio de la molécula y rejilla de centros.
     sp = jiang_sandler(name, "steele")
     grids = wall_grids_for(cell_atoms, (sp,), 21.8)
     along = sp.frame()[:, 2]                     # site offsets along the molecular axis
@@ -72,6 +75,8 @@ def landscape(cell_atoms, name: str, spacing: float, directions: int) -> np.ndar
     dirs = hemisphere(directions)
     free = np.empty(len(centres))
     chunk = 20_000
+    # Para cada centro: energía en todas las orientaciones y energía libre orientacional
+    # A = −kT ln <exp(−U/kT)> (restando el mínimo antes de exponenciar, para no desbordar).
     for a in range(0, len(centres), chunk):
         c = centres[a:a + chunk]
         u = np.zeros((len(c), directions))
@@ -86,6 +91,7 @@ def landscape(cell_atoms, name: str, spacing: float, directions: int) -> np.ndar
 
 def barrier(free: np.ndarray) -> dict:
     """Lowest level E* (K) at which {A < E*} percolates, and the minimum of that region."""
+    # Bisección sobre el nivel E*: el más bajo al que la región {A < E*} cruza la celda.
     low, high = float(free.min()), float(free.max())
     if not _percolating_labels(free < high)[1]:
         return {"percola": False}
@@ -95,6 +101,7 @@ def barrier(free: np.ndarray) -> dict:
             high = mid
         else:
             low = mid
+    # Barrera = E* menos el mínimo de la región que percola.
     labels, perc = _percolating_labels(free < high)
     region = np.isin(labels, list(perc))
     floor = float(free[region].min())
@@ -112,6 +119,7 @@ def main() -> None:
     args = parser.parse_args()
     out_path = HERE / "barreras.json"
     out = json.loads(out_path.read_text()) if out_path.exists() else {}
+    # Cada estructura y gas: paisaje A(r), barrera, y guardado en barreras.json.
     for name in [n for n in TOP if not args.only or n in args.only]:
         atoms = read(C168 if name == "c168_vanderbilt_tersoff"
                      else CATALOGUE / f"{name}.xyz")

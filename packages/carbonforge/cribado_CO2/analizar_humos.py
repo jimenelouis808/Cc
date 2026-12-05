@@ -43,6 +43,7 @@ RHO_VT = 1.294
 Y = np.array([0.15, 0.85])
 
 
+# Media de las réplicas y su error estándar (con una sola réplica, su error por bloques).
 def mean_err(values, errors) -> tuple[float, float, int]:
     """Mean of replicas and its standard error; one replica keeps its own error."""
     v = np.asarray([x for x in values if x is not None and np.isfinite(x)], float)
@@ -66,6 +67,7 @@ def load():
     return runs, henry
 
 
+# Promedios de réplicas en un punto (estructura, presión): cargas, S y q_st.
 def point(rows: list[dict]) -> dict:
     """Replica-averaged quantities of one state point."""
     out = {}
@@ -85,6 +87,8 @@ def main() -> None:
     runs, henry = load()
     data = {s: {b: point(rows) for b, rows in by_bar.items()} for s, by_bar in runs.items()
             if 0.1 in by_bar and 1.0 in by_bar}
+    # --- Métricas de ciclo de vacío (adsorción a 1 bar, desorción a 0.1 bar): capacidad de
+    # trabajo ΔN, regenerabilidad R, parámetro de selección S_sp y ΔN por volumen -----------
     metrics = {}
     for s, d in data.items():
         lo, hi = d[0.1], d[1.0]
@@ -98,6 +102,7 @@ def main() -> None:
             "dN_vol": dn[0] * henry[s][1], "n": hi["S"][2]}
     order = sorted(data, key=lambda s: -metrics[s]["dN"])
 
+    # --- Tabla en Markdown, ordenada por capacidad de trabajo -----------------------------
     lines = ["Cargas en mmol/g, CO₂:N₂ = 15:85, 298 K, potencial de Steele. n es el número de "
              "réplicas independientes; el ± es el error estándar entre ellas (con n = 1, el "
              "error por bloques, que subestima).", "",
@@ -117,6 +122,7 @@ def main() -> None:
             f"{m['dN_vol']:.2f} | {100 * m['R']:.0f} % | {m['Ssp']:.0f} | {q} |")
     (HERE / "tabla_humos.md").write_text("\n".join(lines) + "\n")
 
+    # --- Figura de 4 paneles: carga, selectividad, ΔN frente a S0, y q_st con la presión --
     colours = plt.get_cmap("tab10")
     fig, axes = plt.subplots(2, 2, figsize=(12, 8.4))
     (a, b), (c, e) = axes
