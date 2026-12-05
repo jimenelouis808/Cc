@@ -1,0 +1,63 @@
+{
+ "model": "xu_chn+SCC, k 2, relajado en un radio de 6 Å alrededor del dopante",
+ "order": [
+  "g024",
+  "a031_h037",
+  "p037_038",
+  "g027",
+  "a037_h031",
+  "p026_113",
+  "g017"
+ ],
+ "sites": {
+  "g024": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.128813177411,
+   "steps": 10,
+   "free_atoms": 58
+  },
+  "a031_h037": {
+   "motif": "amine",
+   "formula": "C480H3N",
+   "energy_tb_eV": -3863.755397838302,
+   "steps": 23,
+   "free_atoms": 50
+  },
+  "p037_038": {
+   "motif": "pyridinic",
+   "formula": "C474N4",
+   "energy_tb_eV": -3911.91347246451,
+   "steps": 4,
+   "free_atoms": 61
+  },
+  "g027": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.0688764064216,
+   "steps": 10,
+   "free_atoms": 46
+  },
+  "a037_h031": {
+   "motif": "amine",
+   "formula": "C480H3N",
+   "energy_tb_eV": -3863.7383895946186,
+   "steps": 39,
+   "free_atoms": 50
+  },
+  "p026_113": {
+   "motif": "pyridinic",
+   "formula": "C474N4",
+   "energy_tb_eV": -3909.3034218879184,
+   "steps": 21,
+   "free_atoms": 46
+  },
+  "g017": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.0521425218503,
+   "steps": 11,
+   "free_atoms": 45
+  }
+ }
+}
