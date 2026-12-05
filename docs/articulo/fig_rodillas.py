@@ -38,6 +38,8 @@ CASOS = [
      "Giroide (red srs)", -48, (2, 2, 2)),
 ]
 
+# Cada caso: construcción por la ruta de rodillas, Σ(6−n) medido frente al presupuesto que
+# fija la topología, y su panel.
 paneles = []
 for clave, modo, kw, titulo, presupuesto, rep in CASOS:
     t0 = time.time()

@@ -13,6 +13,7 @@ import figuras as F
 from nanocarbon_lab.builders.junction import build_junction, build_schwarzite
 from nanocarbon_lab.builders.network import build_nanotube_network
 
+# Añade un panel: construye (cronometrando), imprime el censo y guarda las opciones.
 paneles = []
 def add(titulo, fn, **kw):
     t0 = time.time()
@@ -39,6 +40,7 @@ add("Red cúbica de nanotubos",
     lambda: build_nanotube_network(kind="cubic", cell=40.0, tube_radius=6.0, blend=5.0),
     caras=True, corte_anillo=7.0, grosor=0.25, zoom=1.1)
 
+# Rejilla de 3 columnas y pie de figura.
 d = F.rejilla("fig5_implicitas", paneles, ncols=3,
               pie="Superficies implícitas: campo → marching cubes → remallado → dual. "
                   "Naranja: pentágonos.  Azul: heptágonos.  Amarillo: octágonos.")

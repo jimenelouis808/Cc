@@ -11,6 +11,7 @@ from nanocarbon_lab.builders.nanocone import build_nanocone
 from nanocarbon_lab.builders.haeckelite import build_haeckelite
 from nanocarbon_lab.builders.toroid import build_polyhex_toroid
 
+# Añade un panel: construye la estructura, imprime su censo y guarda las opciones de dibujo.
 paneles = []
 def add(titulo, atoms, **kw):
     print(f"{titulo:34s} {F.censo(atoms)}", flush=True)
@@ -29,6 +30,7 @@ add("Haeckelita R5,7 (plana)", build_haeckelite(nx=4, ny=4, pattern="r57"),
 add("Toroide polihex (5,5)", build_polyhex_toroid(n=5, m=5, periods=60),
     elev=58, azim=-60, grosor=0.3, zoom=1.15)
 
+# Rejilla de 3 columnas y pie de figura.
 d = F.rejilla("fig2_basicas", paneles, ncols=3,
               pie="Familias construidas tejiendo la red directamente. "
                   "Naranja: pentágonos.  Azul: heptágonos.")

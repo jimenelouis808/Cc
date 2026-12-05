@@ -30,6 +30,7 @@ COLOR_ENLACE = "#55606e"
 FONDO = "white"
 
 
+# --- Utilidades: colores, enlaces, segmentos y caras de anillos para dibujar en 3D --------
 def _rgb(c: str) -> tuple[float, float, float]:
     c = c.lstrip("#")
     return tuple(int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
@@ -75,6 +76,7 @@ def _caras(pos: np.ndarray, anillos, corte: float, resaltar=None):
     return polys, colores
 
 
+# Desplazamientos de las réplicas de una celda periódica.
 def _traslaciones(atoms, repetir):
     """Los desplazamientos de red que hay que dibujar.
 
@@ -95,6 +97,7 @@ def _traslaciones(atoms, repetir):
     return out
 
 
+# --- Un panel 3D: átomos, enlaces y caras de los anillos no hexagonales en color --------
 def panel(ax, atoms, *, caras=False, elev=22.0, azim=-60.0, corte=2.2,
           corte_anillo=6.0, grosor=0.55, titulo=None, atomos=False,
           zoom=1.0, resaltar=None, repetir=None):
@@ -150,6 +153,7 @@ def panel(ax, atoms, *, caras=False, elev=22.0, azim=-60.0, corte=2.2,
         ax.set_title(titulo, fontsize=9, color="#1a1a1a", pad=2)
 
 
+# Figura de un solo panel.
 def figura(nombre, atoms, *, titulo=None, pie=None, **kw):
     """Guarda un panel único como PNG a 300 ppp."""
     fig = plt.figure(figsize=(4.2, 4.2), dpi=300, facecolor=FONDO)
@@ -165,6 +169,7 @@ def figura(nombre, atoms, *, titulo=None, pie=None, **kw):
     return destino
 
 
+# Rejilla de varios paneles con pie de figura.
 def rejilla(nombre, paneles, *, ncols=3, pie=None):
     """Varias estructuras en una lámina."""
     n = len(paneles)
@@ -185,6 +190,7 @@ def rejilla(nombre, paneles, *, ncols=3, pie=None):
     return destino
 
 
+# Texto con el censo de anillos (cuántos de cada tamaño) y el número de átomos.
 def censo(atoms) -> str:
     """Una línea con el censo de anillos y el déficit de Euler."""
     pares = enlaces(atoms)
@@ -198,6 +204,7 @@ CACHE = SALIDA.parent / "cache"
 CACHE.mkdir(exist_ok=True)
 
 
+# Construye una estructura o la lee de la caché (las grandes tardan minutos).
 def construir(nombre, fn):
     """Construye una estructura, o la lee del caché si ya se construyó.
 

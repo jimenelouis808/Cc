@@ -19,6 +19,7 @@ import numpy as np
 import figuras as F
 from nanocarbon_lab.builders.toroid import build_toroid
 
+# --- Toroide de radios R y r con la curvatura colocada por el remallado -----------------
 R, r = 20.0, 5.0
 a = build_toroid(major_radius=R, minor_radius=r, place_curvature=True, seed=0)
 print("toroide:", F.censo(a), flush=True)
@@ -48,6 +49,7 @@ r7 = np.median([radio(x) for x in anillos if len(x) == 7])
 print(f"radio mediano: pentagonos {r5:.1f} A, heptagonos {r7:.1f} A (R = {R:.0f})",
       flush=True)
 
+# --- Figura: (a) solo pentágonos resaltados, (b) solo heptágonos, con el acuerdo de signos
 fig = plt.figure(figsize=(9.6, 5.3), dpi=280, facecolor="white")
 for k, (resaltar, t) in enumerate([
         ({5}, "(a) Sólo los pentágonos: el ecuador exterior"),

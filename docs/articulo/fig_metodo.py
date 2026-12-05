@@ -27,6 +27,7 @@ GRADO_COLOR = {4: "#8e44ad", 5: "#e4572e", 6: "#c3c9d1", 7: "#2e86ab",
                8: "#f2c14e", 9: "#16a085"}
 
 
+# Encuadra los ejes 3D alrededor de los puntos.
 def _encuadre(ax, pts, zoom=1.15):
     lo, hi = pts.min(axis=0), pts.max(axis=0)
     c = 0.5 * (lo + hi)
@@ -39,6 +40,7 @@ def _encuadre(ax, pts, zoom=1.15):
     ax.set_axis_off()
 
 
+# --- Paneles: la malla (coloreada por grado), los átomos con sus anillos y el campo ------
 def panel_malla(ax, mesh, titulo, por_grado=True):
     """Triángulos, coloreados por el grado del vértice donde procede."""
     verts, faces = mesh
@@ -91,6 +93,7 @@ def panel_campo(ax, campo, extent, titulo):
     ax.set_title(titulo, fontsize=9.5, pad=1)
 
 
+# --- Figura del método: campo implícito → malla → remallado → red de átomos -------------
 def main():
     campo, extent = im.junction_field(kind="Y", tube_radius=6.0,
                                       arm_length=22.0, blend=4.0)
