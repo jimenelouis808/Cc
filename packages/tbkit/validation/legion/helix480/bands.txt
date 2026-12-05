@@ -1,0 +1,758 @@
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 16:35:33 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 16:35:33 2026
+Arch:   x86_64
+Pid:    626171
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.   ],
+         [0.   , 0.   , 0.025]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12067.633  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 16:49:05 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 16:49:05 2026
+Arch:   x86_64
+Pid:    634562
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.05 ],
+         [0.   , 0.   , 0.075]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12063.828  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 17:02:37 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 17:02:37 2026
+Arch:   x86_64
+Pid:    642095
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.1  ],
+         [0.   , 0.   , 0.125]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12070.793  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 17:16:09 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 17:16:09 2026
+Arch:   x86_64
+Pid:    649621
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.15 ],
+         [0.   , 0.   , 0.175]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12070.418  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 17:29:39 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 17:29:39 2026
+Arch:   x86_64
+Pid:    657140
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.2  ],
+         [0.   , 0.   , 0.225]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12066.020  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 17:43:09 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 17:43:09 2026
+Arch:   x86_64
+Pid:    664639
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.25 ],
+         [0.   , 0.   , 0.275]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.015  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12064.125  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 17:56:42 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 17:56:42 2026
+Arch:   x86_64
+Pid:    672232
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.3  ],
+         [0.   , 0.   , 0.325]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12068.746  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 18:10:15 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 18:10:15 2026
+Arch:   x86_64
+Pid:    679741
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.35 ],
+         [0.   , 0.   , 0.375]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12068.562  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 18:23:44 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 18:23:44 2026
+Arch:   x86_64
+Pid:    687277
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.4  ],
+         [0.   , 0.   , 0.425]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12068.430  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 18:37:17 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 18:37:17 2026
+Arch:   x86_64
+Pid:    694765
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0.   , 0.   , 0.45 ],
+         [0.   , 0.   , 0.475]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 12066.176  # MiB
+convergence criteria:
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 18:45:16 |             |      c|       |
+SCF steps: 1
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   luis@luis-Lenovo-Y720-15IKB
+Date:   Fri Dec  4 18:45:16 2026
+Arch:   x86_64
+Pid:    702283
+CWD:    /home/luis/.legion/helix480
+units:  Angstrom and eV
+cores:  2
+OpenMP: True
+
+Versions:
+  Python: 3.11.17
+  ASE:    3.29.0
+  Numpy:  2.4.6
+  Scipy:  1.17.1
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/gpaw
+  _gpaw: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/
+        _gpaw.cpython-311-x86_64-linux-gnu.so
+  ase:   /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/ase
+  numpy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/numpy
+  scipy: /home/luis/miniforge3/envs/gpaw_env/lib/python3.11/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    cgpaw
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=LCAO(),
+  basis={'default': 'dzp'},
+  convergence={'density': 1e-05},
+  gpts=array([224, 216,  40]),
+  kpts=KPoints(kpts=array([[0. , 0. , 0.5]])),
+  nbands=1156,
+  occupations=Occupations(name='fermi-dirac', width=0.05, fixmagmom=False),
+  parallel={},
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+timing:  # [seconds]
+  Total: 0.016  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 10580.238  # MiB
