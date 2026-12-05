@@ -43,6 +43,7 @@ PRESSURES = (1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0)
 TEMPERATURE = 298.0
 
 
+# Estructura por nombre: rendija de una anchura o jaula metida en su celda.
 def framework(name: str):
     if name.startswith("rendija"):
         return slit(float(name.split("-")[1]))
@@ -54,11 +55,13 @@ def run(name: str) -> None:
     path = FOLDER / f"{name}.json"
     stored = json.loads(path.read_text()) if path.exists() else {}
     atoms = framework(name)
+    # Fracción de vacío con helio (para el exceso), una sola vez.
     if "vacio_helio" not in stored:
         stored["vacio_helio"] = analyse_porosity(atoms).helium_void_fraction
         stored["puntos"] = []
         path.write_text(json.dumps(stored, indent=1))
     done = {p["pressure_mpa"] for p in stored["puntos"]}
+    # GCMC de CO2 puro en cada presión que falte; cada punto se guarda al terminar.
     for k, pressure in enumerate(PRESSURES):
         if pressure in done:
             continue
@@ -74,6 +77,7 @@ def run(name: str) -> None:
               f"({row['segundos']:.0f} s)", flush=True)
 
 
+# --- Tabla de todos los puntos: moléculas, carga absoluta y de exceso -------------------
 def table() -> None:
     for name in NAMES:
         path = FOLDER / f"{name}.json"

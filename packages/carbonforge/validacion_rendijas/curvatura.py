@@ -60,12 +60,14 @@ def well(positions: np.ndarray, direction: np.ndarray,
     return best
 
 
+# Posiciones con el centro de masas geométrico en el origen.
 def centred(atoms) -> np.ndarray:
     positions = atoms.get_positions()
     return positions - positions.mean(axis=0)
 
 
 def main() -> None:
+    # Referencia: el pozo de H2 sobre grafeno plano.
     sheet = centred(build_graphene_supercell(nx=20, ny=12, vacuum=20.0))
     flat_at, flat = well(sheet, np.array([0.0, 0.0, 1.0]), 0.0)
     print(f"pared plana (grafeno)        R = inf      "
@@ -73,6 +75,7 @@ def main() -> None:
     print()
     print("| (n,n) | R (Å) | pozo (K) | distancia (Å) | % del plano |")
     print("|---|---|---|---|---|")
+    # Nanotubos armchair cada vez más gruesos: pozo por fuera del tubo y % del plano.
     for index in INDICES:
         tube = centred(build_cnt(n=index, m=index, length=40.0, vacuum=20.0))
         radius = float(np.hypot(tube[:, 0], tube[:, 1]).mean())
