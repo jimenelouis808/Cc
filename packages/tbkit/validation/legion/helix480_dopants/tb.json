@@ -1,12 +1,14 @@
 {
- "model": "xu_chn+SCC, k 2, relajado en un radio de 6 Å alrededor del dopante",
+ "model": "xu_chn+SCC, k 2, relajado en un radio de 6 \u00c5 alrededor del dopante",
  "order": [
   "g024",
   "a031_h037",
   "p037_038",
+  "q029_034_030",
   "g027",
   "a037_h031",
   "p026_113",
+  "q028_027_023",
   "g017"
  ],
  "sites": {
@@ -58,6 +60,20 @@
    "energy_tb_eV": -3856.0521425218503,
    "steps": 11,
    "free_atoms": 45
+  },
+  "q029_034_030": {
+   "motif": "pentagon_n",
+   "formula": "C478N",
+   "energy_tb_eV": -3846.3714402305595,
+   "steps": 36,
+   "free_atoms": 55
+  },
+  "q028_027_023": {
+   "motif": "pentagon_n",
+   "formula": "C478N",
+   "energy_tb_eV": -3845.3810664750017,
+   "steps": 38,
+   "free_atoms": 46
   }
  }
 }
