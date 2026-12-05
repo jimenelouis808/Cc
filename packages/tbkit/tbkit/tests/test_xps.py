@@ -10,6 +10,7 @@ without the Z+1 element.
 from __future__ import annotations
 
 import pytest
+from ase import Atoms
 from ase.build import molecule
 
 from tbkit.params import load_parameters, xu_carbon
@@ -86,4 +87,11 @@ def test_mixing_and_start_do_not_change_the_hole_energy(chno):
     atoms = molecule("CH3CH2OH")
     default = ionisation_energy(atoms, chno, 1)
     initial, relaxation = ionisation_parts(atoms, chno, 1, mixing=0.1)
+    assert initial + relaxation == pytest.approx(default, abs=1e-6)
+    # and in a periodic cell, where the k mesh is passed on as given
+    chain = Atoms("C2H2", positions=[[0, 0, 0], [0, 0, 1.21], [0, 0, -1.06], [0, 0, 2.27]],
+                  cell=[10.0, 10.0, 7.0], pbc=[False, False, True])
+    chain.center(axis=(0, 1))
+    default = ionisation_energy(chain, chno, 0, kpts=(1, 1, 2))
+    initial, relaxation = ionisation_parts(chain, chno, 0, kpts=(1, 1, 2), mixing=0.1)
     assert initial + relaxation == pytest.approx(default, abs=1e-6)

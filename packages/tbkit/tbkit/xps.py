@@ -123,13 +123,14 @@ def ionisation_parts(atoms: Atoms, model, index: int, kT: float = 0.01, kpts=Non
     from .scc import self_consistent
 
     system = System.build(atoms, model)
-    weights = None
+    weights = points = None
     if system.periodic and kpts is not None:
         from .kpoints import mesh
 
-        kpts, weights = mesh(system, kpts)
+        points, weights = mesh(system, kpts)
     result = self_consistent(system, kT=kT, tol=1e-9, max_iter=1500,
-                             kpts=kpts if system.periodic else None, weights=weights)
+                             kpts=points if system.periodic else None, weights=weights)
+    # kpts here is still the mesh as given (counts per axis): ionisation_energy builds it.
     total = ionisation_energy(atoms, model, index, kT, kpts, ground, "hole", mixing=mixing,
                               start_dq=result.dq)
     initial = float(hole_potential(system, index) @ result.dq)
