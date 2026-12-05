@@ -22,6 +22,7 @@ from pathlib import Path
 MOLECULES = ("CH4", "NH3", "HCN", "C2H4", "C6H6", "C5H5N", "H3CNH2", "CH3CN")
 
 
+# --- Una molécula: frecuencias, intensidades IR, cargas de Born y dipolo con GPAW ----------
 def _one(name):
     import os
     import tempfile
@@ -54,6 +55,7 @@ def _one(name):
             "symbols": atoms.get_chemical_symbols()}
 
 
+# --- Programa principal: todas las moléculas en paralelo y el archivo de referencia ------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

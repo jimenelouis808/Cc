@@ -31,6 +31,7 @@ TEST = ("C3H8", "isobutene", "H2CCHCN", "CH3CH2NH2", "C3H9N", "coronene_N")
 FREQUENCIES = ("CH4", "NH3", "HCN", "C6H6", "C5H5N")
 
 
+# Coroneno con un C del borde cambiado por N piridínico.
 def coronene_pyridinic(a_cc: float = 1.42, d_ch: float = 1.09) -> Atoms:
     """Coronene C24H12 with one edge C-H replaced by a pyridinic N (C23H11N)."""
     a1 = np.array([1.5 * a_cc, np.sqrt(3) / 2 * a_cc, 0.0])
@@ -62,10 +63,12 @@ def coronene_pyridinic(a_cc: float = 1.42, d_ch: float = 1.09) -> Atoms:
     return Atoms(symbols, positions=positions)
 
 
+# Estructura de una molécula por nombre.
 def structure(name: str) -> Atoms:
     return coronene_pyridinic() if name == "coronene_N" else molecule(name)
 
 
+# --- Una molécula: geometrías (equilibrio, distorsiones) con energías y fuerzas GPAW -----
 def _one(args):
     name, role, index, settings = args
     from tbkit.references import generate_gpaw
@@ -76,6 +79,7 @@ def _one(args):
     return [item.to_dict() for item in items]
 
 
+# Frecuencias GPAW de una molécula en su equilibrio.
 def _frequencies(args):
     name, parts, settings = args
     from tbkit.references import ReferenceStructure, gpaw_frequencies
@@ -84,6 +88,7 @@ def _frequencies(args):
     return [round(float(v), 2) for v in gpaw_frequencies(eq.atoms, settings)]
 
 
+# --- Programa principal: todas las referencias en paralelo y el archivo con su huella -----
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

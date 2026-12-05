@@ -57,6 +57,7 @@ PARAMS = [
 _DEFAULTS = {"held_out": list(HELD_OUT), "weights": [FORCE_WEIGHT, ENERGY_WEIGHT]}
 
 
+# Modelo de Tang con unos parámetros dados.
 def _model(scale: float, cut: tuple):
     from ..params import model_from_dict, read_parameter_file
 
@@ -66,6 +67,7 @@ def _model(scale: float, cut: tuple):
     return data, model_from_dict(data)
 
 
+# Energía y fuerzas electrónicas, y la base de repulsión, de una estructura.
 def _structure_terms(model, ref):
     """Electronic energy and forces, and the repulsion basis (k = 1..4) of one structure."""
     from ..forces import band_forces, entropy_term
@@ -91,6 +93,7 @@ def _structure_terms(model, ref):
             "f_el": f_el, "basis_e": np.array(basis_e), "basis_f": np.array(basis_f)}
 
 
+# Coeficientes de repulsión y μ por mínimos cuadrados lineales con pesos.
 def _solve(rows):
     """c1..c4 and μ by weighted linear least squares."""
     a, b = [], []
@@ -104,6 +107,7 @@ def _solve(rows):
     return solution[:4], solution[4]
 
 
+# Errores de energía y fuerza.
 def _errors(rows, c, mu):
     out = {}
     for r in rows:
@@ -118,6 +122,7 @@ def _errors(rows, c, mu):
                 "energy_mae_per_atom": float(np.mean(np.abs(v["e"])))} for k, v in out.items()}
 
 
+# --- Un punto de la rejilla de parámetros (reanudable, guarda sus ajustes) -----------------
 def grid_point(scale: float, cut: tuple, workdir: Path) -> dict:
     from ..references import load_references
 
@@ -148,6 +153,7 @@ def grid_point(scale: float, cut: tuple, workdir: Path) -> dict:
     return result
 
 
+# Guarda el mejor como conjunto tang_carbon.
 def install(best: dict) -> Path:
     data, _ = _model(best["scale"], tuple(best["cut"]))
     source = ("ajustado a GPAW PBE (gpaw_carbon_env.json, sin amorphous_3.2 ni stone_wales); "
@@ -174,6 +180,7 @@ def install(best: dict) -> Path:
     return path
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("workdir", type=Path,

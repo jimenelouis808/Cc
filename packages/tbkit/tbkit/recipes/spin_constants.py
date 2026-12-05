@@ -38,6 +38,7 @@ XC = "PBE"
 NAMES = "spd"
 
 
+# Átomo libre GPAW (todos los electrones) con unas ocupaciones dadas.
 def _atom(symbol: str, f_lsn=None):
     from gpaw.atom.aeatom import AllElectronAtom
 
@@ -47,6 +48,7 @@ def _atom(symbol: str, f_lsn=None):
     return atom
 
 
+# Ocupaciones del átomo sin polarizar.
 def _paramagnetic(symbol: str) -> dict:
     f = copy.deepcopy(_atom(symbol).f_lsn)
     for ang in f:
@@ -63,6 +65,7 @@ def _paramagnetic(symbol: str) -> dict:
     return f
 
 
+# Capas de valencia del modelo para cada elemento (s; s y p; s, p y d).
 def valence_shells(symbol: str) -> tuple[int, ...]:
     """Angular momenta of the model's valence shells: s for H, s, p and d for the
     transition metals of ``D_ELEMENTS``, s and p otherwise."""
@@ -71,6 +74,7 @@ def valence_shells(symbol: str) -> tuple[int, ...]:
     return (0, 1, 2) if symbol in D_ELEMENTS else (0, 1)
 
 
+# Niveles de valencia del átomo con espín arriba y abajo.
 def _levels(symbol: str, f_lsn: dict, shells) -> dict:
     from ase.units import Hartree
 
@@ -80,6 +84,7 @@ def _levels(symbol: str, f_lsn: dict, shells) -> dict:
             for ang in shells}
 
 
+# --- W de un elemento: cómo cambia cada nivel al pasar carga de un espín al otro ---------
 def spin_constants(symbol: str) -> np.ndarray:
     """W (eV) over the valence shells, rows/columns in the order of :func:`valence_shells`."""
     shells = valence_shells(symbol)
@@ -107,6 +112,7 @@ def spin_constants(symbol: str) -> np.ndarray:
     return 0.5 * (out + out.T)          # symmetric up to the finite-difference error
 
 
+# Tabla de W de todos los elementos, con unidad y fuente.
 def build() -> dict:
     import gpaw
 
@@ -136,6 +142,7 @@ PARAMS = [Param("DELTA", "paso de ocupación de las diferencias centrales", "e",
                 "convergencia")]
 
 
+# --- Programa principal: calcula y escribe la tabla de constantes de espín ---------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     add_arguments(parser)

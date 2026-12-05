@@ -34,6 +34,7 @@ import json
 from pathlib import Path
 
 
+# Lee una receta propia (estructura, modelo, pasos) y comprueba que los pasos existen.
 def load(path: Path) -> dict:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     for key in ("structure", "model", "steps"):
@@ -48,10 +49,12 @@ def load(path: Path) -> dict:
     return data
 
 
+# Carpeta de trabajo de una receta (su nombre sin extensión).
 def workdir_of(path: Path) -> Path:
     return Path(path).with_suffix("")
 
 
+# --- Ejecuta los pasos de la receta en orden; cada uno deja su resultado en la carpeta ---
 def run(path: Path, first: int = 1, last: int | None = None) -> list[dict]:
     """Run the steps ``first``..``last`` (1-based) of the recipe file; returns a summary row
     per step."""
@@ -105,6 +108,7 @@ def run(path: Path, first: int = 1, last: int | None = None) -> list[dict]:
     return rows
 
 
+# Escribe una receta y su estructura al lado.
 def write(path: Path, name: str, atoms, model: str, steps: list[dict]) -> Path:
     """Write a recipe file and its structure next to it (``NAME.extxyz``)."""
     path = Path(path)
@@ -118,6 +122,7 @@ def write(path: Path, name: str, atoms, model: str, steps: list[dict]) -> Path:
     return path
 
 
+# --- Programa principal: corre una receta desde la línea de órdenes --------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("receta", type=Path,

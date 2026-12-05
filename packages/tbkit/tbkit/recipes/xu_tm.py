@@ -61,6 +61,7 @@ MO_MO_TAIL = (3.90, 4.20)
 LONG_RANGE = {("S", "S"): {"r0": 3.15, "onset": (2.6, 2.9), "tail": (3.7, 4.0)}}
 
 
+# Leyes de pares para Mo (con la cola especial de Mo–Mo).
 def _mo_pairs() -> dict:
     pairs = _pairs("Mo", R0["Mo"])
     pairs[("Mo", "Mo")]["tail"] = MO_MO_TAIL
@@ -99,6 +100,7 @@ FAMILIES = {
 }
 
 
+# --- Programa principal: ajuste de Mo con orbitales d sobre los conjuntos xu_ch* ----------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Ajusta un metal de transición (s, p, d) a "
                                                  "GPAW sobre un conjunto xu_ch*.")

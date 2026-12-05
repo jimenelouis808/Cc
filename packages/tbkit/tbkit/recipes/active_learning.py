@@ -28,6 +28,7 @@ import numpy as np
 FRACTIONS = (0.25, 0.5, 0.75, 1.0)
 
 
+# --- Relaja con el modelo desde el equilibrio GPAW y mide cuánto se aleja -----------------
 def wandering(model, reference, threshold: float = 0.3, fmax: float = 0.005) -> dict:
     """Relax ``reference`` (a ``/eq`` structure) with the model; how far it went."""
     from ase.optimize import BFGS
@@ -50,6 +51,7 @@ def wandering(model, reference, threshold: float = 0.3, fmax: float = 0.005) -> 
             "spurious": bool(displacement.max() > threshold or hits)}
 
 
+# Interpolación lineal de posiciones entre dos geometrías.
 def path(start, end, fractions=FRACTIONS) -> list:
     """Linear interpolation of positions between two geometries (same atom order)."""
     out = []
@@ -63,6 +65,7 @@ def path(start, end, fractions=FRACTIONS) -> list:
 TORSIONS = (60.0, 120.0, 180.0, 240.0, 300.0)
 
 
+# Barrido rígido de la torsión X–O–H.
 def hydroxyl_torsions(atoms, centre: str, steps=TORSIONS) -> list:
     """The first X-O-H of ``atoms`` (X = ``centre``), with the H turned about the
     X-O axis by each of ``steps`` degrees: a rigid torsion scan. Straight-line
@@ -91,6 +94,7 @@ def hydroxyl_torsions(atoms, centre: str, steps=TORSIONS) -> list:
     return []
 
 
+# Vecino de X distinto de O (primer átomo del diedro).
 def x_other(atoms, x: int, o: int) -> int:
     """A neighbour of ``x`` other than ``o`` (the dihedral's first atom)."""
     d = atoms.get_distances(x, range(len(atoms)))
@@ -98,6 +102,7 @@ def x_other(atoms, x: int, o: int) -> int:
     return int(order[0])
 
 
+# Punto simple GPAW de una geometría.
 def _single(args):
     label, group, atoms, settings = args
     from tbkit.references import ReferenceStructure, gpaw_single_point
@@ -110,6 +115,7 @@ def _single(args):
                               "train").to_dict()
 
 
+# --- Programa principal: busca mínimos espurios, muestrea el camino y calcula con GPAW ---
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("parameters", type=Path, help="el conjunto a poner a prueba")

@@ -73,6 +73,7 @@ CHNO = XuFamily(
 )
 
 
+# Vector de partida del ajuste: los valores de xu_chn donde existen y estimaciones para el O.
 def warm_start() -> np.ndarray:
     """Initial vector: xu_chn's fitted values where they exist, guesses for O."""
     from ..params import PARAMETER_DIR
@@ -84,6 +85,7 @@ def warm_start() -> np.ndarray:
     return np.array([known.get(name, value) for name, value in zip(names, guess, strict=True)])
 
 
+# --- Programa principal: ajuste del conjunto xu_chno (O sobre xu_chn) y guardado ----------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Ajusta H, N y O a GPAW sobre el C de Xu.")
     parser.add_argument("references", type=Path, nargs="+",

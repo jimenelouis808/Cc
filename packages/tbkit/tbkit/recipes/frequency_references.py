@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 
+# --- Una molécula: hessiana GPAW y frecuencias armónicas en su geometría relajada -------
 def _one(args):
     name, references, settings = args
     from tbkit.references import gpaw_hessian, load_references
@@ -40,6 +41,7 @@ def _one(args):
                   "positions": np.round(eq.atoms.get_positions(), 8).tolist()}
 
 
+# --- Programa principal: todas las moléculas en paralelo, resultados en un JSON ------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("references", type=Path, nargs="+",

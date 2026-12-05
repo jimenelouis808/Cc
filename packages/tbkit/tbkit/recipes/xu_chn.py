@@ -103,6 +103,7 @@ CHN = XuFamily(
 PAIRS = CHN.pairs
 
 
+# --- Parámetros a ajustar: nombres, valores de partida y modelo que generan --------------
 def parameter_names() -> list[str]:
     return CHN.parameter_names()
 
@@ -111,15 +112,18 @@ def initial_guess() -> np.ndarray:
     return CHN.initial_guess()
 
 
+# Carbono de Xu más H y N a partir del vector de parámetros.
 def build_model(x, repulsive: Optional[object] = None):
     """Xu's carbon plus H and N from the parameter vector ``x``."""
     return CHN.build_model(x, repulsive)
 
 
+# Repulsión de pares a partir de sus coeficientes.
 def repulsion_from_coefficients(coefficients):
     return CHN.repulsion_from_coefficients(coefficients)
 
 
+# --- Ajuste en etapas: niveles electrónicos, repulsión (lineal) y conjunto --------------
 def fit_levels(refs, x0=None):
     return xu_family.fit_levels(CHN, refs, x0)
 
@@ -134,15 +138,18 @@ def fit_joint(refs, x0, workers: int = 4, max_nfev: int = 400, verbose: bool = T
     return xu_family.fit_joint(CHN, refs, x0, workers, max_nfev, verbose, **weights)
 
 
+# Errores del conjunto ajustado en las moléculas de validación (no usadas en el ajuste).
 def validate(model, structures, shift: float, relax: bool = True) -> dict:
     return xu_family.validate(CHN, model, structures, shift, relax)
 
 
+# Ajuste completo y guardado del conjunto como archivo nuevo.
 def run(references: Path, out: Path, verbose: bool = True, workers: int = 4,
         fit: dict | None = None) -> dict:
     return xu_family.run(CHN, [Path(references)], out, verbose, workers, fit=fit)
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Ajusta H y N a GPAW sobre el C de Xu.")
     parser.add_argument("references", type=Path,

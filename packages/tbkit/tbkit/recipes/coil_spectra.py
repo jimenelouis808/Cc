@@ -44,10 +44,12 @@ PARAMS = [
 ]
 
 
+# Lorentziana normalizada.
 def _g(x, digits=5):
     return [float(f"{v:.{digits}g}") for v in np.asarray(x, float)]
 
 
+# --- Espectro Raman ensanchado a partir de la lista de líneas -----------------------------
 def raman_curve(frequencies, activities, laser_ev, grid=None):
     from ..raman import RamanResult, spectrum
 
@@ -57,6 +59,7 @@ def raman_curve(frequencies, activities, laser_ev, grid=None):
     return spectrum(r, grid, fwhm=FWHM, laser_nm=1239.84193 / laser_ev)
 
 
+# Resumen de las líneas Raman (posiciones e intensidades principales).
 def summary(entry: dict, lasers, pristine_totals=None) -> dict:
     out = {}
     f = np.asarray(entry["raman_frequencies_cm1"])
@@ -85,6 +88,7 @@ def summary(entry: dict, lasers, pristine_totals=None) -> dict:
     return out
 
 
+# Resumen de las líneas IR.
 def ir_summary(ir: dict) -> dict:
     f = np.asarray(ir["frequencies_cm1"])
     i = np.asarray(ir["intensities_km_mol"])
@@ -99,6 +103,7 @@ def ir_summary(ir: dict) -> dict:
                                      for j in order]}
 
 
+# Guarda listas de líneas y resumen en validation/.
 def persist(source: Path = SOURCE, out: Path = OUT) -> dict:
     report = json.loads(Path(source).read_text())
     lasers = report["lasers_eV"]
@@ -150,6 +155,7 @@ def persist(source: Path = SOURCE, out: Path = OUT) -> dict:
     return data
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("persist",))

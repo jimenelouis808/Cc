@@ -26,6 +26,7 @@ import numpy as np
 RIDGES = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
 
 
+# --- Energías y fuerzas TB en cada estructura de referencia (lo que la corrección Δ ajusta) --
 def tb_rows(model_name: str, references: Path, workdir: Path, kT: float = 0.1) -> list[dict]:
     from ..calculator import TBCalculator
     from ..params import load_parameters
@@ -51,6 +52,7 @@ def tb_rows(model_name: str, references: Path, workdir: Path, kT: float = 0.1) -
     return rows
 
 
+# Errores de fuerza y energía por grupo de estructuras, tras quitar el desplazamiento de energía.
 def errors(rows, model=None) -> dict:
     """Per group: force RMSE and mean |energy error| per atom after removing, per group,
     nothing (energies share one reference per element through the biases)."""
@@ -73,6 +75,7 @@ def errors(rows, model=None) -> dict:
     return result
 
 
+# Elige la regularización (ridge) por validación cruzada dejando fuera un grupo cada vez.
 def choose_ridge(train, species, **kw) -> tuple[float, dict]:
     from ..delta import fit_delta
 
@@ -94,6 +97,7 @@ def choose_ridge(train, species, **kw) -> tuple[float, dict]:
     return min(scores, key=scores.get), scores
 
 
+# --- Programa principal: ajuste de Δ, validación cruzada e informe -------------------------
 def main(argv=None) -> None:
     from ..delta import fit_delta
     from ..params import PARAMETER_DIR

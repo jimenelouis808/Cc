@@ -37,6 +37,7 @@ _TETRA = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]) / np.sqrt(
 _OCTA = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
 
 
+# Un vector perpendicular a uno dado.
 def _perpendicular(u):
     v = np.cross(u, [0.0, 0.0, 1.0])
     if np.linalg.norm(v) < 1e-6:
@@ -44,6 +45,7 @@ def _perpendicular(u):
     return v / np.linalg.norm(v)
 
 
+# Átomos de un ligando enlazado al metal en una dirección.
 def _ligand(kind: str, direction) -> tuple[str, list]:
     """Symbols and positions of a ligand bonded along ``direction`` from a metal at 0."""
     u = np.asarray(direction, float) / np.linalg.norm(direction)
@@ -67,6 +69,7 @@ def _ligand(kind: str, direction) -> tuple[str, list]:
     raise KeyError(kind)
 
 
+# --- Complejo metálico con sus ligandos en la geometría pedida -----------------------------
 def complex_of(metal: str, ligands: list[str], polyhedron: np.ndarray, seed: int) -> Atoms:
     symbols, positions = metal, [np.zeros(3)]
     for kind, direction in zip(ligands, polyhedron, strict=False):
@@ -95,6 +98,7 @@ MOLECULES = {
 }
 
 
+# Estructura de referencia por nombre.
 def structure(name: str) -> Atoms:
     for element, (train, test) in MOLECULES.items():
         table = {**train, **test}
@@ -108,6 +112,7 @@ def structure(name: str) -> Atoms:
     raise KeyError(name)
 
 
+# --- Una estructura: geometrías con energías y fuerzas GPAW -------------------------------
 def _one(args):
     name, role, index, settings = args
     from tbkit.references import generate_gpaw
@@ -118,6 +123,7 @@ def _one(args):
     return name, [item.to_dict() for item in items]
 
 
+# --- Programa principal: todas las referencias en paralelo y el archivo -------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("element", choices=sorted(MOLECULES))
