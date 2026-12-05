@@ -5,6 +5,13 @@ pristine: 5 intensos en el espectro de tbkit y 2 débiles de control. Cada modo
 tiene dos geometrías (`mode_K_p`, `mode_K_m`: x₀ ± s·L) y en cada una tres SCF (sin campo,
 campo en x, campo en y): 42 cálculos de 204 átomos.
 
+## Estado (2026-12-05)
+
+**Listo para correr.** Los modos se generaron (3d2f012) sobre la coil pristine de fdef9e0,
+que es la misma de `xps_coil204/pristine`: las correcciones de geometría posteriores
+tocaron solo la amina. En la laptop de 4 núcleos: `NP=2`, o dos copias de `run.sh` con
+modos distintos (cada modo son dos líneas).
+
 ## Correr
 
 ```bash

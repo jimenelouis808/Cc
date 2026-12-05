@@ -8,6 +8,15 @@ Sitios: pristine 9, N 10, amine 10 (29 cálculos ΔSCF más un estado base por c
 anillos (pentágono, heptágono, 5 y 7, solo hexágonos) van el sitio más alto, la mediana y
 el más bajo según tbkit, y todos los átomos que no son C ni H.
 
+## Estado (2026-12-05)
+
+- **pristine y N: listo para correr.** Su geometría no cambió desde fdef9e0 (12-03); los
+  resultados viejos de estas dos siguen siendo válidos si quedaron (la huella lo comprueba).
+- **amine: en espera.** Su reconstrucción quedó aparcada cuando el trabajo pasó a la hélice
+  de 480 átomos; `amine/run.sh` sale sin hacer nada. `run_all.sh` corre las otras dos.
+- Laptop de 4 núcleos y 31 GB: mejor dos trabajos con `NP=2` a la vez (`NP=2 bash
+  pristine/run.sh` y `NP=2 bash N/run.sh`, ~4 GB cada uno) que uno con `NP=8`.
+
 ## Correr
 
 ```bash
