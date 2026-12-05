@@ -35,6 +35,7 @@ TEMPERATURES = (77.0, 40.0)
 SEEDS = (0, 1)
 
 
+# --- Estructuras del estudio: rendijas, haces de nanotubos y las de la galería ------------
 def structures():
     for h in (5.6, 5.8, 6.0, 6.2, 6.4, 6.6, 7.0, 8.0, 10.0):
         yield f"slit H={h:g}", lambda h=h: slit(h)
@@ -57,6 +58,7 @@ def main(samples: int) -> None:
             key = f"{name} | {t:g} K"
             if key in done:
                 continue
+            # K_H y q_st de H2 y D2 en los mismos puntos de inserción; S = K_H(D2)/K_H(H2).
             atoms = build()
             kh, kd, qh, qd = [], [], [], []
             for seed in SEEDS:

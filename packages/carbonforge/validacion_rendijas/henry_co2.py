@@ -24,6 +24,7 @@ from carbonforge.adsorption.co2 import henry_co2
 from llenado import slit
 from llenado_super import embed
 
+# --- Ajustes: temperatura, inserciones de Widom y anchuras de rendija (Å) -----------------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "henry_co2.txt"
 TEMPERATURE = 298.0
@@ -31,6 +32,7 @@ SAMPLES = 120_000
 WIDTHS = (6.0, 6.6, 7.0, 7.5, 8.0, 9.0, 10.0, 12.0)
 
 
+# K_H y q_st de una estructura por Widom; una línea en pantalla y en henry_co2.txt.
 def report(label: str, atoms) -> None:
     started = time.time()
     k_h, q_st = henry_co2(atoms, TEMPERATURE, samples=SAMPLES, seed=0)
@@ -43,6 +45,7 @@ def report(label: str, atoms) -> None:
 
 def main() -> int:
     which = sys.argv[1] if len(sys.argv) > 1 else "rendijas"
+    # Rendijas de cada anchura, o las dos jaulas metidas en su celda.
     if which == "rendijas":
         for width in WIDTHS:
             report(f"rendija H={width}", slit(width))

@@ -13,6 +13,8 @@ from selectividad import CRYSTALLINE, HERE, structure
 if __name__ == "__main__":
     out = HERE / "henry_cristalinas.txt"
     done = out.read_text() if out.exists() else ""
+    # Cada estructura (salta las ya escritas): K_H y q_st con dos semillas, y el diámetro del
+    # canal más estrecho que atraviesa la celda.
     for name in CRYSTALLINE:
         if any(line.split()[:1] == [name] for line in done.splitlines()):
             continue

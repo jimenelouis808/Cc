@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+# --- Estructuras (archivo de isoterma) y ciclos de presión (alta → baja, MPa) ------------
 HERE = Path(__file__).resolve().parent
 FOLDER = HERE / "isotermas_co2"
 STRUCTURES = {
@@ -32,6 +33,7 @@ STRUCTURES = {
 SWINGS = {"VSA 100→10 kPa": (0.1, 0.01), "gas 15→1 kPa": (0.015, 0.001)}
 
 
+# Carga a una presión, interpolando en log P entre los puntos simulados.
 def loading(points: list[dict], pressure_mpa: float) -> float:
     p = np.array([q["pressure_mpa"] for q in points])
     n = np.array([q["mol_per_kg"] for q in points])
@@ -42,6 +44,7 @@ def loading(points: list[dict], pressure_mpa: float) -> float:
 def main() -> None:
     head = "".join(f"{s:>18s}" for s in SWINGS)
     print(f"{'estructura':20s}{head}")
+    # Capacidad de trabajo = carga a presión alta − carga a presión baja, por ciclo.
     for label, file in STRUCTURES.items():
         points = json.loads((FOLDER / file).read_text())["puntos"]
         cells = []

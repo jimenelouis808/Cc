@@ -15,6 +15,7 @@ import numpy as np
 from carbonforge.adsorption.co2 import henry_co2, wall_parameters
 from funcional_co2 import HERE, TEMPERATURE, slit
 
+# --- Cargas publicadas por grupo funcional (tipo de átomo → carga) -----------------------
 LITERATURE = {
     "COOH": ("Tenney 2006", {"C_O": 0.75, "O_carbonyl": -0.50,
                              "O_hydroxyl": -0.55, "H_O": 0.36,
@@ -24,6 +25,7 @@ LITERATURE = {
 }
 
 
+# Pared con las cargas publicadas; la carga neta sobrante se reparte en los C sp2.
 def literature_wall(atoms, table):
     wall = wall_parameters(atoms, neutralise=False)
     types = np.asarray(wall["types"])
@@ -39,6 +41,7 @@ def literature_wall(atoms, table):
 if __name__ == "__main__":
     out = HERE / "cargas_literatura.txt"
     done = out.read_text() if out.exists() else ""
+    # Cada grupo: rendija, pared con cargas publicadas y Henry con dos semillas.
     for name, (source, table) in LITERATURE.items():
         if any(line.split()[:1] == [name] for line in done.splitlines()):
             continue

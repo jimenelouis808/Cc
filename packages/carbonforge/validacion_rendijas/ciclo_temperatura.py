@@ -13,6 +13,8 @@ from funcional_co2 import FOLDER, VARIANTS
 if __name__ == "__main__":
     print(f"{'rendija':10s} {'298K 15kPa':>11s} {'373K 15kPa':>11s} "
           f"{'373K 100kPa':>12s} {'TSA purga':>10s} {'TSA CO2':>8s}")
+    # Por rendija: carga a 298 K y 15 kPa (adsorción) y a 373 K (desorción con purga a 15 kPa
+    # o con CO2 puro a 100 kPa); la capacidad de trabajo es la diferencia.
     for name in VARIANTS:
         hot = FOLDER / f"funcional-{name}-ads-373K.json"
         cold = FOLDER / f"funcional-{name}-ads.json"

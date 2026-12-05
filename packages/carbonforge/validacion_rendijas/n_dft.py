@@ -21,16 +21,19 @@ import selectividad as sel
 from cargas_literatura import literature_wall
 from funcional_co2 import HERE, TEMPERATURE, slit
 
+# --- Cargas DFT (IAO) del N grafítico y de sus tres C vecinos -----------------------------
 DFT = json.loads((HERE / "dft_cargas" / "cargas_n_grafitico_r6.json")
                  .read_text())
 TABLE = {"N_graph": DFT["N"]["iao"],
          "C_N": float(np.mean(DFT["C_N"]["iao"]))}
 
 if __name__ == "__main__":
+    # Rendija con 5 % de N y la pared con esas cargas (el resto neutraliza en los C sp2).
     atoms = slit("N5")
     wall, net = literature_wall(atoms, TABLE)
     out = HERE / "n_dft.json"
     record = json.loads(out.read_text()) if out.exists() else {}
+    # Henry (K_H, q_st) con dos semillas, si no está ya.
     if "henry" not in record:
         k, q = zip(*[henry_co2(atoms, TEMPERATURE, samples=120_000, seed=s,
                                wall=wall) for s in range(2)])
@@ -40,6 +43,7 @@ if __name__ == "__main__":
                            "q_st": float(np.mean(q))}
         out.write_text(json.dumps(record, indent=1))
         print(record["henry"], flush=True)
+    # Punto de mezcla CO2/N2 de selectividad.py, si no está ya.
     if "mezcla" not in record:
         started = time.time()
         r = run_mixture_gcmc(atoms, sel.TEMPERATURE, sel.PRESSURE,
