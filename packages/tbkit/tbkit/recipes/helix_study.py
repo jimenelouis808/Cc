@@ -77,6 +77,7 @@ PARAMS = [
 ]
 
 
+# --- Calculador TB común a todos los pasos (xu_chn+SCC, k 1×1×KZ, kT) ----------------------
 def _calc():
     from ..calculator import TBCalculator
     from ..params import load_parameters
@@ -103,11 +104,13 @@ def relaxed(name: str = "pristine"):
 
     from .. import screw as S
 
+    # Ya relajada: se lee y listo.
     path = folder(name) / "relaxed.extxyz"
     if path.exists():
         return read(path)
     if name != "pristine":
         raise ValueError("Solo la hélice sin dopar se relaja con el tornillo.")
+    # Punto de partida: el archivo de la hélice, o el último paso de una corrida cortada.
     frames = folder(name) / "relax_frames.extxyz"      # plain frames: a constraint-free resume
     start = read(STRUCTURE)
     if frames.exists() and frames.stat().st_size > 0:
@@ -115,10 +118,13 @@ def relaxed(name: str = "pristine"):
             start = read(frames, -1)
         except Exception:                                   # truncated by a restart
             pass
+    # Simetriza bajo el tornillo C10 y lo mantiene fijo durante la relajación (FixScrew):
+    # solo se mueven las 48 posiciones independientes, las otras 432 las siguen.
     atoms, screw = S.symmetrize(start, ORDER)
     moved = float(np.abs(atoms.positions - read(STRUCTURE).positions).max())
     atoms.set_constraint(S.FixScrew(S.find(atoms, ORDER), float(atoms.cell[2, 2])))
     atoms.calc = _calc()
+    # Optimizador precondicionado (pocos pasos en celdas grandes); BFGS si no está.
     try:
         from ase.optimize.precon import Exp, PreconLBFGS
         opt = PreconLBFGS(atoms, precon=Exp(A=3), logfile=str(folder(name) / "relax.log"),
@@ -126,6 +132,7 @@ def relaxed(name: str = "pristine"):
     except ImportError:
         opt = BFGS(atoms, logfile=str(folder(name) / "relax.log"))
 
+    # Cada paso se guarda en relax_frames.extxyz para poder reanudar.
     def save_frame():
         frame = atoms.copy()
         frame.set_constraint()
@@ -133,6 +140,7 @@ def relaxed(name: str = "pristine"):
         write(frames, frame, append=True)
 
     opt.attach(save_frame, interval=1)
+    # Relajación y resumen (energía, fuerza máxima, desviación del tornillo) en relax.json.
     converged = bool(opt.run(fmax=FMAX, steps=400))
     energy = float(atoms.get_potential_energy())
     fmax = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
@@ -152,12 +160,14 @@ def hessian(name: str = "pristine", part=(0, 1)):
     from .. import screw as S
     from ..modes import hessian_rows
 
+    # Desplaza solo un átomo por órbita (48) en ±x, ±y, ±z; cada fila se guarda en fd/.
     atoms = relaxed(name)
     screw = screw_of(atoms)
     reps = screw.representatives()
     rows = hessian_rows(atoms, _calc, folder(name) / "fd", reps, DELTA, part)
     if rows is None:
         return None
+    # Las otras 432 filas se obtienen girando esas 48 con el tornillo.
     full = S.expand_rows(screw, reps, rows)
     np.save(folder(name) / "hessian.npy", full)
     return full
@@ -169,6 +179,7 @@ def vibrations(name: str = "pristine"):
     path = folder(name) / "hessian.npy"
     if not path.exists():
         raise RuntimeError(f"{name}: falta la hessiana (paso hessian).")
+    # Frecuencias y modos: diagonaliza la hessiana pesada por masas.
     return Vibrations.from_hessian(relaxed(name), np.load(path), source=f"{MODEL} {name}")
 
 
@@ -179,6 +190,7 @@ def mode_symmetry(name: str = "pristine") -> dict:
     out = folder(name) / "modes_m.json"
     if out.exists():
         return json.loads(out.read_text())
+    # m de cada modo: cuánto cambia de fase al aplicar el tornillo (pureza ~1 si es limpio).
     vib = vibrations(name)
     m, purity = S.mode_m(screw_of(vib.atoms), vib.modes)
     data = {"frequencies_cm1": vib.frequencies.tolist(), "m": m.tolist(),
@@ -190,6 +202,7 @@ def mode_symmetry(name: str = "pristine") -> dict:
 def raman_modes(name: str = "pristine", only_m: int | None = None) -> list[int]:
     """Modes above MIN_CM1; in the pristine helix only those with |m| ≤ 2 (the others
     cannot change α by symmetry), or only those with ``|m| == only_m``."""
+    # Modos por encima de MIN_CM1 y, en la pristine, solo los que la simetría deja activos.
     vib = vibrations(name)
     chosen = np.flatnonzero(vib.frequencies > MIN_CM1)
     if name == "pristine":
@@ -205,6 +218,8 @@ def raman(name: str = "pristine", part=(0, 1), limit: int | None = None,
     from ..progress import Progress
     from ..resonance import resonant_raman
 
+    # Los modos de esta parte; para cada uno, α resonante a lo largo del modo (±δ) en cada
+    # láser. Cada tensor se guarda en tensors/, así que una corrida cortada se reanuda.
     vib = vibrations(name)
     chosen = [k for k in raman_modes(name, only_m) if k % part[1] == part[0]][:limit]
     with Progress(len(chosen), f"Raman {name}, parte {part[0] + 1}/{part[1]}",
@@ -223,6 +238,7 @@ def born(name: str = "pristine") -> np.ndarray:
     path = folder(name) / "born.npy"
     if path.exists():
         return np.load(path)
+    # Cargas de Born: fuerza que aparece en cada átomo con un campo eléctrico pequeño en x e y.
     z = born_by_field(relaxed(name), load_parameters(MODEL), kmesh=KZ, kT=KT, field=FIELD,
                       folder=folder(name) / "born_field")
     np.save(path, z)
@@ -250,11 +266,14 @@ def electronic(name: str = "pristine", atoms=None, out_json: Path | None = None)
     from ..kpoints import mesh
     from ..params import load_parameters
 
+    # Estado base SCC en la malla de puntos k del cálculo.
     atoms = relaxed(name) if atoms is None else atoms
     system = System.build(atoms, load_parameters(MODEL))
     kpts, weights = mesh(system, KZ)
     result = scc_module.self_consistent(system, kT=KT, tol=1e-8, kpts=kpts, weights=weights)
     solution = result.solution
+    # Bandas de Γ a Z con las cargas SCC congeladas, medidas desde el nivel de Fermi; el gap
+    # es la distancia entre la banda ocupada más alta y la vacía más baja en todo el camino.
     line = np.c_[np.zeros(NK), np.zeros(NK), np.linspace(0, 0.5, NK)]
     shift = result.shift if system.model.orthogonal else None     # S = 1: a diagonal shift
     eps = bands(system, line, None if shift is None else [shift])[0]
@@ -438,6 +457,7 @@ Manda `compare.json`, `compare.png` y `ground.json` (sin el `.gpw`).
 def gpaw_inputs(directory: Path, geometry: str = "relaxed") -> None:
     """GPAW inputs on tbkit's relaxed helix, or (``geometry="start"``) on the file's
     helix symmetrised, which needs no relaxation here first."""
+    # Geometría (la relajada aquí o la del archivo) y los dos scripts GPAW en la carpeta.
     atoms = relaxed("pristine") if geometry == "relaxed" else start_geometry()
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -452,9 +472,11 @@ def gpaw_inputs(directory: Path, geometry: str = "relaxed") -> None:
             "comparación de bandas es directa; las fuerzas de PBE aquí miden la distancia de "
             "esta geometría a un mínimo PBE, no la de la relajación final de tbkit.")
     (directory / "LEEME.md").write_text(README_GPAW.replace("{geometry_note}", note))
+    # Bandas de tbkit en esa misma geometría, para que compare.py las ponga lado a lado.
     tb = electronic("pristine", atoms, folder("pristine") / f"electronic_{geometry}.json")
     tb["geometry"] = geometry
     (directory / "tb_electronic.json").write_text(json.dumps(tb, indent=1, ensure_ascii=False))
+    # run.sh: SCF, bandas y comparación, con 2 procesos MPI por defecto.
     (directory / "run.sh").write_text(
         "#!/bin/bash\n# GPAW de la hélice de 480 C: SCF y bandas (se reanuda)\nset -e\n"
         "cd \"$(dirname \"$0\")\"\nNP=${NP:-2}\nexport OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}\nRUN=${RUN:-\"mpiexec -n $NP gpaw python\"}\n"
@@ -478,8 +500,10 @@ def main(argv=None) -> None:
                         help="gpaw-inputs: la hélice relajada aquí o la del archivo simetrizada")
     add_arguments(parser)
     args = parser.parse_args(argv)
+    # Aplica los ajustes de PARAMS que se hayan cambiado y deja registro en out/helix480.
     apply(sys.modules[__name__], args, record=WORK)
     part = tuple(int(x) for x in args.part.split("/"))
+    # Cada paso llama a su función; todas se reanudan desde lo que ya esté en disco.
     if args.step == "relax":
         relaxed(args.name)
         print(json.loads((folder(args.name) / "relax.json").read_text()))
