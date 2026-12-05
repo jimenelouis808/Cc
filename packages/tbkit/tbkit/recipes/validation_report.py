@@ -26,6 +26,7 @@ SETS = ("pi_huckel", "xu_carbon", "tang_carbon", "xu_chn", "xu_chno", "xu_chnob"
         "xu_chnop", "xu_chnose", "c_bandas", "c_capas", "xu_capas")
 
 
+# --- Utilidades: leer resultados, formatear números y tablas --------------------------------
 def _load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -42,6 +43,7 @@ def _table(header, rows) -> list[str]:
     return lines
 
 
+# --- Una función por sección del informe; cada una lee sus archivos de validation/ ------
 def _sets() -> list[str]:
     out = ["## Conjuntos de parámetros", "",
            "Lo que cada archivo declara (`system`, `validity`) y su factor de escala de "
@@ -419,6 +421,7 @@ def _ml() -> list[str]:
     return out + [""]
 
 
+# --- Junta todas las secciones en el Markdown final -------------------------------------
 def render() -> str:
     lines = ["# Validación de tbkit", "",
              "Generado por `python -m tbkit.recipes.validation_report` a partir de los "
@@ -429,6 +432,7 @@ def render() -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+# --- Programa principal: escribe docs/VALIDACION.md ------------------------------------------
 def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(render(), encoding="utf-8")

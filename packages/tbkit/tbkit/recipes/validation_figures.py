@@ -46,6 +46,7 @@ MO = (("MoS2/bands_x0.96", "MoS₂ −4 %"), ("MoS2/bands", "MoS₂ relajado"),
 
 
 # ---------------------------------------------------------------- drawing
+# --- Utilidades de dibujo: paneles de bandas, leyendas, guardado y tablas Markdown ---------
 def _plt():
     import matplotlib
 
@@ -118,6 +119,7 @@ def _f(value, digits=2) -> str:
 
 
 # ---------------------------------------------------------------- band sections
+# --- Bandas: carbono (grafeno, nanotubos), capas y Mo frente a GPAW -----------------------
 def carbon_bands(plt) -> str:
     from . import band_validation as bv
 
@@ -286,6 +288,7 @@ def mo_bands(plt) -> str:
 
 
 # ---------------------------------------------------------------- other sections
+# --- Diagramas de paridad TB frente a GPAW (energías, fuerzas, niveles) ------------------
 def parity(ax, x, y, colour, label=None, marker="o"):
     ax.scatter(x, y, s=22, color=colour, edgecolor=SURFACE, linewidth=0.6, zorder=3,
                label=label, marker=marker)
@@ -301,6 +304,7 @@ def _diagonal(ax, values):
     ax.grid(color=GRID, lw=0.5)
 
 
+# --- XPS, gaps moleculares, cristales, espín, xTB e IR ---------------------------------------
 def xps(plt) -> str:
     data = json.loads((VALIDATION / "xps_tb_vs_gpaw.json").read_text())
     panels = (("C", "xu_chno/hole", "C 1s"), ("N", "xu_chno/hole", "N 1s"),
@@ -475,6 +479,7 @@ def infrared(plt) -> str:
             "\n\n(`validation/ir_tb_vs_gpaw.json`.)\n")
 
 
+# --- Modos de la coil y tabla de frecuencias ----------------------------------------------
 def coil_modes(plt) -> str:
     data = json.loads((VALIDATION / "coil204_doped_gpaw.json").read_text())
     fig, ax = plt.subplots(figsize=(4.8, 4.4), constrained_layout=True)
@@ -519,6 +524,7 @@ def frequency_table() -> str:
             + "\n\n(`validation/xtb_vs_tbkit.json`.)\n")
 
 
+# --- Barras agrupadas: energías de cristales, perfiles de espín, cristales de Mo... -------
 def _top_legend(fig, ax, ncol):
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=ncol, bbox_to_anchor=(0.5, 1.0))
@@ -715,6 +721,7 @@ def xtb_layers(plt) -> str:
             f"![Bicapas con xTB]({image})\n")
 
 
+# Tiempo de cálculo frente al número de átomos.
 def timing(plt) -> str:
     data = json.loads((VALIDATION / "xtb_vs_tbkit.json").read_text())["timing"]
     rows = data["rows"]
@@ -735,6 +742,7 @@ def timing(plt) -> str:
             f"{data['note'].capitalize()}.\n\n![Tiempo de cálculo]({image})\n")
 
 
+# Lo medido y no adoptado (MACE, corrección Δ).
 def not_adopted(plt) -> str:
     parts = ["## Medido, no adoptado\n\nComparaciones con GPAW que llevaron a no adoptar "
              "un método. El error que cuenta es el de validación cruzada o el de las "
@@ -822,6 +830,7 @@ def not_adopted(plt) -> str:
     return "\n".join(parts)
 
 
+# --- Espectros: Raman de grafeno, nanotubos y coil; IR y XPS de la coil -----------------
 def spectra_header(plt) -> str:
     return ("## Espectros y resultados calculados\n\n"
             "Raman, IR y XPS que tbkit ya calculó, con GPAW donde hay referencia.\n")
@@ -1128,6 +1137,7 @@ SECTIONS = {"bandas": ("carbon_bands", "graphene_strain_bands", "layer_bands", "
             "no_adoptado": ("not_adopted",)}
 
 
+# --- Genera todas las figuras y escribe docs/GRAFICOS.md -------------------------------
 def build(only: str | None = None) -> Path:
     plt = _plt()
     parts = ["# Validación frente a GPAW: gráficos y tablas\n",
@@ -1146,6 +1156,7 @@ def build(only: str | None = None) -> Path:
     return DOCUMENT
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("section", nargs="?", choices=sorted(SECTIONS),

@@ -67,6 +67,7 @@ SP = ("s", "px", "py", "pz")
 SPD = SP + ("dxy", "dyz", "dzx", "dx2-y2", "dz2")
 
 
+# --- Definición de la familia: qué integrales lleva cada par y qué añade cada conjunto ----
 def pair_bonds(a: str, b: str, d_elements: tuple = ()) -> tuple:
     """The Slater-Koster integrals a pair has (H carries only s; ``d_elements`` carry d).
     Mixed integrals are keyed with the lower angular momentum on the first element."""
@@ -343,6 +344,7 @@ class XuFamily:
 _BASES: dict = {}
 
 
+# --- Niveles electrónicos: selección, residuos frente a GPAW y ajuste --------------------
 def _base_model(name: str) -> TBModel:
     if name not in _BASES:
         _BASES[name] = model_from_dict(read_parameter_file(name))
@@ -422,6 +424,7 @@ def fit_levels(family: XuFamily, refs: list[ReferenceStructure],
 # Repulsion
 # --------------------------------------------------------------------------
 
+# --- Repulsión: base de potencias por par, energía electrónica y ajuste lineal ----------
 def pair_basis(atoms, pair: tuple[str, str], rc: float):
     """Energy (k,) and forces (k, N, 3) of each ``(rc - d)^p`` term for one pair."""
     symbols = np.array(atoms.get_chemical_symbols())
@@ -535,6 +538,7 @@ def fit_repulsion(family: XuFamily, model: TBModel, refs, energy_weight: float =
 # Hessians (curvature) as fit targets
 # --------------------------------------------------------------------------
 
+# --- Hessianas: objetivo GPAW, hessiana electrónica y de la base de repulsión -----------
 @dataclass
 class HessianTarget:
     """GPAW's Cartesian Hessian of a molecule at its own minimum (eV/Å²)."""
@@ -608,6 +612,7 @@ def basis_hessians(family: "XuFamily", atoms, delta: float = 1e-4) -> np.ndarray
     return np.array([_symmetric(h) for h in out])
 
 
+# --- Punto de control del ajuste y evaluación en paralelo -----------------------------------
 def _save_checkpoint(path: Optional[Path], stage: str, x, cost: float) -> None:
     """Best parameters so far, written atomically (a restart resumes from them)."""
     if path is None:
@@ -657,6 +662,7 @@ def _evaluate_one(args):
     return np.sort(result.solution.energies[0, 0]), energy, forces
 
 
+# --- Cristales: malla k, energía y fuerzas, puntos de referencia y validación ------------
 def is_crystal(ref: ReferenceStructure) -> bool:
     return bool(np.any(ref.atoms.pbc))
 
@@ -725,6 +731,7 @@ def crystal_validation(model: TBModel, refs) -> dict:
     return out
 
 
+# --- Bandas de cristales como objetivo del ajuste y sus residuos --------------------------
 @dataclass
 class BandTarget:
     """GPAW bands of a crystal on a k path (``recipes/tm_crystals``), as a fit target."""
@@ -874,6 +881,7 @@ def fit_bands_only(family: XuFamily, x0, targets, prefixes, workers: int = 4,
     return x, result
 
 
+# --- Ajuste conjunto: niveles + fuerzas + energías con la repulsión resuelta exacta -------
 class JointObjective:
     """Residuals of levels, forces and energies, with the repulsion solved exactly.
 
@@ -1015,6 +1023,7 @@ def fit_joint(family: XuFamily, refs, x0, workers: int = 4, max_nfev: int = 400,
 # Validation and the parameter file
 # --------------------------------------------------------------------------
 
+# --- Validación: enlaces tras relajar, colas de las leyes y frecuencias ------------------
 def bond_lengths(atoms, factor: float = 1.2) -> dict[tuple[int, int], float]:
     """Bonded pairs (i < j): closer than ``factor`` times the sum of the covalent
     radii (Cordero et al. 2008, via ASE): C-C 1.82, C-H 1.28, O-H 1.16,
@@ -1131,6 +1140,7 @@ def _linear(atoms) -> bool:
     return bool(np.linalg.svd(centred, compute_uv=False)[1] < 1e-3)
 
 
+# --- Tabla de validación y rangos de enlace del conjunto --------------------------------
 def validation_table(report: dict) -> str:
     lines = [f"{'molécula':16s} {'rol':5s} {'RMS niv.':>8s} {'gap TB':>7s} {'gap DFT':>7s} "
              f"{'α TB':>6s} {'α exp':>6s}  error máx. de enlace (Å)"]
@@ -1159,6 +1169,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+# --- Archivo del conjunto: validez, parámetros y huella de los datos --------------------
 def validity_text(family: XuFamily, sampled: dict, crystals_fitted: str = "") -> str:
     """The ``validity`` of a set: fitted on molecules; crystals as measured, or unchecked;
     ``crystals_fitted`` names the crystals that entered the fit itself."""
@@ -1279,6 +1290,7 @@ FIT_DEFAULTS = {"level_weight": 1.0, "force_weight": 1.0, "energy_weight": 3.0,
                 "ridge": 1e-6, "max_nfev": 400}
 
 
+# --- Opciones del ajuste desde la línea de órdenes -----------------------------------------
 def add_fit_arguments(parser) -> None:
     """The joint fit's weights, regularisation and evaluation limit as options."""
     group = parser.add_argument_group("ajuste conjunto")
@@ -1303,6 +1315,7 @@ def fit_options(args) -> dict:
             "max_nfev": args.max_evaluations}
 
 
+# --- Ajuste completo de un conjunto de la familia y escritura del archivo nuevo ---------
 def run(family: XuFamily, references: Sequence[Path], out: Path, verbose: bool = True,
         workers: int = 4, x0: Optional[np.ndarray] = None, hessians: Optional[Path] = None,
         hessian_weight: float = 0.1, checkpoint: Optional[Path] = None,

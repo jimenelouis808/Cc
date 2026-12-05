@@ -45,6 +45,7 @@ RADIUS, TOLERANCE = 4.0, 0.05
 FWHM = 0.8
 
 
+# --- Geometría de cada coil, anillos de cada átomo y sitios a calcular (uno por clase) ----
 def _atoms(name: str):
     from ase.io import read
 
@@ -78,6 +79,7 @@ def sites_of(name: str, atoms) -> dict[int, list[int]]:
     return dict(sorted(out.items()))
 
 
+# --- XPS con tbkit: estado base y un hueco por sitio (reanudable) -------------------------
 def run_tb(name: str, part=(0, 1)) -> None:
     from ..params import load_parameters
     from ..xps import ground_energy, ionisation_parts
@@ -107,6 +109,7 @@ def run_tb(name: str, part=(0, 1)) -> None:
         print(name, i, atoms[i].symbol, f"{initial + relaxation:.3f}", flush=True)
 
 
+# Entorno de un C según sus anillos (pentágono, heptágono, ambos, solo hexágonos).
 def _label(rings: tuple) -> str:
     sizes = set(rings)
     if 5 in sizes and 7 in sizes:
@@ -118,6 +121,7 @@ def _label(rings: tuple) -> str:
     return "solo hexágonos" if sizes else "fuera de anillos"
 
 
+# --- Informe: desplazamientos respecto a la media C 1s de la coil sin dopar -------------
 def report() -> dict:
     out = {"what": "XPS de la coil de 204 átomos con tbkit (método del hueco, sin calibrar): "
                    "desplazamientos respecto a la media C 1s de la coil sin dopar",
@@ -167,6 +171,7 @@ def report() -> dict:
     return out
 
 
+# Sitios para validar con ΔSCF: extremos y mediana de cada entorno, y los N.
 def choose_sites(data: dict) -> dict[str, list[int]]:
     """For ΔSCF: per structure, the extreme and the median class of each environment, and
     every non-C atom (N) with its C neighbours' extreme."""
@@ -343,6 +348,7 @@ if __name__ == "__main__":
 '''
 
 
+# --- Entradas GPAW ΔSCF para los sitios elegidos ------------------------------------------
 def gpaw_inputs(directory: Path) -> None:
     from ase.io import write
 
@@ -509,6 +515,7 @@ PARAMS = [Param("KZ", "puntos k a lo largo del eje de la coil", "", "", "converg
           Param("KT", "ensanchamiento de Fermi-Dirac", "eV", "", "cálculo")]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("tb", "report", "gpaw-inputs"))
