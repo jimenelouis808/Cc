@@ -34,6 +34,7 @@ ROW = re.compile(
     r"([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\+-\s*([0-9.]+)")
 
 
+# --- Lectura: los puntos terminados, sacados de los registros de las corridas -----------
 def harvest(scratch: Path) -> dict[float, list[dict]]:
     """Pull every finished point out of the run logs."""
     found: dict[float, list[dict]] = {77.0: [], 293.0: []}
@@ -59,6 +60,7 @@ def harvest(scratch: Path) -> dict[float, list[dict]]:
     return found
 
 
+# --- Figura: (a) isotermas calculadas y publicadas en un eje log, (b) diferencia en % ----
 def draw(data: dict[float, list[dict]], out: Path) -> None:
     figure, (top, bottom) = plt.subplots(
         2, 1, figsize=(6.3, 6.6), sharex=True,
@@ -138,6 +140,7 @@ def draw(data: dict[float, list[dict]], out: Path) -> None:
     plt.close(figure)
 
 
+# --- README con la tabla de puntos y el resumen del acuerdo ------------------------------
 def write_readme(data: dict[float, list[dict]], out_dir: Path) -> None:
     """The folder has to say what produced it and what it does not prove."""
     lines = [
@@ -220,6 +223,7 @@ def write_readme(data: dict[float, list[dict]], out_dir: Path) -> None:
                                        encoding="utf-8")
 
 
+# --- Programa principal: lee, dibuja y escribe ----------------------------------------------
 def main() -> int:
     scratch = Path(sys.argv[1])
     out_dir = Path(sys.argv[2])

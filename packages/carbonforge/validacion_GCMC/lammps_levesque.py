@@ -30,6 +30,7 @@ RESULTS = HERE / "datos_lammps.json"
 MOVES = {293.0: (150_000, 300_000), 77.0: (1_500_000, 1_500_000)}
 
 
+# --- Un punto (T, P) con LAMMPS fix gcmc, mismos movimientos que la versión propia ------
 def run_point(out: Path, temperature: float, pressure: float) -> dict:
     """One state point; returns its row."""
     equilibration, production = MOVES[temperature]
@@ -48,6 +49,7 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
+    # Puntos que faltan de las dos isotermas (293 y 77 K); cada uno se guarda al terminar.
     done = json.loads(RESULTS.read_text()) if RESULTS.exists() else []
     have = {(r["temperature"], r["pressure_mpa"]) for r in done}
     todo = [(t, p) for t in (293.0, 77.0)

@@ -25,6 +25,7 @@ from ase.io import read
 from carbonforge.adsorption.co2 import jiang_sandler, wall_grids_for
 from carbonforge.adsorption.mixture import run_mixture_gcmc
 
+# --- Rutas, temperatura y valores leídos de las figuras del artículo ---------------------
 HERE = Path(__file__).resolve().parent
 C168 = HERE / "c168_vanderbilt_tersoff.extxyz"
 RESULTS = HERE / "isotermas_jiang.json"
@@ -44,6 +45,7 @@ PAPER = {
 FLUE = (0.21, 0.79)
 
 
+# --- Un punto de isoterma: especies (gas puro o mezcla 21:79), rejillas de pared y GCMC ---
 def point(args) -> dict:
     case, potential, kpa, equilibration, production, seed = args
     cell = read(C168)
@@ -89,6 +91,7 @@ def main() -> None:
             row["unidades"] = "mmol/g"
     if done:
         RESULTS.write_text(json.dumps(done, indent=1))
+    # Puntos que faltan, los más caros primero; cada uno se guarda en cuanto termina.
     have = {(r["case"], r["potential"], r["kpa"]) for r in done}
     # Most expensive (most molecules) first, so the pool ends evenly.
     todo = sorted(((c, p, k) for (c, p), table in PAPER.items() for k in table

@@ -31,6 +31,7 @@ RESULTS = HERE / "isotermas_cadena.json"
 CONFIGS = HERE / "configuraciones"
 
 
+# --- Una isoterma como cadena: cada presión arranca de la configuración de la anterior ---
 def chain(args) -> list[dict]:
     case, potential, equilibration, production, seed = args
     cell = read(C168)
@@ -87,6 +88,7 @@ def main() -> None:
     args = parser.parse_args()
     CONFIGS.mkdir(exist_ok=True)
     # The CO2-rich chains are the slow ones: start them first.
+    # Seis cadenas (gas × potencial) en paralelo, las más lentas primero.
     order = [("CO2", "ab_initio"), ("mezcla", "ab_initio"), ("CO2", "steele"),
              ("mezcla", "steele"), ("N2", "ab_initio"), ("N2", "steele")]
     jobs = [(c, p, args.equilibration, args.production, args.seed) for c, p in order]
