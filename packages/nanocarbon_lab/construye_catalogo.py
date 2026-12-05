@@ -54,6 +54,7 @@ from nanocarbon_lab.builders.supernetwork import build_supernetwork
 #: ``name -> (scale, tube_radius, blend)``, from each entry's own
 #: preset. The five supertube indices without a preset carry the
 #: supertube preset's numbers.
+# --- Las 21 entradas del catálogo con sus parámetros de fábrica (escala, radio, unión) ----
 SHIPPED: dict[str, tuple[float, float, float]] = {
     # The periodic net the study missed, and the one that matters most:
     # super-diamond is eight nodes of four arms, the same object the
@@ -106,6 +107,7 @@ def main() -> int:
             return 2
         wanted = {only: SHIPPED[only]}
 
+    # --- Cada entrada: construcción, hibridación (¿colapsada?), enlaces, extxyz y JSON ------
     for name, (scale, radius, blend) in wanted.items():
         target = out / f"{name}.extxyz"
         record = out / f"{name}.json"

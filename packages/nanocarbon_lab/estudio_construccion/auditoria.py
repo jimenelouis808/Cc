@@ -42,6 +42,7 @@ FILES = {
 }
 
 
+# --- Anillos: el más pequeño que pasa por cada ángulo j-i-k ------------------------------
 def rings(graph: nx.Graph, largest: int = 10) -> set[frozenset]:
     """Smallest ring through each angle j-i-k (shortest j..k path avoiding i)."""
     out = set()
@@ -61,6 +62,7 @@ def rings(graph: nx.Graph, largest: int = 10) -> set[frozenset]:
 
 
 def audit(atoms) -> dict:
+    # Enlaces (≤ 1.8 Å), grafo, coordinación y censo de anillos.
     i, j, d, D = neighbor_list("ijdD", atoms, CUTOFF)
     keep = i < j
     bonds = list(zip(i[keep].tolist(), j[keep].tolist()))
@@ -71,6 +73,7 @@ def audit(atoms) -> dict:
     census = Counter(len(r) for r in found)
     defects = {size: [r for r in found if len(r) == size] for size in (4, 5, 7, 8, 9)}
     edge_set = lambda r: {frozenset(e) for e in graph.subgraph(r).edges}  # noqa: E731
+    # Cuántos pares de defectos (anillos de tamaño a y b) comparten un enlace.
     def touching(a, b):
         ea = [edge_set(r) for r in defects[a]]
         eb = ea if a == b else [edge_set(r) for r in defects[b]]
@@ -100,6 +103,7 @@ def audit(atoms) -> dict:
     geometry = {"bond_min": float(lengths.min()), "bond_max": float(lengths.max()),
                 "angle_min": float(min(angles)), "angle_max": float(max(angles)),
                 "n_close_contacts": int(close)}
+    # Veredicto sp2 (enlaces, ángulos, contactos) y comprobación de pared colapsada.
     verdict, why = sp2_quality(geometry)
     # Only bond vectors are imaged, all far shorter than any cell edge, so
     # the full cell is safe for a slab too.
@@ -118,6 +122,7 @@ def audit(atoms) -> dict:
             "collapsed_wall": collapsed_wall(hyb)}
 
 
+# --- Audita cada estructura y escribe auditoria.json ------------------------------------
 def main(folder: Path) -> None:
     out = {}
     for label, rel in FILES.items():

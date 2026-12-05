@@ -79,6 +79,8 @@ def main() -> int:
         scales = tuple(float(x) for x in
                        sys.argv[sys.argv.index("--escalas") + 1].split(","))
 
+    # --- Rejilla radio × escala: por debajo del mínimo del constructor se rechaza; si no, se
+    # construye, se mira si la pared colapsó y se escribe con el veredicto en el JSON --------
     for radius in radii:
         floor = 2.0 * (radius + BLEND) + FREE_TUBE
         wanted = scales if scales is not None else tuple(
