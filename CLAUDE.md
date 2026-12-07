@@ -57,6 +57,44 @@ scripts to follow the calculation. New scripts are written that way; existing on
 the comments when they are touched or in dedicated passes. Comments only: such a pass
 never changes behaviour.
 
+## Long jobs in cloud sessions (vigilante)
+
+The cloud container is reclaimed when the session has no background task of its own, and
+that kills every process started with `nohup`. A background task lasts at most 2 h. After a
+container restart, nothing relaunches what died. Every calculation longer than a few minutes
+therefore goes through `herramientas/vigilante.sh`, never through a watcher written for the
+occasion:
+
+```bash
+V=herramientas/vigilante.sh
+$V add NAME DIR 'OMP_NUM_THREADS=1 /home/user/Cc/.venv/bin/python script.py ...'  # register
+$V check NAME 'test -f result.json'   # optional: "already done" test, skips a relaunch
+$V adopt NAME PID                     # optional: take over a process that is already running
+$V status
+```
+
+Then run `bash herramientas/vigilante.sh watch` with Bash `run_in_background=true` and
+`timeout 7200000`.
+
+- **What it does.** Every 60 s it relaunches what is not running. It stops just before 2 h,
+  or when everything is done, and prints a summary. The registry is `.vigilante/` (not in
+  git; the disk survives restarts). Give `DIR` as an absolute path.
+- **When the task ends.** If the output says `rearmar`, run `watch` again the same way. If
+  it says `TODO TERMINADO`, report the results.
+- **After a restart.** The SessionStart hook (`.claude/hooks/session-start.sh`) relaunches
+  dead jobs and asks for the watcher to be re-armed.
+- **Safety net.** Keep one `send_later` about every 2 h while jobs remain, in case nothing
+  wakes the session.
+- **Jobs must be resumable.** A job that exits 0 is done. A failure is retried 3 times. A
+  job killed without an exit code (restart, `kill`) is relaunched without counting as a
+  failure.
+- **One watcher at a time.** A lock makes a second `watch` wait, so re-arming twice is
+  harmless.
+- **Never `TaskStop` a watcher while jobs run.** Stopping a background task kills everything
+  it launched, `setsid` or not. A task ending on its own does not. To stop it, kill the
+  watch process by PID.
+- **Never edit `vigilante.sh` in place while it runs.** Write a copy and `mv` it over.
+
 ## Things that will bite
 
 - **`bpy` pins numpy 1.26.** It is declared as conflicting in the root
