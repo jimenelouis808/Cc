@@ -7,10 +7,10 @@ LCAO dzp, PBE, h 0.2 Å, k (1,1,2) como la malla de tbkit, Fermi-Dirac 0.01 eV (
 hélice ~0.5 eV). La celda solo es periódica a lo largo del eje (neutra: GPAW admite bordes
 mixtos), así que un campo constante en x o y está bien definido y el dipolo en x, y también.
 
-Seis SCF por modo (± desplazamiento × sin campo, campo x, campo y). Solo el primero parte de
-cero: los demás reutilizan la densidad del anterior (cambiar el campo o mover los átomos
-0.01 Å apenas la cambia), lo que ahorra la mayor parte de las iteraciones. Si esa
-reutilización falla con la versión de GPAW instalada, se rehace desde cero. Cada dipolo se
+Seis SCF por modo (± desplazamiento × sin campo, campo x, campo y), con un calculador por
+campo: el SCF en −s parte de la densidad convergida en +s (mover los átomos ≤ 0.01 Å apenas
+la cambia). Cambiar el campo con set() no sirve para eso: GPAW 26 descarta la densidad
+(medido: mismas iteraciones y el mismo dipolo, bit a bit, que desde cero). Cada dipolo se
 guarda en cuanto converge (mode_KKKK.json), así que un corte solo repite el SCF en curso.
 """
 # --- Módulos ---------------------------------------------------------------------------
@@ -28,43 +28,37 @@ SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 2),
                 occupations=FermiDirac(0.01),
                 convergence={"density": 1e-7, "eigenstates": 1e-10})
 DIRECTIONS = {"0": [1, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}
-# Orden de los seis SCF: +s con 0, x, y; luego −s con y, x, 0 (cada paso cambia una sola cosa).
-ORDER = [("p", "0"), ("p", "x"), ("p", "y"), ("m", "y"), ("m", "x"), ("m", "0")]
 
 
 def field_of(tag):
-    # "0" es un campo nulo del mismo tipo, para poder cambiarlo con set() como los otros.
+    # "0" es un campo nulo del mismo tipo que los otros dos (mismo hamiltoniano).
     return ConstantElectricField(0.0 if tag == "0" else FIELD, DIRECTIONS[tag])
 
 
-# --- Un modo: los seis dipolos, reutilizando la densidad entre SCF ---------------------------
+# --- Un modo: para cada campo, +s desde cero y −s desde la densidad de +s -------------------
 def run(mode):
     out = Path(f"{mode}.json")
     data = json.loads(out.read_text()) if out.exists() else {}
-    atoms = calc = None
-    for geom, tag in ORDER:
-        key = f"{geom}_{tag}"
-        if key in data:
-            continue
-        new = read(f"{mode}_{geom}.extxyz")
-        txt = f"{mode}_{key}.txt"
-        try:
-            if calc is None:
-                raise RuntimeError("primer SCF")
-            # Reutiliza: mismos átomos con las posiciones nuevas y el campo nuevo.
-            atoms.set_positions(new.positions)
-            calc.set(external=field_of(tag), txt=txt)
-        except Exception as error:
-            if calc is not None:
-                print(f"{key}: no se pudo reutilizar la densidad ({error}); desde cero",
-                      flush=True)
-            atoms = new
-            calc = GPAW(txt=txt, external=field_of(tag), **SETTINGS)
-            atoms.calc = calc
-        atoms.get_potential_energy()
-        data[key] = [float(x) for x in calc.get_dipole_moment()]
-        out.write_text(json.dumps(data))
-        print(mode, key, data[key], flush=True)
+    for tag in ("0", "x", "y"):
+        atoms = None
+        for geom in ("p", "m"):
+            key = f"{geom}_{tag}"
+            if key in data:
+                continue
+            new = read(f"{mode}_{geom}.extxyz")
+            if atoms is None:
+                # Primer SCF de este campo (o reanudación): calculador nuevo, desde cero.
+                atoms = new
+                atoms.calc = GPAW(txt=f"{mode}_{key}.txt", external=field_of(tag),
+                                  **SETTINGS)
+            else:
+                # Mismo calculador y campo, átomos movidos: parte de la densidad anterior.
+                atoms.calc.set(txt=f"{mode}_{key}.txt")
+                atoms.set_positions(new.positions)
+            atoms.get_potential_energy()
+            data[key] = [float(x) for x in atoms.calc.get_dipole_moment()]
+            out.write_text(json.dumps(data))
+            print(mode, key, data[key], flush=True)
 
 
 if __name__ == "__main__":
