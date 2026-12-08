@@ -1,0 +1,30 @@
+{
+ "sites": {
+  "g024": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.128813177411,
+   "steps": 10,
+   "free_atoms": 58,
+   "energy_gpaw_eV": -4078.4995576929705,
+   "gap_gpaw_eV": 0.018205744876494734,
+   "fmax_gpaw": 1.5640584891921316,
+   "fmax_near_dopant": 1.5640584891921316,
+   "frms_near_dopant": 0.7926909287937953,
+   "frms_far": 0.7682172854830125
+  }
+ },
+ "within_motif_vs_tb_best": {
+  "graphitic": {
+   "g024": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   }
+  }
+ },
+ "pristine": {
+  "gap_gpaw_eV": 0.3711104681988413,
+  "fmax_gpaw": 1.5517524395757516,
+  "frms_gpaw": 0.7812405979677061
+ }
+}
