@@ -1,0 +1,17 @@
+#!/bin/bash
+# α estático por campo finito en cada modo elegido, por rondas (primero el modo
+# local más intenso de cada dopante); se reanuda: cada SCF deja su dipolo.
+set -e
+cd "$(dirname "$0")"
+NP=${NP:-2}
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}
+RUN=${RUN:-"mpiexec -n $NP gpaw python"}
+# Ronda 1
+(cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1259)
+python compare.py || true
+# Ronda 2
+(cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1388)
+python compare.py || true
+# Ronda 3
+(cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1143)
+python compare.py || true
