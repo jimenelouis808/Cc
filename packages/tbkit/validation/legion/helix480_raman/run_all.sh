@@ -8,10 +8,13 @@ export OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}
 RUN=${RUN:-"mpiexec -n $NP gpaw python"}
 # Ronda 1
 (cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1259)
+(cd grafitico_g024 && $RUN ../gpaw_alpha.py mode_0955)
 python compare.py || true
 # Ronda 2
 (cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1388)
+(cd grafitico_g024 && $RUN ../gpaw_alpha.py mode_1252)
 python compare.py || true
 # Ronda 3
 (cd amina_a031_h037 && $RUN ../gpaw_alpha.py mode_1143)
+(cd grafitico_g024 && $RUN ../gpaw_alpha.py mode_0976)
 python compare.py || true
