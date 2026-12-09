@@ -9,8 +9,17 @@ a031_h037, piridínico p037_038 y N en pentágono q029_034_030. Diez huecos 1s, 
 
 | bloque | sitios | tbkit (eV) |
 |---|---|---|
-| 1. N 1s | g024 N24 (referencia), amina N480, q029 N33, piridínico N31 y N40 | 0, −0.16, −0.70, −2.31, −1.83 |
-| 2. C 1s | pristine C2 (referencia) y C38, q029 C29 (sp³), amina C31, piridínico C27 | 0, −0.33, +0.80, +0.63, −0.50 |
+| 1. N 1s | g024 N24 (referencia), amina N480, q029 N33, piridínico N31 y N40 | 0, −0.16, −0.70, −2.24, −2.11 |
+| 2. C 1s | pristine C2 (referencia) y C38, q029 C29 (sp³), amina C31, piridínico C27 | 0, −0.33, +0.80, +0.63, −0.45 |
+
+**Piridínico corregido (2026-12-09).** xu_chn colapsa la divacancia 4N de p037_038 (N33–N40
+1.97 Å, N40–C37 1.90 Å); GPAW PBE la reabre (2.64 y 2.21 Å; en L3 las fuerzas PBE sobre la
+geometría de tbkit llegaban a 8 eV/Å). `p037_038/structure.extxyz` es ahora la hélice de
+tbkit con los 31 átomos del centro relajados con GPAW PBE en un fragmento C82H16N4
+(`out/helix480/piridinico_fragmento`): no es un mínimo PBE de la hélice entera, pero quita
+el colapso. Los valores de tbkit de la tabla son su XPS sobre esa geometría; los de la
+geometría de tbkit quedan en `sites.json` (`tb_shift_geometria_tbkit_eV`). Si ya había
+resultados de p037_038, la huella de la geometría hace que se repitan.
 
 ```bash
 PY=~/gpaw-env/bin/python NP=2 nohup bash run_all.sh > todas.log 2>&1 &
