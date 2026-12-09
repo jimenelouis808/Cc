@@ -38,6 +38,19 @@
    "fmax_near_dopant": 7.9207733012601045,
    "frms_near_dopant": 1.5653973931711238,
    "frms_far": 0.7697998510652697
+  },
+  "q029_034_030": {
+   "motif": "pentagon_n",
+   "formula": "C478N",
+   "energy_tb_eV": -3846.3714402305595,
+   "steps": 36,
+   "free_atoms": 55,
+   "energy_gpaw_eV": -4069.312686155325,
+   "gap_gpaw_eV": 0.23110058788579924,
+   "fmax_gpaw": 3.2334214215510313,
+   "fmax_near_dopant": 1.4434756955918184,
+   "frms_near_dopant": 0.7489477574716099,
+   "frms_far": 0.7928227319078192
   }
  },
  "within_motif_vs_tb_best": {
@@ -55,6 +68,12 @@
   },
   "pyridinic": {
    "p037_038": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   }
+  },
+  "pentagon_n": {
+   "q029_034_030": {
     "dE_tb_eV": 0.0,
     "dE_gpaw_eV": 0.0
    }
