@@ -51,6 +51,7 @@ OPT: dict[str, float] = {
 ADATOM_HEIGHT = 2.4
 
 
+# --- Programa principal: moléculas sobre una superficie, archivos e imagen --------------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

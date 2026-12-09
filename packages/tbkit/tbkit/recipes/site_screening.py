@@ -41,6 +41,7 @@ from ase.io import read, write
 from .. import sites
 
 
+# --- Clases de átomos equivalentes por anillos y huella de distancias --------------------
 def environment_classes(atoms: Atoms, element: str = "C", radius: float = 4.0,
                         tolerance: float = 0.05) -> dict[tuple, list[int]]:
     """Classes of equivalent ``element`` atoms, by ring membership and distance fingerprint."""
@@ -61,6 +62,7 @@ def environment_classes(atoms: Atoms, element: str = "C", radius: float = 4.0,
     return classes
 
 
+# Energía TB de la estructura con el dopante en un sitio.
 def _energy(atoms: Atoms, model, relax: bool, kmesh, kT: float, fmax: float,
             max_steps: int = 400, label: str = "", status=None):
     from ..calculator import TBCalculator
@@ -82,6 +84,7 @@ def _energy(atoms: Atoms, model, relax: bool, kmesh, kT: float, fmax: float,
     return atoms, energy, converged
 
 
+# --- Cribado: energía de un representante por clase, repartido en partes -----------------
 def screen(atoms: Atoms, dopant: str, model, workdir: Path, relax_top: int = 0, top: int = 3,
            kmesh=8, kT: float = 0.05, fmax: float = 0.05, radius: float = 4.0,
            tolerance: float = 0.05, max_sites: int | None = None,
@@ -163,6 +166,7 @@ def screen(atoms: Atoms, dopant: str, model, workdir: Path, relax_top: int = 0, 
     return report
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     from ..gui.actions import load_model
 

@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
+# --- Colores, títulos de cada estructura y etiquetas de puntos k -------------------------
 HERE = Path(__file__).resolve().parent
 INK, MUTED, GRID, LINE = "#1c2126", "#5d6771", "#dcdfe2", "#0f6b74"
 TITLES = {"knee-super-graphene": "super-graphene (crystalline)",
@@ -21,6 +22,7 @@ LABEL = {"G": "Γ"}
 def main() -> None:
     r = json.loads((HERE / "resultados.json").read_text())
     (HERE / "figuras").mkdir(exist_ok=True)
+    # --- Figura 1: bandas π de cada estructura cerca de E_F (o del centro del gap) --------
     names = [n for n in TITLES if n in r]
     fig, axes = plt.subplots(2, 3, figsize=(13, 7.6), sharey=True)
     for ax, name in zip(axes.ravel(), names):
@@ -49,6 +51,7 @@ def main() -> None:
     fig.savefig(HERE / "figuras" / "bandas.png", dpi=170)
     plt.close(fig)
 
+    # --- Figura 2: densidad de estados π de todas las estructuras ---------------------------
     fig, ax = plt.subplots(figsize=(8, 4.6))
     styles = ["-", "-", "--", "-", ":", "-.", "-", "--"]
     for k, name in enumerate(r):

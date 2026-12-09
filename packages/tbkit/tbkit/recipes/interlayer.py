@@ -53,6 +53,7 @@ POINTS = (("mono",) + BANDS
           + ("graphite@3.2", "graphite@3.5", "slide@0.5", "slide@1.5"))
 
 
+# --- Geometría: capas de grafeno apiladas a distancia d con un desplazamiento dado ---------
 def _unique(names):
     seen, out = set(), []
     for n in names:
@@ -108,6 +109,7 @@ def geometry(name: str) -> Atoms:
     raise ValueError(f"Sistema desconocido: {name!r}.")
 
 
+# --- Puntos k: malla para la energía y camino Γ-M-K-Γ para las bandas ---------------------
 def kmesh(name: str) -> tuple[int, int, int]:
     return (KMESH, KMESH, KMESH_Z_GRAPHITE if name.startswith("graphite") else 1)
 
@@ -119,6 +121,7 @@ def kpath(atoms: Atoms):
     return bp.kpts, x, list(zip(sx.tolist(), labels))
 
 
+# Nombre de archivo de un punto.
 def _slug(name: str) -> str:
     return name.replace("@", "_d").replace(".", "p")
 
@@ -130,6 +133,7 @@ def _write(path: Path, data) -> None:
     tmp.replace(path)
 
 
+# Energía D3(BJ) con parámetros PBE.
 def dispersion(atoms: Atoms) -> float:
     """D3(BJ) energy with PBE parameters (eV), simple-dftd3."""
     from dftd3.interface import DispersionModel, RationalDampingParam
@@ -142,6 +146,7 @@ def dispersion(atoms: Atoms) -> float:
                  * hartree)
 
 
+# --- Un punto GPAW (energía y bandas), reanudable ------------------------------------------
 def run_gpaw(name: str) -> Path:
     from gpaw import GPAW, PW, FermiDirac
 
@@ -172,10 +177,12 @@ def run_gpaw(name: str) -> Path:
     return out
 
 
+# Resultados guardados.
 def load(name: str) -> dict:
     return json.loads((WORK / f"{_slug(name)}.json").read_text())
 
 
+# Energía de enlace por átomo frente a monocapas separadas: PBE, D3 y su suma.
 def binding(name: str, data: dict | None = None, mono: dict | None = None) -> dict:
     """Binding per atom relative to separate monolayers (meV/atom): PBE, D3 and their sum."""
     data = data or load(name)
@@ -199,6 +206,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal: bicapas, grafito, ABC y deslizamientos -------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(
         prog="python -m tbkit.recipes.interlayer",

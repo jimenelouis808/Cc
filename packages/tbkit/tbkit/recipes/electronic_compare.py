@@ -53,6 +53,7 @@ GRAPHENE_A = 2.467
 WINDOW = (-25.0, 12.0)            # eV around the Fermi level kept in the files
 
 
+# --- Utilidades: guardado, geometría y camino de puntos k -----------------------------------
 def _write(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -88,6 +89,7 @@ def _keep(eps: np.ndarray) -> list:
 
 
 # ---------------------------------------------------------------- GPAW side
+# --- Bandas y niveles GPAW (reanudable) ----------------------------------------------------
 def run_gpaw(name: str) -> Path:
     from gpaw import GPAW, FermiDirac
 
@@ -123,6 +125,7 @@ def run_gpaw(name: str) -> Path:
 
 
 # ---------------------------------------------------------------- tbkit side
+# Las mismas bandas con tbkit.
 def run_tb(name: str) -> Path:
     from ..hamiltonian import System
     from ..kpoints import mesh
@@ -151,6 +154,7 @@ def run_tb(name: str) -> Path:
 
 
 # ---------------------------------------------------------------- comparison
+# --- Análisis: DOS, gap, puntos del grafeno, correlación de niveles moleculares -----------
 def dos(bands: list, grid: np.ndarray, sigma: float | None = None) -> np.ndarray:
     """States per eV per cell (spin included), trapezoid weights along the path."""
     sigma = SIGMA if sigma is None else sigma
@@ -233,6 +237,7 @@ def half_filled_band(bands: list) -> list[float]:
     return [float(min(nearest)), float(max(nearest))]
 
 
+# --- Informe y figuras: tbkit frente a GPAW --------------------------------------------------
 def report() -> dict:
     grid = np.linspace(-8.0, 6.0, 1401)
     out = {"what": "Electronic structure, tbkit xu_chn against GPAW PBE dzp at the same geometry "
@@ -305,6 +310,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("gpaw", "tb", "report"))

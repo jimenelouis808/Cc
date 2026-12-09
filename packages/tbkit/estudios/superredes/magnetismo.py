@@ -32,6 +32,7 @@ from tbkit.params import pi_model
 
 from electronica import load
 
+# --- Estructuras a estudiar (con su malla k) y los tres arranques del campo medio --------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "magnetismo.json"
 #: name -> k mesh
@@ -40,6 +41,7 @@ CASES = {"graphene (control)": 24, "knee-super-square": 8,
 GUESSES = ("paramagnetic", "ferro", "random")
 
 
+# Grafeno de control (celda 2×2) o una superestructura de electronica.py.
 def structure(name):
     if name == "graphene (control)":
         g = graphene(a=2.46, size=(2, 2, 1), vacuum=10.0)
@@ -55,6 +57,7 @@ def main(names) -> None:
         atoms = structure(name)
         system = System.build(atoms, model)
         k, w = mesh(system, CASES[name])
+        # Un cálculo por arranque; gana el de menor energía. Se guarda tras cada uno.
         for guess in GUESSES:
             key = f"{name} | {guess}"
             if key in results:
@@ -62,6 +65,7 @@ def main(names) -> None:
             started = time.time()
             r = mean_field(system, kpts=k, weights=w, kT=0.005, guess=guess,
                            mixing=0.3, tol=1e-6, max_iter=1500)
+            # Momento de cada átomo: población de espín arriba menos espín abajo.
             moments = r.populations[0] - r.populations[1]
             results[key] = {
                 "structure": name, "guess": guess, "atoms": len(atoms),

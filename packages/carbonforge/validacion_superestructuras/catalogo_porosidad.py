@@ -41,6 +41,7 @@ GAP = 3.4
 CHAHINE = 500.0
 
 
+# --- La estructura en una celda periódica ortorrómbica (hueco de 3.4 Å en ejes libres) ---
 def packed(path: Path):
     """The structure in a 3-periodic orthorhombic cell, and how."""
     atoms = read(path)
@@ -64,6 +65,7 @@ def packed(path: Path):
     return (atoms.repeat(reps) if max(reps) > 1 else atoms), how
 
 
+# --- Porosidad de una estructura: fracción vacía, área, canal, cavidad --------------------
 def measure(path: Path) -> dict:
     atoms, how = packed(path)
     report = analyse_porosity(atoms, samples=60_000)
@@ -79,6 +81,7 @@ def measure(path: Path) -> dict:
             "chahine_wt_pct": report.accessible_area_m2_g / CHAHINE}
 
 
+# --- Programa principal: todo el catálogo, una fila por estructura -------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--catalogue", type=Path,

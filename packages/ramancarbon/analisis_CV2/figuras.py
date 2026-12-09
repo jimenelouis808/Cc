@@ -28,18 +28,21 @@ PANELS = ("cv_serie", "cv_capacitancia", "cv_carga", "cv_terminos")
 
 
 def main(paths):
+    # --- Sesión: masa, electrolito y todas las voltametrías como serie de velocidades -----
     session = EchemSession(name="S1 900 °C")
     session.electrode.mass_mg = MASS_MG
     session.electrode.use_electrolyte(ELECTROLYTE)
     for path in paths:
         if not session.load_cv(path, into_series=True):
             raise SystemExit(session.messages[-1][1])
+    # Ordena por velocidad, toma la más rápida como curva activa y analiza la serie.
     session.rate_series.sort(key=lambda curve: curve.scan_rate)
     session.cv = session.rate_series[-1]
     session.retag_electrode()
     if session.analyse() is None:
         raise SystemExit("el análisis falló")
 
+    # --- Paneles, formato de artículo y guardado en PNG y PDF ------------------------------
     session.set_figure_panels(PANELS)
     session.use_figure_preset("articulo_2col")
     for suffix in ("png", "pdf"):

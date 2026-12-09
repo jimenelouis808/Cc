@@ -26,6 +26,7 @@ IRON = {
                "Fe_alfa"],
 }[sample]
 
+# Copia de un cristal con otro nombre (para usar el mismo carbono dos veces).
 def renamed(name, tag):
     return replace(lib[name], name=tag)
 
@@ -36,6 +37,7 @@ MODELS = {
     "turbostratico 3.50 + 3.36": ["C_turbostratico_3.50",
                                   "C_turbostratico_3.36"],
 }
+# --- Cada modelo de carbono (ninguno, uno o dos): Rietveld y fracciones, tamaño, FWHM ----
 pattern = load(sample)
 print(f"== {sample}, fondo de orden {ORDER}\n")
 for label, carbons in MODELS.items():
@@ -60,6 +62,7 @@ for label, carbons in MODELS.items():
                  "  CLAVADO: " + ",".join(pinned) if pinned else ""))
     print()
 
+# --- Dos poblaciones del mismo carbono (una apilada y otra desordenada) ------------------
 # Two populations of the SAME structure: the package supports it, but
 # weight_fractions is keyed by crystal name, so a copy needs its own.
 crystals = ([lib[n] for n in IRON]

@@ -59,6 +59,7 @@ OPT: dict[str, float] = {
 GRAFTS = (("hydroxyl", 0.06), ("carboxyl", 0.05), ("carbonyl", 0.04))
 
 
+# --- Programa principal: nanotubo con una partícula, archivos e imagen -----------------
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

@@ -44,6 +44,7 @@ GPAW_SETTINGS = {"mode": "lcao", "basis": "dzp", "xc": "PBE", "h": 0.2}
 BOND = 1.85
 
 
+# --- La coil de 204 átomos y su topología (enlaces, anillos, censo) -----------------------
 def coil() -> Atoms:  # noqa: F821
     return read(INPUT)
 
@@ -64,6 +65,7 @@ def ring_atoms(atoms, sizes=(5, 7)) -> dict:
     return sites.ring_atoms(atoms, sizes, cutoff=BOND)
 
 
+# --- Etapa TB: relajación reanudable con Xu y con Tang -----------------------------------
 def _write(path: Path, data) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False))
@@ -151,6 +153,7 @@ def stage_tb(workdir: Path, model_name: str) -> dict:
     return report
 
 
+# --- Etapas GPAW: celda recortada, puntos simples con varias mallas k y relajación PBE ----
 def _trimmed(atoms, vacuum: float):
     """Transverse cell = coil extent + 2 vacuum (z untouched)."""
     out = atoms.copy()
@@ -213,6 +216,7 @@ def stage_gpaw_relax(workdir: Path, kz: int = 2, vacuum: float = 6.0) -> dict:
     return report
 
 
+# --- Comparación de geometrías enlace a enlace, por tipo de anillo ----------------------
 def _bond_lengths(atoms, bonds) -> np.ndarray:
     return np.array([atoms.get_distance(a, b, mic=True) for a, b in bonds])
 
@@ -236,6 +240,7 @@ def compare_geometry(reference, other) -> dict:
     return out
 
 
+# --- Modos elegidos y su frecuencia proyectada con fuerzas PBE ----------------------------
 def selected_modes(workdir: Path) -> list[dict]:
     """Per TB set: the mode most on pentagons and the highest mode (on heptagons)."""
     picks = []
@@ -262,6 +267,7 @@ def _projected_frequency(f0, f1, vector, step: float) -> float:
     return float(np.sign(k) * omega)
 
 
+# Etapa 3: PBE en la geometría PBE (gap, bandas, frecuencias proyectadas).
 def stage_gpaw_phase3(workdir: Path, kz: int = 2, max_disp: float = 0.02) -> dict:
     """PBE at the PBE geometry: gap (SCF + Γ–Z bands), geometry vs TB, projected frequencies."""
     workdir = Path(workdir)
@@ -312,6 +318,7 @@ def stage_gpaw_phase3(workdir: Path, kz: int = 2, max_disp: float = 0.02) -> dic
 LASERS_EV = (1.58, 1.96, 2.33, 2.41, 2.54)          # 785, 633, 532, 514, 488 nm
 
 
+# --- Etapa Raman: modos TB en Γ y Raman resonante a lo largo de cada modo ---------------
 def tb_vibrations(workdir: Path, model_name: str):
     """The Γ modes of stage ``tb`` as a tbkit Vibrations (L = e/√m), from ase's cache."""
     from ase.vibrations import Vibrations as AseVibrations
@@ -386,6 +393,7 @@ def stage_raman(workdir: Path, model_name: str = "tang_carbon", part: tuple = (0
     return out
 
 
+# --- Convergencia en k de las frecuencias de los modos elegidos -------------------------
 def kconv_modes(workdir: Path, model_name: str, n_high: int = 8, n_raman: int = 8) -> list[int]:
     """Modes worth checking: the highest, the most pentagon- and heptagon-weighted,
     and (Tang) the strongest at 532 nm; a few low ones."""
@@ -449,6 +457,7 @@ PARAMS = [
 PARALLEL_STEPS = ('kconv', 'raman')
 
 
+# --- Programa principal: una etapa por orden ------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("stage", choices=("tb", "gpaw-k", "gpaw-relax", "gpaw-phase3",

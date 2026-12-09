@@ -32,6 +32,7 @@ HUBBARD_U = {"B": 8.0573, "S": 8.9465, "P": 7.8736, "Se": 8.1685}
 ONSITE_DIPOLE = {"B": 0.6208, "S": 0.5491, "P": 0.6162, "Se": 0.5916}
 
 
+# Leyes de pares de un elemento con H, C, N, O y consigo mismo.
 def _pairs(element: str, r0: dict, margin: float = 0.55, long_rc: dict | None = None) -> dict:
     """Pairs of ``element`` with H, C, N, O and itself; repulsion cutoff r0 + margin
     (beyond stretched bonds, short of second neighbours), or ``long_rc[other]`` Å
@@ -125,6 +126,7 @@ FAMILIES = {
 D_NOTES = {"Se": " " + 'CON ORBITALES d EN Se (polarización, energía d ajustada 23,7 eV sobre el cero de Xu): frente a xu_chnose mejora el Se hipervalente (relajando desde GPAW, deriva máxima DMSeO 0,21 → 0,05 Å, SeO2 0,13 → 0,03 Å; error O-Se de CH3SeO2H 0,081 → 0,008 Å; gaps de SeO2 y DMSeO a 0,06-0,2 eV de GPAW, antes 1,1) y fuerzas/energías/niveles de entrenamiento (0,375 → 0,342 eV/Å; 0,113 → 0,087 eV; 0,61 → 0,54 eV); empeora las frecuencias de las moléculas apartadas (mediana 93 → 110 cm⁻¹; CSe2 64 → 95); el giro del OH de los ácidos selenínicos sigue (deriva 0,87 → 0,76 Å). Validación: validation/xu_chnose_d_vs_xu_chnose.json'}
 
 
+# Variante con rigidez angular en un elemento (solo entre ciertos ligandos).
 def angular_variant(family: XuFamily, element: str, ligands, powers: int = 3) -> XuFamily:
     """``family`` plus angle stiffness at ``element`` between ``ligands`` only.
 
@@ -139,6 +141,7 @@ def angular_variant(family: XuFamily, element: str, ligands, powers: int = 3) ->
                                                 "bonds": bonds})
 
 
+# --- Programa principal: ajuste de B, S, P o Se sobre xu_chno fijo y guardado -------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Ajusta B, S o P a GPAW sobre xu_chno.")
     parser.add_argument("element", choices=sorted(FAMILIES))

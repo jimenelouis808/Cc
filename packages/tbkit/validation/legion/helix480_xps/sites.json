@@ -1,0 +1,120 @@
+{
+ "what": "sitios del ΔSCF de GPAW y su XPS de tbkit (xu_chn+SCC, hueco, sin calibrar)",
+ "shift_reference": "C 1s: media de la pristine; N 1s: N grafítico g024",
+ "sites": {
+  "g024": {
+   "24": {
+    "element": "N",
+    "tb_shift_eV": 0.0,
+    "tb_ionisation_eV": -6.9464818574970195,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   }
+  },
+  "a031_h037": {
+   "480": {
+    "element": "N",
+    "tb_shift_eV": -0.15832766442463253,
+    "tb_ionisation_eV": -7.104809521921652,
+    "neighbours": [
+     "C",
+     "H",
+     "H"
+    ]
+   },
+   "31": {
+    "element": "C",
+    "tb_shift_eV": 0.6303499039751443,
+    "tb_ionisation_eV": -4.737135065166058,
+    "neighbours": [
+     "C",
+     "C",
+     "C",
+     "N"
+    ]
+   }
+  },
+  "q029_034_030": {
+   "33": {
+    "element": "N",
+    "tb_shift_eV": -0.7027617797562016,
+    "tb_ionisation_eV": -7.649243637253221,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   "29": {
+    "element": "C",
+    "tb_shift_eV": 0.7990467870105533,
+    "tb_ionisation_eV": -4.568438182130649,
+    "neighbours": [
+     "C",
+     "C",
+     "C",
+     "N"
+    ]
+   }
+  },
+  "p037_038": {
+   "31": {
+    "element": "N",
+    "tb_shift_eV": -2.2388857052501407,
+    "tb_ionisation_eV": -9.18536756274716,
+    "neighbours": [
+     "C",
+     "C"
+    ],
+    "tb_shift_geometria_tbkit_eV": -2.3146181863280617
+   },
+   "40": {
+    "element": "N",
+    "tb_shift_eV": -2.114477740708935,
+    "tb_ionisation_eV": -9.060959598205955,
+    "neighbours": [
+     "C",
+     "C"
+    ],
+    "tb_shift_geometria_tbkit_eV": -1.8317021520792878
+   },
+   "27": {
+    "element": "C",
+    "tb_shift_eV": -0.4477319194300833,
+    "tb_ionisation_eV": -5.815216888571285,
+    "neighbours": [
+     "C",
+     "C",
+     "N"
+    ],
+    "tb_shift_geometria_tbkit_eV": -0.4988525061665712
+   }
+  },
+  "pristine": {
+   "2": {
+    "element": "C",
+    "tb_shift_eV": -0.004598061722703051,
+    "tb_ionisation_eV": -5.372083030863905,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   "38": {
+    "element": "C",
+    "tb_shift_eV": -0.3341521101759497,
+    "tb_ionisation_eV": -5.701637079317152,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   }
+  }
+ },
+ "nota_p037_038": "geometría corregida: 31 átomos del centro relajados con GPAW PBE en un fragmento C82H16N4 (out/helix480/piridinico_fragmento) e incrustados en la hélice; xu_chn colapsaba la divacancia 4N. tb_shift_eV es el XPS de tbkit sobre esa geometría; tb_shift_geometria_tbkit_eV, sobre la de tbkit"
+}

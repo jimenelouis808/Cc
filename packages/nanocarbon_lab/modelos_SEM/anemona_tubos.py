@@ -128,6 +128,7 @@ PLUG_LENGTH = (1.6, 2.8)
 LOOSE = 3.0
 
 
+# --- Geometría: rotación que lleva un vector a otro y eje de un tubo como polilínea -------
 def rotation_to(source: np.ndarray, target: np.ndarray,
                 roll: float) -> np.ndarray:
     """The rotation taking unit `source` onto unit `target`, then rolled.
@@ -169,6 +170,7 @@ def centreline(positions: np.ndarray) -> np.ndarray:
     return np.asarray(points)
 
 
+# --- Un brazo (tubo con ramas y ondulación) en su propio marco, base en el origen --------
 def make_arm(freq: int, rings: int, branches: int, waviness: float,
              seed: int) -> dict:
     """One arm in its own frame: base at the origin, pointing +z.
@@ -204,6 +206,7 @@ def make_arm(freq: int, rings: int, branches: int, waviness: float,
             "geometry": tube.info["geometry"]}
 
 
+# El brazo movido a su sitio y orientado en su dirección.
 def placed_arm(piece: dict, origin: np.ndarray, direction: np.ndarray,
                roll: float) -> dict:
     """The arm moved so its base sits at `origin` heading along `direction`.
@@ -241,12 +244,14 @@ def placed_arm(piece: dict, origin: np.ndarray, direction: np.ndarray,
             "radius": piece["radius"], "tips": tips}
 
 
+# ¿Nada de lo ya colocado queda a menos de «gap»?
 def clear_of(positions: np.ndarray, tree: cKDTree | None,
              gap: float) -> bool:
     """Whether nothing already placed comes within `gap`."""
     return tree is None or float(tree.query(positions)[0].min()) >= gap
 
 
+# --- Cementita rellenando la punta de un tubo, cortada por el propio tubo -----------------
 def plug(wall: cKDTree, tip: tuple, block: Atoms, contact: float,
          rng: np.random.Generator) -> Atoms:
     """Cementite filling one tube tip, cut by the tube itself.
@@ -276,6 +281,7 @@ def plug(wall: cKDTree, tip: tuple, block: Atoms, contact: float,
     return out
 
 
+# Perla metálica que moja la pared en un asiento dado.
 def wetting_bead(block: Atoms, seat: np.ndarray, normal: np.ndarray,
                  solid: cKDTree, contact: float, sink: float,
                  rng: np.random.Generator) -> Atoms:
@@ -314,6 +320,7 @@ def wetting_bead(block: Atoms, seat: np.ndarray, normal: np.ndarray,
     return out
 
 
+# Vista ortográfica sombreada por profundidad.
 def picture(atoms: Atoms, path: Path, elevation: float,
             azimuth: float) -> None:
     """A depth-shaded orthographic view."""
@@ -346,6 +353,7 @@ def picture(atoms: Atoms, path: Path, elevation: float,
     plt.close(fig)
 
 
+# --- Programa principal: coloca los brazos sin chocar, tapa puntas, perlas, archivos e imagen
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

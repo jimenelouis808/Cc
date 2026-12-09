@@ -24,6 +24,7 @@ from carbonforge.adsorption.mixture import run_mixture_gcmc
 import funcional_co2
 from isoterma_co2 import framework as pure_framework
 
+# --- Condiciones (298 K, 0.1 MPa, 15:85) y las tres familias de estructuras -------------
 HERE = Path(__file__).resolve().parent
 FOLDER = HERE / "selectividad"
 TEMPERATURE = 298.0
@@ -55,6 +56,7 @@ def structure(name: str):
     return atoms, wall_parameters(atoms, forcefield="adsorption")
 
 
+# --- GCMC de mezcla de una estructura (se salta si ya está) -----------------------------
 def run(name: str) -> None:
     FOLDER.mkdir(exist_ok=True)
     path = FOLDER / f"{name}.json"
@@ -71,6 +73,7 @@ def run(name: str) -> None:
     print(f"{name}: S = {result.selectivity:.1f}", flush=True)
 
 
+# --- Tabla: cargas de CO2 y N2, fracción de CO2 adsorbido y selectividad ----------------
 def table() -> None:
     print(f"{'estructura':24s} {'CO2 mol/kg':>10s} {'N2 mol/kg':>10s} "
           f"{'x_CO2':>6s} {'S CO2/N2':>14s}")

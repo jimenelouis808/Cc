@@ -1,0 +1,13 @@
+{
+ "converged": true,
+ "steps": 6,
+ "energy_eV": -3828.323893648305,
+ "fmax_eV_A": 0.015416929458919605,
+ "start_screw_deviation_A": 1.3114304672185526e-08,
+ "moved_from_file_A": 0.09086352000000186,
+ "optimizer": "PreconLBFGS",
+ "final_screw_deviation_A": 6.356257098242634e-14,
+ "model": "xu_chn",
+ "kz": 2,
+ "kT_eV": 0.05
+}

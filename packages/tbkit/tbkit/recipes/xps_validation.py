@@ -58,6 +58,7 @@ TB_MODELS = {"C": ("xu_chno", "xu_chn"), "N": ("xu_chno",), "O": ("xu_chno",),
 METHODS = ("hole", "z+1")
 
 
+# --- Sistemas de referencia y sus sitios distintos por simetría ---------------------------
 def _coronene() -> Atoms:
     from .spin_validation import _flake, _saturate
 
@@ -143,6 +144,7 @@ def systems() -> dict[str, list[int]]:
 
 
 # ---------------------------------------------------------------- GPAW
+# Genera los setups GPAW con hueco de núcleo (1s) y sus bases.
 def make_setups() -> list[Path]:
     SETUPS.mkdir(parents=True, exist_ok=True)
     gpaw = Path(sys.executable).with_name("gpaw")
@@ -164,6 +166,7 @@ def _write(path: Path, data) -> None:
     tmp.replace(path)
 
 
+# --- Una energía GPAW: estado base o hueco en un sitio (ΔSCF) ------------------------------
 def run_gpaw(name: str, site: int | None) -> Path:
     """One energy: the ground state (``site`` None) or a core hole on ``site``."""
     import gpaw
@@ -208,6 +211,7 @@ SCALE_OUT = Path("tbkit/parameters/xps_scale.json")
 MIN_CORRELATION = 0.95
 
 
+# Desplazamientos de tbkit en los mismos sitios.
 def _tb_values(atoms, model, site, method):
     from ..xps import ionisation_energy, ionisation_parts
 
@@ -217,6 +221,7 @@ def _tb_values(atoms, model, site, method):
     return {"total": ionisation_energy(atoms, model, site, KT, method="z+1")}
 
 
+# --- Informe: tbkit frente a GPAW y calibración ajustada en la mitad de los sitios --------
 def report() -> dict:
     from ..params import load_parameters
 
@@ -338,6 +343,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("setups", "gpaw", "report", "list"))

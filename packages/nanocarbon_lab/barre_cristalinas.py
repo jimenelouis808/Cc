@@ -76,6 +76,7 @@ SWEEP: dict[str, tuple[str, tuple[int, ...], tuple[int, ...]]] = {
 }
 
 
+# Construye una forma (schwarzita o lámina) o lanza el error del constructor.
 def build(family: str, route: str, k: int, rows: int):
     """Build one shape, or raise. Kept thin so the caller logs."""
     if route == "schwarzite":
@@ -99,6 +100,8 @@ def main() -> int:
             return 2
         families = {wanted: SWEEP[wanted]}
 
+    # --- Barrido: cada familia × circunferencia × filas de brazo. Si el constructor la
+    # rechaza se anota y se sigue; si sale, se mide hibridación, enlaces y se escribe ----------
     for family, (route, circumferences, row_counts) in families.items():
         for k in circumferences:
             for rows in row_counts:

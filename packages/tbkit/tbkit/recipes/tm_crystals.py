@@ -43,6 +43,7 @@ SYSTEMS = ("MoS2", "Mo_bcc")
 BAND_STRAINS = (0.96, 0.98, 1.02, 1.04)
 
 
+# --- Geometrías de partida y ajustes GPAW (puntos k, calculador) --------------------------
 def start(name: str) -> Atoms:
     if name == "Mo_bcc":
         from ase.build import bulk
@@ -74,6 +75,7 @@ def _calc(txt: Path, kpts=(KMESH, KMESH, 1)):
                 txt=str(txt))
 
 
+# Guarda un resultado.
 def _write(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -81,6 +83,7 @@ def _write(path: Path, data) -> None:
     tmp.replace(path)
 
 
+# Un punto (energía y fuerzas) de un cristal.
 def _point(atoms: Atoms, label: str, extra=None) -> dict:
     return {"label": label, "symbols": atoms.get_chemical_symbols(),
             "positions": atoms.positions.tolist(), "cell": np.asarray(atoms.cell).tolist(),
@@ -88,6 +91,7 @@ def _point(atoms: Atoms, label: str, extra=None) -> dict:
             "forces": atoms.get_forces().tolist(), "extra": extra or {}}
 
 
+# Relaja el cristal con GPAW.
 def relax(name: str) -> Atoms:
     from ase.filters import FrechetCellFilter
     from ase.io import read
@@ -114,6 +118,7 @@ def relax(name: str) -> Atoms:
     return atoms
 
 
+# --- Todos los cristales y puntos, reanudable ---------------------------------------------
 def run(name: str) -> None:
     relaxed = relax(name)
     folder = WORK / name
@@ -140,6 +145,7 @@ def run(name: str) -> None:
         write_bands(name, atoms, folder / f"bands_x{scale}.json")
 
 
+# Bandas GPAW de cada cristal.
 def write_bands(name: str, atoms: Atoms, out: Path) -> None:
     if out.exists():
         return
@@ -170,6 +176,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("gpaw", "list"))

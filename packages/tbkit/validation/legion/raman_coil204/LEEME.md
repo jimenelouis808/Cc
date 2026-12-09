@@ -5,6 +5,11 @@ pristine: 5 intensos en el espectro de tbkit y 2 débiles de control. Cada modo
 tiene dos geometrías (`mode_K_p`, `mode_K_m`: x₀ ± s·L) y en cada una tres SCF (sin campo,
 campo en x, campo en y): 42 cálculos de 204 átomos.
 
+## Estado (2026-12-05): no correr
+
+Archivado. La coil de 204 átomos era una prueba; el trabajo sigue solo con la hélice de 480
+(`../helix480`, `../helix480_relaxed`). No se reanuda; la carpeta queda como registro.
+
 ## Correr
 
 ```bash

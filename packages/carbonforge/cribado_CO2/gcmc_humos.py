@@ -40,6 +40,7 @@ from ase.io import read
 from carbonforge.adsorption.co2 import jiang_sandler, wall_grids_for
 from carbonforge.adsorption.mixture import run_mixture_gcmc
 
+# --- Rutas, condiciones (298 K, 15 % CO2 / 85 % N2, presiones) y estructuras -------------
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE.parents[2] / "catalogo" / "xyz"
 C168 = HERE.parent / "validacion_CO2" / "c168_vanderbilt_tersoff.extxyz"
@@ -58,6 +59,7 @@ TOP = ("goldberg-diamond_m1n1", "knee-schwarzite-diamond_k18_r5", "goldberg-prim
 MIN_EDGE = 24.0
 
 
+# Archivo de cada estructura (C168 viene de la validación, las demás del catálogo).
 def path_of(name: str) -> Path:
     return C168 if name == "c168_vanderbilt_tersoff" else CATALOGUE / f"{name}.xyz"
 
@@ -65,6 +67,8 @@ def path_of(name: str) -> Path:
 def chain(args) -> list[dict]:
     name, potential, equilibration, production, seed = args
     tag = "" if seed == 11 else f"_s{seed}"          # seed 11 is the first campaign
+    # Especies (CO2 EPM2 y N2), rejillas de energía de pared y caja de simulación: la celda
+    # repetida hasta que cada lado mida ≥ 24 Å.
     cell = read(path_of(name))
     species = (jiang_sandler("CO2", potential), jiang_sandler("N2", potential))
     grids = wall_grids_for(cell, species, 21.8)
@@ -72,6 +76,8 @@ def chain(args) -> list[dict]:
     reps = tuple(int(np.ceil(MIN_EDGE / e)) for e in edges)
     box = cell.repeat(reps)
     rows, initial = [], None
+    # Cadena en presión: cada punto arranca de la configuración final del anterior; si un punto
+    # ya tiene configuración guardada, se toma como arranque y se salta.
     for bar in BAR:
         config = CONFIGS / f"{name}_{potential}_{bar:g}bar{tag}.json"
         if config.exists():
@@ -93,6 +99,7 @@ def chain(args) -> list[dict]:
                "deriva_K": r.energy_drift_k, "avisos": r.warnings, "semilla": seed,
                "q_st_kJ_mol": r.isosteric_heat, "q_st_error": r.isosteric_heat_error,
                "movimientos": [equilibration, production]}
+        # Añade la fila a gcmc_humos.json con un candado (varios procesos escriben el mismo).
         with open(HERE / ".gcmc_humos.lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             done = json.loads(RESULTS.read_text()) if RESULTS.exists() else []
@@ -115,6 +122,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
     CONFIGS.mkdir(exist_ok=True)
+    # Una cadena por estructura y semilla, repartidas entre «workers» procesos.
     names = [n for n in TOP if not args.only or n in args.only]
     jobs = [(n, args.potential, args.equilibration, args.production, s)
             for n in names for s in args.seeds]

@@ -55,6 +55,7 @@ BANDS_EACH_SIDE = 4
 WINDOW = (-12.0, 8.0)                     # eV around the Fermi level kept in the files
 
 
+# --- Estructuras (grafeno, también deformado, y nanotubos) y caminos de puntos k ----------
 def geometry(name: str) -> Atoms:
     """``graphene``, ``graphene@A`` (lattice constant A Å: strained, for the fit of
     distance laws in ``recipes/band_fit``) or a tube ``n,m``."""
@@ -86,6 +87,7 @@ def kpath(name: str, atoms: Atoms):
         [(0.0, "Γ"), (float(np.pi / c), "Z")]
 
 
+# Malla de puntos k del SCF.
 def scf_mesh(name: str) -> tuple[int, int, int]:
     return (KMESH_GRAPHENE, KMESH_GRAPHENE, 1) if name.startswith("graphene") \
         else (1, 1, KMESH_TUBE)
@@ -103,6 +105,7 @@ def _slug(name: str) -> str:
 
 
 # ---------------------------------------------------------------- GPAW
+# --- Bandas GPAW (ondas planas), reanudable ------------------------------------------------
 def run_gpaw(name: str, code: str = "pw") -> Path:
     from gpaw import GPAW, PW, FermiDirac
 
@@ -134,6 +137,7 @@ def run_gpaw(name: str, code: str = "pw") -> Path:
 
 
 # ---------------------------------------------------------------- tbkit
+# Las mismas bandas con cada modelo de tbkit.
 def run_tb(name: str, model_name: str) -> Path:
     from ..gui.actions import load_model
     from ..hamiltonian import System
@@ -168,6 +172,7 @@ def run_tb(name: str, model_name: str) -> Path:
 
 
 # ---------------------------------------------------------------- comparison
+# --- Comparación: nivel de referencia, cruces de bandas, métricas banda a banda -----------
 def reference_level(eps: np.ndarray, n_occ: int, fermi: float) -> float:
     """Mid-gap when the bands have a gap, else the Fermi level."""
     vbm, cbm = eps[:, n_occ - 1].max(), eps[:, n_occ].min()
@@ -292,6 +297,7 @@ def compare(ref: dict, other: dict) -> dict:
     return out
 
 
+# --- Informe y figuras ---------------------------------------------------------------------
 def report() -> dict:
     systems = {}
     for name in SYSTEMS:
@@ -331,6 +337,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("gpaw", "tb", "report"))

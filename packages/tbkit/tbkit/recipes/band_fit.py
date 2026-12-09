@@ -73,6 +73,7 @@ UPPER = {"v": (0.0, 12.0, 12.0, 0.0), "beta": (6.0, 6.0, 6.0, 6.0),
 ES_ATOM = -8.449
 
 
+# --- Vector de parámetros ↔ modelo (con unidad y fuente de cada número) -------------------
 def unpack(p: np.ndarray) -> dict:
     return {"es": ES_ATOM, "v": p[0:4], "beta": p[4:8], "s": p[8:12], "beta_s": p[12]}
 
@@ -132,6 +133,7 @@ def model_of(p: np.ndarray):
     return model_from_dict(parameter_dict(p))
 
 
+# --- Bandas TB en el camino de validación, alineadas al nivel de Fermi o al centro del gap -
 def tb_bands(name: str, model) -> dict:
     """Bands of ``model`` on the validation path of ``name`` (relative to E_F or mid-gap)."""
     from ..analysis import bands
@@ -163,6 +165,7 @@ def _reference(name: str) -> dict:
     return json.loads(path.read_text())
 
 
+# Diferencia TB − GPAW banda a banda dentro de la ventana de energía.
 def residuals_of(name: str, ref: dict, model) -> np.ndarray:
     """TB − GPAW, band by band from the HOMO/LUMO, where the GPAW band is inside the window."""
     a, n_a = _aligned(ref)
@@ -184,6 +187,7 @@ def residuals_of(name: str, ref: dict, model) -> np.ndarray:
     return np.concatenate(out)
 
 
+# --- Ajuste por mínimos cuadrados a las bandas GPAW ---------------------------------------
 def fit() -> dict:
     from scipy.optimize import least_squares
 
@@ -212,6 +216,7 @@ def fit() -> dict:
     return info
 
 
+# Errores por estructura, incluidas las que quedan fuera del ajuste.
 def report() -> dict:
     from ..params import load_parameters
 
@@ -248,6 +253,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("fit", "report"))

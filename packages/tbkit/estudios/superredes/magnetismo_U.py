@@ -28,6 +28,7 @@ from tbkit.params import pi_model
 
 from magnetismo import CASES, structure
 
+# --- Barrido: U = 1.5, 2.0 y 2.5 |t| en grafeno (control) y dos superestructuras ---------
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "magnetismo_U.json"
 T = 2.7
@@ -46,6 +47,7 @@ def main(names) -> None:
             if key in results:
                 continue
             started = time.time()
+            # Arranque que rompe la simetría: antiferro en grafeno, aleatorio en las demás.
             guess = "antiferro" if name.startswith("graphene") else "random"
             r = mean_field(system, U=ratio * T, kpts=k, weights=w, kT=0.005,
                            guess=guess, mixing=0.3, tol=1e-6, max_iter=1500)

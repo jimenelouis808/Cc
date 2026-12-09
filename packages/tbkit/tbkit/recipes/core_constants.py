@@ -35,6 +35,7 @@ DELTA = 0.05
 XC = "PBE"
 
 
+# Energía del nivel p de valencia del átomo libre con unas ocupaciones dadas (GPAW aeatom).
 def _valence_p(symbol: str, f_lsn: dict) -> float:
     from ase.units import Hartree
     from gpaw.atom.aeatom import AllElectronAtom
@@ -45,6 +46,8 @@ def _valence_p(symbol: str, f_lsn: dict) -> float:
     return float(atom.get_channel(l=1).e_n[len(f_lsn[1][0]) - 1] * Hartree)
 
 
+# --- J de un elemento: cuánto se mueve el nivel de valencia al quitar o poner δ electrones
+#  del nivel de núcleo (diferencias centrales) ---------------------------------------------------
 def core_coulomb(symbol: str) -> float:
     from gpaw.atom.aeatom import AllElectronAtom
 
@@ -56,6 +59,7 @@ def core_coulomb(symbol: str) -> float:
     return (_valence_p(symbol, more) - _valence_p(symbol, fewer)) / (2 * DELTA)
 
 
+# Tabla de J de todos los elementos, con unidad y fuente.
 def build() -> dict:
     import gpaw
 
@@ -77,6 +81,7 @@ PARAMS = [Param("DELTA", "paso de ocupación de las diferencias centrales", "e",
                 "convergencia")]
 
 
+# --- Programa principal: calcula la tabla y la escribe en parameters/ ----------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     add_arguments(parser)

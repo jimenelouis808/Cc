@@ -24,6 +24,7 @@ _tables = 0
 _figures = 0
 
 
+# --- Piezas HTML: tabla y figura numeradas, filas leídas de un .md ----------------------
 def table(caption: str, header: list[str], rows: list[list], num: set[int] | None = None,
           note: str = "") -> str:
     global _tables
@@ -76,6 +77,8 @@ def f(x, d=2) -> str:
 
 # --------------------------------------------------------------------------
 
+# --- Una función por sección del suplementario: cada una lee los archivos de resultados
+# de su estudio y devuelve su tabla en HTML ------------------------------------------------
 def s_levesque() -> str:
     d = json.loads((ROOT / "validacion_GCMC" / "datos.json").read_text())
     out = []
@@ -413,6 +416,7 @@ GAS_LABEL = {"h2": "H₂, 77 K, 10 MPa", "co2": "CO₂, 298 K, 0.1 MPa",
              "mezcla": "15 % CO₂ in N₂, 0.1 MPa", "humeda": "humid flue gas, 80 % RH"}
 
 
+# --- Galería: cuántas moléculas hay en cada instantánea y la rejilla de imágenes --------
 def molecule_count(path: Path) -> str:
     """Molecules per cell in a gallery snapshot, by species (whole cell,
     not only the slab drawn)."""
@@ -482,6 +486,7 @@ def gallery() -> tuple[str, dict]:
     return grid, files
 
 
+# --- Monta todas las secciones y reemplaza el bloque SUPPLEMENTARY del informe HTML ------
 def build() -> dict:
     files = {}
     parts = ['<section id="si"><h2><span class="n">S</span>Supplementary Information</h2>',

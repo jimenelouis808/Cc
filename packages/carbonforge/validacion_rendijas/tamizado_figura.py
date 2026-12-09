@@ -25,6 +25,8 @@ LABEL = {"slit H=6.2": "slit 6.2 Å", "slit H=6.4": "slit 6.4 Å", "slit H=6.6":
          "schwarzite-P": "Schwarz P", "schwarzite-D": "Schwarz D"}
 
 
+# --- Lee tamizado.txt: selectividad de cada estructura y temperatura, y si es válida (la
+# corrección cuántica es pequeña) o solo una cota superior ---------------------------------
 def parse():
     out = {}
     for line in (HERE / "tamizado.txt").read_text().splitlines():
@@ -39,6 +41,7 @@ def parse():
 def main() -> None:
     d = parse()
     names = [n for n in SHOW if (n, 77) in d]
+    # --- Barras horizontales a 77 y 40 K; rayadas si el valor es solo una cota ---------
     fig, axes = plt.subplots(1, 2, figsize=(11, 6.2), sharey=True)
     for ax, t, colour in ((axes[0], 77, "#0f6b74"), (axes[1], 40, "#b5651d")):
         for i, n in enumerate(names):

@@ -44,6 +44,7 @@ GPAW_SETTINGS: dict = {}           # on top of references.GPAW_DEFAULTS
 BOND = {"C": 1.09, "N": 1.01, "O": 0.97}
 
 
+# --- Estructuras de referencia: moléculas y fragmentos recortados de la coil ---------------
 def molecules() -> dict[str, Atoms]:
     from ..params import PARAMETER_DIR
     from ..references import load_references
@@ -57,6 +58,7 @@ def molecules() -> dict[str, Atoms]:
     return out
 
 
+# Átomos a menos de un radio del centro, con los enlaces cortados cerrados con H.
 def cut_out(periodic: Atoms, centre: int, radius: float | None = None) -> Atoms:
     """Atoms within ``radius`` of ``centre`` (minimum image), cut bonds closed with H.
     An atom bonded to two or more kept atoms is kept too, so no two caps crowd."""
@@ -91,6 +93,7 @@ def cut_out(periodic: Atoms, centre: int, radius: float | None = None) -> Atoms:
     return out
 
 
+# Los tres fragmentos de la coil.
 def fragments() -> dict[str, Atoms]:
     """The three coil cut-outs (written to ``WORK/fragments``)."""
     from .. import sites
@@ -117,6 +120,7 @@ def fragments() -> dict[str, Atoms]:
     return out
 
 
+# Todas las estructuras de referencia.
 def structures() -> dict[str, Atoms]:
     out = molecules()
     if (WORK / "fragments").exists():
@@ -124,6 +128,7 @@ def structures() -> dict[str, Atoms]:
     return out
 
 
+# --- Cargas de Born GPAW de cada estructura (reanudable) -----------------------------------
 def run(name: str) -> Path:
     from ..progress import Progress
     from ..references import GPAW_DEFAULTS, _n_bands, gpaw_calculator
@@ -186,6 +191,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("fragments", "list", "run"))

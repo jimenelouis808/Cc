@@ -25,6 +25,7 @@ from carbonforge.adsorption.mixture import run_mixture_gcmc
 
 from funcional_co2 import HERE, slit
 
+# --- Condiciones: 298 K, 0.1 MPa, 15 % CO2 en base seca, presión de vapor del agua -------
 FOLDER = HERE / "humedad"
 TEMPERATURE = 298.0
 PRESSURE = 0.1
@@ -33,11 +34,13 @@ DRY_CO2 = 0.15
 EQUILIBRATION, PRODUCTION = 300_000, 600_000
 
 
+# Fracciones molares CO2, N2 y H2O para una humedad relativa dada.
 def fractions(rh: float) -> tuple[float, float, float]:
     y_w = rh / 100.0 * P_SAT_MPA / PRESSURE
     return (DRY_CO2 * (1 - y_w), (1 - DRY_CO2) * (1 - y_w), y_w)
 
 
+# --- GCMC de la mezcla de tres gases en una rendija, desde la celda vacía -----------------
 def run(variant: str, rh: float) -> None:
     FOLDER.mkdir(exist_ok=True)
     path = FOLDER / f"{variant}-hr{rh:g}.json"
@@ -57,6 +60,7 @@ def run(variant: str, rh: float) -> None:
           f"{r.mol_per_kg[2]:.3f} mol/kg, S {r.selectivity:.0f}", flush=True)
 
 
+# --- Tabla de todas las corridas: cargas de cada gas y selectividad CO2/N2 --------------
 def table() -> None:
     print(f"{'variante':10s} {'HR %':>5s} {'CO2':>7s} {'N2':>7s} {'H2O':>7s} "
           f"{'S CO2/N2':>12s}  (mol/kg)")

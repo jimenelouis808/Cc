@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "barrido_perfectas.jsonl"
 
 
+# Formas a probar: P con censo exacto y super-square con dos circunferencias.
 def shapes():
     for rows, k in clean_schwarzite_shapes(kind="primitive", rows_candidates=(5, 7, 9, 11)):
         yield "primitive", k, rows
@@ -39,6 +40,7 @@ def main() -> None:
             continue
         t0 = time.time()
         row = {"kind": kind, "k": k, "rows": rows}
+        # Construye, juzga con el veredicto sp2 y añade una línea al .jsonl (o el error).
         try:
             atoms = (build_knee_schwarzite(circumference=k, arm_rows=rows, kind=kind)
                      if kind == "primitive" else

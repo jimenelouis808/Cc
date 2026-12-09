@@ -32,6 +32,7 @@ FILES = {"primitive": "knee-schwarzite-primitive_k20_r9.xyz",
 PRESSURES = (1.0, 3.8, 10.0)
 
 
+# --- Un punto (schwarzita, presión): GCMC de H2 con LAMMPS --------------------------------
 def run_point(out: Path, catalogue: Path, kind: str, pressure: float) -> dict:
     """One state point; returns its row."""
     in_house = json.loads((HERE / f"{kind}.json").read_text())
@@ -50,6 +51,7 @@ def run_point(out: Path, catalogue: Path, kind: str, pressure: float) -> dict:
             "atoms": len(framework), "warnings": result.warnings}
 
 
+# --- Programa principal: puntos que faltan; cada fila se guarda al terminar ---------------
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path)

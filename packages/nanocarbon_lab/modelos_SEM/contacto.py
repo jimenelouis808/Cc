@@ -80,6 +80,7 @@ SOLID = frozenset({"Fe"})
 SHELL_ALPHA = 0.55
 
 
+# Posiciones en las dos direcciones más anchas de la estructura.
 def projected(atoms) -> tuple[np.ndarray, np.ndarray]:
     """Positions in the structure's own two widest directions.
 
@@ -96,6 +97,7 @@ def projected(atoms) -> tuple[np.ndarray, np.ndarray]:
     return centred @ axes.T
 
 
+# --- Un panel: la estructura proyectada y sus dos dimensiones medidas -------------------
 def draw(axis, path: Path, span: float,
          view: tuple[int, int] = (0, 1)) -> tuple[int, float, float]:
     """One panel. Returns the atom count and the two measured extents."""
@@ -139,6 +141,7 @@ def draw(axis, path: Path, span: float,
     return len(atoms), float(extent[0]), float(extent[1])
 
 
+# Barra de escala de longitud conocida.
 def scale_bar(axis, span: float, length: float) -> None:
     """A bar of a known length, so the sheet is readable off the page."""
     x0 = -span / 2 + 0.06 * span
@@ -148,6 +151,7 @@ def scale_bar(axis, span: float, length: float) -> None:
               ha="center", va="bottom", fontsize=7, color="#222222")
 
 
+# --- Hoja de contactos: una rejilla de paneles a la misma escala -------------------------
 def sheet(names: list[str], span: float, bar: float, out: Path,
           title: str, view: tuple[int, int] = (0, 1)) -> None:
     """One contact sheet."""
@@ -178,6 +182,7 @@ def sheet(names: list[str], span: float, bar: float, out: Path,
     print(f"escrito {out}")
 
 
+# --- Programa principal: las hojas de contactos de todos los modelos ---------------------
 def main() -> None:
     rows = json.loads((HERE / "modelos.json").read_text(encoding="utf-8"))
     names = [row["modelo"] for row in rows]

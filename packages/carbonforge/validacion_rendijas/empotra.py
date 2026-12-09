@@ -27,6 +27,7 @@ CUTOFF = 12.0
 MIN_EDGE = 2.0 * CUTOFF
 
 
+# --- Enlaces contados con condiciones periódicas (comprobación de la réplica) ------------
 def periodic_bond_count(atoms, lo: float = 1.1, hi: float = 1.8) -> int:
     """Bonds under the cell's own periodic boundary."""
     tree = cKDTree(atoms.get_positions(), boxsize=np.diag(atoms.cell))
@@ -48,6 +49,7 @@ def embed(source: Path, gap: float, out: Path) -> dict:
     produced a structure with no periodicity and a porosity report about
     nothing.
     """
+    # Celda del JSON del constructor (el .xyz no la trae); debe ser ortorrómbica.
     atoms = read(str(source))
     record = json.loads(source.with_suffix(".json").read_text())
     lattice = np.array(record["cell"], dtype=float)
@@ -67,6 +69,7 @@ def embed(source: Path, gap: float, out: Path) -> dict:
     atoms.set_cell(np.diag(cell))
     atoms.set_pbc((True, True, True))
     atoms.wrap()
+    # Replica los ejes hasta 24 Å y escribe.
     repeat = [max(1, int(np.ceil(MIN_EDGE / e))) for e in cell]
     big = atoms * tuple(repeat)
     write(str(out), big, format="extxyz")
@@ -82,6 +85,7 @@ def main() -> int:
     for name in sys.argv[2:]:
         source = Path(name)
         info = embed(source, gap, source.with_suffix(".extxyz"))
+        # Los enlaces bajo PBC deben ser los del constructor por el número de réplicas.
         record = json.loads(source.with_suffix(".json").read_text())
         expected = len(record.get("bonds", [])) * int(
             np.prod(info["repeticion"]))

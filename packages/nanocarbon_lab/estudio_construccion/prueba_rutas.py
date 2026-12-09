@@ -19,6 +19,7 @@ from nanocarbon_lab.builders.supernetwork import platonic_cage, named_graph
 CC = 1.42
 
 
+# Posición de cada nodo y direcciones unitarias de sus brazos.
 def axes_of(graph):
     pos = np.asarray(graph.nodes, float)
     out = []
@@ -29,6 +30,8 @@ def axes_of(graph):
     return pos, out
 
 
+# --- Jaula finita: pega nodos de rodilla en cada arista, para cada (k, filas), y compara
+# el censo de anillos con el presupuesto de Gauss-Bonnet ------------------------------------
 def try_cage(name, graph, ks=range(8, 21, 2), rows=(5, 7, 9)):
     pos, axes = axes_of(graph)
     V, E = len(pos), len(graph.edges)

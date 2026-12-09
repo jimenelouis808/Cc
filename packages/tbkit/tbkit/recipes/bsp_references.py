@@ -70,6 +70,7 @@ MOLECULES = {
 }
 
 
+# Coroneno con dos C enlazados del anillo central cambiados por B y N.
 def coronene_bn() -> Atoms:
     """Coronene with two bonded carbons of the central ring replaced by B and N."""
     from .chno_references import _central_ring, coronene
@@ -84,6 +85,7 @@ def coronene_bn() -> Atoms:
     return atoms
 
 
+# --- Geometrías de partida: SMILES → RDKit → relajación UFF -------------------------------
 def write_start_geometries(path: Path = DATA) -> None:
     """Embed every SMILES with RDKit (ETKDG, seed 1) and relax with UFF."""
     from ase.io import write
@@ -108,6 +110,7 @@ def write_start_geometries(path: Path = DATA) -> None:
     write(path, frames, format="extxyz")
 
 
+# Estructura de referencia por nombre.
 def structure(name: str) -> Atoms:
     from ase.io import read
 
@@ -120,6 +123,7 @@ def structure(name: str) -> Atoms:
     raise KeyError(name)
 
 
+# --- Una molécula: geometrías con energías y fuerzas GPAW ---------------------------------
 def _one(args):
     name, role, index, settings = args
     from tbkit.references import generate_gpaw
@@ -130,6 +134,7 @@ def _one(args):
     return name, [item.to_dict() for item in items]
 
 
+# --- Programa principal: todas las referencias en paralelo y el archivo -------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("element", choices=sorted(MOLECULES))

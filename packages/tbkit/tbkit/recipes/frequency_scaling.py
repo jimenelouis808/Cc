@@ -31,14 +31,17 @@ MIN_CM1 = 50.0          # below: rigid-body leftovers, not vibrations
 ROOT = Path(__file__).resolve().parents[1] / "parameters"
 
 
+# Factor de escala por mínimos cuadrados que lleva las frecuencias TB a las GPAW.
 def _factor(tb: np.ndarray, ref: np.ndarray) -> float:
     return float(tb @ ref / (tb @ tb))
 
 
+# Raíz del valor cuadrático medio.
 def _rms(x) -> float:
     return float(np.sqrt(np.mean(np.square(x))))
 
 
+# --- Frecuencias de xu_chn en sus propios mínimos frente a GPAW, por molécula ----------
 def xu_chn_frequencies() -> dict:
     """xu_chn at its own minima against GPAW, for the molecules of gpaw_chn_frequencies."""
     from ..params import load_parameters
@@ -53,6 +56,7 @@ def xu_chn_frequencies() -> dict:
     return frequency_validation(load_parameters("xu_chn"), targets)
 
 
+# --- Frecuencias de un conjunto (tal como está hoy) frente a las hessianas de GPAW -------
 def model_frequencies(name: str, data: dict) -> dict:
     """The set as it is now (terms added after its fit included) against GPAW's Hessians."""
     from ..params import load_parameters
@@ -65,6 +69,7 @@ def model_frequencies(name: str, data: dict) -> dict:
     return frequency_validation(load_parameters(name), targets)
 
 
+# Factor λ y sus errores a partir de los pares de frecuencias TB/GPAW.
 def scale_factor(frequencies: dict) -> dict:
     """λ and its errors from ``{molecule: {"tb": [...], "gpaw": [...]}}``."""
     pairs = {m: (np.asarray(v["tb"], float), np.asarray(v["gpaw"], float))
@@ -91,6 +96,7 @@ def scale_factor(frequencies: dict) -> dict:
                                  else None)}
 
 
+# --- Programa principal: un factor de escala por conjunto, escrito en su archivo ----------
 def main(argv=None) -> None:
     import argparse
 

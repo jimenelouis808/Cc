@@ -88,11 +88,13 @@ def scan(positions: np.ndarray, origin: np.ndarray,
     return best
 
 
+# Posiciones centradas en el origen.
 def centred(atoms) -> np.ndarray:
     positions = atoms.get_positions()
     return positions - positions.mean(axis=0)
 
 
+# Nanotubo (6,6) largo a lo largo de z y su radio.
 def tube_wall() -> tuple[np.ndarray, float]:
     """A long armchair tube centred on the z axis, and its radius."""
     positions = centred(build_cnt(n=INDICES, m=INDICES, length=60.0,
@@ -102,6 +104,7 @@ def tube_wall() -> tuple[np.ndarray, float]:
 
 
 def main() -> None:
+    # Referencias: pozo sobre una lámina plana y por fuera de un tubo.
     sheet = centred(build_graphene_supercell(nx=24, ny=14, vacuum=20.0))
     up = np.array([0.0, 0.0, 1.0])
     flat_at, flat = scan(sheet, np.zeros(3), up)
@@ -119,6 +122,7 @@ def main() -> None:
           "surco / rendija | surco / pared plana |")
     print("|---|---|---|---|---|---|---|")
 
+    # Para cada hueco: pozo de la rendija (dos láminas) y del surco (dos tubos paralelos).
     for gap in GAPS:
         # Slit: two sheets, probe scanned up from the lower one.
         lower = sheet.copy()

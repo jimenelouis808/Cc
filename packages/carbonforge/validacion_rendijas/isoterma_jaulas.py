@@ -44,10 +44,13 @@ CAGES = ("super-cube", "super-tetrahedron")
 PRESSURES = (1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 
 
+# Carpeta de la isoterma de cada jaula.
 def folder_of(name: str) -> Path:
     return HERE / "isotermas" / name
 
 
+# --- «escribe»: una carpeta carbonforge-isoterma/1 por jaula, metida en su celda como en
+# el estudio de Henry, a 77 K y ocho presiones ----------------------------------------------
 def write_all() -> None:
     for name in CAGES:
         folder = folder_of(name)
@@ -72,6 +75,7 @@ def main() -> int:
     if sys.argv[1] == "escribe":
         write_all()
         return 0
+    # «corre»: calcula los puntos que falten de una jaula y los muestra.
     name = sys.argv[2]
     run_isotherm(folder_of(name))
     for row in read_results(folder_of(name)):

@@ -44,6 +44,7 @@ TEST = ("coronene_N2", "acridine", "carbazole", "aminonaphthalene")
 
 
 # ---------------------------------------------------------------- polygons
+# --- Utilidades para armar aromáticos: polígonos, fusionar anillos, poner H en los bordes --
 def _polygon(centre, n: int, start_angle: float, side: float = A_CC) -> list[np.ndarray]:
     radius = side / (2 * np.sin(np.pi / n))
     return [np.asarray(centre, float) + radius * np.array([np.cos(start_angle + 2 * np.pi * k / n),
@@ -94,6 +95,7 @@ def _nearest(points, target) -> int:
 
 
 # ---------------------------------------------------------------- molecules
+# --- Moléculas con N: grafítico, piridínico, pirrólico y amina ---------------------------
 def cyclazine() -> Atoms:
     """Cycl[3.3.3]azine C12H9N: three hexagons around one N (phenalenyl's centre)."""
     points = []
@@ -201,10 +203,12 @@ BUILDERS = {"cyclazine": cyclazine, "coronene_N2": coronene_n2, "quinoline": qui
             "aniline": aniline, "aminonaphthalene": aminonaphthalene}
 
 
+# Estructura de referencia por nombre.
 def structure(name: str) -> Atoms:
     return BUILDERS[name]()
 
 
+# --- Una molécula: geometrías con energías y fuerzas GPAW ---------------------------------
 def _one(args):
     name, role, index, settings = args
     from tbkit.references import generate_gpaw
@@ -224,6 +228,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal: todas las referencias en paralelo y el archivo -------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

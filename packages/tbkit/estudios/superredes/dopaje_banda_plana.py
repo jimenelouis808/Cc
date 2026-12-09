@@ -30,6 +30,7 @@ from tbkit.params import pi_model
 from magnetismo import CASES, structure
 from magnetismo_k8 import half_mesh
 
+# --- Estructuras y cargas: −1 (un electrón más, como N) y +1 (uno menos, como B) por celda
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "dopaje_banda_plana.json"
 NAMES = ("graphene (control)", "knee-super-square", "knee-super-graphene")
@@ -42,6 +43,7 @@ def main(names) -> None:
     for name in names:
         system = System.build(structure(name), model)
         k, w = half_mesh(*mesh(system, CASES[name]))
+        # Cada carga con tres arranques (ferro, aleatorio, paramagnético).
         for q in CHARGES:
             for guess in ("ferro", "random", "paramagnetic"):
                 key = f"{name} | q={q:+.0f} | {guess}"

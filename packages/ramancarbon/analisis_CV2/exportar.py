@@ -31,6 +31,7 @@ MASS_MG = 0.020
 ELECTROLYTE = "KOH_3M"
 
 
+# --- Sesión con la masa, el electrolito y la serie de velocidades ordenada --------------
 def build(paths):
     session = EchemSession(name="S1 900 °C")
     session.electrode.mass_mg = MASS_MG      # lo único que no es defecto
@@ -52,6 +53,7 @@ def main(paths):
     electrode = session.electrode
     rhe, rhe_note = electrode.to_rhe(session.cv.potential)
 
+    # --- Un CSV por velocidad: tiempo, potencial, corriente y corriente por gramo -------
     for curve in session.rate_series:
         cycle, _ = curve.reporting_cycle()
         time, _ = elapsed_time(cycle)
@@ -61,6 +63,7 @@ def main(paths):
                    delimiter=",", comments="",
                    header="t_s,E_V_vs_AgAgCl,I_A,I_A_por_g")
 
+    # --- Por velocidad: cargas de oxidación y reducción, eficiencia y capacitancias --------
     rates = []
     for curve in session.rate_series:
         cycle, _ = curve.reporting_cycle()
@@ -81,6 +84,8 @@ def main(paths):
             "c_red_mf_cm2": 1e3 * reduction.specific_f_per_cm2,
         })
 
+    # --- Resumen JSON: condiciones, fuga, valores b, leyes de corriente, modelo de tres
+    # términos, separación de Dunn y veredicto del mecanismo de almacenamiento ------------------
     leak = result.rates.leakage
     summary = {
         "condiciones": {

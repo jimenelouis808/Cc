@@ -36,6 +36,7 @@ TRAINING = ("H2O", "CH3OH", "H2CO", "CH3CHO", "HCOOH", "CH3COOH", "CO", "CO2", "
 TEST = ("CH3CH2OH", "CH3COCH3", "HCOOCH3", "OCHCHO", "coronene_epoxide", "coronene_diol")
 
 
+# --- Moléculas de referencia con O: coroneno plano, su epóxido y su diol --------------------
 def coronene(a_cc: float = 1.42, d_ch: float = 1.09) -> Atoms:
     """Coronene C24H12, flat in the xy plane, centred at the origin."""
     from .chn_references import coronene_pyridinic
@@ -88,6 +89,7 @@ def coronene_diol() -> Atoms:
     return atoms
 
 
+# Estructura de referencia por nombre.
 def structure(name: str) -> Atoms:
     builders = {"coronene_epoxide": coronene_epoxide, "coronene_diol": coronene_diol}
     return builders[name]() if name in builders else molecule(name)
@@ -101,6 +103,7 @@ RING_SCANS = ("C3H6_D3h", "CH2OCH2", "CH2NHCH2")
 RING_CC = (1.65, 1.80, 1.95)                       # Å
 
 
+# --- Barridos de apertura de anillos de tres miembros (epóxido, aziridina...) -------------
 def ring_bond(atoms: Atoms) -> tuple[int, int]:
     """The C-C bond of the three-membered ring (both carbons bonded to a third heavy atom)."""
     symbols = atoms.get_chemical_symbols()
@@ -143,6 +146,7 @@ def _scan(args):
     return f"{name}_open", items
 
 
+# Mínimo GPAW de una molécula (de esta corrida o del conjunto C/H/N).
 def _relaxed(name: str, parts: Path) -> Atoms:
     """GPAW minimum of ``name``: from this run's parts, else from the C/H/N set."""
     from tbkit.params import PARAMETER_DIR
@@ -156,6 +160,7 @@ def _relaxed(name: str, parts: Path) -> Atoms:
     return next(r for r in refs if r.label == f"{name}/eq").atoms
 
 
+# --- Una molécula: geometrías con energías y fuerzas GPAW ---------------------------------
 def _one(args):
     name, role, index, settings = args
     from tbkit.references import generate_gpaw
@@ -166,6 +171,7 @@ def _one(args):
     return name, [item.to_dict() for item in items]
 
 
+# --- Programa principal: referencias, barridos y el archivo con su huella ----------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

@@ -66,6 +66,7 @@ SAMPLES = 200_000
 SEEDS = (0, 1)
 
 
+# --- Enlaces bajo condiciones periódicas (comprueba que la réplica no rompe nada) -------
 def periodic_bonds(atoms: Atoms, lo: float = 1.1, hi: float = 1.8) -> int:
     """Bonds under the cell's own periodic boundary."""
     tree = cKDTree(atoms.get_positions(), boxsize=np.diag(atoms.cell))
@@ -78,6 +79,8 @@ def periodic_bonds(atoms: Atoms, lo: float = 1.1, hi: float = 1.8) -> int:
     return int(((distances > lo) & (distances < hi)).sum())
 
 
+# --- Mete la estructura en una celda válida: ejes libres con hueco de 3.4 Å, réplica hasta
+# 24 Å y comprobación de que los enlaces se multiplican exactamente -----------------------
 def embed(atoms: Atoms) -> tuple[Atoms, list[int], float]:
     """``(cell, replica counts, gap used)``, legal for the GCMC.
 
@@ -129,6 +132,7 @@ def embed(atoms: Atoms) -> tuple[Atoms, list[int], float]:
     return big, repeat, GAP if free else 0.0
 
 
+# Veredicto de pared colapsada que escribe nanocarbon_lab en el JSON junto al extxyz.
 def soundness(source: Path) -> tuple[bool | None, float | None]:
     """``(collapsed, angle_sum_min)`` from the builder's json, if any.
 
@@ -156,6 +160,7 @@ def soundness(source: Path) -> tuple[bool | None, float | None]:
     return data.get("collapsed"), data.get("angle_sum_min")
 
 
+# --- K_H y q_st de H2 a 77 K (dos semillas) más canal y área -----------------------------
 def measure(atoms: Atoms, label: str, samples: int = SAMPLES) -> dict:
     """Henry coefficient, heat and channel, as `llenado.py` reports them."""
     runs = [henry_constant(atoms, temperature=TEMPERATURE, samples=samples,
@@ -190,6 +195,7 @@ def main() -> int:
         print(f"no hay .extxyz en {folder}")
         return 1
 
+    # Cada estructura: celda, veredicto de colapso y medida.
     rows = []
     for source in sources:
         atoms = read(str(source))

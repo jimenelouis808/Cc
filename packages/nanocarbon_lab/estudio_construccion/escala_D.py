@@ -14,6 +14,7 @@ from nanocarbon_lab.validation.quality import sp2_quality
 
 HERE = Path(__file__).resolve().parent
 (HERE / "escala_D").mkdir(exist_ok=True)
+# Schwarz D con k = 18 y brazos de 5, 7 y 9 filas; cada una con su veredicto sp2.
 for rows in (5, 7, 9):
     target = HERE / "escala_D" / f"D_k18_n{rows}.extxyz"
     if target.exists():

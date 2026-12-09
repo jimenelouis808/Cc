@@ -41,6 +41,7 @@ SETS = {"chn": (TRAINING, TEST, "gpaw_chn.json"), "chno": (TRAINING_O, TEST_O, "
         "se": (TRAINING_SE, TEST_SE, "gpaw_se.json")}
 
 
+# --- Una molécula: tensor de polarizabilidad GPAW (diferencias finitas) en su equilibrio ---
 def _one(args):
     name, role, settings, geometries = args
     from tbkit.references import gpaw_polarizability, load_references
@@ -52,6 +53,7 @@ def _one(args):
             "alpha": [[round(float(v), 5) for v in row] for row in alpha]}
 
 
+# --- Programa principal: todas las moléculas en paralelo, resultados en un JSON ------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

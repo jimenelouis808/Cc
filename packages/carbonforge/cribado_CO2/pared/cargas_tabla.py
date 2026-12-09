@@ -24,6 +24,8 @@ TB = HERE.parents[2] / "tbkit" / "estudios" / "pared_co2"
 
 def main() -> None:
     out = {}
+    # Cada fragmento de tbkit: cargas de la pared completa con el esquema «tabla» de
+    # carbonforge, copiadas a los átomos del fragmento (los H de cierre con carga 0).
     for path in sorted((TB / "fragmentos").glob("*.extxyz")):
         frag = read(path)
         wall = read(TB / "relajadas" / "cargas" / path.name)

@@ -28,6 +28,7 @@ from tbkit.kpoints import band_path, gamma, mesh
 from tbkit.params import pi_model
 from tbkit.solver import solve
 
+# --- Estructuras: archivo, camino de bandas y malla k de cada una -----------------------
 HERE = Path(__file__).resolve().parent
 FIG = HERE / "figuras"
 
@@ -48,6 +49,7 @@ STRUCTURES = {
 }
 
 
+# --- Utilidades de celda: primitiva hexagonal y mínima imagen en el plano ----------------
 def hexagonal_primitive(atoms: Atoms) -> Atoms:
     """A rectangular cell with b = sqrt(3) a holds two hexagonal primitive
     cells; return one (a1 = A, a2 = (A + B)/2), with duplicates removed."""
@@ -75,6 +77,7 @@ def _mic(d, cell):
     return f @ cell
 
 
+# Lee una estructura de estructuras/; las finitas quedan sin periodicidad.
 def load(name: str) -> Atoms:
     atoms = read(str(HERE / "estructuras" / STRUCTURES[name][0]))
     if not atoms.pbc.any():
@@ -86,6 +89,7 @@ def study(name: str, model) -> dict:
     path, kmesh = STRUCTURES[name][1], STRUCTURES[name][2]
     atoms = load(name)
     started = time.time()
+    # Estado electrónico en la malla (o solo Γ si es finita): nivel de Fermi, DOS y gap.
     system = System.build(atoms, model)
     kpts = mesh(system, kmesh) if system.periodic else gamma()
     solution = solve(system, *kpts, kT=0.01)
@@ -99,6 +103,7 @@ def study(name: str, model) -> dict:
                    "states_per_ev_per_atom": (total / len(atoms)).round(5).tolist()}}
     homo, lumo = solution.homo_lumo()
     out["homo"], out["lumo"] = float(homo), float(lumo)
+    # Bandas por el camino de puntos especiales, solo las de ±2 eV alrededor de E_F.
     if path and system.periodic:
         bp = band_path(atoms, path, 160)
         x, sx, labels = bp.get_linear_kpoint_axis()
@@ -116,6 +121,7 @@ def study(name: str, model) -> dict:
     return out
 
 
+# --- Programa principal: cada estructura una vez, todo en resultados.json ----------------
 def main(names) -> None:
     model = pi_model()
     target = HERE / "resultados.json"

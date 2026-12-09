@@ -1,0 +1,104 @@
+{
+ "sites": {
+  "g024": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.128813177411,
+   "steps": 10,
+   "free_atoms": 58,
+   "energy_gpaw_eV": -4078.4995576929705,
+   "gap_gpaw_eV": 0.018205744876494734,
+   "fmax_gpaw": 1.5640584891921316,
+   "fmax_near_dopant": 1.5640584891921316,
+   "frms_near_dopant": 0.7926909287937953,
+   "frms_far": 0.7682172854830125
+  },
+  "a031_h037": {
+   "motif": "amine",
+   "formula": "C480H3N",
+   "energy_tb_eV": -3863.755397838302,
+   "steps": 23,
+   "free_atoms": 50,
+   "energy_gpaw_eV": -4098.5362520532335,
+   "gap_gpaw_eV": 0.2969129835989541,
+   "fmax_gpaw": 1.989571730566356,
+   "fmax_near_dopant": 1.989571730566356,
+   "frms_near_dopant": 0.9370708697778986,
+   "frms_far": 0.7633996180225714
+  },
+  "p037_038": {
+   "motif": "pyridinic",
+   "formula": "C474N4",
+   "energy_tb_eV": -3911.91347246451,
+   "steps": 4,
+   "free_atoms": 61,
+   "energy_gpaw_eV": -4057.725879929862,
+   "gap_gpaw_eV": 0.3581869435592786,
+   "fmax_gpaw": 7.9207733012601045,
+   "fmax_near_dopant": 7.9207733012601045,
+   "frms_near_dopant": 1.5653973931711238,
+   "frms_far": 0.7697998510652697
+  },
+  "q029_034_030": {
+   "motif": "pentagon_n",
+   "formula": "C478N",
+   "energy_tb_eV": -3846.3714402305595,
+   "steps": 36,
+   "free_atoms": 55,
+   "energy_gpaw_eV": -4069.312686155325,
+   "gap_gpaw_eV": 0.23110058788579924,
+   "fmax_gpaw": 3.2334214215510313,
+   "fmax_near_dopant": 1.4434756955918184,
+   "frms_near_dopant": 0.7489477574716099,
+   "frms_far": 0.7928227319078192
+  },
+  "g027": {
+   "motif": "graphitic",
+   "formula": "C479N",
+   "energy_tb_eV": -3856.0688764064216,
+   "steps": 10,
+   "free_atoms": 46,
+   "energy_gpaw_eV": -4078.4614248272283,
+   "gap_gpaw_eV": 0.06511493428601423,
+   "fmax_gpaw": 1.6328225656581508,
+   "fmax_near_dopant": 1.6328225656581508,
+   "frms_near_dopant": 0.8961878504242904,
+   "frms_far": 0.7615572668292356
+  }
+ },
+ "within_motif_vs_tb_best": {
+  "graphitic": {
+   "g024": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   },
+   "g027": {
+    "dE_tb_eV": 0.0599367709892249,
+    "dE_gpaw_eV": 0.038132865742227295
+   }
+  },
+  "amine": {
+   "a031_h037": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   }
+  },
+  "pyridinic": {
+   "p037_038": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   }
+  },
+  "pentagon_n": {
+   "q029_034_030": {
+    "dE_tb_eV": 0.0,
+    "dE_gpaw_eV": 0.0
+   }
+  }
+ },
+ "pristine": {
+  "gap_gpaw_eV": 0.3711104681988413,
+  "fmax_gpaw": 1.5517524395757516,
+  "frms_gpaw": 0.7812405979677061
+ }
+}

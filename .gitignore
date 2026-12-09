@@ -48,3 +48,6 @@ packages/tbkit/estudios/dft_portatil/*/tareas/dftb_*/
 packages/carbonforge/validacion_*/*.log
 packages/carbonforge/validacion_CO2/configuraciones/
 packages/carbonforge/validacion_CO2/.isotermas_cadena.lock
+
+# Registro del vigilante de trabajos largos (herramientas/vigilante.sh)
+.vigilante/

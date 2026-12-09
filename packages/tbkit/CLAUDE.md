@@ -31,6 +31,7 @@ tbkit/
 ├── infrared.py       # IR: model dipole (SCC charges + intra-atomic dipoles), Born charges
 ├── modes.py          # mode analysis: participation, cylindrical character, symmetry, VDOS
 ├── sites.py          # rings (closing in space), heteroatom groups, projected frequency of a mode
+├── screw.py          # n-fold screw of a wire (find, symmetrize, FixScrew); Hessian from one atom per orbit
 ├── phonopy_bridge.py # phonopy with the model's forces: dispersion, DOS, Γ irreps, thermodynamics
 ├── hybrid.py         # geometry/modes from any ASE calculator (MACE, DFT), α/μ from TB
 ├── delta.py          # linear SOAP Δ correction on a TB set (dscribe, optional): measured, not adopted
@@ -60,6 +61,12 @@ tbkit/
 │                     #   coil_xps: C 1s/N 1s of the 204-atom coils by site class, GPAW ΔSCF inputs
 │                     #   coil_raman_check: GPAW finite-field static dα/dQ (x, y) along chosen
 │                     #     coil modes against doped_raman's resonant tensors (activity order only)
+│                     #   coil_spectra: doped_raman's line lists -> validation/coil204_spectra_tb.json
+│                     #     (summary with the first build's definitions, and the change from it)
+│                     #   coil_figures: article figures of the coil (rings by size, XPS site map,
+│                     #     mode amplitudes/arrows) from validation/ (+ out/doped_raman Hessians)
+│                     #   helix_study: the article's 480-atom armchair helix (isolated 5/7, turns
+│                     #     3.405 Å apart), xu_chn+SCC, relaxed and Hessian under its C10 screw
 │                     #   pipeline: a recipe of one's own (structure + model + tasks), from «Nueva receta…»
 │                     #   study: any set of systems (0D-3D), changes embedded in their host: modes,
 │                     #     resonant Raman, IR, report, DFT request of the modes that matter

@@ -42,10 +42,12 @@ STEPS = ("preparar", "relajar", "electronica", "born", "hessiana", "raman", "inf
 NK, SIGMA = 21, 0.1
 
 
+# Carpeta de trabajo de un estudio.
 def _work(name: str) -> Path:
     return Path("out") / "estudios" / name
 
 
+# Modelo de energías/fuerzas/Raman y modelo SCC de las cargas de Born.
 def _models(atoms) -> tuple[str, str]:
     """(model of energies/forces/Raman, SCC model of the Born charges)."""
     from ..gui.actions import load_model, suggest_model
@@ -60,6 +62,7 @@ def _models(atoms) -> tuple[str, str]:
     return name, name if load_model(name).scc else "xu_chn"
 
 
+# --- Prepara la carpeta: estructura alineada y estudio.json ----------------------------------
 def prepare(source: Path, work: Path, args) -> Path:
     """``estructura.extxyz`` and ``estudio.json`` (kept if they exist: delete to redo)."""
     from ase.io import write
@@ -98,12 +101,14 @@ def prepare(source: Path, work: Path, args) -> Path:
     return study
 
 
+# Lee el estudio.
 def _study(study_path: Path):
     from .study import Study
 
     return Study(study_path)
 
 
+# --- Corre tbkit.recipes.study en procesos hijos, cada uno con un hilo -------------------
 def _run(study_path: Path, step: str, cores: int, parts: int = 1) -> None:
     """``tbkit.recipes.study`` in child processes: ``parts`` of them with one thread each,
     or one with every core; then once more whole, to assemble the parts."""
@@ -125,6 +130,7 @@ def _run(study_path: Path, step: str, cores: int, parts: int = 1) -> None:
     subprocess.run(base, env=env, check=True)
 
 
+# Cronometra una evaluación de fuerzas y estima lo que tardarán hessiana y Raman.
 def _estimate(study_path: Path, cores: int) -> None:
     """Time one force evaluation and say what the Hessian and the Raman will take."""
     s = _study(study_path)
@@ -139,6 +145,7 @@ def _estimate(study_path: Path, cores: int) -> None:
           f"{hours:.1f} h con {cores} procesos ({evaluations} desplazamientos)")
 
 
+# --- Bandas (o niveles), DOS y gap con el modelo del estudio -----------------------------
 def electronic(study_path: Path) -> dict:
     """Bands Γ–Z (or the levels of a finite structure), DOS and gap, with the study model."""
     from ..analysis import bands
@@ -179,6 +186,7 @@ def electronic(study_path: Path) -> dict:
     return result
 
 
+# Resumen de lo hecho.
 def summary(study_path: Path) -> None:
     s = _study(study_path)
     report = json.loads((s.work / "report.json").read_text())
@@ -199,6 +207,7 @@ def summary(study_path: Path) -> None:
           "(tbkit abrir report.json)")
 
 
+# --- Programa principal: prepara, relaja, electrónica, Born, hessiana y Raman --------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("archivo", type=Path, help="estructura (.xtl, .xyz extendido, .cif…)")

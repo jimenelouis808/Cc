@@ -50,6 +50,7 @@ PRISTINE_PBE = Path("out/nanocoil/gpaw_relax/relaxed.extxyz")
 NAMES = ("pristine", "N", "amine")
 
 
+# --- Archivos y calculador GPAW --------------------------------------------------------------
 def folder(name: str) -> Path:
     path = WORK / name
     path.mkdir(parents=True, exist_ok=True)
@@ -73,6 +74,7 @@ def _gpaw():
 
 
 # ---------------------------------------------------------------- tbkit side
+# --- Elige los modos que importan y guarda sus vectores, frecuencias e intensidades TB ----
 def select(name: str) -> list[dict]:
     """Pick the modes and store their xu_chn vectors, frequencies and intensities."""
     from ..modes import participation
@@ -144,6 +146,7 @@ def _trimmed(atoms):
     return out
 
 
+# Geometría PBE de cada coil (relajada aquí si hace falta).
 def relaxed(name: str):
     """PBE geometry: the nanocoil recipe's for the pristine coil, relaxed here otherwise."""
     if name == "pristine":
@@ -175,12 +178,14 @@ def relaxed(name: str):
     return atoms
 
 
+# Archivo de salida de cada cálculo ± a lo largo de cada modo.
 def mode_jobs(name: str) -> list[Path]:
     """The output file of every ± calculation of ``name``, in job order."""
     picks = json.loads((folder(name) / "picks.json").read_text())
     return [folder(name) / f"mode_{p['mode']:04d}_{t}.json" for p in picks for t in ("p", "m")]
 
 
+# --- Los cálculos GPAW desplazando a lo largo de cada modo (uno por proceso) -------------
 def modes(name: str, part=(0, 1), job: int | None = None) -> None:
     """``job``: only that calculation. One GPAW per process is the safe way to run
     them: a process that ran several grew to 6.5 GB (the calculators are not freed)
@@ -206,6 +211,7 @@ def modes(name: str, part=(0, 1), job: int | None = None) -> None:
 
 
 # ---------------------------------------------------------------- comparison
+# --- Informe: frecuencias e intensidades GPAW frente a TB ---------------------------------
 def report() -> dict:
     from ase.units import _amu, _e, _hbar, invcm
 
@@ -286,6 +292,7 @@ PARAMS = [
 PARALLEL_STEPS = ('modes',)
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("select", "relax", "modes", "report"))

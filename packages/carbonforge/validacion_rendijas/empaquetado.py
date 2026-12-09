@@ -45,6 +45,7 @@ SAMPLES = 400_000
 SEEDS = (0, 1)
 
 
+# --- Cierra cada eje libre con un hueco dado y replica la celda hasta 24 Å ---------------
 def embed_with_gap(atoms: Atoms, gap: float) -> Atoms:
     """Close every free axis with `gap`, then replicate to the minimum."""
     cell = np.asarray(atoms.cell, dtype=float)
@@ -65,6 +66,7 @@ def embed_with_gap(atoms: Atoms, gap: float) -> Atoms:
     return out * tuple(repeat)
 
 
+# --- Para cada jaula y cada hueco: K_H y q_st de H2 a 77 K (dos semillas) y el canal ------
 if len(sys.argv) < 3:
     print(__doc__)
     raise SystemExit(2)

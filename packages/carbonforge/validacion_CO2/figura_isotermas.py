@@ -22,11 +22,13 @@ HERE = Path(__file__).resolve().parent
 COLOURS = {"ab_initio": "C3", "steele": "C0"}
 
 
+# Filas de un JSON de resultados (vacío si aún no existe).
 def rows(name: str) -> list[dict]:
     path = HERE / name
     return json.loads(path.read_text()) if path.exists() else []
 
 
+# Una curva (presión, carga o selectividad) de un caso y potencial.
 def series(data, case, potential, index=0):
     pts = sorted((r["kpa"], r) for r in data if r["case"] == case
                  and r["potential"] == potential)
@@ -36,6 +38,7 @@ def series(data, case, potential, index=0):
 
 def main() -> None:
     chain, empty = rows("isotermas_cadena.json"), rows("isotermas_jiang.json")
+    # Paneles 1 y 2: N2 y CO2 puros; en cada uno cadena, caja vacía y artículo.
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), dpi=150)
     for ax, case, title in ((axes[0], "N2", "N₂ puro, 300 K"),
                             (axes[1], "CO2", "CO₂ puro, 300 K")):
@@ -51,6 +54,7 @@ def main() -> None:
         ax.set_xlabel("P (kPa)")
         ax.set_ylabel("⟨N⟩ (mmol/g)")
         ax.set_title(title)
+    # Panel 3: selectividad de la mezcla 21:79.
     ax = axes[2]
     for pot, colour in COLOURS.items():
         x, y = series(chain, "mezcla", pot, index=None)

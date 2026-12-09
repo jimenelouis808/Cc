@@ -27,6 +27,7 @@ CAPACITIVE = "#2a78d6"
 DIFFUSIVE = "#eb6834"
 
 
+# Lee el CSV exportado: una columna por magnitud (sin las de texto).
 def read(path: Path) -> dict[str, list[float]]:
     columns: dict[str, list[float]] = {}
     with path.open(encoding="utf-8") as handle:
@@ -51,6 +52,8 @@ def main(rate: str = "5") -> None:
     total = data["i_A_g" if per_gram else "i_mA"]
     capacitive = data["i_cap_A_g" if per_gram else "i_cap_mA"]
 
+    # Figura: área difusiva entre la capacitiva y la total, área capacitiva hasta cero y la
+    # corriente total como línea.
     figure, axis = plt.subplots(figsize=(4.2, 3.4))
     # Three calls. No branch logic: the file IS the path.
     axis.fill_between(potential, capacitive, total, color=DIFFUSIVE,

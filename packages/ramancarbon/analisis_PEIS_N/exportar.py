@@ -149,6 +149,7 @@ CANDIDATES = ("edlc_cpe", "randles_cpe", "zarc", "poroso", "supercondensador",
               "supercondensador_completo")
 
 
+# Potencial de continua al que se midió el espectro, leído del archivo.
 def dc_potential(path: str) -> float:
     """El continuo al que se midió el espectro, leído del archivo.
 
@@ -159,6 +160,7 @@ def dc_potential(path: str) -> float:
     return float(np.mean(column)) if column is not None else float("nan")
 
 
+# --- Sesión: electrolito, referencia, disco, masa, circuito común y los cuatro espectros ---
 def build(paths):
     session = EchemSession(name="carbones Fe/Fe3C por precursor de N")
     session.electrode.use_electrolyte(ELECTROLYTE)
@@ -172,6 +174,7 @@ def build(paths):
     return session
 
 
+# Una fila de tabla con los parámetros de un ajuste de circuito.
 def _fit_row(label, fit):
     row = {"muestra": label, "circuito": fit.circuit,
            "residuo_pct": fit.residual_pct, "chi2": fit.chi_squared,
@@ -185,6 +188,8 @@ def _fit_row(label, fit):
     return row
 
 
+# --- Programa principal: potenciales a RHE, análisis y ajuste de cada espectro, tablas,
+# CSV y resumen -------------------------------------------------------------------------------
 def main(paths):
     session = build(paths)
     OUT.mkdir(parents=True, exist_ok=True)

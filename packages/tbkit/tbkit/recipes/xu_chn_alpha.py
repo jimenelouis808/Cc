@@ -43,16 +43,19 @@ C60_ALPHA_EXPERIMENT = 76.5
 DIAMOND_EPS_EXPERIMENT = 5.7
 
 
+# El modelo con unas polarizabilidades extra dadas.
 def with_extra(model, values, elements=ELEMENTS, fixed: dict | None = None) -> object:
     extra = dict(fixed or {})
     extra.update(zip(elements, map(float, values), strict=True))
     return dataclasses.replace(model, extra_polarizability=extra)
 
 
+# Tensor de polarizabilidad del modelo para una molécula.
 def model_tensor(model, atoms) -> np.ndarray:
     return polarizability_linear_response(System.build(atoms, model))
 
 
+# --- Ajuste de las polarizabilidades extra a los tensores GPAW --------------------------
 def fit(model, entries, geometries, elements=ELEMENTS, fixed: dict | None = None):
     train = [e for e in entries if e["role"] == "train"]
 
@@ -70,6 +73,7 @@ def fit(model, entries, geometries, elements=ELEMENTS, fixed: dict | None = None
     return least_squares(residuals, x0, bounds=(0.0, 10.0))
 
 
+# Errores antes y después del ajuste.
 def report(model, entries, geometries) -> dict:
     out = {}
     for entry in entries:
@@ -83,6 +87,7 @@ def report(model, entries, geometries) -> dict:
     return out
 
 
+# Validación: polarizabilidad del C60.
 def c60_alpha(model) -> float:
     from ase.build import molecule
     from ase.optimize import BFGS
@@ -95,6 +100,7 @@ def c60_alpha(model) -> float:
     return float(np.trace(model_tensor(model, c60)) / 3)
 
 
+# Validación: constante dieléctrica del diamante.
 def diamond_eps(model) -> float:
     from ase.build import bulk
 
@@ -105,6 +111,7 @@ def diamond_eps(model) -> float:
     return float(eps[0, 0])
 
 
+# Ajusta los elementos pedidos (los demás fijos) y valida.
 def run(alpha_refs, parameters: Path, out: Path, verbose: bool = True,
         elements=ELEMENTS, fixed_from: Path | None = None, geometry_refs=None) -> dict:
     """Fit the extra polarizabilities of ``elements`` (the others fixed).
@@ -181,6 +188,7 @@ def run(alpha_refs, parameters: Path, out: Path, verbose: bool = True,
     return output
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("alpha_refs", type=Path, nargs="+",

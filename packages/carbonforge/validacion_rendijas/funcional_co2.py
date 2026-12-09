@@ -43,6 +43,7 @@ from carbonforge.functionalization.attach import functionalize_random
 
 from llenado import MIN_EDGE
 
+# --- Ajustes: anchura de la rendija, temperatura, presiones y campo de fuerzas de la pared
 HERE = Path(__file__).resolve().parent
 FOLDER = HERE / "isotermas_co2"
 WIDTH = 6.6
@@ -66,6 +67,7 @@ SUFFIX = ("" if FORCEFIELD == "electrode" else "-ads") + (
 #: Variant -> how its sheet is made. Seeds fixed; N's seed is the first
 #: that puts no two N atoms side by side, an environment the typing
 #: refuses (it has no parameters for it).
+# --- Variantes de la lámina: limpia, 5 % N, OH, COOH y NH2 --------------------------------
 VARIANTS = {
     "pristina": lambda a: a,
     "N5": lambda a: dope_random(a, "N", 0.05, seed=1),
@@ -78,6 +80,7 @@ VARIANTS = {
 }
 
 
+# Lámina decorada, apilada a 6.6 Å hasta una rendija periódica de ≥ 24 Å.
 def slit(name: str):
     """The decorated sheet, stacked at WIDTH into a 3-periodic slit."""
     sheet = VARIANTS[name](build_graphene_supercell(nx=10, ny=6,
@@ -91,6 +94,8 @@ def slit(name: str):
     return stack
 
 
+# --- «henry»: K_H y q_st de cada variante con y sin cargas en la pared (separa el efecto
+# químico del geométrico) ---------------------------------------------------------------------
 def henry() -> None:
     out = HERE / f"henry_co2_funcional{SUFFIX}.txt"
     done = out.read_text() if out.exists() else ""
@@ -117,6 +122,7 @@ def henry() -> None:
             handle.write(line + "\n")
 
 
+# --- «corre»: isoterma de CO2 de una variante, punto a punto y reanudable ------------------
 def run(name: str) -> None:
     FOLDER.mkdir(exist_ok=True)
     path = FOLDER / f"funcional-{name}{SUFFIX}.json"
@@ -146,6 +152,7 @@ def run(name: str) -> None:
               flush=True)
 
 
+# --- «tabla»: todas las isotermas hechas ---------------------------------------------------
 def table() -> None:
     for name in VARIANTS:
         path = FOLDER / f"funcional-{name}{SUFFIX}.json"

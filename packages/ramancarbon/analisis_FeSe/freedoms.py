@@ -17,6 +17,7 @@ import numpy as np
 from common import library_map, DECLARED
 
 
+# --- Operaciones de simetría que dejan fijo un sitio (su estabilizador) -----------------
 def stabiliser(crystal, fract):
     x = np.asarray(fract, dtype=float)
     keep = []
@@ -27,6 +28,7 @@ def stabiliser(crystal, fract):
     return keep
 
 
+# Direcciones en que el sitio puede moverse sin romper la simetría: el espacio nulo de (R − I).
 def free_directions(crystal, fract):
     ops = stabiliser(crystal, fract)
     if not ops:
@@ -38,6 +40,7 @@ def free_directions(crystal, fract):
     return null.T if null.size else np.zeros((3, 0))
 
 
+# --- Cada fase declarada: coordenadas libres de cada sitio y total ----------------------
 lib = library_map()
 names = []
 for group in DECLARED.values():

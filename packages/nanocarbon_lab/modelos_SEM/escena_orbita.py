@@ -44,6 +44,7 @@ OPT: dict[str, float] = {
 }
 
 
+# --- Programa principal: piezas en órbita alrededor de un centro, archivos e imagen -----
 def main() -> int:
     for index, word in enumerate(sys.argv[1:], start=1):
         if word.startswith("--") and word[2:] in OPT:

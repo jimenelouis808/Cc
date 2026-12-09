@@ -63,6 +63,7 @@ from ase.neighborlist import neighbor_list
 from carbonforge.functionalization.attach import attach_bridging_group, attach_group
 from carbonforge.functionalization.sites import AttachmentSite
 
+# --- Rutas, distancia de enlace y distancia mínima del grupo a otros átomos -------------
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE.parents[3] / "catalogo" / "xyz"
 OUT = HERE / "estructuras"
@@ -70,6 +71,7 @@ BOND = 1.8
 CLEARANCE = 2.0
 
 
+# --- Celda primitiva fcc (1/4 de la cúbica), quitando átomos repetidos -----------------
 def fcc_primitive(atoms: Atoms) -> Atoms:
     """The 1/4-volume primitive cell of an fcc structure given in its cubic cell."""
     a = np.diag(atoms.cell)[0]
@@ -90,6 +92,7 @@ def fcc_primitive(atoms: Atoms) -> Atoms:
     return prim
 
 
+# --- Topología: vecinos con su vector y su desplazamiento de red --------------------------
 def bonds(atoms: Atoms):
     """Neighbour lists with bond vectors and lattice offsets."""
     i, j, d, s = neighbor_list("ijDS", atoms, BOND)
@@ -99,6 +102,8 @@ def bonds(atoms: Atoms):
     return nbr
 
 
+# Tamaño del anillo más pequeño que pasa por j-i-k (búsqueda en anchura que lleva la cuenta
+# de en qué celda está cada átomo, para no confundir un lazo que cruza la celda con un anillo).
 def face(nbr, i: int, j: tuple, k: tuple, limit: int = 8) -> int:
     """Size of the shortest ring through j-i-k (j, k given as (index, offset))."""
     start, goal = (j[0], tuple(j[1])), (k[0], tuple(k[1]))
@@ -121,6 +126,7 @@ def face(nbr, i: int, j: tuple, k: tuple, limit: int = 8) -> int:
     return 0
 
 
+# Eje π (POAV1) y ángulo de piramidalización de un C a partir de sus tres enlaces.
 def poav(vectors: np.ndarray) -> tuple[np.ndarray, float]:
     """POAV1 axis (pointing away from the neighbours) and pyramidalization angle (deg)."""
     u = vectors / np.linalg.norm(vectors, axis=1)[:, None]
@@ -132,6 +138,7 @@ def poav(vectors: np.ndarray) -> tuple[np.ndarray, float]:
     return n, float(theta_sp - 90.0)
 
 
+# --- Clase de cada C: tamaños de sus tres caras, curvatura combinatoria y piramidalización
 def classify(atoms: Atoms) -> list[dict]:
     """Per carbon: neighbours, faces, curvature, POAV axis and theta_p."""
     nbr = bonds(atoms)
@@ -158,12 +165,14 @@ def classify(atoms: Atoms) -> list[dict]:
     return out
 
 
+# Las dos caras que comparten un enlace (para clasificar enlaces del epóxido).
 def bond_faces(site: dict, n: int) -> tuple[int, int]:
     """The two faces that share the bond from ``site`` to its neighbour number ``n``."""
     pairs = [(0, 1), (1, 2), (0, 2)]
     return tuple(sorted(f for (p, q), f in zip(pairs, site["faces"]) if n in (p, q)))
 
 
+# ¿El grupo nuevo queda a ≥ CLEARANCE de todo salvo de su ancla?
 def clear(atoms: Atoms, added: int, anchors: list[int]) -> bool:
     """No atom of the new group closer than CLEARANCE to any atom but its anchors."""
     new = range(len(atoms) - added, len(atoms))
@@ -172,6 +181,8 @@ def clear(atoms: Atoms, added: int, anchors: list[int]) -> bool:
     return all(np.min(d(n, old, mic=True)) >= CLEARANCE for n in new)
 
 
+# --- Pone un grupo: B sustituye, Npir quita el C y hace N a sus vecinos; OH, COOH y epóxido
+# se colocan a lo largo del eje π, primero por un lado y, si chocan, por el otro ----------
 def decorate(atoms: Atoms, chem: str, site: dict, sites: list[dict]) -> Atoms | None:
     i = site["i"]
     if chem == "B":
@@ -208,10 +219,13 @@ def decorate(atoms: Atoms, chem: str, site: dict, sites: list[dict]) -> Atoms | 
 
 
 def candidates(name: str, atoms: Atoms, reference: Atoms | None = None) -> list[dict]:
+    # Clases tomadas de la geometría simétrica de referencia si se da (la relajada podría
+    # separar una órbita por diferencias de 0.1°).
     sites = classify(atoms)
     if reference is not None:
         for s, r in zip(sites, classify(reference)):
             s["env"] = r["env"]
+    # Un candidato por química y clase de átomo, en el átomo más piramidalizado de la clase.
     report = []
     envs = sorted({s["env"] for s in sites})
     for env in envs:
@@ -236,6 +250,7 @@ def candidates(name: str, atoms: Atoms, reference: Atoms | None = None) -> list[
         s["epoxi_vector"] = s["nbr"][n][1]
         report.append(("epoxi", "enlace " + "-".join(map(str, key[:2])) + "_"
                        + "_".join(key[2:]), s))
+    # Construye cada candidato y lo escribe (o anota por qué se descartó).
     rows = []
     for chem, env, site in report:
         out = decorate(atoms, chem, site, sites)
@@ -261,6 +276,7 @@ def main() -> None:
     parser.add_argument("--base", type=Path)
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
+    # Las dos paredes: C168 (celda primitiva) y Goldberg P GC(2,0) (celda cúbica).
     frames = {"C168": fcc_primitive(read(CATALOGUE / "goldberg-diamond_m1n1.xyz")),
               "GoldbergP": read(CATALOGUE / "goldberg-primitive_m2n0.xyz")}
     table = {}
@@ -273,6 +289,7 @@ def main() -> None:
             rows, sites = candidates(name, relaxed, reference=atoms)
         else:
             rows, sites = candidates(name, atoms)
+        # Resumen por clase y comprobación de Gauss-Bonnet (suma de curvaturas de la celda).
         envs = {}
         for s in sites:
             e = envs.setdefault(s["env"], {"n": 0, "kappa": s["kappa"], "theta_p": []})

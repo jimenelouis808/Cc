@@ -63,6 +63,8 @@ def main() -> int:
         print(f"no hay .extxyz en {folder}")
         return 1
 
+    # --- Cada estructura: si su JSON dice que colapsó se descarta; si no, se mete en celda y
+    # se mide el canal libre (esfera más grande que la atraviesa) --------------------------
     rows = []
     for source in sources:
         record = source.with_suffix(".json")
@@ -79,6 +81,7 @@ def main() -> int:
                                     temperature=298.0, seed=0)
         rows.append((source.stem, porosity, data, ""))
 
+    # --- Tabla y veredicto: dentro de la ventana de canal y con enlaces razonables -------
     print("| estructura | átomos | canal (Å) | área (m²/g) | ángulo mín | "
           "enlaces (Å) | en ventana |")
     print("|---|---|---|---|---|---|---|")

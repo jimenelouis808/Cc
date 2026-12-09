@@ -29,6 +29,7 @@ SCHWARZITES = HERE.parent / "validacion_schwarzitas"
 SUPERS = HERE.parent / "validacion_superestructuras"
 
 
+# Exceso de H2 en % de la masa total, a partir de la densidad de exceso.
 def excess_weight_percent(point: dict, porosity: dict) -> float:
     """Excess as a percentage of total mass, from the excess mass."""
     volume_cm3 = porosity["cell_volume_a3"] * 1e-24
@@ -37,6 +38,7 @@ def excess_weight_percent(point: dict, porosity: dict) -> float:
     return 100.0 * excess / (excess + framework)
 
 
+# --- Lectura de una isoterma con su porosidad, punto a punto ------------------------------
 def read_folder(path: Path, label: str) -> list[dict]:
     """Every pressure of one isotherm, with its porosity carried along."""
     if not path.exists():
@@ -59,6 +61,7 @@ def read_folder(path: Path, label: str) -> list[dict]:
     return out
 
 
+# Todas las rendijas más las schwarzitas y superestructuras de las otras validaciones.
 def collect(slits: Path, others: list[tuple[str, Path]]) -> list[dict]:
     """The slit series plus whatever other frameworks are given."""
     rows: list[dict] = []
@@ -74,6 +77,8 @@ def collect(slits: Path, others: list[tuple[str, Path]]) -> list[dict]:
     return rows
 
 
+# --- Tabla a una presión: canal, área, carga absoluta y de exceso, y el cociente con la
+# regla de Chahine (1 wt % por cada 500 m²/g) --------------------------------------------
 def table(rows: list[dict], pressure: float) -> None:
     """One line per framework at one pressure, narrowest channel first."""
     chosen = [r for r in rows if abs(r["presion_mpa"] - pressure) < 1e-9]

@@ -21,6 +21,7 @@ from nanocarbon_lab.builders.supernetwork import build_supernetwork
 OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 
+# --- Las cuatro superredes con sus parámetros de fábrica (escala, radio de tubo, unión) ---
 PRESETS = {
     "super-square":   dict(scale=34.0, tube_radius=5.0, blend=4.0),
     "super-graphene": dict(scale=34.0, tube_radius=5.0, blend=4.0),
@@ -28,6 +29,8 @@ PRESETS = {
     "super-fcc":      dict(scale=40.0, tube_radius=3.0, blend=2.0),
 }
 
+# --- Cada una: se construye (o se salta si ya existe) y se escribe el extxyz (geometría y
+# celda) más un JSON con los metadatos ---------------------------------------------------------
 for name, kwargs in PRESETS.items():
     target = OUT / f"{name}.extxyz"
     if target.exists():

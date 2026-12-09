@@ -72,6 +72,7 @@ DEFAULTS = {"modelo": "xu_chn", "kpts": "auto", "kT": 0.05,
 K_LENGTH = 60.0
 
 
+# --- Un archivo de estudio: ajustes, sistemas y carpeta de trabajo ----------------------
 class Study:
     """One study file: its settings, systems and work folder."""
 
@@ -466,6 +467,7 @@ STEPS = ("relax", "hessian", "check", "raman", "born", "dft", "report", "todo")
 PARALLEL_STEPS = ("hessian", "raman", "born")
 
 
+# --- Ejecuta un paso (relajar, modos, Raman, IR, informe, solicitud DFT) -----------------
 def run_step(study: Study, step: str, keys: list[str], part=(0, 1), **kwargs) -> None:
     if step == "report":
         print(json.dumps({k: v for k, v in study.report().items()
@@ -499,6 +501,7 @@ def run_step(study: Study, step: str, keys: list[str], part=(0, 1), **kwargs) ->
             print(f"{key}: solicitud DFT en {study.dft_request(key, **kwargs)}")
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("estudio", type=Path, help="archivo JSON del estudio")

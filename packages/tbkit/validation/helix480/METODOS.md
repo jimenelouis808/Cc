@@ -1,0 +1,597 @@
+# Métodos — hélice armchair de 480 átomos dopada con nitrógeno
+
+Sección metodológica del estudio de la hélice de carbono con pentágonos y heptágonos aislados,
+pristine y con cuatro motivos de nitrógeno, calculada con enlace fuerte autoconsistente (tbkit,
+conjunto `xu_chn`) y contrastada con DFT (GPAW, PBE). Todos los números de este texto salen de los
+archivos de esta carpeta. El índice de esos archivos está en `LEEME.md`, y la versión en inglés en
+`METHODS.md`.
+
+---
+
+## 1. Modelo estructural
+
+La hélice es un hilo periódico unidimensional de 480 átomos de carbono por celda
+(`estructuras/pristine_relaxed.extxyz`; geometría de partida en
+`tbkit/recipes/data/helix480_p8.219.extxyz`).
+
+**Topología.**
+- La red está formada por brazos armchair de tipo (5,5) unidos por diez «rodillas» en cada vuelta.
+- Cada rodilla contiene un par de anillos de cinco y de siete miembros.
+- En la celda hay 200 hexágonos, 20 pentágonos y 20 heptágonos.
+- Ningún pentágono ni heptágono comparte arista con otro anillo no hexagonal: todos están rodeados
+  de hexágonos.
+- La sección transversal ocupa unos 29.7 × 28.5 Å.
+- Los enlaces C–C relajados van de 1.356 a 1.535 Å (media 1.437 Å).
+
+**Período axial.**
+- El período a lo largo del eje es c = 8.219 Å. Con él, las vueltas consecutivas quedan a 3.405 Å,
+  la distancia de contacto del grafito.
+- El modelo de enlace fuerte no incluye dispersión de van der Waals. Por eso c es una elección
+  estructural y no un mínimo de energía, y la celda se mantiene fija en todos los cálculos.
+
+**Condiciones de contorno.**
+- La celda es periódica solo a lo largo del eje (z).
+- En las direcciones transversales hay más de 14 Å de vacío entre imágenes (celda de
+  44.5 × 43.4 Å).
+- Los puntos k se toman solo a lo largo de z.
+
+**Simetría.**
+- La hélice es invariante bajo un tornillo C₁₀: un giro de 36° combinado con una traslación de c/10.
+- La geometría de partida cumplía esa simetría con una desviación de 0.16 Å. Se simetrizó
+  (`tbkit.screw`: los átomos se movieron como mucho 0.09 Å) y se relajó con el tornillo como
+  restricción exacta (`FixScrew`): solo se mueven las 48 posiciones independientes y las otras 432
+  las siguen.
+- La desviación residual tras la relajación es de 6 × 10⁻¹⁴ Å.
+- Los 480 átomos forman 48 órbitas de 10 átomos equivalentes, y los 720 enlaces, 72 órbitas.
+
+---
+
+## 2. Modelo de enlace fuerte
+
+**Hamiltoniano.** Se usó el conjunto `xu_chn` de tbkit:
+- Las interacciones C–C (saltos, solapamientos nulos, término repulsivo de pares y su corte suave)
+  son las de Xu, Wang, Chan y Ho [1], sin modificar.
+- Los parámetros de H y N se ajustaron a referencias PBE de GPAW (LCAO, base dzp) en moléculas C/H/N
+  de capa cerrada: aminas, iminas, nitrilos, y N piridínico y pirrólico.
+- La base es sp³ mínima (un orbital s y tres p por átomo pesado; s para H).
+- Los elementos de matriz siguen las reglas de dos centros de Slater–Koster.
+
+**Cargas autoconsistentes (SCC).**
+- Se usaron en todos los cálculos, como exige el conjunto, que se ajustó con ellas.
+- Siguen el esquema de segundo orden de DFTB [2], con γ_AB de la interpolación de Klopman–Ohno.
+- Las U de Hubbard de cada elemento se calcularon del átomo libre de GPAW (dε/dn); no se ajustaron.
+- En la celda periódica, las sumas de γ sobre imágenes se hacen por Ewald: una suma para el término
+  1/r y otra para la cola asintótica r⁻³ de Klopman–Ohno.
+- Las cargas se mezclan con el método de Anderson hasta 10⁻¹⁰ e en el calculador (fuerzas) y hasta
+  10⁻⁸ e en los análisis electrónicos.
+
+**Ocupaciones y puntos k.**
+- Ocupaciones de Fermi–Dirac con kT = 0.05 eV.
+- Dos puntos k a lo largo del eje (malla 1 × 1 × 2). Con cuatro puntos, la energía y las fuerzas
+  cambian menos de 1 meV y 1 meV/Å, respectivamente.
+- La energía que se minimiza es la energía libre de Mermin (banda − TS + repulsión + SCC). Las
+  fuerzas son sus derivadas analíticas (Hellmann–Feynman más los términos de SCC y de repulsión).
+
+**Dipolos intraatómicos y polarizabilidad extra.**
+- El operador de posición del modelo incluye los dipolos intraatómicos s–p, ⟨s|r|p⟩, calculados del
+  átomo libre de GPAW (no ajustados).
+- Incluye además una polarizabilidad atómica adicional por elemento, la única magnitud óptica ajustada
+  (a tensores de GPAW por campo finito).
+- Ese operador se usa tanto para la polarizabilidad (Raman) como para las cargas de Born (IR).
+
+**Dominio de validez declarado del conjunto.**
+- Distancias muestreadas en el ajuste: C–H 0.97–1.26 Å, C–N 1.11–1.57 Å, H–N 0.91–1.17 Å y
+  N–N 1.07–1.52 Å.
+- La red de carbono sale entre 0.5 y 1 % más corta que con GPAW-dzp.
+- Las energías relativas solo son comparables entre estructuras de la misma composición y con los
+  mismos tipos de enlace.
+
+Estas limitaciones se discuten en la sección 12.
+
+---
+
+## 3. Relajación de la hélice pristine
+
+- La hélice simetrizada se relajó con el tornillo fijo usando L-BFGS precondicionado (ASE
+  `PreconLBFGS`, precondicionador exponencial con A = 3 y búsqueda de línea de Armijo) hasta
+  f_max < 0.02 eV/Å.
+- Convergió en 6 pasos, con f_max = 0.015 eV/Å y E = −3828.324 eV.
+- Esta relajación se repitió con SCC aunque la hélice sea carbono puro: en la geometría de Xu, las
+  cargas SCC (transferencia entre pentágonos y heptágonos) mueven las fuerzas hasta 0.12 eV/Å. Así la
+  referencia pristine se trata igual que las dopadas.
+
+---
+
+## 4. Motivos de nitrógeno y cribado de sitios
+
+### 4.1 Construcción de candidatos
+
+Los candidatos se generaron sobre la hélice relajada con `nanocarbon_lab`, uno por órbita del
+tornillo, de modo que ningún sitio equivalente se calcula dos veces (scripts en
+`scripts/constructores/`).
+
+| Motivo | Construcción | Fórmula | Candidatos |
+|---|---|---|---|
+| N grafítico | sustitución de un C por N, una por órbita atómica | C₄₇₉N | 48 |
+| Piridínico N₄V₂ | se quitan los dos C de un enlace y sus cuatro vecinos pasan a N; una por órbita de enlaces | C₄₇₄N₄ | 72 |
+| Pirrólico N–H | monovacancia: el vecino que cierra el pentágono pasa a N–H y los otros dos se tapan con C–H inclinados 75° | C₄₇₉H₃N | 10 |
+| Amina | –NH₂ injertado en la cara externa y un H en un C vecino | C₄₈₀H₃N | 44 |
+| N en pentágono | monovacancia reconstruida 5–9 sin H, con N en el pentágono nuevo | C₄₇₈N | 240 |
+
+**Amina.**
+- El H del C vecino se orienta en un cono de ≤ 35° alrededor de su vector POAV, y cada dirección
+  candidata forma al menos 90° con los tres enlaces C–C.
+- El NH₂ se gira alrededor del eje C–N para maximizar la distancia mínima a cualquier otro átomo.
+- Se descartaron las combinaciones con menos de 1.9 Å de holgura (`cribado/refused.json`).
+
+**N en pentágono.**
+- Por cada vacancia V y cada par de sus vecinos que compartían un hexágono con V, se cierra un
+  enlace entre ese par, que forma un pentágono (el tercer vecino queda bicoordinado en el anillo
+  grande).
+- El N se coloca en cualquiera de los dos extremos del enlace nuevo.
+- Como punto de partida, el par se acerca a 1.60 Å.
+
+### 4.2 Prefiltro y relajación
+
+**Prefiltro.**
+- Se hizo un punto simple de `xu_chn` sin SCC (k = 2, kT = 0.05 eV) de cada candidato
+  (`cribado/<motivo>/prefilter.json`).
+- Los cuatro de menor energía de cada motivo pasaron a relajación (`cribado/picks.json`).
+
+**Relajación.**
+- Con SCC, sobre los átomos a menos de 6 Å del heteroátomo, del H añadido o del sitio ancla. El
+  resto queda fijo en la hélice pristine relajada.
+- Optimizador `PreconLBFGS` con f_max < 0.03 eV/Å y un máximo de 300 pasos.
+
+Energías relativas dentro de cada motivo (misma composición; `cribado/<motivo>/*.json`):
+
+| Motivo | Mejor sitio | Siguientes (ΔE, eV) |
+|---|---|---|
+| N grafítico | g024 | g027 +0.060, g017 +0.077, g013 +0.401 |
+| Amina | a031_h037 | a037_h031 +0.017, a037_h038 +0.165, a031_h065 +0.174 |
+| Piridínico | p037_038 | p027_028 +0.304, p026_113 +2.61, p013_106 +2.60 |
+| N en pentágono | q029_034_030 | q028_027_023 +0.990, q021_017_020 +1.055 |
+
+**El pirrólico N–H se descartó.** En las cuatro relajaciones, la vacancia se cerró: el N quedó
+tetracoordinado y el ciclo SCC no convergió. En su lugar se estudió el N en un pentágono de una
+vacancia reconstruida, sin H. Ese motivo tiene, como el grafítico, un número impar de electrones.
+
+El resto del estudio usa el mejor sitio de cada motivo:
+- **g024:** N grafítico.
+- **a031_h037:** NH₂ en C31 y H en C37; C31 queda sp³.
+- **p037_038:** cuatro N piridínicos (N31, N33, N40 y N72) alrededor de la divacancia de los
+  átomos 37 y 38.
+- **q029_034_030:** N33 en el pentágono; C29 queda tetracoordinado.
+
+El orden dentro de cada motivo es el del modelo. Su contraste con DFT se describe en la
+sección 11.1.
+
+---
+
+## 5. Análisis vibracional
+
+### 5.1 Hessiana de la pristine
+
+**Cálculo.**
+- La hessiana se calculó por diferencias finitas centrales de las fuerzas analíticas, con
+  δ = 0.005 Å.
+- Gracias al tornillo, basta desplazar un átomo representativo de cada una de las 48 órbitas:
+  48 × 3 × 2 = 288 cálculos de fuerzas en lugar de 2880.
+- Las demás filas se obtienen rotando esas con la operación de simetría (`screw.expand_rows`).
+- La matriz completa (1440 × 1440) se simetriza y se diagonaliza con las masas atómicas.
+
+**Modos resultantes.**
+- No hay frecuencias imaginarias. Los cuatro modos cercanos a cero son los acústicos de un hilo
+  1D: tres traslaciones y la rotación alrededor del eje (|ω| < 0.3 cm⁻¹).
+- El modo más alto está en 1853.7 cm⁻¹ (frecuencia del modelo, sin escalar).
+- 668 modos superan los 900 cm⁻¹.
+
+**Número cuántico de tornillo.**
+- A cada modo se le asignó su número cuántico m (el cambio de fase bajo el tornillo, |m| ≤ 5).
+- La pureza es ≥ 1 − 10⁻¹⁴ en todos los modos (`pristine/modes_m.json`).
+- Como el tensor de polarizabilidad es de rango 2, solo los modos con |m| ≤ 2 pueden ser
+  Raman-activos.
+- Con el momento dipolar (rango 1), solo m = 0 (polarizado según z) y |m| = 1 (según x e y) son
+  IR-activos.
+- El Raman de la pristine se calculó sobre los 335 modos con ω > 900 cm⁻¹ y |m| ≤ 2.
+
+### 5.2 Hessiana incrustada de las estructuras dopadas
+
+**Aproximación.** Un dopante rompe el tornillo, y una hessiana completa sin simetría costaría
+2880 cálculos de fuerzas por estructura. Se usó una hessiana incrustada (`tbkit.modes.embedded_hessian`):
+- Se calcularon por diferencias finitas (δ = 0.005 Å) solo las filas de los átomos a menos de 6 Å
+  de cualquier heteroátomo.
+- El resto de las constantes de fuerza se toma de la hessiana de la pristine.
+- Los bloques región–región se promedian con su transpuesta, y la matriz final se simetriza.
+
+| Estructura | Átomos en la región |
+|---|---|
+| g024 | 53 |
+| a031_h037 | 38 (incluidos los 3 H) |
+| p037_038 | 64 |
+| q029_034_030 | 52 |
+
+Detalle en `dopados/hessiana/*_region.json`.
+
+**Estructuras con vacancia (piridínico y N en pentágono).**
+- La referencia es la hessiana de la pristine sin las filas ni las columnas de los átomos quitados.
+- Antes de incrustar se comprueba que cada átomo fuera de la región conserva su elemento y está a
+  menos de 0.5 Å de su par en la pristine. Así se garantiza que las constantes de fuerza se asignan
+  a los átomos correctos.
+
+**Hipótesis.** Las constantes de fuerza entre átomos alejados del cambio son las del anfitrión.
+
+---
+
+## 6. Raman resonante
+
+### 6.1 Tensores
+
+**Teoría.** Las intensidades Raman se calcularon en la aproximación de fonón congelado para Raman
+resonante [3]:
+- El tensor de cada modo k es R_k(ω_L) = Σ_ai ∂α(ω_L + iη)/∂x_ai · L_k[a,i], donde α(ω) es la
+  polarizabilidad compleja dependiente de la frecuencia y L_k es el desplazamiento cartesiano
+  normalizado con las masas.
+- La derivada se toma por diferencias centrales a lo largo de cada modo (±δ L_k, con δ = 0.005 Å).
+  Esto da el mismo tensor que la suma de derivadas atómicas, a 2 evaluaciones de α por modo.
+
+**Polarizabilidad periódica.**
+- Para un sistema periódico, α es la respuesta interbanda de partículas independientes por celda.
+- Se evalúa sobre los estados del estado base SCC (k = 2, kT = 0.05 eV), con los dipolos
+  intraatómicos y la polarizabilidad extra.
+- Las cargas SCC de cada geometría desplazada parten de las de la anterior.
+
+**Parámetros.**
+- Tres energías de láser: 1.96, 2.33 y 2.54 eV (633, 532 y 488 nm).
+- Ensanchamiento η = 0.1 eV.
+
+**Actividad y despolarización.**
+- La actividad usa los invariantes complejos: S = 45|a′|² + 7γ′², en Å⁴/amu.
+- La razón de despolarización es ρ = 3γ′²/(45|a′|² + 4γ′²).
+- Cada tensor se guarda junto con los láseres, η, la malla k, kT y el modelo, y la caché se rechaza
+  si cualquiera de ellos cambia.
+
+**Alcance.** No se incluye la estructura vibrónica (términos de Franck–Condon ni sobretonos). Los
+estados excitados entran solo a través de sus energías y densidades de transición en la geometría
+del estado base y sus desplazamientos pequeños.
+
+**Energías de resonancia.** Son las del modelo. El gap de tbkit de la pristine es 0.55 eV y el de
+PBE, 0.37 eV (sección 11.1). Las tres energías de láser están muy por encima de ambos, así que la
+resonancia es con transiciones π–π* interbanda. Las diferencias entre láseres reflejan la estructura
+de bandas del modelo y no deben leerse como energías ópticas experimentales.
+
+### 6.2 Selección de modos en las estructuras dopadas
+
+Calcular los ~670 modos por encima de 900 cm⁻¹ de cada dopado costaría unas 70 h de CPU por
+estructura. Se calcularon solo los siguientes (`dopados/espectros/*/seleccion.json`):
+
+1. **Modos locales:** más del 20 % de su peso |e|² en la región del dopante.
+2. **Modos semejantes a los fuertes de la pristine:** los fuertes son los que acumulan el 70 % de la
+   actividad de la pristine en al menos un láser (bandas D y G). Se toman los modos del dopado con
+   solapamiento² > 0.2 con alguno de ellos, medido sobre los átomos del anfitrión.
+
+| Estructura | Modos calculados | De ellos, locales |
+|---|---|---|
+| g024 | 160 | 86 |
+| a031_h037 | 127 | 50 |
+| p037_038 | 193 | 125 |
+| q029_034_030 | 152 | 80 |
+
+Para comparar lo mismo, la referencia pristine se restringe a sus modos fuertes. Los modos
+deslocalizados que son débiles en la pristine se omiten en ambos lados.
+
+---
+
+## 7. Infrarrojo
+
+**Cargas de Born.**
+- Se calcularon por campo finito (`tbkit.infrared.born_by_field`):
+  Z*_{a,ij} = ∂F_{a,i}/∂E_j, con ±E a lo largo de cada eje no periódico.
+- Campo de 0.002 V/Å, acoplado al mismo operador de posición que α (cargas y dipolos
+  intraatómicos).
+- El SCC del estado base es el único apantallamiento, y se suma el término explícito Q_A E.
+- Por la relación de Maxwell, esto equivale a ∂μ_j/∂x_{a,i}, con 4 soluciones SCC por estructura en
+  lugar de 6 por átomo.
+- La componente a lo largo del eje periódico requeriría la fase de Berry y no se calculó. El IR
+  corresponde, por tanto, a luz polarizada perpendicular al eje (modos con |m| = 1 en la pristine).
+
+**Intensidades.**
+- Se obtienen en km/mol después de imponer la regla de suma Σ_a Z*_a = 0. El residuo de la pristine
+  es 2.7 × 10⁻¹¹ e.
+- En las estructuras dopadas, las cargas de Born se calculan sobre la hélice dopada entera, sin
+  incrustar, y se proyectan sobre los modos de la hessiana incrustada.
+
+---
+
+## 8. Origen de cada modo Raman
+
+Cada modo calculado se clasificó por dónde está su peso w_i = |e_i|² (vector propio normalizado):
+
+- **«dopante»:** modo local (criterio 1 de la sección 6.2).
+- **«pentágonos»** o **«heptágonos»:** el peso en los átomos de ese tipo de anillo es ≥ 1.3 veces su
+  fracción de átomos, y mayor (relativo a su fracción) que en el otro tipo. Los anillos se detectan
+  con `tbkit.sites.ring_atoms`, que exige que el ciclo se cierre en el espacio y no a través de la
+  frontera periódica.
+- **«repartido»:** el resto.
+
+La figura de origen muestra:
+- barras de actividad por modo, coloreadas por clase;
+- el espectro ensanchado con dos anchos (FWHM 10 y 60 cm⁻¹), cada uno normalizado al máximo de la
+  pristine con ese mismo ancho.
+
+`dopados/origen_modos.json` guarda la fracción de la actividad total de cada clase, por estructura
+y láser.
+
+---
+
+## 9. Estructura electrónica
+
+- **Bandas:** de Γ a Z (21 puntos) con las cargas SCC del estado base congeladas.
+- **Gap:** la distancia entre la banda ocupada más alta y la vacía más baja en todo el camino.
+- **Estados cercanos al nivel de Fermi:** para los que están a menos de 1 eV de E_F, se calculó su
+  peso de Mulliken sobre los N, para identificar niveles de defecto
+  (`dopados/electronica_resumen.json`).
+- **Electrones impares:** las estructuras con número impar de electrones (N grafítico y N en
+  pentágono) se tratan sin polarización de espín. Su «gap» separa niveles con ocupación fraccionaria
+  y no es comparable al de las estructuras de capa cerrada.
+
+---
+
+## 10. Desplazamientos de nivel interno (XPS)
+
+**Método del hueco (`tbkit.xps`, sin calibrar).**
+- Se coloca una carga +1 en el núcleo del átomo elegido, añadiendo al hamiltoniano SCC un potencial
+  V_B = −γ^h_AB sobre los demás átomos.
+- La constante núcleo-valencia J = ∂ε_valencia/∂n_núcleo se calcula del átomo libre de GPAW (no se
+  ajusta).
+- Se deja relajar la valencia con SCC.
+- La energía de ionización es I = E[hueco] − E[estado base]. Se separa en una parte de estado
+  inicial (Σ_B V_B Δq_B con las cargas del estado base) y una de relajación (el resto).
+
+**Ajustes.**
+- Mismo modelo, malla k y kT que la relajación.
+- El SCC con hueco parte de las cargas del estado base con mezcla 0.1. Con 0.3, el hilo de gap
+  pequeño oscilaba ~1 e durante cientos de iteraciones.
+
+**Referencias de los desplazamientos.**
+- Como el hueco se repite en cada celda y la suma de Ewald quita el término G = 0, la energía
+  absoluta contiene una constante que solo depende del tamaño de la celda. Se dan solo
+  desplazamientos entre celdas del mismo tamaño:
+  - C 1s respecto a la media de los C de la pristine, ponderada por multiplicidad (un sitio por
+    órbita);
+  - N 1s respecto al N grafítico (g024 N24).
+- **Sin calibración de N 1s.** `xu_chn` no tiene calibración de N 1s frente a ΔSCF. En otros
+  conjuntos de tbkit, el método crudo da r = 0.993 y RMS 1.16 eV para N 1s, y r = 0.95 y RMS 1.07 eV
+  para C 1s. Por eso se interpretan el orden y la separación entre sitios, no los valores absolutos.
+
+---
+
+## 11. Validación con DFT
+
+### 11.1 Puntos simples PBE sobre las geometrías de tbkit (L1 y L3)
+
+**Ajustes de GPAW** [4]:
+- LCAO con base dzp, PBE [5], rejilla h = 0.2 Å.
+- k = (1, 1, 4) y ocupaciones de Fermi–Dirac con 0.05 eV.
+- Convergencia de densidad 10⁻⁵.
+- Misma celda que tbkit.
+- Se calculó un SCF con fuerzas por estructura, sin relajar.
+
+Resultados (`../legion/helix480/compare.json` y `../legion/helix480_dopants/compare.json`):
+
+| Estructura | Gap tbkit (eV) | Gap PBE (eV) | f_max PBE cerca del N (eV/Å) | f_rms PBE cerca / lejos (eV/Å) |
+|---|---|---|---|---|
+| pristine | 0.549 | 0.371 (0.338 en el camino Γ–Z) | 1.55 (en toda la hélice) | 0.78 (en toda la hélice) |
+| g024 | 0.337* | 0.018* | 1.56 | 0.79 / 0.77 |
+| a031_h037 | 0.398 | 0.297 | 1.99 | 0.94 / 0.76 |
+| p037_038 | 0.514 | 0.358 | **7.92** | 1.57 / 0.77 |
+| q029_034_030 | 0.406* | 0.231* | 1.44 | 0.75 / 0.79 |
+
+\* Número impar de electrones (ver sección 9).
+
+**Interpretación.**
+- **Fondo de fuerzas:** en la pristine, PBE da una fuerza rms uniforme de 0.78 eV/Å. Es la firma
+  de la red de Xu, un 0.8 % más corta que la de PBE (en grafeno, a = 2.4556 Å frente a 2.4745 Å;
+  sección 11.4). Solo se interpretan las fuerzas que destacan sobre ese fondo.
+- **g024 y q029_034_030:** las fuerzas cerca del dopante no destacan sobre el fondo.
+- **Amina:** lo supera ligeramente (sección 11.2).
+- **Piridínico:** lo supera por un factor de 5 (sección 11.3).
+- **Orden dentro de un motivo:** se pudo comprobar en el N grafítico. g027 queda por encima de g024
+  en los dos métodos: +0.060 eV en tbkit y +0.038 eV en PBE.
+
+### 11.2 Fragmento de la amina
+
+**Construcción del fragmento.**
+- La pared se recortó alrededor de C31 siguiendo el grafo de enlaces: búsqueda en anchura hasta
+  6 enlaces, desenrollando la periodicidad axial y sin contactos con otras vueltas.
+- Los enlaces cortados se taparon con H a 1.09 Å.
+- Se relajaron con ambos métodos solo los átomos a ≤ 3 enlaces de C31 o C37; el resto quedó fijo.
+
+**Ajustes.**
+- GPAW: los mismos que en 11.1, pero sin periodicidad, con 6 Å de vacío y convergencia de densidad
+  10⁻⁶.
+- tbkit: `xu_chn` + SCC con kT = 0.05 eV.
+- f_max de 0.03 eV/Å (GPAW) y 0.01 eV/Å (tbkit).
+- Modos del centro por diferencias finitas con δ = 0.01 Å.
+
+**Geometría** (`fragmento_amina/comparacion.json`):
+
+| | hélice tbkit | fragmento tbkit | fragmento PBE |
+|---|---|---|---|
+| C31–N (Å) | 1.428 | 1.429 | 1.478 |
+| C31–C37 (Å) | 1.610 | 1.620 | 1.707 |
+| N–H (Å) | 1.037 | 1.037 | 1.040 |
+| H–N–H (°) | 109.8 | 110.2 | 104.5 |
+| C31–N–H (°) | 105.1 | 104.6 | 107.5 |
+| piramidalización del N (°) | 40.6 | 40.4 | 40.4 |
+
+**Lectura de la geometría.**
+- El fragmento reproduce la geometría de la hélice en tbkit (diferencias ≤ 0.01 Å), así que el
+  recorte no introduce artefactos.
+- Frente a PBE, `xu_chn` da el enlace sencillo C–N 0.05 Å corto. Es el mismo error sistemático
+  medido en la coil de 204 átomos (0.054 Å) y en el N sustitucional del diamante.
+- El enlace C–C sp³ tensionado junto al grupo (C31–C37) sale 0.09 Å más corto que en PBE.
+
+**Modos locales del NH₂:**
+
+| Modo | tbkit (cm⁻¹) | PBE (cm⁻¹) | Diferencia |
+|---|---|---|---|
+| N–H simétrico | 3302 | 3335 | −1.0 % |
+| N–H antisimétrico | 3374 | 3414 | −1.2 % |
+| tijera H–N–H | 1448 | 1612 | −10.2 % |
+
+El error de la tijera es la debilidad conocida de los conjuntos `xu_ch*` en las flexiones. Se mostró
+que proviene de la base mínima y no es corregible por reajuste (`../vib_refit_xu_chno.json`).
+
+### 11.3 Fragmento piridínico y geometría corregida
+
+**Construcción del fragmento.**
+- Búsqueda en anchura desde los cuatro N a la vez, hasta 6 enlaces.
+- Se añadieron además los átomos externos enlazados a dos o más átomos del fragmento, para evitar
+  tapas H que chocaran entre sí.
+- Fragmento resultante: C₈₂H₁₆N₄, con 31 átomos libres (≤ 3 enlaces de algún N).
+- Mismos ajustes que en 11.2.
+
+**Fuerzas PBE sobre la geometría de tbkit.** Son grandes: 8.0 eV/Å en N40, 4.9 eV/Å en C37 y
+2.9 eV/Å en N33. Coinciden con L3. Las de tbkit en esa misma geometría son ≤ 0.34 eV/Å.
+
+**Distancias tras relajar** (Å):
+
+| | hélice tbkit | fragmento tbkit | fragmento PBE |
+|---|---|---|---|
+| N33···N40 | 1.97 | 1.94 | 2.64 |
+| N31···N72 | 2.55 | 2.62 | 3.01 |
+| N40–C37 | 1.90 | 1.84 | 2.21 |
+| N40···N72 | 2.27 | 2.26 | 2.28 |
+
+**Lectura.** `xu_chn` colapsa la divacancia N₄V₂: acerca dos N piridínicos a 1.97 Å y forma un
+contacto N–C de 1.90 Å. PBE la reabre, y la relajación baja la energía del fragmento en 2.55 eV. La
+causa está en el dominio del ajuste: el conjunto nunca vio pares N···N entre 1.5 y 2.6 Å (el
+intervalo N–N muestreado es 1.07–1.52 Å), justo la distancia de dos N piridínicos enfrentados.
+
+**Geometría corregida.**
+- Los desplazamientos PBE de los 31 átomos libres (posición en el fragmento PBE menos posición en el
+  fragmento original) se sumaron a las posiciones de la hélice:
+  `estructuras/p037_038_pbe.extxyz`.
+- Resultado: N33–N40 2.639 Å, N31–N72 3.015 Å, N40–C37 2.214 Å; distancia mínima entre átomos
+  1.336 Å.
+- No es un mínimo PBE de la hélice completa, pero elimina el colapso.
+- Sobre esta geometría se recalculó el XPS de tbkit (`fragmento_piridinico/xps_pbe.json`). Los N 1s
+  pasan de −2.31/−1.83 eV a −2.24/−2.11 eV (N31/N40), y el piridínico sigue siendo el N 1s de menor
+  energía de enlace de los cuatro motivos.
+- Los espectros vibracionales del piridínico se calcularon sobre la geometría colapsada. Por eso se
+  presentan marcados (†) como un límite del modelo, no como una predicción.
+
+### 11.4 Calibración de frecuencias con la banda G del grafeno
+
+**Cálculo.**
+- Grafeno con celda primitiva de dos átomos.
+- Parámetro de red de equilibrio de cada método por ajuste parabólico de la energía en 5 puntos
+  (paso 0.01 Å).
+- Modo G (par óptico en el plano en Γ) por diferencias finitas con δ = 0.005 Å.
+- kT = 0.05 eV en los dos métodos (el valor de la hélice).
+
+**tbkit** (`xu_chn`, en carbono idéntico a Xu):
+- a = 2.4556 Å.
+- La frecuencia G converge con la malla k por la anomalía de Kohn: 1667.3 (24 × 24), 1683.8 (48),
+  1685.8 (64), 1685.6 (96) y 1685.6 cm⁻¹ (128).
+- Se toma ω_G = 1685.6 cm⁻¹.
+
+**GPAW** (LCAO dzp, PBE, h 0.2 Å, 15 Å de vacío, sin simetría puntual porque los desplazamientos
+la rompen):
+- a = 2.4745 Å.
+- ω_G = 1607.3/1598.7 cm⁻¹ con k = 36 × 36. La pequeña separación del par degenerado es ruido
+  numérico de las diferencias finitas sin simetría.
+
+**Factores de escala** (`calibracion_G/calibracion_G.json`):
+- Experimento/tbkit = 1582/1685.6 = **0.9385**, con ω_G experimental = 1582 cm⁻¹ [6].
+- PBE/tbkit = 0.954 (componente alta) o 0.951 (media del par). Coincide con el factor medido
+  directamente sobre los modos G de la coil de 204 átomos frente a GPAW (0.950). Esa coincidencia
+  indica que el factor depende del modelo y no de la estructura, y que se transfiere a la red curva
+  con pentágonos y heptágonos.
+
+**Uso.**
+- El factor 0.9385 se muestra como un eje secundario en las figuras.
+- Las frecuencias, los espectros y los archivos de datos se dan siempre sin escalar.
+- No se aplica a la región N–H (> 3000 cm⁻¹), cuyo error es distinto (sección 11.2).
+
+### 11.5 Cálculos en curso (L4 y L5)
+
+**L4: XPS por ΔSCF con GPAW** (`../legion/helix480_xps`).
+- Diez huecos 1s, con setups de hueco completo y sin carga añadida (el setup ya lleva el +1).
+- LCAO dzp, PBE, h 0.2 Å, k (1, 1, 2), Fermi–Dirac 0.05 eV, sobre las mismas cinco estructuras. El
+  piridínico usa la geometría corregida de 11.3.
+- Sitios N 1s: g024 N24 (referencia), amina N480, q029 N33 y piridínico N31 y N40.
+- Sitios C 1s: pristine C2 (referencia) y C38, q029 C29 (sp³), amina C31 y piridínico C27.
+
+**L5: Raman estático por campo finito con GPAW** (`../legion/helix480_raman`).
+- Hasta tres modos por dopante: el local más intenso, el más intenso en total y un control débil.
+- Para cada modo se calcula ∂α/∂Q en el plano (xx, yy, xy) con ±s·L_k (el átomo que más se mueve se
+  desplaza 0.01 Å) y campos de 0.005 V/Å.
+- Fermi–Dirac 0.01 eV y k (1, 1, 2).
+- Se compara con el ∂α/∂Q estático (ω = 0) de tbkit en los mismos modos y desplazamientos. GPAW no
+  da la resonancia, de modo que esta comparación valida el orden de las actividades, no las
+  intensidades resonantes.
+
+---
+
+## 12. Errores y limitaciones del modelo
+
+| Magnitud | Error de `xu_chn` | Fuente |
+|---|---|---|
+| Parámetro de red del carbono | −0.8 % frente a PBE-dzp | 11.4; fondo de fuerzas PBE de 0.78 eV/Å en la geometría de tbkit |
+| Frecuencias C–C (banda G) | +6.5 % frente al experimento, +4.9 % frente a PBE | 11.4 |
+| Enlace sencillo C–N | −0.05 Å | 11.2; coil de 204 átomos |
+| Flexión H–N–H | −10 % | 11.2 |
+| Estiramientos N–H | −1 % | 11.2 |
+| Divacancia N₄V₂ | colapsada (N···N 1.97 Å frente a 2.64 Å en PBE) | 11.3 |
+| Gap | +0.18 eV frente a PBE (pristine) | 11.1 |
+| N 1s absoluto | sin calibrar; usar solo el orden y la separación | 10 |
+
+**Otras aproximaciones.**
+- **Período fijo:** sin van der Waals, c no se optimiza.
+- **Hessiana incrustada:** las constantes de fuerza a más de 6 Å del dopante son las de la pristine.
+- **Raman:** solo un subconjunto de modos en las estructuras dopadas (sección 6.2).
+- **Resonancias:** se evalúan con las energías de transición del modelo.
+- **Electrones impares:** sin polarización de espín.
+
+Ninguno de estos errores se corrigió reajustando el modelo a la hélice: los parámetros son los del
+conjunto publicado en tbkit, y cada error se declara junto al resultado al que afecta.
+
+---
+
+## 13. Presentación de los espectros
+
+- **Raman:** lorentzianas de FWHM 12 cm⁻¹ en la figura comparativa (10 y 60 cm⁻¹ en la de origen de
+  modos), en una malla de 1 cm⁻¹ entre 900 y 1900 cm⁻¹.
+- **IR:** FWHM 10 cm⁻¹ entre 50 y 3500 cm⁻¹, en km/mol por cm⁻¹.
+- **Escala común:** en cada panel, todas las curvas comparten la escala de la pristine (su máximo
+  = 1), para que los cambios de intensidad absoluta sean visibles.
+- **Archivos:** `dopados/spectra_broadened.csv` (curvas sin normalizar) y
+  `dopados/spectra_lines.csv` (líneas sin ensanchar) permiten rehacer las figuras con cualquier
+  programa.
+
+---
+
+## 14. Programas
+
+- **tbkit 0.1.0:** este repositorio, `packages/tbkit`.
+- **ASE 3.29.0** [7], **NumPy 2.4.6** y **SciPy 1.17.1**.
+- **GPAW 26.11.0** [4] para los fragmentos y el grafeno. En los cálculos de la Legion, la versión
+  consta en el encabezado de cada archivo de salida.
+- **nanocarbon_lab:** construcción de candidatos.
+- **Reproducibilidad:** cada paso es reanudable y deja su resultado en un archivo. Los scripts
+  exactos que produjeron cada número están en `scripts/`.
+
+---
+
+## Referencias
+
+1. C. H. Xu, C. Z. Wang, C. T. Chan, K. M. Ho, *J. Phys.: Condens. Matter* **4**, 6047 (1992).
+2. M. Elstner *et al.*, *Phys. Rev. B* **58**, 7260 (1998).
+3. A. Gillet, M. Giantomassi, X. Gonze, *Phys. Rev. B* **88**, 094305 (2013).
+4. J. J. Mortensen *et al.*, *J. Chem. Phys.* **160**, 092503 (2024); A. H. Larsen *et al.*,
+   *Phys. Rev. B* **80**, 195112 (2009) (LCAO).
+5. J. P. Perdew, K. Burke, M. Ernzerhof, *Phys. Rev. Lett.* **77**, 3865 (1996).
+6. A. C. Ferrari *et al.*, *Phys. Rev. Lett.* **97**, 187401 (2006).
+7. A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).

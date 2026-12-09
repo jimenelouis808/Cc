@@ -1,3 +1,7 @@
+"""Bandas de las schwarzitas de Tagami con el modelo π o Xu: gap (camino Γ-X-R-M-Γ-R más una
+malla 7×7×7) y dónde están el máximo de valencia y el mínimo de conducción.
+
+    python tagami_bands.py {xu|pi} 6-1-1-p 8-4-2-p ..."""
 import sys, json
 import numpy as np
 from ase.io import read
@@ -6,6 +10,7 @@ from tbkit.hamiltonian import System
 from tbkit.solver import diagonalise
 S = "/tmp/claude-0/-home-user-Cc/0495242d-7cd2-5e51-b6e4-d3296f40ec00/scratchpad/elec/"
 model_name = sys.argv[1]
+# --- Camino de puntos k (16 por tramo) y malla para no perder extremos fuera del camino ---
 pts = {"G": [0, 0, 0], "X": [0, 0.5, 0], "R": [0.5, 0.5, 0.5], "M": [0.5, 0.5, 0]}
 path = ["G", "X", "R", "M", "G", "R"]
 ks, labels = [], []
@@ -14,6 +19,7 @@ for a, b in zip(path[:-1], path[1:]):
         ks.append((1 - t) * np.array(pts[a]) + t * np.array(pts[b])); labels.append(a if t == 0 else "")
 ks.append(pts[path[-1]]); labels.append(path[-1])
 mesh = np.array([[i, j, k] for i in np.linspace(0, 0.5, 7) for j in np.linspace(0, 0.5, 7) for k in np.linspace(0, 0.5, 7)])
+# --- Cada estructura: diagonaliza en el camino y la malla, gap = CBM − VBM ---------------
 out = {}
 for name in sys.argv[2:]:
     at = read(S + f"tagami_{name}.extxyz")

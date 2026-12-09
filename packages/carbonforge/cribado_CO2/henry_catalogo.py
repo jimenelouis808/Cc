@@ -53,6 +53,7 @@ from scipy.spatial import cKDTree
 from carbonforge.adsorption.co2 import jiang_sandler
 from carbonforge.adsorption.grid import lj_tail
 
+# --- Rutas, potenciales, constantes físicas y ajustes del muestreo ----------------------
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE.parents[2] / "catalogo" / "xyz"
 C168 = HERE.parent / "validacion_CO2" / "c168_vanderbilt_tersoff.extxyz"
@@ -66,6 +67,7 @@ BLOCKS = 5
 PAIR_BUDGET = 1.5e7               # site-carbon pairs per chunk
 
 
+# --- Celda ortorrómbica y todas las imágenes periódicas de los C hasta el corte ---------
 def _images(atoms, cutoff: float):
     cell = np.diag(np.asarray(atoms.cell, dtype=float)).copy()
     if not np.allclose(np.asarray(atoms.cell) - np.diag(cell), 0.0):
@@ -81,17 +83,22 @@ def _images(atoms, cutoff: float):
 def accessibility(base: np.ndarray, cell: np.ndarray, access: float, spacing: float):
     """``(label grid, set of percolating labels, LCD, PLD)``. Diameters are of the largest
     included and free spheres measured to carbon CENTRES minus 1.7 A (carbon vdW radius)."""
+    # Rejilla de la celda y distancia de cada punto al C más cercano.
     tree = cKDTree(base, boxsize=cell)
     counts = np.maximum(2, np.ceil(cell / spacing).astype(int))
     axes = [np.linspace(0.0, c, n, endpoint=False) for c, n in zip(cell, counts)]
     mesh = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1).reshape(-1, 3)
     dist = tree.query(mesh, k=1)[0].reshape(counts)
+    # Puntos abiertos (a ≥ access Å de un C), agrupados en regiones; solo cuentan las que
+    # cruzan la celda (un gas puede llegar a ellas desde fuera).
     labels, percolating = _percolating_labels(dist >= access)
     # Grid points nearer the wall than ``access`` take the nearest open point's label.
     if labels.max() > 0:
         idx = ndimage.distance_transform_edt(labels == 0, return_distances=False,
                                              return_indices=True)
         labels = labels[tuple(idx)]
+    # LCD: esfera más grande que cabe. PLD: la más grande que atraviesa la celda, buscada
+    # por bisección sobre el umbral de distancia.
     lcd = 2.0 * (float(dist.max()) - 1.7)
     low, high = 0.0, float(dist.max())
     for _ in range(18):
@@ -144,6 +151,7 @@ def _percolating_labels(mask: np.ndarray):
     return labels, {lab for lab, r in roots.items() if r in looped}
 
 
+# Orientaciones al azar uniformes (cuaterniones normalizados → matrices de rotación).
 def _rotations(rng, m: int) -> np.ndarray:
     q = rng.normal(size=(m, 4))
     w, x, y, z = (q / np.linalg.norm(q, axis=1, keepdims=True)).T
@@ -158,6 +166,8 @@ def widom(atoms, name: str, temperature: float, samples: int, seed: int, cutoff:
           access_grid) -> dict:
     """Wall energies of ``samples`` random insertions of ``name`` with both potentials;
     returns per potential K_H, q_st, their errors and the blocked share."""
+    # --- Preparación: imágenes de los C, parámetros LJ de cada sitio de la molécula y la
+    # corrección de cola más allá del corte para cada potencial ---------------------------
     cell, base, images = _images(atoms, cutoff)
     tree = cKDTree(images)
     density = len(atoms) / float(np.prod(cell))
@@ -175,6 +185,8 @@ def widom(atoms, name: str, temperature: float, samples: int, seed: int, cutoff:
     blocked = np.zeros(samples, bool)
     pairs_per_site = density * 4.0 / 3.0 * np.pi * cutoff ** 3
     chunk = int(max(2000, PAIR_BUDGET / (pairs_per_site * len(sites))))
+    # --- Inserciones por tandas: centro y orientación al azar, descarte de solapamientos,
+    # marca de bolsillos bloqueados y energía LJ con la pared (suma sobre pares < corte) ---
     for start in range(0, samples, chunk):
         m = min(chunk, samples - start)
         centres = rng.random((m, 3)) * cell
@@ -201,6 +213,8 @@ def widom(atoms, name: str, temperature: float, samples: int, seed: int, cutoff:
             u = np.bincount(mol_of[d.row], weights=4.0 * eps * (s6 * s6 - s6),
                             minlength=m)
             energy[p][start + keep] = u[keep] + tails[p]
+    # --- De energías a K_H (media de exp(−U/kT)) y q_st (−<U> pesada + kT), con su error por
+    # bloques; el peso en bolsillos bloqueados se quita y se informa aparte ------------------
     out = {}
     volume = float(np.prod(cell))
     mass_kg = float(np.sum(atoms.get_masses())) * 1e-3 / AVOGADRO
@@ -226,6 +240,7 @@ def widom(atoms, name: str, temperature: float, samples: int, seed: int, cutoff:
     return out
 
 
+# --- Una estructura: geometría de poros, Widom de CO2 y N2 y selectividad S0 -------------
 def screen(args) -> dict:
     path, temperature, samples, seed, cutoff, access, spacing = args
     t0 = time.time()
@@ -245,6 +260,7 @@ def screen(args) -> dict:
     return row
 
 
+# Estructuras del catálogo: solo las periódicas en 3D con celda ortorrómbica.
 def catalogue() -> list[Path]:
     """Every 3D-periodic orthorhombic structure in the catalogue."""
     out = []
@@ -270,6 +286,7 @@ def main() -> None:
     parser.add_argument("--validate", action="store_true",
                         help="C168 (Vanderbilt-Tersoff) at 300 K, cutoffs 12/14/21.8")
     args = parser.parse_args()
+    # --validate: C168 con tres cortes, para comparar con validacion_CO2/henry_jiang.py.
     if args.validate:
         jobs = [(C168, 300.0, args.samples, args.seed, c, args.access, args.grid)
                 for c in (12.0, 14.0, 21.8)]
@@ -279,6 +296,8 @@ def main() -> None:
                                                        "S0_steele", "S0_ab_initio",
                                                        "LCD_A", "PLD_A", "segundos")}))
         return
+    # Cribado: salta las ya hechas, empieza por las más grandes, una fila por estructura en
+    # henry_catalogo.jsonl en cuanto termina.
     done = set()
     if RESULTS.exists():
         done = {json.loads(line)["estructura"] for line in RESULTS.read_text().splitlines()}

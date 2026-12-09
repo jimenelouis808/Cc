@@ -40,6 +40,7 @@ PRESSURES = (1.0, 3.8, 10.0)
 EQUILIBRATION = PRODUCTION = 1_500_000
 
 
+# --- Celda replicada hasta que cada lado mida ≥ 2 cortes ---------------------------------
 def framework(catalogue: Path, name: str):
     """The cell, repeated until every edge clears twice the cutoff.
 
@@ -51,6 +52,7 @@ def framework(catalogue: Path, name: str):
     return atoms.repeat(reps) if max(reps) > 1 else atoms
 
 
+# Fracción de vacío con helio (necesaria para el exceso).
 def porosity(catalogue: Path, name: str) -> dict:
     report = analyse_porosity(framework(catalogue, name), samples=100_000)
     return {"area_m2_g": report.accessible_area_m2_g,
@@ -60,6 +62,7 @@ def porosity(catalogue: Path, name: str) -> dict:
             "largest_included_sphere": report.largest_included_sphere}
 
 
+# --- Un punto (estructura, presión): GCMC de H2 con LAMMPS --------------------------------
 def run_point(out: Path, catalogue: Path, name: str, pressure: float,
               helium: float) -> dict:
     atoms = framework(catalogue, name)
@@ -77,6 +80,7 @@ def run_point(out: Path, catalogue: Path, name: str, pressure: float,
             "warnings": result.warnings}
 
 
+# --- Programa principal: puntos que faltan, en paralelo -----------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path)

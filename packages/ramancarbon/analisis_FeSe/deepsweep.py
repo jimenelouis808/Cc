@@ -23,6 +23,7 @@ NAMES = {
 }
 lib = library_map()
 ORDERS = (8, 10, 12, 14, 16, 20)
+# Cada muestra: fracciones de fase con fondos de orden 8 a 20 y cuánto varía cada una.
 for sample in sys.argv[1:]:
     sweep = background_order_sensitivity(
         load(sample), [PhaseModel(crystal=lib[n]) for n in NAMES[sample]],

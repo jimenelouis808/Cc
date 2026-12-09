@@ -100,6 +100,7 @@ GCD_SCHEDULE = (
 )
 
 
+# --- Reparte los archivos de la carpeta por técnica (CV ancha, CV estrecha, GCD, EIS) ---
 def classify(folder: Path) -> dict[str, list[Path]]:
     """Split the folder into the four experiments it holds."""
     groups: dict[str, list[Path]] = {
@@ -117,6 +118,7 @@ def classify(folder: Path) -> dict[str, list[Path]]:
     return groups
 
 
+# Lee un grupo de archivos con el electrodo dado; devuelve curvas y avisos.
 def read_group(paths: list[Path], electrode: Electrode) -> tuple[list, list[str]]:
     """Read a group, keeping the files that are actually readable."""
     curves, problems = [], []
@@ -146,6 +148,7 @@ WINDOWS = (
 WATER_V = (0.0, 1.229)
 
 
+# Tabla de la ventana de potencial en las distintas escalas (referencia, RHE).
 def window_table(electrode: Electrode) -> list[str]:
     """Each window on the RHE scale, against the water window.
 
@@ -181,6 +184,7 @@ def window_table(electrode: Electrode) -> list[str]:
     return lines
 
 
+# --- Tablas en Markdown del informe principal ------------------------------------------
 def tables(summary: dict, electrode: Optional[Electrode] = None) -> str:
     """``tablas.md``, built from the same structure as ``resumen.json``."""
     out: list[str] = ["# Tablas — electrodo en H2SO4 0.5 M", ""]
@@ -314,6 +318,7 @@ def tables(summary: dict, electrode: Optional[Electrode] = None) -> str:
     return "\n".join(out) + "\n"
 
 
+# --- Separación de Dunn: tablas largas, el lazo listo para dibujar y las fracciones -------
 def dunn_tables(result, curves, electrode, out: Path) -> list[str]:
     """The Dunn separation as NUMBERS, per potential and per scan rate.
 
@@ -548,6 +553,8 @@ def dunn_tables(result, curves, electrode, out: Path) -> list[str]:
     lines.append("")
     return lines
 
+# --- Programa principal: muestra principal, serie estrecha (C_dl), cada impedancia, serie
+# galvanostática, CSV y figuras ------------------------------------------------------------
 def main(folder: Path, mass_mg: Optional[float] = MASS_MG,
          area_cm2: Optional[float] = None) -> None:
     if area_cm2 is None:

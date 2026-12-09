@@ -58,6 +58,7 @@ PEIS_LABELS = {
 RATES = {"1mV": 0.001, "5mV": 0.005}
 
 
+# Velocidad de barrido que dice el nombre del archivo.
 def rate_for(path: Path) -> float:
     for key, value in RATES.items():
         if key in path.name:
@@ -65,6 +66,7 @@ def rate_for(path: Path) -> float:
     raise SystemExit(f"no sé a qué velocidad se midió {path.name}")
 
 
+# --- Sesión: electrodo, barridos LSV, retenciones y espectros de la misma celda ----------
 def build(folder: Path) -> EchemSession:
     session = EchemSession(name="FeSe@C (N,Se) 900 °C")
     session.electrode = Electrode(
@@ -94,6 +96,7 @@ def build(folder: Path) -> EchemSession:
     return session
 
 
+# --- Programa principal: comprobaciones de los barridos, tablas, CSV, informe y figuras ---
 def main(folder: Path) -> None:
     session = build(folder)
     curves = session.lsv_curves()
@@ -124,6 +127,7 @@ def main(folder: Path) -> None:
             step == 0, np.nan, step)))
         checks.append((path.name, 1e3 * curve.scan_rate, measured))
 
+    # --- Tablas en Markdown: Tafel, sobrepotenciales y velocidades por curva -------------
     rows = session.lsv_rate_rows()
     lines = ["# HER: FeSe@C dopado con N y Se, 900 °C, en H2SO4 0.5 M",
              ""]
@@ -175,6 +179,7 @@ def main(folder: Path) -> None:
                         + ["tafel_mV_dec", "eta_inicio_mV"])
         writer.writerows(rows)
 
+    # --- Informe de texto con el análisis completo de cada curva ------------------------
     report: list[str] = []
     for curve, analysis in zip(curves, session.lsv_analyses()):
         if analysis is None:

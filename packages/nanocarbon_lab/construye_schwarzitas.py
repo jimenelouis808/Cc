@@ -29,6 +29,8 @@ out.mkdir(parents=True, exist_ok=True)
 # circumference, so `build_knee_schwarzite("d")` tries int("d"). The
 # valid kinds are the keys of SCHWARZITE_CELLS; each takes its own
 # default shape, which is a measured best rather than a round number.
+# --- Cada schwarzita: construcción, informe de hibridación (¿pared colapsada?), extxyz y
+# un JSON con el veredicto y el censo de anillos -------------------------------------------
 for kind in ("primitive", "diamond", "gyroid"):
     name = f"knee-schwarzite-{kind}"
     target = out / f"{name}.extxyz"

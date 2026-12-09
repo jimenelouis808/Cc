@@ -28,6 +28,7 @@ from carbonforge.adsorption.snapshot import (
 VIEWS = {"supergrafeno": "y", "supertubo": "z", "superfulereno": "z"}
 
 
+# --- Dibuja una instantánea: armazón con enlaces y adsorbato como esferas -----------------
 def render(source: Path, destination: Path, view: str) -> None:
     """Draw one snapshot: framework with bonds, adsorbate as spheres."""
     atoms = read(source)
@@ -40,6 +41,7 @@ def render(source: Path, destination: Path, view: str) -> None:
     print(f"{destination.name}: {len(framework)} C, {len(sites)} H2")
 
 
+# --- Todas las instantáneas de cada carpeta de isoterma -----------------------------------
 def main() -> int:
     """Render every snapshot each isotherm folder holds."""
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()

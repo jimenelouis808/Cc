@@ -162,4 +162,4 @@ def describe(module: ModuleType) -> str:
 #: Recipes that declare PARAMS (for ``tbkit recetas``).
 RECIPES = ("coil_double_resonance", "doped_raman", "doped_gpaw", "born_references",
            "electronic_compare", "ir_charge_fit", "n_references", "structure_screening",
-           "nanocoil")
+           "nanocoil", "coil_spectra", "helix_study")

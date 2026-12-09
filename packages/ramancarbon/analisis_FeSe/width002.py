@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from common import load
 
+# --- Anchura (FWHM) de la banda 002 del carbono, sobre una línea base recta ---------------
 for name in ("S1_900", "S2_1020"):
     p = load(name)
     tt, y = p.two_theta, p.intensity

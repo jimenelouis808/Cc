@@ -31,6 +31,7 @@ COLOURS = {5: (0.84, 0.19, 0.15), 7: (0.16, 0.38, 0.75)}
 OTHER, HEX = (0.93, 0.62, 0.10), (0.78, 0.80, 0.82)
 
 
+# Color por átomo según el anillo: pentágono rojo, heptágono azul, otros ámbar, hexágono gris.
 def colours(atoms):
     i, j = neighbor_list("ij", atoms, 1.8)
     g = nx.Graph([(a, b) for a, b in zip(i, j) if a < b])
@@ -45,6 +46,7 @@ def colours(atoms):
     return col
 
 
+# Dibujo PNG: las láminas repetidas 2×2 o 3×3 e inclinadas; las 3D en perspectiva.
 def draw(atoms, path: Path) -> None:
     atoms = atoms.copy()
     if atoms.pbc.all():
@@ -63,6 +65,7 @@ def draw(atoms, path: Path) -> None:
 def main(source: Path) -> None:
     (HERE / "perfectas").mkdir(exist_ok=True)
     (HERE / "figuras").mkdir(exist_ok=True)
+    # Las celdas cristalinas limpias (se escriben si faltan) y luego todas las del estudio.
     for name, build in PERFECT.items():
         target = HERE / "perfectas" / f"{name}.extxyz"
         if not target.exists():

@@ -35,6 +35,7 @@ from .crystal_validation import SETTINGS, _atoms_of, _point, _write_atomic, gpaw
 SCALES = (0.94, 0.97, 1.0, 1.03, 1.06)
 
 
+# --- Sistemas de carbono: diamante, grafeno, cadena, C60, vacante, Stone-Wales, amorfo ----
 def _diamond():
     from ase.build import bulk
 
@@ -122,6 +123,7 @@ SYSTEMS = {
 CRYSTALS = SYSTEMS                         # run_crystals.sh lists them by this name
 
 
+# --- Puntos de cada sistema (deformaciones y desplazamientos al azar) -------------------
 def points(base: Atoms, kinds) -> list[tuple[str, Atoms]]:
     out = [("eq", base.copy())]
     if "scale" in kinds:
@@ -135,6 +137,7 @@ def points(base: Atoms, kinds) -> list[tuple[str, Atoms]]:
     return out
 
 
+# Calcula con GPAW cada punto de un sistema que falte en disco.
 def run_system(name: str, workdir: Path, log=print) -> Path:
     """Every point of one system, skipping those on disk. Idempotent."""
     folder = Path(workdir) / name
@@ -164,6 +167,7 @@ def run_system(name: str, workdir: Path, log=print) -> Path:
     return marker
 
 
+# Reúne todos los puntos calculados.
 def collect(workdir: Path, out: Path) -> Path:
     import ase
 
@@ -189,6 +193,7 @@ def collect(workdir: Path, out: Path) -> Path:
                                                   ase_version=ase.__version__))
 
 
+# Errores de referencia del modelo actual en cada sistema.
 def baseline(reference: Path, model_name: str = "xu_carbon") -> dict:
     """Per system: force RMS error (and DFT scale), and energies along the strain."""
     from ..calculator import TBCalculator
@@ -221,6 +226,7 @@ def baseline(reference: Path, model_name: str = "xu_carbon") -> dict:
     return out
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)

@@ -57,6 +57,7 @@ BAND_RANGE = (1100.0, 1750.0)               # cm⁻¹: the phonons that enter D,
 POLARISATIONS = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 
 
+# --- Celda de la coil y supercelda (3 celdas) con el calculador de Xu -------------------
 def primitive():
     return read(SOURCE)
 
@@ -72,6 +73,7 @@ def _calculator():
     return TBCalculator(load_parameters(MODEL), kpts=(1, 1, KZ), kT=KT)
 
 
+# --- Constantes de fuerza: fuerzas con cada átomo de la celda central desplazado ±δ --------
 def fc(part: tuple[int, int] = (0, 1)) -> None:
     """Forces of the supercell with each atom of the central cell displaced ±DELTA along
     x, y, z: one file per atom (``fc/a{atom}.npy``, shape (3, 2, n_super, 3))."""
@@ -124,6 +126,7 @@ def force_constants() -> np.ndarray:
     return phi
 
 
+# Matriz dinámica D(q) a partir de las constantes de fuerza.
 def dynamical_matrix(phi: np.ndarray, masses: np.ndarray, q: float) -> np.ndarray:
     """D(q) for q in units of 2π/c (lattice convention: phase e^{2πi q R})."""
     n = len(masses)
@@ -133,6 +136,7 @@ def dynamical_matrix(phi: np.ndarray, masses: np.ndarray, q: float) -> np.ndarra
     return d / np.sqrt(np.outer(m, m))
 
 
+# Comprobaciones de las constantes de fuerza (regla de suma, simetría).
 def check() -> dict:
     from ase.units import invcm
 
@@ -166,6 +170,7 @@ def _setup():
     return atoms, system, bands, Coupling(system)
 
 
+# --- Fonones en q: frecuencias y vectores propios -----------------------------------------
 def phonons_at(m: int):
     """Frequencies (cm⁻¹) and lattice-convention eigenvectors of D(q = m/NK)."""
     from ase.units import _amu, _e, _hbar, invcm
@@ -195,6 +200,7 @@ def _jobs():
     return out
 
 
+# --- Defecto tipo N: perturbación en sitio que hace posible la banda D ------------------
 def defect_vertex(system):
     """N-like substitution at one atom: on-site difference (xu_chn N − C) plus the SCC
     shift the N gets in the N-doped coil relative to its carbons."""
@@ -231,6 +237,7 @@ def n_shift() -> dict:
     return out
 
 
+# --- Doble resonancia: elementos W de cada par de fonones (q, −q), un archivo por q ------
 def run_band(kind: str, laser: float, part: tuple[int, int]) -> Path:
     from ..double_resonance import PhononVertex, two_vertices_q
 
@@ -301,6 +308,7 @@ def run_pairs(laser: float, part: tuple[int, int]) -> Path:
     return folder
 
 
+# Banda G de primer orden con las mismas unidades, para normalizar.
 def g_band(laser: float) -> dict:
     """First-order Γ modes in BAND_RANGE (the G band and its neighbours), same units."""
     from ..double_resonance import PhononVertex, one_vertex
@@ -327,6 +335,7 @@ WINDOWS = {"G": (1500, 1700), "D": (1200, 1460), "D'": (1560, 1720),
            "2D": (2400, 2920), "2D'+2G": (3000, 3480)}
 
 
+# --- Espectros: líneas de dos fonones, ensanchamiento e informe -------------------------
 def _load(kind: str, laser: float) -> list[dict]:
     rows = []
     for path in sorted((WORK / f"{kind}_{laser:.2f}").glob("part*.json")):
@@ -450,6 +459,7 @@ PARAMS = [
 PARALLEL_STEPS = ('fc', 'twod', 'dband', 'pairs')
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("fc", "check", "nshift", "twod", "dband", "gband",

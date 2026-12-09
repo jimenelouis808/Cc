@@ -51,6 +51,7 @@ NETS = {
     "super-square": (12, 5),
 }
 
+# --- Cada red: construcción por la ruta cristalina, informe de hibridación, extxyz y JSON --
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 for net, (k, rows) in NETS.items():

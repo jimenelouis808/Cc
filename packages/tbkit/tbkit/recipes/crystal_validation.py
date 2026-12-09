@@ -68,6 +68,7 @@ PARAMS = [
 ]
 
 
+# Ajustes con los que corrió la etapa GPAW (para no mezclar resultados de ajustes distintos).
 def _settings_used(workdir: Path) -> None:
     """The SETTINGS the gpaw stage ran with (its ajustes_usados.json), so that collect
     rebuilds the same distortions and records the true settings."""
@@ -83,6 +84,7 @@ A_GRAPHANE = 2.54
 A_DIAMOND = 3.567
 
 
+# --- Cristales: grafeno con dopantes y grupos, grafano, h-BN, diamante y nanotubos con N --
 def _sheet(a: float = A_GRAPHENE, n: int = 4, symbols: str = "C2") -> Atoms:
     from ase.build import graphene
 
@@ -186,6 +188,7 @@ MOLECULAR_BASELINE = {"xu_chn": "gpaw_chn.json", "xu_chno": "gpaw_chno.json",
 
 # --------------------------------------------------------------------------- GPAW stage
 
+# --- Etapa GPAW: calculadores, puntos deformados y relajación reanudable -----------------
 def gpaw_factory(kpts) -> Callable:
     """GPAW calculators; ``grid_of`` fixes the real-space grid to that structure's.
 
@@ -300,6 +303,7 @@ def _relax(name: str, folder: Path, make_calc: Callable, log) -> dict:
     return result
 
 
+# Toda la etapa GPAW de un cristal (se salta lo hecho).
 def run_crystal(name: str, workdir: Path, make_calc: Callable | None = None,
                 log=print) -> Path:
     """The GPAW stage for one crystal; returns its ``done`` marker. Idempotent."""
@@ -329,6 +333,7 @@ def run_crystal(name: str, workdir: Path, make_calc: Callable | None = None,
     return marker
 
 
+# Reúne los cristales terminados en un archivo de referencia.
 def collect(workdir: Path, out: Path) -> Path:
     """Finished crystals of ``workdir`` as one reference file (with the settings)."""
     import ase
@@ -363,6 +368,7 @@ def collect(workdir: Path, out: Path) -> Path:
 
 # --------------------------------------------------------------------------- comparison
 
+# --- Comparación: errores del modelo en cada cristal frente a su error en moléculas ------
 def _model_forces(atoms: Atoms, model, kpts=None, kT: float = SETTINGS["smearing_ev"]):
     from ..calculator import TBCalculator
 
@@ -433,6 +439,7 @@ def _local(atoms: Atoms, index: int | str | None) -> dict:
     return out
 
 
+# Un cristal: el modelo frente a sus puntos GPAW (fuerzas, mínimo de red, enlaces).
 def compare_crystal(name: str, refs: list, kT: float = SETTINGS["smearing_ev"],
                     relax: bool = True) -> dict:
     """One crystal: the model against its GPAW points."""
@@ -499,6 +506,7 @@ def compare(reference_file: Path, crystals: list[str] | None = None,
             "molecular_baseline": baselines, "crystals": results}
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)

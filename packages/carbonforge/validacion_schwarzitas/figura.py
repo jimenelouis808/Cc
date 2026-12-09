@@ -34,6 +34,7 @@ AREA = {"haz SWNT": 2590, "primitive": 2543, "diamond": 1717, "gyroid": 2534}
 BUNDLE_AT_38 = 4.49
 
 
+# --- Carga de H2 de cada schwarzita a 3.8 MPa (más el haz de nanotubos de referencia) ---
 def load(base: pathlib.Path) -> dict[str, float]:
     got = {"haz SWNT": BUNDLE_AT_38}
     for kind in ("primitive", "diamond", "gyroid"):
@@ -58,6 +59,7 @@ LABEL_OFFSET = {
 }
 
 
+# --- Figura: carga frente al área, con la regla de Chahine como guía --------------------
 def draw(values: dict[str, float], out: pathlib.Path) -> None:
     figure, axis = plt.subplots(figsize=(6.6, 4.8))
     axis.set_facecolor("#fcfcfb")
@@ -117,6 +119,7 @@ def draw(values: dict[str, float], out: pathlib.Path) -> None:
     plt.close(figure)
 
 
+# --- Programa principal ------------------------------------------------------------------
 def main() -> int:
     base = pathlib.Path(sys.argv[1])
     out_dir = pathlib.Path(sys.argv[2])

@@ -47,6 +47,7 @@ DEFAULT_TUBES = ("8,0", "10,0", "12,0", "14,0", "17,0", "5,5", "6,6", "8,8", "10
                  "6,3")
 
 
+# --- Nanotubo (n,m) y sus datos (diámetro, tipo) ------------------------------------------
 def build(n: int, m: int, bond: float = 1.42, vacuum: float = 10.0):
     from ase.build import nanotube
 
@@ -63,6 +64,7 @@ def kind(n: int, m: int) -> str:
     return "metal" if (n - m) % 3 == 0 else "semiconductor"
 
 
+# --- Relaja el tubo: periodo por barrido de energía y posiciones con BFGS ----------------
 def relax_tube(tube, model, kmesh: int, kT: float, fmax: float = 0.005):
     """Axial period by an energy scan (quadratic fit), positions by BFGS."""
     from ase.optimize import BFGS
@@ -84,6 +86,7 @@ def relax_tube(tube, model, kmesh: int, kT: float, fmax: float = 0.005):
     return tube, best
 
 
+# Identifica el RBM y los modos G por simetría y carácter.
 def classify(vib, order: int):
     from ..modes import (
         breathing_overlap,
@@ -107,6 +110,7 @@ def classify(vib, order: int):
     return rbm, g_axial, g_circ, character
 
 
+# --- Un tubo: relajación, fonones en Γ y modos RBM/G --------------------------------------
 def run(tubes, model_name: str = "xu_carbon", kmesh: int = 16, kT: float = 0.03,
         fmax: float = 0.005) -> list[dict]:
     from ..modes import vibrations
@@ -147,6 +151,7 @@ def run(tubes, model_name: str = "xu_carbon", kmesh: int = 16, kT: float = 0.03,
     return rows
 
 
+# Tabla de todos los tubos.
 def table(rows: list[dict]) -> str:
     lines = ["| tubo | tipo | d (nm) | RBM TB | 227/d | error | 248/d | error | G⁺ | G⁻ (dir.) | "
              "ΔG TB | ΔG ref |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -161,6 +166,7 @@ def table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

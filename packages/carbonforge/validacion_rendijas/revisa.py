@@ -20,6 +20,7 @@ from scipy.spatial import cKDTree
 from carbonforge.adsorption.porosity import analyse_porosity
 
 
+# --- Enlaces C–C con condiciones periódicas: más corto, más largo y cuántos -------------
 def bonds_under_pbc(atoms) -> tuple[float, float, int]:
     """Shortest, longest and count of C-C bonds, honouring the cell."""
     tree = cKDTree(atoms.get_positions(), boxsize=np.diag(atoms.cell))
@@ -38,6 +39,8 @@ def main() -> int:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
     print(f"{'H':>5} {'atomos':>7} {'enlaces':>8} {'min':>6} {'max':>6} "
           f"{'vacio':>6} {'He':>6} {'poro':>6} {'area':>7} {'cavidad':>8} {'canal':>7}")
+    # Cada rendija, por anchura: comprobación de enlaces y porosidad (fracción vacía, volumen
+    # de poro, área accesible, cavidad y canal más grandes).
     for path in sorted(root.glob("rendija_*.extxyz"),
                        key=lambda p: float(p.stem.split("_")[1])):
         atoms = read(str(path))

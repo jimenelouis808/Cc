@@ -57,6 +57,7 @@ DELTA = 0.01
 HARTREE, BOHR = 27.211386245988, 0.52917721067
 
 
+# --- Calculadores y puntos simples: xTB (tblite) y tbkit en la misma molécula -------------
 def _rms(x) -> float:
     return float(np.sqrt(np.mean(np.square(x))))
 
@@ -129,6 +130,7 @@ def _xtb_gap(levels, occupations) -> float:
 
 
 # ---------------------------------------------------------------- molecules
+# --- Moléculas: energías, fuerzas y gaps frente a GPAW ------------------------------------
 def molecules() -> dict:
     from ..references import load_references
 
@@ -180,6 +182,7 @@ def _summarise(rows: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------- frequencies
+# --- Frecuencias tras relajar con cada método, frente a GPAW (con su factor de escala) ----
 def _frequencies(atoms: Atoms, calc) -> tuple[np.ndarray, float, Atoms]:
     import tempfile
 
@@ -269,6 +272,7 @@ def frequencies() -> dict:
 
 
 # ---------------------------------------------------------------- crystals
+# --- Cristales, capas y espín con cada método ----------------------------------------------
 def _repeats(atoms: Atoms) -> tuple[int, int, int]:
     reps = []
     lengths = atoms.cell.lengths()
@@ -425,6 +429,7 @@ def spin() -> dict:
 
 
 # ---------------------------------------------------------------- timing
+# Tiempo de cálculo de cada método frente al número de átomos.
 def timing() -> dict:
     from .spin_validation import _flake, _saturate
 
@@ -461,6 +466,7 @@ def timing() -> dict:
 STAGES = ("molecules", "frequencies", "crystals", "layers", "spin", "timing")
 
 
+# --- Informe ----------------------------------------------------------------------------------
 def report() -> dict:
     out = {"description": "tbkit (sus conjuntos ajustados a PBE) frente a GFN1-xTB y GFN2-xTB "
                           "(tblite) sobre las mismas referencias GPAW PBE. xTB no se ajustó a "
@@ -498,6 +504,7 @@ PARAMS = [
 ]
 
 
+# --- Programa principal ---------------------------------------------------------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("stage", choices=STAGES + ("report",))

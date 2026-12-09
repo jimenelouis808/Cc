@@ -34,6 +34,7 @@ PAPER = {("N2", "ab_initio"): (28.85, 0.34), ("CO2", "ab_initio"): (43.36, 34.42
          ("N2", "steele"): (21.98, 0.038), ("CO2", "steele"): (32.45, 0.68)}
 
 
+# --- Un caso: rejilla de energía de pared y Widom en la caja 2×2×2 → K_H y q_st ---------
 def one(args):
     name, potential, cutoff, samples, seed = args
     cell = read(C168)
@@ -53,6 +54,8 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, default=3,
                         help="independent runs per case, for the spread")
     args = parser.parse_args()
+    # Todos los casos de la tabla del artículo, con varias semillas, en paralelo; se añade el
+    # valor publicado a cada fila para comparar.
     jobs = [(n, p, c, args.samples, s) for n, p in PAPER for c in args.cutoffs
             for s in range(args.seeds)]
     with ProcessPoolExecutor(args.workers) as pool:

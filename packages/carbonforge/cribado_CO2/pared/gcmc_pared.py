@@ -41,6 +41,7 @@ from ase.io import read
 from carbonforge.adsorption.co2 import henry_co2, jiang_sandler, wall_grids_for, wall_parameters
 from carbonforge.adsorption.mixture import run_mixture_gcmc
 
+# --- Rutas y condiciones: 298 K, humos 15:85, presiones, caja ≥ 24 Å, corte 21.8 Å ------
 HERE = Path(__file__).resolve().parent
 TB = HERE.parents[2] / "tbkit" / "estudios" / "pared_co2"
 CONFIGS = HERE / "configuraciones"
@@ -51,6 +52,7 @@ MIN_EDGE = 24.0
 CUTOFF = 21.8
 
 
+# --- Qué paredes: cada pared limpia y, por química, su sitio de menor energía en tbkit ---
 def walls() -> list[dict]:
     """Bare walls and the lowest site of each chemistry, from tbkit's files."""
     rows = json.loads((TB / "cargas.json").read_text())
@@ -71,6 +73,7 @@ def walls() -> list[dict]:
     return out
 
 
+# Celda ortorrómbica que necesitan las rejillas (C168: de primitiva fcc a cúbica).
 def cubic(atoms: Atoms) -> Atoms:
     """The orthorhombic cell the grids need (C168: fcc primitive -> cubic)."""
     cell = atoms.cell[:]
@@ -87,6 +90,7 @@ def local_charges() -> dict:
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+# Pared con sus cargas: las de tbkit, o con el ajuste local a DFT cerca del grupo.
 def load(wall: dict, charges: str = "tbkit") -> Atoms:
     atoms = read(TB / "relajadas" / "cargas" / wall["archivo"])
     if charges == "dft":
@@ -101,6 +105,8 @@ def load(wall: dict, charges: str = "tbkit") -> Atoms:
     return atoms
 
 
+# --- Rejillas de energía de pared para CO2 y N2: LJ (Steele en C, Lorentz-Berthelot en
+# heteroátomos) más el potencial electrostático de las cargas elegidas -------------------
 def grids_for(wall: dict, charges: str) -> tuple[Atoms, dict, tuple]:
     """Atoms, grids for (CO2, N2) and the species, for one wall and charge set."""
     atoms = load(wall, charges)
@@ -114,6 +120,7 @@ def grids_for(wall: dict, charges: str) -> tuple[Atoms, dict, tuple]:
     return atoms, wall_grids_for(atoms, species, CUTOFF, wall=params, charges=q), species
 
 
+# --- Henry: inserciones de Widom de cada gas → K_H, q_st y selectividad S0 -------------
 def henry(args) -> dict:
     wall, charges = args
     atoms, grids, species = grids_for(wall, charges)
@@ -134,6 +141,7 @@ def henry(args) -> dict:
     return out
 
 
+# --- GCMC de mezcla en cadena de presión (cada punto arranca del anterior) ----------------
 def chain(args) -> list[dict]:
     wall, charges, equilibration, production, seed = args
     atoms, grids, species = grids_for(wall, charges)
@@ -185,6 +193,7 @@ def main() -> None:
     parser.add_argument("--production", type=int, default=300_000)
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
+    # Paredes a calcular y, según el modo, Henry (todas de una) o cadenas GCMC por semilla.
     todo = [w for w in walls() if not args.only or w["pared"] in args.only]
     if args.modo == "henry":
         jobs = [(w, c) for w in todo for c in args.cargas

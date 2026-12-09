@@ -34,6 +34,7 @@ PARAMS = [
 ]
 
 
+# Fábrica de calculadores GPAW que se puede pasar entre procesos.
 class _Factory:
     """Picklable GPAW factory."""
 
@@ -45,6 +46,7 @@ class _Factory:
                     occupations=FermiDirac(SETTINGS["smearing_ev"]), txt=None)
 
 
+# --- Programa principal: constantes de fuerza PBE del grafeno por desplazamientos (phonopy) ---
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out", type=Path,

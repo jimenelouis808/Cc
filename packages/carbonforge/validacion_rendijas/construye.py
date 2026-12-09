@@ -40,6 +40,7 @@ from ase.io import write
 
 from carbonforge.builders.graphene import build_graphene_supercell
 
+# --- Corte del GCMC (cada lado de la celda ≥ 2 cortes) y separaciones a construir --------
 CUTOFF = 12.0
 MIN_EDGE = 2.0 * CUTOFF
 SEPARATIONS = (6.0, 7.0, 8.0, 10.0, 14.0, 20.0)
@@ -47,6 +48,7 @@ SEPARATIONS = (6.0, 7.0, 8.0, 10.0, 14.0, 20.0)
 
 def slit(separation: float, out: Path) -> dict:
     """One slit pore: AA-stacked graphene planes `separation` apart."""
+    # Lámina rectangular, celda con altura = separación, apilada AA hasta pasar 24 Å.
     sheet = build_graphene_supercell(nx=10, ny=6, vacuum=10.0)
     sheet.set_cell(np.diag([sheet.cell[0, 0], sheet.cell[1, 1], separation]))
     sheet.center(axis=2)

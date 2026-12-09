@@ -18,6 +18,7 @@ import numpy as np
 from ase import Atoms
 from ase.io import read, write
 
+# --- Rutas, qué elemento dibujar por sitio de cada molécula y colores ---------------------
 HERE = Path(__file__).resolve().parent
 FOLDER = HERE / "instantaneas"
 
@@ -33,6 +34,7 @@ COLOURS = {"wall": (0.62, 0.65, 0.68), "C": (0.25, 0.25, 0.25),
            "Ow": (0.85, 0.18, 0.15), "water_O": (0.96, 0.66, 0.10)}
 
 
+# Une la estructura (etiqueta 0) con las moléculas de una configuración GCMC (1, o 3 el agua).
 def combine(framework: Atoms, configuration: list[dict]) -> Atoms:
     out = framework.copy()
     out.set_tags(0)
@@ -47,6 +49,7 @@ def combine(framework: Atoms, configuration: list[dict]) -> Atoms:
     return out
 
 
+# --- Cada caso: un GCMC corto y la configuración final ----------------------------------
 def case(name: str):
     """(atoms with adsorbate, title) for a case, running the GCMC."""
     from carbonforge.adsorption.co2 import (CO2, N2, WATER, run_co2_gcmc,
@@ -104,6 +107,7 @@ CASES = ("h2-rendija", "co2-rendija", "co2-schwarzita-d", "mezcla-n5",
          "mezcla-super-cube", "humeda-n5")
 
 
+# Color por átomo según su etiqueta (pared, H2, agua, otra molécula) y elemento.
 def colours(atoms: Atoms) -> list:
     out = []
     for s, t in zip(atoms.get_chemical_symbols(), atoms.get_tags()):
@@ -129,6 +133,7 @@ VIEWS = {"lado": "-80x,10y", "arriba": "0x", "perspectiva": "-30x,20y",
 SLABS = {"co2-schwarzita-d": 7.0}
 
 
+# --- Dibujo PNG de un caso desde una vista; los cristales 3D se cortan en una lámina -----
 def draw(path: Path, view: str) -> None:
     atoms = read(str(path))
     if path.stem in SLABS and view == "lado":

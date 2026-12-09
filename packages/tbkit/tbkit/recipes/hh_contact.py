@@ -31,6 +31,7 @@ XH = {"C": 1.09, "N": 1.01, "O": 0.97, "B": 1.19, "S": 1.34, "P": 1.42, "Se": 1.
 REFERENCE = Path(__file__).resolve().parents[1] / "parameters" / "references" / "gpaw_h2h2.json"
 
 
+# --- Curva GPAW de energía de dos H2 enfrentados por sus extremos, a varias distancias -----
 def references(out: Path) -> None:
     from ase import Atoms
     from gpaw import GPAW, __version__
@@ -56,6 +57,7 @@ def references(out: Path) -> None:
                    encoding="utf-8")
 
 
+# Parámetros del término de contacto H···H a partir de la pared de la curva GPAW.
 def term_parameters(path: Path = REFERENCE) -> dict:
     """v0 at r0 = 1.5 Å and ρ from the wall (1.5 and 1.7 Å) of the GPAW curve."""
     curve = dict((round(d, 2), e) for d, e in json.loads(path.read_text())["curve"])
@@ -65,6 +67,7 @@ def term_parameters(path: Path = REFERENCE) -> dict:
             "bonds": {x: [round(r + 0.15, 2), round(r + 0.35, 2)] for x, r in XH.items()}}
 
 
+# El término de repulsión H···H listo para añadir a un modelo.
 def term(path: Path = REFERENCE):
     from ..repulsive import HHContactTerm
 
@@ -76,6 +79,7 @@ def term(path: Path = REFERENCE):
 SETS = ("xu_chn", "xu_chno", "xu_chnob", "xu_chnos", "xu_chnop", "xu_chnose")
 
 
+# Coloca el término en la repulsión de cada conjunto (una sola vez, en segundo lugar).
 def install(reference: Path = REFERENCE) -> None:
     """Put the term second in each set's repulsion (where a refit puts it), once."""
     root = Path(__file__).resolve().parents[1] / "parameters"
@@ -97,6 +101,7 @@ def install(reference: Path = REFERENCE) -> None:
         print(name, "instalado")
 
 
+# --- Programa principal: referencias GPAW, parámetros e instalación -----------------------
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)

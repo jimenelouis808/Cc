@@ -119,6 +119,7 @@ def main() -> int:
     if not sources:
         print(f"no hay .extxyz en {folder}")
         return 1
+    # --- Estructuras de la carpeta: se saltan las de pared colapsada; el resto, en su celda --
     supers = {}
     for source in sources:
         collapsed, angle_sum = soundness(source)
@@ -138,6 +139,8 @@ def main() -> int:
     print(f"{samples} inserciones x {len(SEEDS)} semillas, cada adsorbato "
           "a la temperatura que lo pone en el estado del H2 a 77 K\n")
 
+    # --- Cada adsorbato a su temperatura reducida equivalente: primero el barrido de rendijas
+    # para encontrar la mejor, luego cada superestructura comparada con ella ----------------
     for name, adsorbate in ADSORBATES.items():
         temperature = matched_temperature(adsorbate)
         cross = with_carbon(adsorbate)

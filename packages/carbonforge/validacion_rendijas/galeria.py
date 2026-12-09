@@ -49,6 +49,7 @@ GASES = ("h2", "co2", "co2_1mpa", "mezcla", "humeda")
 SLAB = 8.0          # A, thickness of the cut drawn for 3D-periodic cells
 
 
+# --- Estructura por nombre (el haz de nanotubos, o una superestructura en su celda) -----
 def framework(name: str) -> Atoms:
     source = STRUCTURES[name][0]
     if source == "bundle":
@@ -58,6 +59,7 @@ def framework(name: str) -> Atoms:
     return embed(read(str(HERE / source)))[0]
 
 
+# --- GCMC corto del gas pedido y la estructura con las moléculas de la última configuración
 def simulate(name: str, gas: str) -> Atoms:
     from carbonforge.adsorption.co2 import CO2, N2, WATER, run_co2_gcmc
     from carbonforge.adsorption.mixture import run_mixture_gcmc
@@ -90,6 +92,7 @@ def simulate(name: str, gas: str) -> Atoms:
     return combine(atoms, r.configuration)
 
 
+# --- Dibujo PNG: un corte de 8 Å (o 40 % de la celda en redes muy vacías), colores por gas
 def draw(path: Path) -> Path:
     atoms = read(str(path))
     style = STRUCTURES[path.stem.split("__")[0]][1]
