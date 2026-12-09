@@ -1,0 +1,61 @@
+{
+ "sitios": {
+  "31": {
+   "element": "N",
+   "ionisation_eV": -9.18536756274716,
+   "initial_eV": -2.7943686047592142,
+   "relaxation_eV": -6.3909989579879465,
+   "shift_eV": -2.2388857052501407,
+   "shift_geometria_tbkit_eV": -2.3146181863280617
+  },
+  "33": {
+   "element": "N",
+   "ionisation_eV": -8.875368774139133,
+   "initial_eV": -2.515516397042763,
+   "relaxation_eV": -6.35985237709637,
+   "shift_eV": -1.9288869166421136,
+   "shift_geometria_tbkit_eV": -1.879058010825247
+  },
+  "40": {
+   "element": "N",
+   "ionisation_eV": -9.060959598205955,
+   "initial_eV": -2.8674837996676787,
+   "relaxation_eV": -6.193475798538276,
+   "shift_eV": -2.114477740708935,
+   "shift_geometria_tbkit_eV": -1.8317021520792878
+  },
+  "72": {
+   "element": "N",
+   "ionisation_eV": -9.037720492350672,
+   "initial_eV": -2.812191048556888,
+   "relaxation_eV": -6.225529443793784,
+   "shift_eV": -2.091238634853653,
+   "shift_geometria_tbkit_eV": -2.0298872159414714
+  },
+  "27": {
+   "element": "C",
+   "ionisation_eV": -5.815216888571285,
+   "initial_eV": 0.13811854271912435,
+   "relaxation_eV": -5.95333543129041,
+   "shift_eV": -0.4477319194300833,
+   "shift_geometria_tbkit_eV": -0.4988525061665712
+  },
+  "37": {
+   "element": "C",
+   "ionisation_eV": -5.520389280944073,
+   "initial_eV": 0.01806733217206426,
+   "relaxation_eV": -5.5384566131161375,
+   "shift_eV": -0.152904311802871,
+   "shift_geometria_tbkit_eV": null
+  },
+  "41": {
+   "element": "C",
+   "ionisation_eV": -5.238786040530613,
+   "initial_eV": 0.255356305424204,
+   "relaxation_eV": -5.494142345954817,
+   "shift_eV": 0.1286989286105893,
+   "shift_geometria_tbkit_eV": 0.2564662490628109
+  }
+ },
+ "ground_eV": -3910.821993251875
+}

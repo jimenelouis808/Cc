@@ -1,0 +1,654 @@
+[
+ [
+  "amine",
+  [
+   0,
+   99
+  ],
+  "clearance 1.84"
+ ],
+ [
+  "amine",
+  [
+   0,
+   45
+  ],
+  "clearance 1.77"
+ ],
+ [
+  "amine",
+  [
+   1,
+   47
+  ],
+  "clearance 1.83"
+ ],
+ [
+  "amine",
+  [
+   1,
+   3
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   3,
+   48
+  ],
+  "clearance 1.77"
+ ],
+ [
+  "amine",
+  [
+   3,
+   6
+  ],
+  "clearance 1.59"
+ ],
+ [
+  "amine",
+  [
+   3,
+   1
+  ],
+  "clearance 1.62"
+ ],
+ [
+  "amine",
+  [
+   5,
+   8
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   5,
+   100
+  ],
+  "clearance 1.66"
+ ],
+ [
+  "amine",
+  [
+   6,
+   3
+  ],
+  "clearance 1.28"
+ ],
+ [
+  "amine",
+  [
+   7,
+   4
+  ],
+  "clearance 1.85"
+ ],
+ [
+  "amine",
+  [
+   7,
+   10
+  ],
+  "clearance 1.83"
+ ],
+ [
+  "amine",
+  [
+   7,
+   6
+  ],
+  "clearance 1.78"
+ ],
+ [
+  "amine",
+  [
+   8,
+   5
+  ],
+  "clearance 1.34"
+ ],
+ [
+  "amine",
+  [
+   8,
+   9
+  ],
+  "no direction"
+ ],
+ [
+  "amine",
+  [
+   8,
+   11
+  ],
+  "clearance 1.39"
+ ],
+ [
+  "amine",
+  9,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   10,
+   11
+  ],
+  "clearance 1.85"
+ ],
+ [
+  "amine",
+  [
+   10,
+   14
+  ],
+  "no direction"
+ ],
+ [
+  "amine",
+  [
+   10,
+   7
+  ],
+  "clearance 1.37"
+ ],
+ [
+  "amine",
+  11,
+  "steric"
+ ],
+ [
+  "amine",
+  12,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   13,
+   17
+  ],
+  "clearance 1.84"
+ ],
+ [
+  "amine",
+  [
+   13,
+   12
+  ],
+  "clearance 1.86"
+ ],
+ [
+  "amine",
+  [
+   13,
+   106
+  ],
+  "clearance 1.72"
+ ],
+ [
+  "amine",
+  14,
+  "steric"
+ ],
+ [
+  "amine",
+  15,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   16,
+   12
+  ],
+  "clearance 1.54"
+ ],
+ [
+  "amine",
+  [
+   16,
+   15
+  ],
+  "clearance 1.81"
+ ],
+ [
+  "amine",
+  [
+   16,
+   20
+  ],
+  "clearance 1.4"
+ ],
+ [
+  "amine",
+  18,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   19,
+   23
+  ],
+  "clearance 1.78"
+ ],
+ [
+  "amine",
+  [
+   19,
+   15
+  ],
+  "clearance 1.35"
+ ],
+ [
+  "amine",
+  [
+   19,
+   18
+  ],
+  "clearance 1.29"
+ ],
+ [
+  "amine",
+  [
+   20,
+   16
+  ],
+  "clearance 1.33"
+ ],
+ [
+  "amine",
+  [
+   20,
+   24
+  ],
+  "clearance 1.72"
+ ],
+ [
+  "amine",
+  [
+   21,
+   20
+  ],
+  "clearance 1.85"
+ ],
+ [
+  "amine",
+  [
+   21,
+   25
+  ],
+  "clearance 1.89"
+ ],
+ [
+  "amine",
+  [
+   21,
+   17
+  ],
+  "clearance 1.89"
+ ],
+ [
+  "amine",
+  [
+   22,
+   27
+  ],
+  "clearance 1.82"
+ ],
+ [
+  "amine",
+  [
+   22,
+   18
+  ],
+  "clearance 1.5"
+ ],
+ [
+  "amine",
+  [
+   23,
+   19
+  ],
+  "clearance 1.3"
+ ],
+ [
+  "amine",
+  [
+   23,
+   24
+  ],
+  "clearance 1.9"
+ ],
+ [
+  "amine",
+  [
+   23,
+   28
+  ],
+  "clearance 1.81"
+ ],
+ [
+  "amine",
+  [
+   24,
+   29
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   24,
+   20
+  ],
+  "clearance 1.74"
+ ],
+ [
+  "amine",
+  [
+   24,
+   23
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   25,
+   30
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   25,
+   21
+  ],
+  "clearance 1.79"
+ ],
+ [
+  "amine",
+  [
+   28,
+   23
+  ],
+  "clearance 1.7"
+ ],
+ [
+  "amine",
+  [
+   28,
+   33
+  ],
+  "clearance 1.89"
+ ],
+ [
+  "amine",
+  [
+   29,
+   24
+  ],
+  "clearance 1.71"
+ ],
+ [
+  "amine",
+  [
+   29,
+   30
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   29,
+   34
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   30,
+   35
+  ],
+  "clearance 1.8"
+ ],
+ [
+  "amine",
+  [
+   30,
+   25
+  ],
+  "clearance 1.78"
+ ],
+ [
+  "amine",
+  [
+   30,
+   29
+  ],
+  "clearance 1.73"
+ ],
+ [
+  "amine",
+  [
+   32,
+   36
+  ],
+  "clearance 1.84"
+ ],
+ [
+  "amine",
+  [
+   32,
+   117
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   33,
+   28
+  ],
+  "clearance 1.76"
+ ],
+ [
+  "amine",
+  [
+   33,
+   34
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   34,
+   29
+  ],
+  "clearance 1.66"
+ ],
+ [
+  "amine",
+  [
+   34,
+   39
+  ],
+  "clearance 1.82"
+ ],
+ [
+  "amine",
+  [
+   34,
+   33
+  ],
+  "clearance 1.82"
+ ],
+ [
+  "amine",
+  [
+   35,
+   40
+  ],
+  "clearance 1.83"
+ ],
+ [
+  "amine",
+  [
+   35,
+   30
+  ],
+  "clearance 1.81"
+ ],
+ [
+  "amine",
+  [
+   35,
+   36
+  ],
+  "clearance 1.82"
+ ],
+ [
+  "amine",
+  36,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   38,
+   33
+  ],
+  "clearance 1.8"
+ ],
+ [
+  "amine",
+  [
+   38,
+   37
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   39,
+   43
+  ],
+  "clearance 1.82"
+ ],
+ [
+  "amine",
+  [
+   39,
+   40
+  ],
+  "clearance 1.81"
+ ],
+ [
+  "amine",
+  [
+   39,
+   34
+  ],
+  "clearance 1.76"
+ ],
+ [
+  "amine",
+  40,
+  "steric"
+ ],
+ [
+  "amine",
+  41,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   42,
+   80
+  ],
+  "clearance 1.88"
+ ],
+ [
+  "amine",
+  [
+   42,
+   43
+  ],
+  "clearance 1.85"
+ ],
+ [
+  "amine",
+  43,
+  "steric"
+ ],
+ [
+  "amine",
+  44,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   45,
+   41
+  ],
+  "no direction"
+ ],
+ [
+  "amine",
+  [
+   45,
+   0
+  ],
+  "clearance 1.87"
+ ],
+ [
+  "amine",
+  [
+   45,
+   44
+  ],
+  "clearance 1.39"
+ ],
+ [
+  "amine",
+  46,
+  "steric"
+ ],
+ [
+  "amine",
+  [
+   47,
+   46
+  ],
+  "no direction"
+ ],
+ [
+  "amine",
+  [
+   47,
+   44
+  ],
+  "clearance 1.4"
+ ],
+ [
+  "amine",
+  [
+   47,
+   1
+  ],
+  "clearance 1.87"
+ ]
+]

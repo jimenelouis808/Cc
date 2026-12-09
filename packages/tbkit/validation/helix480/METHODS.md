@@ -1,0 +1,582 @@
+# Methods — nitrogen-doped 480-atom armchair helix
+
+Methods section for the study of the carbon helix with isolated pentagons and heptagons, pristine and
+with four nitrogen motifs, computed with self-consistent-charge tight binding (tbkit, parameter set
+`xu_chn`) and checked against DFT (GPAW, PBE). Every number in this text comes from the files in this
+folder; `LEEME.md` indexes them and `METODOS.md` is the Spanish version.
+
+---
+
+## 1. Structural model
+
+The helix is a one-dimensional periodic wire with 480 carbon atoms per cell
+(`estructuras/pristine_relaxed.extxyz`; starting geometry in
+`tbkit/recipes/data/helix480_p8.219.extxyz`).
+
+**Topology.**
+- The network consists of (5,5) armchair arms joined by ten "knees" per turn.
+- Each knee holds one five-membered and one seven-membered ring.
+- The cell contains 200 hexagons, 20 pentagons and 20 heptagons.
+- No pentagon or heptagon shares an edge with another non-hexagonal ring: all are surrounded by
+  hexagons.
+- The cross-section spans about 29.7 × 28.5 Å.
+- Relaxed C–C bonds range from 1.356 to 1.535 Å (mean 1.437 Å).
+
+**Axial period.**
+- The period along the axis is c = 8.219 Å. With it, consecutive turns are 3.405 Å apart, the
+  contact distance of graphite.
+- The tight-binding model contains no van der Waals dispersion. c is therefore a structural choice,
+  not an energy minimum, and the cell is held fixed in every calculation.
+
+**Boundary conditions.**
+- The cell is periodic only along the axis (z).
+- More than 14 Å of vacuum separates periodic images in the transverse directions (44.5 × 43.4 Å
+  cell).
+- k-points are sampled only along z.
+
+**Symmetry.**
+- The helix maps onto itself under a C₁₀ screw: a 36° rotation combined with a c/10 translation.
+- The starting geometry satisfied this screw to within 0.16 Å. It was symmetrised (`tbkit.screw`;
+  atoms moved by at most 0.09 Å) and relaxed with the screw imposed as an exact constraint
+  (`FixScrew`): only the 48 independent positions move, and the other 432 follow them.
+- The residual deviation after relaxation is 6 × 10⁻¹⁴ Å.
+- The 480 atoms fall into 48 orbits of 10 equivalent atoms, and the 720 bonds into 72 orbits.
+
+---
+
+## 2. Tight-binding model
+
+**Hamiltonian.** The `xu_chn` set of tbkit was used:
+- The C–C interactions (hoppings, zero overlaps, pair repulsion and its smooth cutoff) are those of
+  Xu, Wang, Chan and Ho [1], unmodified.
+- The H and N parameters were fitted to GPAW PBE references (LCAO, dzp basis) on closed-shell C/H/N
+  molecules: amines, imines, nitriles, and pyridinic and pyrrolic N.
+- The basis is a minimal sp³ set (one s and three p orbitals per heavy atom; s for H).
+- Matrix elements follow two-centre Slater–Koster rules.
+
+**Self-consistent charges (SCC).**
+- SCC was used in every calculation, as the set requires (it was fitted with SCC).
+- It follows the second-order DFTB scheme [2], with γ_AB from the Klopman–Ohno interpolation.
+- The Hubbard U of each element were computed from the free GPAW atom (dε/dn); they were not fitted.
+- In the periodic cell, γ is summed over images by Ewald summation: one sum for the 1/r term and one
+  for the r⁻³ asymptotic tail of Klopman–Ohno.
+- Charges are mixed with Anderson's method to 10⁻¹⁰ e in the calculator (forces) and to 10⁻⁸ e in the
+  electronic analyses.
+
+**Occupations and k-points.**
+- Fermi–Dirac occupations with kT = 0.05 eV.
+- Two k-points along the axis (1 × 1 × 2 mesh). With four k-points, energies and forces change by
+  less than 1 meV and 1 meV/Å, respectively.
+- The minimised quantity is the Mermin free energy (band − TS + repulsion + SCC). Forces are its
+  analytic derivatives (Hellmann–Feynman plus the SCC and repulsive terms).
+
+**Intra-atomic dipoles and extra polarisability.**
+- The model's position operator includes the intra-atomic s–p dipoles ⟨s|r|p⟩, computed from the
+  free GPAW atom (not fitted).
+- It also includes one additional atomic polarisability per element, the only fitted optical quantity
+  (fitted to GPAW finite-field tensors).
+- The same operator is used for the polarisability (Raman) and for the Born charges (IR).
+
+**Stated validity of the set.**
+- Distances sampled in the fit: C–H 0.97–1.26 Å, C–N 1.11–1.57 Å, H–N 0.91–1.17 Å and N–N
+  1.07–1.52 Å.
+- The carbon lattice is 0.5–1 % shorter than with GPAW-dzp.
+- Relative energies are comparable only between structures of the same composition and with the same
+  bond types.
+
+These limitations are discussed in Section 12.
+
+---
+
+## 3. Relaxation of the pristine helix
+
+- The symmetrised helix was relaxed with the screw held, using preconditioned L-BFGS (ASE
+  `PreconLBFGS`, exponential preconditioner with A = 3 and Armijo line search) to f_max < 0.02 eV/Å.
+- It converged in 6 steps, with f_max = 0.015 eV/Å and E = −3828.324 eV.
+- The relaxation was repeated with SCC even though the helix is pure carbon: at the Xu geometry, the
+  SCC charges (pentagon/heptagon charge transfer) change forces by up to 0.12 eV/Å. The pristine
+  reference is thus treated exactly like the doped structures.
+
+---
+
+## 4. Nitrogen motifs and site screening
+
+### 4.1 Candidate construction
+
+Candidates were built on the relaxed helix with `nanocarbon_lab`, one per screw orbit, so that no
+equivalent site is computed twice (scripts in `scripts/constructores/`).
+
+| Motif | Construction | Formula | Candidates |
+|---|---|---|---|
+| Graphitic N | one C replaced by N, one per atom orbit | C₄₇₉N | 48 |
+| Pyridinic N₄V₂ | both C atoms of a bond removed, their four neighbours become N; one per bond orbit | C₄₇₄N₄ | 72 |
+| Pyrrolic N–H | monovacancy: the neighbour that closes the pentagon becomes N–H, the other two are capped by C–H tilted 75° | C₄₇₉H₃N | 10 |
+| Amine | –NH₂ grafted on the outer face plus one H on a neighbouring C | C₄₈₀H₃N | 44 |
+| N in pentagon | reconstructed 5–9 monovacancy without H, with N in the new pentagon | C₄₇₈N | 240 |
+
+**Amine.**
+- The H on the neighbouring C is oriented within a ≤ 35° cone around its POAV vector, and every
+  candidate direction makes at least 90° with its three C–C bonds.
+- The NH₂ group is rotated about the C–N axis to maximise the minimum distance to any other atom.
+- Combinations with less than 1.9 Å clearance were discarded (`cribado/refused.json`).
+
+**N in pentagon.**
+- For each vacancy V and each pair of its neighbours that shared a hexagon with V, a bond is closed
+  between that pair, forming a pentagon (the third neighbour remains two-coordinated in the large
+  ring).
+- N is placed on either end of the new bond.
+- As a starting point, the pair is pulled to 1.60 Å.
+
+### 4.2 Prefilter and relaxation
+
+**Prefilter.**
+- One non-SCC `xu_chn` single point (k = 2, kT = 0.05 eV) was computed for each candidate
+  (`cribado/<motif>/prefilter.json`).
+- The four lowest candidates of each motif went on to relaxation (`cribado/picks.json`).
+
+**Relaxation.**
+- With SCC, of the atoms within 6 Å of the heteroatom, the added H or the anchor site. The rest stay
+  fixed at the relaxed pristine helix.
+- `PreconLBFGS` optimiser with f_max < 0.03 eV/Å and at most 300 steps.
+
+Relative energies within each motif (same composition; `cribado/<motif>/*.json`):
+
+| Motif | Best site | Next (ΔE, eV) |
+|---|---|---|
+| Graphitic N | g024 | g027 +0.060, g017 +0.077, g013 +0.401 |
+| Amine | a031_h037 | a037_h031 +0.017, a037_h038 +0.165, a031_h065 +0.174 |
+| Pyridinic | p037_038 | p027_028 +0.304, p026_113 +2.61, p013_106 +2.60 |
+| N in pentagon | q029_034_030 | q028_027_023 +0.990, q021_017_020 +1.055 |
+
+**The pyrrolic N–H motif was dropped.** In all four relaxations the vacancy closed: N became
+four-coordinated and the SCC cycle did not converge. In its place we studied N in a pentagon of a
+reconstructed vacancy, without H. Like graphitic N, this motif has an odd number of electrons.
+
+The rest of the study uses the best site of each motif:
+- **g024:** graphitic N.
+- **a031_h037:** NH₂ on C31 and H on C37; C31 becomes sp³.
+- **p037_038:** four pyridinic N (N31, N33, N40 and N72) around the divacancy of atoms 37 and 38.
+- **q029_034_030:** N33 in the pentagon; C29 becomes four-coordinated.
+
+The order within each motif is the model's. Its check against DFT is described in Section 11.1.
+
+---
+
+## 5. Vibrational analysis
+
+### 5.1 Pristine Hessian
+
+**Calculation.**
+- The Hessian was computed by central finite differences of the analytic forces, with δ = 0.005 Å.
+- Because of the screw, displacing one representative atom of each of the 48 orbits is enough:
+  48 × 3 × 2 = 288 force calls instead of 2880.
+- The remaining rows are obtained by rotating those rows with the symmetry operation
+  (`screw.expand_rows`).
+- The full matrix (1440 × 1440) is symmetrised and diagonalised with the atomic masses.
+
+**Resulting modes.**
+- There are no imaginary frequencies. The four near-zero modes are the acoustic modes of a 1D wire:
+  three translations and the rotation about the axis (|ω| < 0.3 cm⁻¹).
+- The highest mode is at 1853.7 cm⁻¹ (model frequency, unscaled).
+- 668 modes lie above 900 cm⁻¹.
+
+**Screw quantum number.**
+- Each mode was assigned its screw quantum number m (the phase change under the screw, |m| ≤ 5).
+- The purity is ≥ 1 − 10⁻¹⁴ for every mode (`pristine/modes_m.json`).
+- Because the polarisability tensor is rank 2, only modes with |m| ≤ 2 can be Raman active.
+- For the dipole moment (rank 1), only m = 0 (polarised along z) and |m| = 1 (along x and y) are IR
+  active.
+- The pristine Raman was computed for the 335 modes with ω > 900 cm⁻¹ and |m| ≤ 2.
+
+### 5.2 Embedded Hessian of the doped structures
+
+**Approximation.** A dopant breaks the screw, and a full Hessian without symmetry would cost 2880
+force calls per structure. We used an embedded Hessian instead (`tbkit.modes.embedded_hessian`):
+- Only the rows of atoms within 6 Å of any heteroatom were computed by finite differences
+  (δ = 0.005 Å).
+- All other force constants are taken from the pristine Hessian.
+- Region–region blocks are averaged with their transpose, and the final matrix is symmetrised.
+
+| Structure | Atoms in the region |
+|---|---|
+| g024 | 53 |
+| a031_h037 | 38 (including the 3 H) |
+| p037_038 | 64 |
+| q029_034_030 | 52 |
+
+Details in `dopados/hessiana/*_region.json`.
+
+**Structures with a vacancy (pyridinic and N in pentagon).**
+- The reference is the pristine Hessian without the rows and columns of the removed atoms.
+- Before embedding, we check that every atom outside the region keeps its element and lies within
+  0.5 Å of its pristine partner. This guarantees that force constants are assigned to the correct
+  atoms.
+
+**Assumption.** Force constants between atoms far from the change are those of the host.
+
+---
+
+## 6. Resonant Raman
+
+### 6.1 Tensors
+
+**Theory.** Raman intensities were computed in the frozen-phonon approximation for resonant Raman
+[3]:
+- The tensor of mode k is R_k(ω_L) = Σ_ai ∂α(ω_L + iη)/∂x_ai · L_k[a,i], where α(ω) is the complex,
+  frequency-dependent polarisability and L_k is the mass-weighted cartesian displacement.
+- The derivative is taken by central differences along each mode (±δ L_k, with δ = 0.005 Å). This
+  gives the same tensor as the sum of atomic derivatives, at 2 evaluations of α per mode.
+
+**Periodic polarisability.**
+- For a periodic system, α is the independent-particle interband response per cell.
+- It is evaluated on the states of the SCC ground state (k = 2, kT = 0.05 eV), including the
+  intra-atomic dipoles and the extra polarisability.
+- The SCC charges of each displaced geometry start from those of the previous one.
+
+**Parameters.**
+- Three laser energies: 1.96, 2.33 and 2.54 eV (633, 532 and 488 nm).
+- Broadening η = 0.1 eV.
+
+**Activity and depolarisation.**
+- The activity uses the complex invariants: S = 45|a′|² + 7γ′², in Å⁴/amu.
+- The depolarisation ratio is ρ = 3γ′²/(45|a′|² + 4γ′²).
+- Every tensor is stored together with the lasers, η, k-mesh, kT and model, and the cache is refused
+  if any of them changes.
+
+**Scope.** Vibronic structure (Franck–Condon terms, overtones) is not included. Excited states enter
+only through their energies and transition densities at the ground-state geometry and its small
+displacements.
+
+**Resonance energies.** They are the model's. The tbkit gap of the pristine helix is 0.55 eV and the
+PBE gap 0.37 eV (Section 11.1). All three laser energies lie far above both, so the resonance is with
+interband π–π* transitions. Differences between lasers reflect the model's band structure and must
+not be read as experimental optical energies.
+
+### 6.2 Mode selection in the doped structures
+
+Computing the ~670 modes above 900 cm⁻¹ of each doped structure would take about 70 CPU hours per
+structure. Only the following modes were computed (`dopados/espectros/*/seleccion.json`):
+
+1. **Local modes:** more than 20 % of their weight |e|² in the dopant region.
+2. **Modes that resemble the strong pristine modes:** the strong modes are those that accumulate 70 %
+   of the pristine activity in at least one laser (D and G bands). We keep the doped modes with
+   squared overlap > 0.2 with any of them, measured on the host atoms.
+
+| Structure | Modes computed | Of which local |
+|---|---|---|
+| g024 | 160 | 86 |
+| a031_h037 | 127 | 50 |
+| p037_038 | 193 | 125 |
+| q029_034_030 | 152 | 80 |
+
+So that both sides cover the same modes, the pristine reference is restricted to its strong modes.
+Delocalised modes that are weak in the pristine helix are omitted on both sides.
+
+---
+
+## 7. Infrared
+
+**Born charges.**
+- They were computed by finite field (`tbkit.infrared.born_by_field`):
+  Z*_{a,ij} = ∂F_{a,i}/∂E_j, with ±E along each non-periodic axis.
+- Field of 0.002 V/Å, coupled to the same position operator as α (charges and intra-atomic dipoles).
+- The SCC ground state is the only screening, and the explicit term Q_A E is added.
+- By the Maxwell relation, this equals ∂μ_j/∂x_{a,i}, at 4 SCC solutions per structure instead of 6
+  per atom.
+- The component along the periodic axis would require the Berry phase and was not computed. The IR
+  spectra therefore correspond to light polarised perpendicular to the axis (|m| = 1 modes in the
+  pristine helix).
+
+**Intensities.**
+- They are obtained in km/mol after imposing the sum rule Σ_a Z*_a = 0. The residual of the pristine
+  helix is 2.7 × 10⁻¹¹ e.
+- For the doped structures, Born charges are computed on the whole doped helix, without embedding,
+  and projected onto the modes of the embedded Hessian.
+
+---
+
+## 8. Origin of each Raman mode
+
+Each computed mode was classified by where its weight w_i = |e_i|² (normalised eigenvector) lies:
+
+- **"dopant":** local mode (criterion 1 of Section 6.2).
+- **"pentagons"** or **"heptagons":** the weight on the atoms of that ring type is ≥ 1.3 times their
+  atomic fraction, and larger (relative to its fraction) than on the other ring type. Rings are found
+  with `tbkit.sites.ring_atoms`, which requires the cycle to close in space and not across the
+  periodic boundary.
+- **"delocalised":** everything else.
+
+The mode-origin figure shows:
+- activity bars per mode, coloured by class;
+- the broadened spectrum at two widths (FWHM 10 and 60 cm⁻¹), each normalised to the pristine
+  maximum at that same width.
+
+`dopados/origen_modos.json` stores the fraction of the total activity carried by each class, per
+structure and laser.
+
+---
+
+## 9. Electronic structure
+
+- **Bands:** from Γ to Z (21 points) with the SCC ground-state charges frozen.
+- **Gap:** the separation between the highest occupied and lowest empty band anywhere along the path.
+- **States near the Fermi level:** for those within 1 eV of E_F, we computed their Mulliken weight on
+  the N atoms, to identify defect levels (`dopados/electronica_resumen.json`).
+- **Odd electron counts:** structures with an odd number of electrons (graphitic N and N in pentagon)
+  are treated without spin polarisation. Their "gap" separates fractionally occupied levels and is
+  not comparable to that of the closed-shell structures.
+
+---
+
+## 10. Core-level shifts (XPS)
+
+**Hole method (`tbkit.xps`, uncalibrated).**
+- A +1 charge is placed on the core of the chosen atom, adding a potential V_B = −γ^h_AB on the other
+  atoms to the SCC Hamiltonian.
+- The core–valence constant J = ∂ε_valence/∂n_core is computed from the free GPAW atom (not fitted).
+- The valence is allowed to relax self-consistently.
+- The ionisation energy is I = E[hole] − E[ground]. It is split into an initial-state part
+  (Σ_B V_B Δq_B with the ground-state charges) and a relaxation part (the rest).
+
+**Settings.**
+- Same model, k-mesh and kT as the relaxation.
+- The hole SCC starts from the ground-state charges with mixing 0.1. With 0.3, the small-gap wire
+  sloshed ~1 e for hundreds of iterations.
+
+**References for the shifts.**
+- Because the hole is repeated in every cell and the Ewald sum drops the G = 0 term, the absolute
+  energy carries a constant that depends only on the cell size. Only shifts between cells of the
+  same size are reported:
+  - C 1s relative to the multiplicity-weighted mean of the pristine carbons (one site per orbit);
+  - N 1s relative to graphitic N (g024 N24).
+- **No N 1s calibration.** `xu_chn` has no N 1s calibration against ΔSCF. For other tbkit sets, the
+  raw method gives r = 0.993 and RMS 1.16 eV for N 1s, and r = 0.95 and RMS 1.07 eV for C 1s. We
+  therefore interpret the order and the separation between sites, not absolute values.
+
+---
+
+## 11. Validation against DFT
+
+### 11.1 PBE single points on the tbkit geometries (L1 and L3)
+
+**GPAW settings** [4]:
+- LCAO with dzp basis, PBE [5], grid h = 0.2 Å.
+- k = (1, 1, 4) and Fermi–Dirac occupations with 0.05 eV.
+- Density convergence 10⁻⁵.
+- Same cell as tbkit.
+- One SCF with forces per structure, without relaxation.
+
+Results (`../legion/helix480/compare.json` and `../legion/helix480_dopants/compare.json`):
+
+| Structure | tbkit gap (eV) | PBE gap (eV) | PBE f_max near N (eV/Å) | PBE f_rms near / far (eV/Å) |
+|---|---|---|---|---|
+| pristine | 0.549 | 0.371 (0.338 on the Γ–Z path) | 1.55 (whole helix) | 0.78 (whole helix) |
+| g024 | 0.337* | 0.018* | 1.56 | 0.79 / 0.77 |
+| a031_h037 | 0.398 | 0.297 | 1.99 | 0.94 / 0.76 |
+| p037_038 | 0.514 | 0.358 | **7.92** | 1.57 / 0.77 |
+| q029_034_030 | 0.406* | 0.231* | 1.44 | 0.75 / 0.79 |
+
+\* Odd number of electrons (see Section 9).
+
+**Interpretation.**
+- **Force background:** for the pristine helix, PBE gives a uniform rms force of 0.78 eV/Å. This is
+  the signature of the Xu lattice, 0.8 % shorter than PBE's (in graphene, a = 2.4556 Å vs 2.4745 Å;
+  Section 11.4). Only forces that stand out above that background are interpreted.
+- **g024 and q029_034_030:** forces near the dopant do not stand out above the background.
+- **Amine:** slightly above it (Section 11.2).
+- **Pyridinic:** above it by a factor of 5 (Section 11.3).
+- **Order within a motif:** it could be checked for graphitic N. g027 lies above g024 with both
+  methods: +0.060 eV in tbkit and +0.038 eV in PBE.
+
+### 11.2 Amine fragment
+
+**Fragment construction.**
+- The wall was cut around C31 along the bond graph: breadth-first search to 6 bonds, unwrapping the
+  axial periodicity and with no contacts to other turns.
+- Cut bonds were capped with H at 1.09 Å.
+- With both methods, only atoms within 3 bonds of C31 or C37 were relaxed; the rest stayed fixed.
+
+**Settings.**
+- GPAW: as in 11.1, but non-periodic, with 6 Å of vacuum and density convergence 10⁻⁶.
+- tbkit: `xu_chn` + SCC with kT = 0.05 eV.
+- f_max of 0.03 eV/Å (GPAW) and 0.01 eV/Å (tbkit).
+- Modes of the core by finite differences with δ = 0.01 Å.
+
+**Geometry** (`fragmento_amina/comparacion.json`):
+
+| | tbkit helix | tbkit fragment | PBE fragment |
+|---|---|---|---|
+| C31–N (Å) | 1.428 | 1.429 | 1.478 |
+| C31–C37 (Å) | 1.610 | 1.620 | 1.707 |
+| N–H (Å) | 1.037 | 1.037 | 1.040 |
+| H–N–H (°) | 109.8 | 110.2 | 104.5 |
+| C31–N–H (°) | 105.1 | 104.6 | 107.5 |
+| N pyramidalisation (°) | 40.6 | 40.4 | 40.4 |
+
+**Reading the geometry.**
+- The fragment reproduces the tbkit helix geometry (differences ≤ 0.01 Å), so the cut introduces no
+  artefacts.
+- Against PBE, `xu_chn` makes the single C–N bond 0.05 Å short. This is the same systematic error
+  measured in the 204-atom coil (0.054 Å) and for substitutional N in diamond.
+- The strained sp³ C–C bond next to the group (C31–C37) comes out 0.09 Å shorter than in PBE.
+
+**Local NH₂ modes:**
+
+| Mode | tbkit (cm⁻¹) | PBE (cm⁻¹) | Difference |
+|---|---|---|---|
+| symmetric N–H stretch | 3302 | 3335 | −1.0 % |
+| antisymmetric N–H stretch | 3374 | 3414 | −1.2 % |
+| H–N–H scissor | 1448 | 1612 | −10.2 % |
+
+The scissor error is the known weakness of the `xu_ch*` sets in bends. It was shown to come from the
+minimal basis and not to be correctable by refitting (`../vib_refit_xu_chno.json`).
+
+### 11.3 Pyridinic fragment and corrected geometry
+
+**Fragment construction.**
+- Breadth-first search from all four N at once, to 6 bonds.
+- Outside atoms bonded to two or more fragment atoms were also added, to avoid H caps that clash with
+  each other.
+- Resulting fragment: C₈₂H₁₆N₄, with 31 free atoms (within 3 bonds of some N).
+- Same settings as in 11.2.
+
+**PBE forces on the tbkit geometry.** They are large: 8.0 eV/Å on N40, 4.9 eV/Å on C37 and
+2.9 eV/Å on N33. They match L3. The tbkit forces at the same geometry are ≤ 0.34 eV/Å.
+
+**Distances after relaxation** (Å):
+
+| | tbkit helix | tbkit fragment | PBE fragment |
+|---|---|---|---|
+| N33···N40 | 1.97 | 1.94 | 2.64 |
+| N31···N72 | 2.55 | 2.62 | 3.01 |
+| N40–C37 | 1.90 | 1.84 | 2.21 |
+| N40···N72 | 2.27 | 2.26 | 2.28 |
+
+**Reading.** `xu_chn` collapses the N₄V₂ divacancy: it brings two pyridinic N to 1.97 Å and forms a
+1.90 Å N–C contact. PBE reopens it, and the relaxation lowers the fragment energy by 2.55 eV. The
+cause lies in the domain of the fit: the set never saw N···N pairs between 1.5 and 2.6 Å (the
+sampled N–N range is 1.07–1.52 Å), precisely the distance of two facing pyridinic N.
+
+**Corrected geometry.**
+- The PBE displacements of the 31 free atoms (position in the PBE fragment minus position in the
+  original fragment) were added to the helix positions: `estructuras/p037_038_pbe.extxyz`.
+- Result: N33–N40 2.639 Å, N31–N72 3.015 Å, N40–C37 2.214 Å; minimum interatomic distance 1.336 Å.
+- It is not a PBE minimum of the full helix, but it removes the collapse.
+- The tbkit XPS was recomputed on this geometry (`fragmento_piridinico/xps_pbe.json`). The N 1s
+  shifts change from −2.31/−1.83 eV to −2.24/−2.11 eV (N31/N40), and the pyridinic N remains the
+  lowest N 1s binding energy of the four motifs.
+- The pyridinic vibrational spectra were computed on the collapsed geometry. They are therefore shown
+  marked (†) as a limitation of the model, not as a prediction.
+
+### 11.4 Frequency calibration with the graphene G band
+
+**Calculation.**
+- Graphene in its two-atom primitive cell.
+- Each method's equilibrium lattice parameter from a parabolic fit of the energy at 5 points (step
+  0.01 Å).
+- G mode (in-plane optical pair at Γ) by finite differences with δ = 0.005 Å.
+- kT = 0.05 eV in both methods (the helix value).
+
+**tbkit** (`xu_chn`, identical to Xu for carbon):
+- a = 2.4556 Å.
+- The G frequency converges with the k-mesh because of the Kohn anomaly: 1667.3 (24 × 24), 1683.8
+  (48), 1685.8 (64), 1685.6 (96) and 1685.6 cm⁻¹ (128).
+- We take ω_G = 1685.6 cm⁻¹.
+
+**GPAW** (LCAO dzp, PBE, h 0.2 Å, 15 Å vacuum, point-group symmetry off because the displacements
+break it):
+- a = 2.4745 Å.
+- ω_G = 1607.3/1598.7 cm⁻¹ with k = 36 × 36. The small splitting of the degenerate pair is
+  numerical noise of the finite differences without symmetry.
+
+**Scale factors** (`calibracion_G/calibracion_G.json`):
+- Experiment/tbkit = 1582/1685.6 = **0.9385**, with the experimental ω_G = 1582 cm⁻¹ [6].
+- PBE/tbkit = 0.954 (upper component) or 0.951 (mean of the pair). This matches the factor measured
+  directly on the G modes of the 204-atom coil against GPAW (0.950). The agreement indicates that the
+  factor depends on the model, not on the structure, and that it transfers to the curved network
+  with pentagons and heptagons.
+
+**Use.**
+- The factor 0.9385 is shown as a secondary axis in the figures.
+- Frequencies, spectra and data files are always given unscaled.
+- It is not applied to the N–H region (> 3000 cm⁻¹), whose error is different (Section 11.2).
+
+### 11.5 Calculations in progress (L4 and L5)
+
+**L4: GPAW ΔSCF XPS** (`../legion/helix480_xps`).
+- Ten 1s holes, with full core-hole setups and no added charge (the setup already carries the +1).
+- LCAO dzp, PBE, h 0.2 Å, k (1, 1, 2), Fermi–Dirac 0.05 eV, on the same five structures. The
+  pyridinic structure uses the corrected geometry of 11.3.
+- N 1s sites: g024 N24 (reference), amine N480, q029 N33 and pyridinic N31 and N40.
+- C 1s sites: pristine C2 (reference) and C38, q029 C29 (sp³), amine C31 and pyridinic C27.
+
+**L5: GPAW finite-field static Raman** (`../legion/helix480_raman`).
+- Up to three modes per dopant: the strongest local one, the strongest overall and one weak control.
+- For each mode, the in-plane ∂α/∂Q (xx, yy, xy) is computed with ±s·L_k (the atom that moves most is
+  displaced 0.01 Å) and fields of 0.005 V/Å.
+- Fermi–Dirac 0.01 eV and k (1, 1, 2).
+- It is compared with the tbkit static (ω = 0) ∂α/∂Q on the same modes and displacements. GPAW does
+  not give the resonance, so this comparison validates the order of the activities, not the resonant
+  intensities.
+
+---
+
+## 12. Errors and limitations of the model
+
+| Quantity | `xu_chn` error | Source |
+|---|---|---|
+| Carbon lattice parameter | −0.8 % vs PBE-dzp | 11.4; PBE force background of 0.78 eV/Å at the tbkit geometry |
+| C–C frequencies (G band) | +6.5 % vs experiment, +4.9 % vs PBE | 11.4 |
+| Single C–N bond | −0.05 Å | 11.2; 204-atom coil |
+| H–N–H bend | −10 % | 11.2 |
+| N–H stretches | −1 % | 11.2 |
+| N₄V₂ divacancy | collapsed (N···N 1.97 Å vs 2.64 Å in PBE) | 11.3 |
+| Gap | +0.18 eV vs PBE (pristine) | 11.1 |
+| Absolute N 1s | uncalibrated; use only order and separation | 10 |
+
+**Other approximations.**
+- **Fixed period:** without van der Waals, c is not optimised.
+- **Embedded Hessian:** force constants more than 6 Å from the dopant are the pristine ones.
+- **Raman:** only a subset of modes in the doped structures (Section 6.2).
+- **Resonances:** evaluated with the model's transition energies.
+- **Odd electron counts:** no spin polarisation.
+
+None of these errors was corrected by refitting the model to the helix: the parameters are those of
+the published tbkit set, and each error is stated next to the result it affects.
+
+---
+
+## 13. Presentation of the spectra
+
+- **Raman:** Lorentzians with FWHM 12 cm⁻¹ in the comparison figure (10 and 60 cm⁻¹ in the
+  mode-origin figure), on a 1 cm⁻¹ grid from 900 to 1900 cm⁻¹.
+- **IR:** FWHM 10 cm⁻¹ from 50 to 3500 cm⁻¹, in km/mol per cm⁻¹.
+- **Common scale:** within each panel, all curves share the pristine scale (its maximum = 1), so
+  that changes in absolute intensity are visible.
+- **Files:** `dopados/spectra_broadened.csv` (unnormalised curves) and `dopados/spectra_lines.csv`
+  (unbroadened lines) allow the figures to be redrawn with any program.
+
+---
+
+## 14. Software
+
+- **tbkit 0.1.0:** this repository, `packages/tbkit`.
+- **ASE 3.29.0** [7], **NumPy 2.4.6** and **SciPy 1.17.1**.
+- **GPAW 26.11.0** [4] for the fragments and graphene. For the Legion calculations, the version is
+  recorded in the header of each output file.
+- **nanocarbon_lab:** candidate construction.
+- **Reproducibility:** every step is resumable and writes its result to a file. The exact scripts
+  that produced each number are in `scripts/`.
+
+---
+
+## References
+
+1. C. H. Xu, C. Z. Wang, C. T. Chan, K. M. Ho, *J. Phys.: Condens. Matter* **4**, 6047 (1992).
+2. M. Elstner *et al.*, *Phys. Rev. B* **58**, 7260 (1998).
+3. A. Gillet, M. Giantomassi, X. Gonze, *Phys. Rev. B* **88**, 094305 (2013).
+4. J. J. Mortensen *et al.*, *J. Chem. Phys.* **160**, 092503 (2024); A. H. Larsen *et al.*,
+   *Phys. Rev. B* **80**, 195112 (2009) (LCAO).
+5. J. P. Perdew, K. Burke, M. Ernzerhof, *Phys. Rev. Lett.* **77**, 3865 (1996).
+6. A. C. Ferrari *et al.*, *Phys. Rev. Lett.* **97**, 187401 (2006).
+7. A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).
