@@ -1,0 +1,5 @@
+# Versions the DFT charge check ran with (December 2026).
+pyscf==2.15.1
+ase==3.30.0
+numpy==2.4.6
+h5py==3.16.0
