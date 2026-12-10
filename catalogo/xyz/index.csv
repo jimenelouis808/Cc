@@ -4,6 +4,7 @@ goldberg-diamond_m1n1.xyz,672,clean,1.0,1.406,1.455,6:224 7:96,"Schwarz D (Goldb
 goldberg-diamond_m2n0.xyz,896,clean,1.0,1.402,1.454,6:336 7:96,"Schwarz D (Goldberg, 896 atoms); FAU-commensurate D wall (Goldberg GC(2,0), a = 24.74 A)"
 goldberg-diamond_m2n1.xyz,1568,clean,1.0,1.407,1.468,6:672 7:96,"Schwarz D chiral (Goldberg GC(2,1))"
 goldberg-diamond_m3n0.xyz,2016,clean,1.0,1.406,1.445,6:896 7:96,
+goldberg-primitive_m1n0.xyz,48,clean,1.0,1.374,1.381,6:8 8:12,
 goldberg-primitive_m1n1.xyz,144,clean,1.0,1.393,1.451,6:56 8:12,"Schwarz P GC(1,1), sin esferas"
 goldberg-primitive_m2n0.xyz,192,clean,1.0,1.400,1.406,6:80 8:12,"Schwarz P (Goldberg, small, DFT-ready)"
 goldberg-primitive_m2n1.xyz,336,clean,1.0,1.413,1.437,6:152 8:12,

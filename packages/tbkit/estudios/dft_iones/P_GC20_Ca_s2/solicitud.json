@@ -1,0 +1,40 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "P_GC20_Ca_s2",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-12-10 04:23",
+  "motivo": "Ca en la cavidad 2 (distancia libre 3.43 Å a los C)"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.05,
+  "espin": true,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj",
+  "kpts": [
+   3,
+   3,
+   3
+  ]
+ },
+ "tareas": [
+  {
+   "id": "relax",
+   "tipo": "relajar",
+   "fmax": 0.05,
+   "pasos": 300
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}
