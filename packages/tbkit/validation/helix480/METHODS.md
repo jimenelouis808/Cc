@@ -375,8 +375,13 @@ Results (`../legion/helix480/compare.json` and `../legion/helix480_dopants/compa
 | a031_h037 | 0.398 | 0.297 | 1.99 | 0.94 / 0.76 |
 | p037_038 | 0.514 | 0.358 | **7.92** | 1.57 / 0.77 |
 | q029_034_030 | 0.406* | 0.231* | 1.44 | 0.75 / 0.79 |
+| g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
+| a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
+| p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
 
 \* Odd number of electrons (see Section 9).
+
+For q029_034_030, the whole-helix f_max (3.23 eV/Å) lies far from the dopant; near N it is 1.44 eV/Å. tbkit gaps of the secondary sites were not computed (—).
 
 **Interpretation.**
 - **Force background:** for the pristine helix, PBE gives a uniform rms force of 0.78 eV/Å. This is
@@ -385,8 +390,19 @@ Results (`../legion/helix480/compare.json` and `../legion/helix480_dopants/compa
 - **g024 and q029_034_030:** forces near the dopant do not stand out above the background.
 - **Amine:** slightly above it (Section 11.2).
 - **Pyridinic:** above it by a factor of 5 (Section 11.3).
-- **Order within a motif:** it could be checked for graphitic N. g027 lies above g024 with both
-  methods: +0.060 eV in tbkit and +0.038 eV in PBE.
+- **Order within a motif** (ΔE relative to the best tbkit site, tbkit / PBE):
+
+  | Motif | Site | ΔE tbkit (eV) | ΔE PBE (eV) |
+  |---|---|---|---|
+  | graphitic N | g027 vs g024 | +0.060 | +0.038 |
+  | amine | a037_h031 vs a031_h037 | +0.017 | +0.085 |
+  | pyridinic | p026_113 vs p037_038 | +2.61 | +1.01 |
+  | N in pentagon | q028_027_023 vs q029_034_030 | +0.99 | pending |
+
+  The order holds in the three motifs checked. For graphitic N and the amine, the differences are
+  tens of meV with both methods. For the pyridinic motif the magnitude is not comparable: both sites
+  were computed with the collapsed `xu_chn` divacancy, and the second also exceeds the force
+  background (4.67 eV/Å).
 
 ### 11.2 Amine fragment
 

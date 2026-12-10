@@ -386,8 +386,13 @@ Resultados (`../legion/helix480/compare.json` y `../legion/helix480_dopants/comp
 | a031_h037 | 0.398 | 0.297 | 1.99 | 0.94 / 0.76 |
 | p037_038 | 0.514 | 0.358 | **7.92** | 1.57 / 0.77 |
 | q029_034_030 | 0.406* | 0.231* | 1.44 | 0.75 / 0.79 |
+| g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
+| a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
+| p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
 
 \* Número impar de electrones (ver sección 9).
+
+En q029_034_030, la f_max de toda la hélice (3.23 eV/Å) está lejos del dopante; cerca del N es 1.44 eV/Å. Los gaps de tbkit de los sitios secundarios no se calcularon (—).
 
 **Interpretación.**
 - **Fondo de fuerzas:** en la pristine, PBE da una fuerza rms uniforme de 0.78 eV/Å. Es la firma
@@ -396,8 +401,19 @@ Resultados (`../legion/helix480/compare.json` y `../legion/helix480_dopants/comp
 - **g024 y q029_034_030:** las fuerzas cerca del dopante no destacan sobre el fondo.
 - **Amina:** lo supera ligeramente (sección 11.2).
 - **Piridínico:** lo supera por un factor de 5 (sección 11.3).
-- **Orden dentro de un motivo:** se pudo comprobar en el N grafítico. g027 queda por encima de g024
-  en los dos métodos: +0.060 eV en tbkit y +0.038 eV en PBE.
+- **Orden dentro de un motivo** (ΔE respecto al mejor sitio de tbkit, tbkit / PBE):
+
+  | Motivo | Sitio | ΔE tbkit (eV) | ΔE PBE (eV) |
+  |---|---|---|---|
+  | N grafítico | g027 frente a g024 | +0.060 | +0.038 |
+  | amina | a037_h031 frente a a031_h037 | +0.017 | +0.085 |
+  | piridínico | p026_113 frente a p037_038 | +2.61 | +1.01 |
+  | N en pentágono | q028_027_023 frente a q029_034_030 | +0.99 | pendiente |
+
+  El orden se mantiene en los tres motivos comprobados. En el grafítico y la amina, las diferencias
+  son de decenas de meV en ambos métodos. En el piridínico, la magnitud no es comparable: los dos
+  sitios se calcularon con la divacancia colapsada de `xu_chn`, y el segundo también supera el fondo
+  de fuerzas (4.67 eV/Å).
 
 ### 11.2 Fragmento de la amina
 
