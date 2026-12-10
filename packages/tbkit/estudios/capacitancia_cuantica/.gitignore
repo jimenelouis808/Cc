@@ -1,4 +1,2 @@
 cq.log
 __pycache__/
-# temporal mientras corre cq.py; se quita al terminar
-resultados/

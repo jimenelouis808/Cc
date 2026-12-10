@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 import numpy as np
 
 matplotlib.use("Agg")
@@ -50,7 +51,7 @@ def table(rows: list[dict]) -> str:
             "| C_Q +1 V | C_int ±1 V (F/g) | C_Q +1 V por anillo 5/6/7/8 |",
             "|---|---|---|---|---|---|---|---|---|---|"]
     lines = []
-    for r in sorted(rows, key=lambda r: -at(r, "Cint_F_g", 1.0)):
+    for r in sorted(rows, key=lambda r: -(at(r, "Cint_F_g", 1.0) + at(r, "Cint_F_g", -1.0))):
         rings = r.get("anillos", {})
         by_ring = "/".join(f"{at(dict(rings[k], V=r['V']), 'CQ_uF_cm2', 1.0):.0f}"
                            if k in rings else "–" for k in
@@ -93,6 +94,10 @@ def figure(rows: list[dict]) -> None:
             ax2.annotate(FINALISTS[r["estructura"]], (r["LCD_A"], c), fontsize=8,
                          xytext=(4, 4), textcoords="offset points")
     ax2.set_xscale("log")
+    # Marcas legibles en el eje logarítmico: valores enteros, sin marcas menores
+    ax2.set_xticks([3, 5, 10, 20, 40, 70])
+    ax2.xaxis.set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax2.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax2.set_xlabel("LCD (Å)")
     ax2.set_ylabel("C_int a ±1 V (F/g)")
     ax2.set_title("Azul: sin gap π; naranja: con gap")
