@@ -28,8 +28,8 @@ nanocarbon_lab/
 │                  #   on a TPMS, with the M/X parity repair), modify.py
 │                  #   (Janus, alloys, vacancies, antisites), quality.py.
 │                  #   Deliberately NOT under builders/.
-├── mof/           # metal-organic frameworks: catalog.py (16 reference MOFs,
-│                  #   DOI and coordination; no CIF bundled, CSD licence),
+├── mof/           # metal-organic frameworks: catalog.py (47 reference MOFs,
+│                  #   DOI, coordination, tags, find(); no CIF bundled, CSD licence),
 │                  #   io.py (read a user's CIF, remove guests), quality.py
 │                  #   (framework vs guest by periodicity). NOT under builders/.
 ├── hetero/        # twisted bilayers and vdW stacks (moire.py). Above both

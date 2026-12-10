@@ -15,7 +15,9 @@ from ase.io import write
 
 from nanocarbon_lab.mof import (
     CATALOGUE,
+    TAGS,
     MOFEntry,
+    find,
     get_entry,
     layered,
     mof_quality,
@@ -52,7 +54,7 @@ def with_water(atoms: Atoms) -> Atoms:
 class TestCatalogue:
     def test_names_are_unique_and_dois_look_like_dois(self):
         names = [e.name for e in CATALOGUE]
-        assert len(names) == len(set(names)) == 16
+        assert len(names) == len(set(names)) == 47
         assert all(e.doi.startswith("10.") for e in CATALOGUE)
 
     def test_coordination_is_given_for_metals_of_the_entry(self):
@@ -68,12 +70,41 @@ class TestCatalogue:
         with pytest.raises(KeyError, match="HKUST-1"):
             get_entry("MOF-9999")
 
-    def test_layered_ones_are_the_three_2d_conductors(self):
-        assert {e.name for e in layered()} == {"Ni3(HITP)2", "Cu3(HHTP)2", "Cu-BHT"}
+    def test_layered_ones_are_the_2d_conductors(self):
+        assert {e.name for e in layered()} == {
+            "Ni3(HITP)2", "Cu3(HHTP)2", "Ni3(HIB)2", "Ni3(BHT)2", "Cu-BHT"}
+        assert all("conductive" in e.tags for e in layered())
 
     def test_unchecked_dois_are_marked_not_hidden(self):
         unchecked = {e.name for e in CATALOGUE if e.doi_checked is None}
-        assert unchecked == {"MOF-5", "HKUST-1", "ZIF-67", "Cu-BHT"}
+        assert unchecked == {"Ni-MOF-74"}
+
+    def test_aliases_do_not_collide_with_names(self):
+        keys = [e.name.lower() for e in CATALOGUE]
+        keys += [a.lower() for e in CATALOGUE for a in e.aliases]
+        assert len(keys) == len(set(keys))
+
+    def test_every_tag_is_declared(self):
+        for entry in CATALOGUE:
+            assert set(entry.tags) <= set(TAGS), entry.name
+
+
+class TestFind:
+    def test_criteria_combine(self):
+        hits = find(tag="co2", max_pore=6.5)
+        assert {"CALF-20", "SIFSIX-3-Cu", "NbOFFIVE-1-Ni"} <= {e.name for e in hits}
+        assert all("CO2" in e.tags and e.pore_A <= 6.5 for e in hits)
+
+    def test_metal_and_dimensionality(self):
+        assert {e.name for e in find(metal="Ca")} == {"UTSA-280"}
+        assert find(dimensionality=2) == layered()
+
+    def test_no_criteria_returns_everything(self):
+        assert find() == CATALOGUE
+
+    def test_unknown_tag_lists_the_known_ones(self):
+        with pytest.raises(KeyError, match="supercapacitor"):
+            find(tag="graphene")
 
 
 class TestPeriodicity:
