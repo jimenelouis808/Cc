@@ -64,6 +64,19 @@
    "fmax_near_dopant": 1.6328225656581508,
    "frms_near_dopant": 0.8961878504242904,
    "frms_far": 0.7615572668292356
+  },
+  "a037_h031": {
+   "motif": "amine",
+   "formula": "C480H3N",
+   "energy_tb_eV": -3863.7383895946186,
+   "steps": 39,
+   "free_atoms": 50,
+   "energy_gpaw_eV": -4098.451467006907,
+   "gap_gpaw_eV": 0.29626817398738803,
+   "fmax_gpaw": 1.7538575691816956,
+   "fmax_near_dopant": 1.7538575691816956,
+   "frms_near_dopant": 0.9253467287336753,
+   "frms_far": 0.7626205707850026
   }
  },
  "within_motif_vs_tb_best": {
@@ -81,6 +94,10 @@
    "a031_h037": {
     "dE_tb_eV": 0.0,
     "dE_gpaw_eV": 0.0
+   },
+   "a037_h031": {
+    "dE_tb_eV": 0.01700824368344911,
+    "dE_gpaw_eV": 0.08478504632694239
    }
   },
   "pyridinic": {
