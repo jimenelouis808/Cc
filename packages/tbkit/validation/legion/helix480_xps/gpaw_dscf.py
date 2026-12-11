@@ -42,7 +42,10 @@ SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 2),
 
 # --- Huella de la geometría: resultados de otra geometría nunca se mezclan ----------------
 def fingerprint():
-    a = read(STRUCTURE)
+    # parallel=False: con MPI, read() de ASE lee en el rango 0 y hace bcast a todos, y
+    # check_results() solo corre en el rango 0 (el otro espera en barrier: bloqueo). Así cada
+    # rango lee el archivo por su cuenta y fingerprint() vale dentro o fuera de un "if rank".
+    a = read(STRUCTURE, parallel=False)
     h = hashlib.sha256()
     h.update(np.asarray(a.numbers, np.int64).tobytes())
     h.update((np.round(a.positions, 4) + 0.0).astype(np.float64).tobytes())

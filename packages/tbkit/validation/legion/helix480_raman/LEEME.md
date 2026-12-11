@@ -1,5 +1,7 @@
 # Hélice de 480 dopada: Raman por campo finito con GPAW (L5)
 
+**Piridínico fuera de la cola (2026-12-11).** Sus modos (`piridinico_p037_038/`) salen de la geometría de xu_chn, que colapsa la divacancia (N33–N40 1.97 Å; PBE la reabre a 2.64 Å, `../helix480_xps/LEEME.md`): sobre ella PBE da fuerzas de hasta 8 eV/Å y un dα/dQ ahí no compara nada útil. Un modo sobre la geometría corregida tampoco: tbkit no está en equilibrio ahí y no tiene modos propios que comparar. El piridínico queda en el estudio como límite del modelo, así que se quitó de `run_all.sh` (ahorra unas 45-60 h). La carpeta se deja como registro.
+
 **Estado (2026-12-07): se llena por dopante.** Cada carpeta aparece cuando termina el
 Raman de tbkit de ese dopante (amina, grafítico g024, piridínico, N en pentágono q029);
 `run_all.sh` se reescribe entonces con lo que haya. Correr después de L4 (`../helix480_xps`).
