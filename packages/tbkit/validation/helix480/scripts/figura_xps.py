@@ -1,0 +1,105 @@
+"""Figura de los desplazamientos XPS de tbkit (C 1s y N 1s) de la hélice de 480 y sus dopantes.
+
+Uso, desde packages/tbkit:
+    python validation/helix480/scripts/figura_xps.py
+Lee validation/helix480/xps/xps.json (todas las estructuras, geometrías de tbkit) y
+fragmento_piridinico/xps_pbe.json (piridínico sobre la geometría corregida por PBE).
+Escribe figuras/xps_tbkit.png (español) y figuras/xps_tbkit_en.png (inglés).
+"""
+# --- Módulos ---------------------------------------------------------------------------
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+# --- Datos de entrada, colores (los mismos de las otras figuras) y textos --------------------
+AQUI = Path(__file__).resolve().parent.parent
+XPS = json.loads((AQUI / "xps/xps.json").read_text())["structures"]
+PBE = json.loads((AQUI / "fragmento_piridinico/xps_pbe.json").read_text())["sitios"]
+FILAS = [("pristine", "#555555"), ("g024", "#2a6fdb"), ("a031_h037", "#d1495b"),
+         ("q029_034_030", "#e09f3e"), ("p037_038", "#00916e")]
+T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
+                        "a031_h037": "amina", "q029_034_030": "N en pentágono",
+                        "p037_038": "piridínico†"},
+            "n": "N 1s: desplazamiento respecto al N grafítico (eV)",
+            "c": "C 1s: desplazamiento respecto a la media de la pristine (eV)",
+            "rango": "rango de los 480 C",
+            "lleno": "● geometría corregida (PBE)", "hueco": "○ geometría de xu_chn",
+            "titulo": "XPS de tbkit (método del hueco, sin calibrar): solo cuentan el orden y "
+                      "la separación",
+            "nota": "† Piridínico: puntos llenos sobre la geometría corregida por PBE; "
+                    "huecos sobre la colapsada de xu_chn.",
+            "archivo": "xps_tbkit.png"},
+     "en": {"nombres": {"pristine": "pristine", "g024": "graphitic N",
+                        "a031_h037": "amine", "q029_034_030": "N in pentagon",
+                        "p037_038": "pyridinic†"},
+            "n": "N 1s: shift relative to graphitic N (eV)",
+            "c": "C 1s: shift relative to the pristine mean (eV)",
+            "rango": "range of the 480 C",
+            "lleno": "● corrected geometry (PBE)", "hueco": "○ xu_chn geometry",
+            "titulo": "tbkit XPS (core-hole method, uncalibrated): only order and separation "
+                      "are meaningful",
+            "nota": "† Pyridinic: filled markers on the PBE-corrected geometry; open markers "
+                    "on the collapsed xu_chn geometry.",
+            "archivo": "xps_tbkit_en.png"}}
+
+
+# --- Sitios de cada estructura y elemento: (etiqueta, desplazamiento, ¿geometría vieja?) ------
+def sitios(nombre, elemento):
+    out = []
+    for s in XPS[nombre]:
+        if s["element"] != elemento:
+            continue
+        idx = str(s["index"])
+        etiqueta = f"{elemento}{s['index']}"
+        if nombre == "p037_038" and idx in PBE:
+            out.append((etiqueta, PBE[idx]["shift_eV"], False))     # corregida
+            out.append((etiqueta, s["shift_eV"], True))              # colapsada
+        else:
+            out.append((etiqueta, s["shift_eV"], nombre == "p037_038"))
+    return out
+
+
+# --- Figura: dos paneles (N 1s, C 1s), una fila por estructura, cada punto con su sitio --------
+def figura(idioma):
+    t = T[idioma]
+    fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"width_ratios": [1, 1.25]})
+    for ax, elemento, xl in ((axs[0], "N", t["n"]), (axs[1], "C", t["c"])):
+        filas = [(n, c) for n, c in FILAS if sitios(n, elemento)]
+        for y, (n, color) in enumerate(reversed(filas)):
+            pts = sitios(n, elemento)
+            if n == "pristine":
+                # La pristine tiene 48 sitios distintos: se muestra su rango como una barra.
+                xs = [p[1] for p in pts]
+                ax.hlines(y, min(xs), max(xs), color=color, lw=6, alpha=0.35)
+                ax.text(max(xs) + 0.05, y, t["rango"], va="center", fontsize=8, color="#333333")
+                continue
+            # Etiquetas alternadas arriba/abajo para que no choquen sitios cercanos.
+            for k, (lab, x, viejo) in enumerate(sorted(pts, key=lambda p: p[1])):
+                ax.plot(x, y, "o", ms=8, mfc="white" if viejo else color, mec=color, mew=1.6)
+                if not viejo or n != "p037_038":
+                    ax.annotate(lab, (x, y), xytext=(0, 9 if k % 2 == 0 else -14),
+                                textcoords="offset points", ha="center", fontsize=7.5,
+                                color="#333333")
+        ax.set_yticks(range(len(filas)))
+        ax.set_yticklabels([t["nombres"][n] for n, _ in reversed(filas)])
+        ax.set_ylim(-0.7, len(filas) - 0.3)
+        ax.axvline(0, color="#999999", lw=0.8, ls=":")
+        ax.set_xlabel(xl)
+        ax.grid(axis="x", color="#e6e6e6", lw=0.6)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle(t["titulo"], fontsize=11)
+    fig.text(0.01, 0.01, t["nota"], fontsize=8, color="#444444")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(AQUI / "figuras" / t["archivo"], dpi=200)
+    plt.close(fig)
+
+
+# --- Programa -------------------------------------------------------------------------------
+if __name__ == "__main__":
+    for idioma in ("es", "en"):
+        figura(idioma)
+    print("listo")
