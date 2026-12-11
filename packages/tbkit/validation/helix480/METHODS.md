@@ -352,6 +352,11 @@ structure and laser.
 - **No N 1s calibration.** `xu_chn` has no N 1s calibration against ΔSCF. For other tbkit sets, the
   raw method gives r = 0.993 and RMS 1.16 eV for N 1s, and r = 0.95 and RMS 1.07 eV for C 1s. We
   therefore interpret the order and the separation between sites, not absolute values.
+- **Binding-energy axis.** The XPS figure carries a top axis that adds one literature constant to
+  the shifts: graphitic N = 401.1 eV and mean sp² C = 284.5 eV [8]. Nothing is fitted and no
+  spectrum of our own is used. Values on that axis inherit the model's error (RMS ~1 eV,
+  uncalibrated) and assume that graphitic N in the helix has the binding energy of N-doped
+  graphene.
 
 ---
 
@@ -597,3 +602,4 @@ the published tbkit set, and each error is stated next to the result it affects.
 5. J. P. Perdew, K. Burke, M. Ernzerhof, *Phys. Rev. Lett.* **77**, 3865 (1996).
 6. A. C. Ferrari *et al.*, *Phys. Rev. Lett.* **97**, 187401 (2006).
 7. A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).
+8. T. Susi, T. Pichler, P. Ayala, *Beilstein J. Nanotechnol.* **6**, 177 (2015).

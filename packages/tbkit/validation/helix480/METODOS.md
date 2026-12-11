@@ -363,6 +363,11 @@ y láser.
 - **Sin calibración de N 1s.** `xu_chn` no tiene calibración de N 1s frente a ΔSCF. En otros
   conjuntos de tbkit, el método crudo da r = 0.993 y RMS 1.16 eV para N 1s, y r = 0.95 y RMS 1.07 eV
   para C 1s. Por eso se interpretan el orden y la separación entre sitios, no los valores absolutos.
+- **Eje de energía de enlace.** La figura de XPS lleva un eje superior que suma una constante de la
+  literatura a los desplazamientos: N grafítico = 401.1 eV y C sp² medio = 284.5 eV [8]. No se
+  ajusta nada y no se usa ningún espectro propio. Los valores de ese eje heredan el error del
+  modelo (RMS ~1 eV sin calibrar) y suponen que el N grafítico de la hélice tiene la energía de
+  enlace del grafeno dopado.
 
 ---
 
@@ -612,3 +617,4 @@ conjunto publicado en tbkit, y cada error se declara junto al resultado al que a
 5. J. P. Perdew, K. Burke, M. Ernzerhof, *Phys. Rev. Lett.* **77**, 3865 (1996).
 6. A. C. Ferrari *et al.*, *Phys. Rev. Lett.* **97**, 187401 (2006).
 7. A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).
+8. T. Susi, T. Pichler, P. Ayala, *Beilstein J. Nanotechnol.* **6**, 177 (2015).

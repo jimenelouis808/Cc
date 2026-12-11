@@ -18,6 +18,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 AQUI = Path(__file__).resolve().parent.parent
 XPS = json.loads((AQUI / "xps/xps.json").read_text())["structures"]
 PBE = json.loads((AQUI / "fragmento_piridinico/xps_pbe.json").read_text())["sitios"]
+# Anclas de la literatura para el eje superior de energía de enlace: solo suman una constante a
+# cada panel (no se ajusta nada). N grafítico 401.1 eV y C sp² 284.5 eV (Susi, Pichler y Ayala,
+# Beilstein J. Nanotechnol. 6, 177 (2015)). Las tablas y el eje inferior siguen en desplazamientos.
+ANCLA = {"N": 401.1, "C": 284.5}
 FILAS = [("pristine", "#555555"), ("g024", "#2a6fdb"), ("a031_h037", "#d1495b"),
          ("q029_034_030", "#e09f3e"), ("p037_038", "#00916e")]
 T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
@@ -26,11 +30,15 @@ T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
             "n": "N 1s: desplazamiento respecto al N grafítico (eV)",
             "c": "C 1s: desplazamiento respecto a la media de la pristine (eV)",
             "rango": "rango de los 480 C",
+            "eje": "energía de enlace (eV), con {} = {} eV",
+            "ancla": {"N": "N grafítico", "C": "C sp² medio"},
             "lleno": "● geometría corregida (PBE)", "hueco": "○ geometría de xu_chn",
             "titulo": "XPS de tbkit (método del hueco, sin calibrar): solo cuentan el orden y "
                       "la separación",
             "nota": "† Piridínico: puntos llenos sobre la geometría corregida por PBE; "
-                    "huecos sobre la colapsada de xu_chn.",
+                    "huecos sobre la colapsada de xu_chn. Eje superior: desplazamientos más una "
+                    "constante de la literatura (Susi et al., Beilstein J. Nanotechnol. 6, 177 "
+                    "(2015)); el orden y la separación son del modelo.",
             "archivo": "xps_tbkit.png"},
      "en": {"nombres": {"pristine": "pristine", "g024": "graphitic N",
                         "a031_h037": "amine", "q029_034_030": "N in pentagon",
@@ -38,11 +46,15 @@ T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
             "n": "N 1s: shift relative to graphitic N (eV)",
             "c": "C 1s: shift relative to the pristine mean (eV)",
             "rango": "range of the 480 C",
+            "eje": "binding energy (eV), with {} = {} eV",
+            "ancla": {"N": "graphitic N", "C": "mean sp² C"},
             "lleno": "● corrected geometry (PBE)", "hueco": "○ xu_chn geometry",
             "titulo": "tbkit XPS (core-hole method, uncalibrated): only order and separation "
                       "are meaningful",
             "nota": "† Pyridinic: filled markers on the PBE-corrected geometry; open markers "
-                    "on the collapsed xu_chn geometry.",
+                    "on the collapsed xu_chn geometry. Top axis: shifts plus one literature "
+                    "constant (Susi et al., Beilstein J. Nanotechnol. 6, 177 (2015)); order and "
+                    "separation are the model's.",
             "archivo": "xps_tbkit_en.png"}}
 
 
@@ -65,7 +77,7 @@ def sitios(nombre, elemento):
 # --- Figura: dos paneles (N 1s, C 1s), una fila por estructura, cada punto con su sitio --------
 def figura(idioma):
     t = T[idioma]
-    fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, axs = plt.subplots(1, 2, figsize=(12, 5.4), gridspec_kw={"width_ratios": [1, 1.25]})
     for ax, elemento, xl in ((axs[0], "N", t["n"]), (axs[1], "C", t["c"])):
         filas = [(n, c) for n, c in FILAS if sitios(n, elemento)]
         for y, (n, color) in enumerate(reversed(filas)):
@@ -91,9 +103,13 @@ def figura(idioma):
         ax.grid(axis="x", color="#e6e6e6", lw=0.6)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
+        # Eje superior: el mismo desplazamiento más la constante de la literatura del panel.
+        c = ANCLA[elemento]
+        top = ax.secondary_xaxis("top", functions=(lambda x, c=c: x + c, lambda x, c=c: x - c))
+        top.set_xlabel(t["eje"].format(t["ancla"][elemento], c), fontsize=9)
     fig.suptitle(t["titulo"], fontsize=11)
-    fig.text(0.01, 0.01, t["nota"], fontsize=8, color="#444444")
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.text(0.01, 0.01, t["nota"], fontsize=7.5, color="#444444", wrap=True)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(AQUI / "figuras" / t["archivo"], dpi=200)
     plt.close(fig)
 

@@ -200,14 +200,19 @@ motivo (§4).
 
 ![XPS de tbkit](figuras/xps_tbkit.png)
 
-**N 1s** (respecto al N grafítico):
+La figura lleva un eje superior de energía de enlace anclado en N grafítico = 401.1 eV y en C sp²
+medio = 284.5 eV (literatura; §10 de los métodos). Es una constante por panel: el orden y la
+separación siguen siendo del modelo, y cada valor absoluto lleva el error de ~1 eV del método sin
+calibrar.
+
+**N 1s** (respecto al N grafítico; entre paréntesis, en el eje anclado):
 
 | Sitio | Desplazamiento (eV) |
 |---|---|
-| Amina, N480 | −0.16 |
-| N en pentágono, N33 | −0.70 |
-| Piridínico, N31 (geometría corregida) | −2.24 |
-| Piridínico, N40 (geometría corregida) | −2.11 |
+| Amina, N480 | −0.16 (400.9) |
+| N en pentágono, N33 | −0.70 (400.4) |
+| Piridínico, N31 (geometría corregida) | −2.24 (398.9) |
+| Piridínico, N40 (geometría corregida) | −2.11 (399.0) |
 
 El orden reproduce la secuencia habitual de asignación (piridínico a menor energía de enlace y
 grafítico a mayor). La separación amina–grafítico es pequeña en el modelo. L4 dirá si PBE la
