@@ -86,7 +86,9 @@ def figura(idioma):
                 # La pristine tiene 48 sitios distintos: se muestra su rango como una barra.
                 xs = [p[1] for p in pts]
                 ax.hlines(y, min(xs), max(xs), color=color, lw=6, alpha=0.35)
-                ax.text(max(xs) + 0.05, y, t["rango"], va="center", fontsize=8, color="#333333")
+                # Eje invertido: el texto va a la izquierda de la barra (energías más altas).
+                ax.text(max(xs) + 0.05, y, t["rango"], va="center", ha="right", fontsize=8,
+                        color="#333333")
                 continue
             # Etiquetas alternadas arriba/abajo para que no choquen sitios cercanos.
             for k, (lab, x, viejo) in enumerate(sorted(pts, key=lambda p: p[1])):
@@ -103,6 +105,8 @@ def figura(idioma):
         ax.grid(axis="x", color="#e6e6e6", lw=0.6)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
+        # Como en los espectros experimentales: energía de enlace creciendo hacia la izquierda.
+        ax.invert_xaxis()
         # Eje superior: el mismo desplazamiento más la constante de la literatura del panel.
         c = ANCLA[elemento]
         top = ax.secondary_xaxis("top", functions=(lambda x, c=c: x + c, lambda x, c=c: x - c))
