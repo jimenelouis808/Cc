@@ -542,6 +542,7 @@ la rompen):
 
 **L5: Raman estático por campo finito con GPAW** (`../legion/helix480_raman`).
 - Hasta tres modos por dopante: el local más intenso, el más intenso en total y un control débil.
+  El piridínico no se calcula: sus modos salen de la geometría colapsada (11.3).
 - Para cada modo se calcula ∂α/∂Q en el plano (xx, yy, xy) con ±s·L_k (el átomo que más se mueve se
   desplaza 0.01 Å) y campos de 0.005 V/Å.
 - Fermi–Dirac 0.01 eV y k (1, 1, 2).

@@ -528,6 +528,7 @@ break it):
 
 **L5: GPAW finite-field static Raman** (`../legion/helix480_raman`).
 - Up to three modes per dopant: the strongest local one, the strongest overall and one weak control.
+  The pyridinic structure is not computed: its modes come from the collapsed geometry (11.3).
 - For each mode, the in-plane ∂α/∂Q (xx, yy, xy) is computed with ±s·L_k (the atom that moves most is
   displaced 0.01 Å) and fields of 0.005 V/Å.
 - Fermi–Dirac 0.01 eV and k (1, 1, 2).
