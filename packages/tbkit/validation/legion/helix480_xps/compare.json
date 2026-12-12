@@ -9,7 +9,9 @@
     "C",
     "C"
    ],
-   "tb_shift_eV": 0.0
+   "tb_shift_eV": 0.0,
+   "gpaw_shift_eV": 0.0,
+   "tb_minus_gpaw_eV": 0.0
   },
   {
    "structure": "a031_h037",
