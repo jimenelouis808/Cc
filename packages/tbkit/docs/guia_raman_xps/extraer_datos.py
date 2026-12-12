@@ -1,0 +1,219 @@
+"""Reúne los datos de la guía interactiva de Raman y XPS (guia_raman_xps/index.html).
+
+Lee solo archivos que ya están en git (validación de la hélice de 480 y referencias GPAW de
+moléculas) y los pega dentro de index.html (bloque <script id="datos">), para que la página
+funcione sola, sin servidor. No calcula nada nuevo. Necesita numpy y ase.
+
+    cd packages/tbkit && python docs/guia_raman_xps/extraer_datos.py
+"""
+# --- Módulos ---------------------------------------------------------------------------
+import json
+from pathlib import Path
+
+import numpy as np
+
+# --- Rutas de entrada y salida -----------------------------------------------------------
+TB = Path(__file__).resolve().parents[2]
+VAL = TB / "validation"
+REF = TB / "tbkit" / "parameters" / "references"
+PAGE = Path(__file__).with_name("index.html")
+TAG = '<script id="datos" type="application/json">'
+
+
+# --- Lector mínimo de extxyz (una sola imagen, columnas species y pos) --------------------
+def read_extxyz(path):
+    lines = Path(path).read_text().splitlines()
+    n = int(lines[0])
+    head = lines[1]
+    lat = head.split('Lattice="')[1].split('"')[0].split()
+    cell = np.array(lat, float).reshape(3, 3)
+    sym, pos = [], []
+    for ln in lines[2:2 + n]:
+        p = ln.split()
+        sym.append(p[0])
+        pos.append([float(x) for x in p[1:4]])
+    return sym, np.array(pos), cell
+
+
+# --- Enlaces con imagen mínima a lo largo de z (la hélice es periódica solo en z) --------
+def bonds_of(pos, c, cut=1.75):
+    out = []
+    for i in range(len(pos)):
+        d = pos[i + 1:] - pos[i]
+        d[:, 2] -= c * np.round(d[:, 2] / c)
+        r = np.linalg.norm(d, axis=1)
+        for j in np.nonzero(r < cut)[0]:
+            out.append((i, i + 1 + int(j), bool(abs(pos[i + 1 + j, 2] - pos[i, 2]) > c / 2)))
+    return out
+
+
+# --- Anillos de 5, 6 y 7 miembros por búsqueda de ciclos simples cortos -------------------
+def rings_of(n, bonds, pos, c, sizes=(5, 6, 7)):
+    nb = {i: [] for i in range(n)}
+    for i, j, _ in bonds:
+        nb[i].append(j)
+        nb[j].append(i)
+    found = set()
+
+    def dfs(path):
+        if len(path) > max(sizes):
+            return
+        for k in nb[path[-1]]:
+            if k == path[0] and len(path) in sizes:
+                # El ciclo debe cerrarse en el espacio (suma de saltos nula), no por la periodicidad.
+                hop = 0.0
+                for a, b in zip(path, path[1:] + path[:1]):
+                    dz = pos[b, 2] - pos[a, 2]
+                    hop += dz - c * np.round(dz / c)
+                if abs(hop) < 1e-6 or abs(hop) < c / 2:
+                    found.add(tuple(sorted(path)))
+            elif k not in path and k > path[0]:
+                dfs(path + [k])
+
+    for s in range(n):
+        dfs([s])
+    # Quita ciclos que son la suma de dos más pequeños: se queda con los que no contienen
+    # una cuerda (un enlace entre dos de sus átomos no consecutivos).
+    bset = {(min(i, j), max(i, j)) for i, j, _ in bonds}
+    keep = []
+    for r in found:
+        chords = sum(1 for a in r for b in r if a < b and (a, b) in bset)
+        if chords == len(r):
+            keep.append(r)
+    return keep
+
+
+# --- Hélice pristine: posiciones, enlaces, anillos y C 1s de tbkit por órbita ------------
+def helix():
+    sym, pos, cell = read_extxyz(VAL / "helix480/estructuras/pristine_relaxed.extxyz")
+    c = cell[2, 2]
+    bonds = bonds_of(pos, c)
+    rings = rings_of(len(pos), bonds, pos, c)
+    kind = [6] * len(pos)
+    for r in rings:
+        if len(r) != 6:
+            for a in r:
+                kind[a] = len(r)
+    # Órbitas del tornillo C10: se aplica el giro de 36° más la traslación c/10 y se busca a
+    # qué átomo cae cada uno; se prueban los dos sentidos y se queda el que cierra.
+    ctr = pos[:, :2].mean(axis=0)
+    best = None
+    for hand in (1, -1):
+        t = hand * 2 * np.pi / 10
+        rot = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]])
+        img = pos.copy()
+        img[:, :2] = (pos[:, :2] - ctr) @ rot.T + ctr
+        img[:, 2] = np.mod(pos[:, 2] + c / 10, c)
+        d = img[:, None, :] - pos[None, :, :]
+        d[..., 2] -= c * np.round(d[..., 2] / c)
+        dist = np.linalg.norm(d, axis=2)
+        perm, err = dist.argmin(axis=1), dist.min(axis=1).max()
+        if best is None or err < best[1]:
+            best = (perm, err)
+    perm = best[0]
+    orbit = [-1] * len(pos)
+    for s0 in range(len(pos)):
+        if orbit[s0] < 0:
+            k = s0
+            while orbit[k] < 0:
+                orbit[k] = s0
+                k = int(perm[k])
+    xps = json.loads((VAL / "helix480/xps/xps.json").read_text())["structures"]["pristine"]
+    by_orbit = {orbit[s["index"]]: s["shift_eV"] for s in xps}
+    shift = [round(by_orbit[o], 3) for o in orbit]
+    return {
+        "c": c,
+        "center": [round(v, 3) for v in ctr],
+        "pos": [[round(v, 2) for v in p] for p in pos],
+        "bonds": [[i, j] for i, j, wrap in bonds if not wrap],
+        "wrap": [[i, j] for i, j, wrap in bonds if wrap],
+        "kind": kind,
+        "c1s": shift,
+        "orbits": len(set(orbit)), "screw_error_A": float(best[1]),
+        "rings": {k: sum(1 for r in rings if len(r) == k) for k in (5, 6, 7)},
+    }
+
+
+# --- Raman resonante de la pristine (335 modos, tres láseres) -----------------------------
+def raman():
+    d = json.loads((VAL / "helix480/pristine/raman_full.json").read_text())
+    a = np.array(d["activities"])
+    a = a / a.max(axis=1, keepdims=True)
+    keep = np.nonzero(a.max(axis=0) > 2e-3)[0]
+    return {"lasers": d["lasers_eV"],
+            "freq": [round(d["frequencies_cm1"][k], 1) for k in keep],
+            "act": [[round(float(a[j, k]), 4) for k in keep] for j in range(3)]}
+
+
+# --- XPS de moléculas: GPAW ΔSCF frente a tbkit (hueco), con la geometría de la receta ----
+def molecules():
+    # La receta xps_validation define la geometría y el orden de átomos de cada sistema.
+    import sys
+    sys.path.insert(0, str(TB))
+    from tbkit.recipes.xps_validation import geometry
+
+    rows = json.loads((VAL / "xps_tb_vs_gpaw.json").read_text())["rows"]
+    mols = {}
+    for r in rows:
+        name = r["system"]
+        if name.startswith("se:"):
+            continue
+        hole = r.get("xu_chno/hole") or r.get("xu_chn/hole")
+        if name not in mols:
+            atoms = geometry(name)
+            p = atoms.positions - atoms.positions.mean(axis=0)
+            # Proyección en el plano de mayor extensión (componentes principales).
+            _, _, vt = np.linalg.svd(p, full_matrices=False)
+            q = p @ vt.T
+            mols[name] = {"sym": atoms.get_chemical_symbols(),
+                          "xyz": [[round(float(v), 2) for v in a] for a in q], "sites": []}
+        mols[name]["sites"].append({
+            "i": r["site"], "el": r["element"], "gpaw": round(r["gpaw"], 3),
+            "tb": round(hole["total"], 3), "ini": round(hole["initial"], 3),
+            "rel": round(hole["relaxation"], 3)})
+    return mols
+
+
+# --- Modos de la hélice dopada que GPAW recalcula por campo finito (L5) -------------------
+def l5_modes():
+    out = {}
+    for d in sorted((VAL / "legion/helix480_raman").iterdir()):
+        f = d / "modes.json"
+        if not f.exists():
+            continue
+        m = json.loads(f.read_text())
+        out[d.name] = [{"mode": e["mode"], "freq": round(e["frequency_cm1"], 1),
+                        "kind": e["kind"], "step": round(e["step_Q"], 4),
+                        "act": [round(v, 3) for v in e["tb_activity_relative"]],
+                        "static": {k: round(v, 3) for k, v in e["tb_static_dalpha_dQ"].items()}}
+                       for e in m["modes"]]
+    return out
+
+
+# --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
+def alphas():
+    out = {}
+    for f in ("gpaw_chn_alpha.json", "gpaw_chno_alpha.json"):
+        p = REF / f
+        if not p.exists():
+            continue
+        for e in json.loads(p.read_text())["polarizabilities"]:
+            if e["label"].endswith("/eq"):
+                out[e["label"][:-3]] = [[round(v, 3) for v in row] for row in e["alpha"]]
+    return out
+
+
+# --- Escritura -------------------------------------------------------------------------
+if __name__ == "__main__":
+    data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(),
+            "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
+    # Pega los datos dentro de la página, sustituyendo los anteriores.
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    html = PAGE.read_text()
+    a = html.index(TAG) + len(TAG)
+    b = html.index("</script>", a)
+    PAGE.write_text(html[:a] + text + html[b:])
+    h = data["helix"]
+    print(PAGE, len(text), "bytes de datos; órbitas", h["orbits"], "anillos", h["rings"],
+          "enlaces", len(h["bonds"]) + len(h["wrap"]), "líneas Raman", len(data["raman"]["freq"]),
+          "moléculas", len(data["mol"]), "α", len(data["alpha"]))

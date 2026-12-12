@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de Raman y XPS</title>
+<meta name="claude:search" content="Guía interactiva en español sobre cómo se calculan los espectros Raman y los desplazamientos XPS de nanocarbonos, con tight binding (tbkit) y su validación con DFT (GPAW): modos normales, polarizabilidad, campo finito, resonancia, ΔSCF y hueco de núcleo. Incluye una hélice de carbono de 480 átomos que se gira, una molécula triatómica animada, un calculador de invariantes Raman, un espectro con láser seleccionable y un explorador de moléculas con sus energías de enlace. Parecido a un apunte de curso o a un póster científico interactivo.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&family=Red+Hat+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#f3f5fa,#0e1a3d);--ink:light-dark(#0b1530,#e8ecf6);--mute:light-dark(#4a5570,#a3adc6);
+--band:#0b1f4b;--bandink:#f2f5ff;--acc:#e0115f;--acc2:light-dark(#1d6fd6,#6aa8ff);--line:light-dark(#d5dbe8,#24325a);--hex:light-dark(#8d97ad,#6c7894);
+--warm:light-dark(#c25b00,#ffab5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+h3{font-size:21px;font-weight:700;margin-top:1.6em}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--acc2)}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere;background:var(--panel);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:#0b1530;color:#e6ebf7;padding:16px;border-radius:10px;margin:0;line-height:1.5}
+pre code{background:none;padding:0;color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandink);padding-bottom:24px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p{color:#c9d3ee}
+.hero .lead{font-size:18.5px;color:#fff}
+.hero b{color:#fff}
+#helix{width:100%;aspect-ratio:1/0.92;display:block;cursor:grab;touch-action:none;border-radius:14px;background:radial-gradient(circle at 50% 40%,#173170,#0b1f4b 70%)}
+.viewer{position:relative}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.readout{min-height:3.2em;font-size:15px;color:#dfe6fa;margin-top:8px}
+.scale{height:10px;border-radius:5px;background:linear-gradient(90deg,#2c7be5,#e8ecf6 52%,#e0115f);flex:1 1 140px}
+.small{font-size:14px;color:var(--mute)}
+.hero .small{color:#aab6d6}
+button,.chip{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.hero button{background:transparent;color:#fff;border-color:#3d5594}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;white-space:nowrap;padding:6px max(5vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:500}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,3vw,36px);align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.alt{background:var(--panel)}
+.alt .panel{background:var(--bg)}
+.eq{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:0 0 1em}
+.ctrl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,5.5em);gap:6px 12px;align-items:center;margin:10px 0}
+.ctrl label{font-size:15px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+input[type=number]{font:16px "Red Hat Mono",monospace;width:100%;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.panel .stat div{background:var(--bg)}
+.alt .panel .stat div{background:var(--panel)}
+.stat b{display:block;font:700 24px "Red Hat Display",sans-serif;line-height:1.15}
+.stat span{font-size:13.5px;color:var(--mute)}
+.hot{color:var(--acc)}
+svg text{font-family:"Red Hat Text",sans-serif}
+.plot{width:100%;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;font:700 16px "Red Hat Display";display:grid;place-items:center}
+:root[data-theme=dark] .steps li::before{background:var(--acc)}
+.codebox{position:relative;margin:10px 0 0}
+.codebox pre{padding-top:46px}
+.codebox button{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;background:#1b2a55;color:#fff;border-color:#33477e;font-size:13.5px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.flow div{background:var(--bg);border-radius:10px;padding:12px;border-top:4px solid var(--band);font-size:15px}
+.alt .flow div{background:var(--bg)}
+.flow b{display:block;font-family:"Red Hat Display";font-size:16px;margin-bottom:2px}
+.flow div.end{border-top-color:var(--acc)}
+:root[data-theme=dark] .flow div{border-top-color:var(--acc2)}
+.warn{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:0 0 14px}
+.mol{width:100%;aspect-ratio:4/3;display:block;background:var(--bg);border-radius:12px}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14.5px}
+.track{position:relative;height:22px;background:var(--bg);border-radius:4px}
+.alt .panel .track{background:var(--panel)}
+.track i{position:absolute;top:0;bottom:0;border-radius:3px}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1.5px solid var(--mute)}
+footer{background:var(--band);color:#c9d3ee}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,4.6em)}.ctrl label{grid-column:1/-1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>Raman y XPS de una hélice de carbono, de la ecuación al cálculo</h1>
+<p class="lead">Cómo tbkit predice el espectro Raman y los desplazamientos de nivel interno de la hélice de 480 átomos, y cómo GPAW los comprueba: <b>∂α/∂Q por campo finito</b> para el Raman y <b>ΔSCF con hueco 1s</b> para el XPS.</p>
+<p>La hélice tiene 200 hexágonos, 20 pentágonos y 20 heptágonos aislados en cada celda (c = 8.219 Å, tornillo C₁₀). A 2.33 eV, los pentágonos tienen el 21 % de los átomos y el 36 % de la actividad Raman; en XPS, sus 480 C 1s se reparten en solo 0.5 eV.</p>
+<p class="small">Arrastra la hélice para girarla y toca un átomo para ver su sitio. Se dibujan tres celdas; los datos son los de <code style="background:#16295c;color:#fff">validation/helix480</code>.</p>
+</div>
+<div class="viewer">
+<canvas id="helix" aria-label="Hélice de 480 átomos de carbono, coloreada por tipo de anillo o por desplazamiento C 1s"></canvas>
+<div class="vbar">
+<button id="v-ring" aria-pressed="true">Anillos 5 y 7</button>
+<button id="v-c1s" aria-pressed="false">C 1s de tbkit</button>
+<span id="v-scale" class="scale" hidden></span>
+</div>
+<div id="v-read" class="readout">Pentágonos en rosa, heptágonos en azul, hexágonos en gris.</div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+<a href="#mapa">Qué se valida</a><a href="#modos">Modos normales</a><a href="#placzek">Raman</a><a href="#resonancia">Resonancia</a><a href="#campo">Campo finito</a><a href="#espectro">Espectro</a><a href="#xps">XPS</a><a href="#dscf">ΔSCF</a><a href="#moleculas">Moléculas</a><a href="#n1s">N 1s</a><a href="#receta">Receta</a><a href="#limites">Límites</a>
+</nav>
+
+<section class="band" id="mapa">
+<div class="wrap">
+<h2>Dos espectros, dos métodos, una misma geometría</h2>
+<p>tbkit (enlace fuerte autoconsistente, conjunto <code>xu_chn</code>) hace todo el estudio: relaja, calcula la hessiana, el Raman resonante, el IR y el XPS. GPAW (DFT, PBE) no puede hacer lo mismo con 480 átomos y cientos de modos, así que <b>recalcula pocas magnitudes elegidas sobre la geometría de tbkit</b>. Así la comparación mide solo la parte electrónica.</p>
+<div class="grid2">
+<div class="panel">
+<h3 style="margin-top:0">Raman (L5)</h3>
+<div class="flow">
+<div><b>tbkit</b>hessiana → modos L<sub>k</sub> → α(ω<sub>L</sub>+iη) a ±δL<sub>k</sub></div>
+<div><b>Se elige</b>por dopante: el modo local intenso, el más intenso y un control débil</div>
+<div><b>GPAW</b>6 SCF por modo: ±s·L<sub>k</sub> × (E = 0, E<sub>x</sub>, E<sub>y</sub>)</div>
+<div class="end"><b>Se compara</b>∂α/∂Q estático, componentes xx, yy, xy</div>
+</div>
+<p class="small">GPAW no da resonancia: valida el orden de las actividades, no las intensidades resonantes.</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">XPS (L4)</h3>
+<div class="flow">
+<div><b>tbkit</b>hueco +1 dentro del SCC: I = E[hueco] − E[base]</div>
+<div><b>Se elige</b>diez sitios: cinco N 1s y cinco C 1s</div>
+<div><b>GPAW</b>un SCF neutro por estructura y uno por hueco, con setup <code>1s1ch</code></div>
+<div class="end"><b>Se compara</b>desplazamientos frente a N grafítico (N 1s) y C2 pristine (C 1s)</div>
+</div>
+<p class="small">La celda cargada añade una constante: solo valen las diferencias entre sitios.</p>
+</div>
+</div>
+<p class="small" style="margin-top:14px">Nota: el repositorio no tiene una «coil 400» con validación GPAW; la que se valida con GPAW es esta hélice de 480 átomos (y antes, la coil de 204, archivada). La coil de 400 átomos solo figura en el catálogo de <code>nanocarbon_lab</code>.</p>
+</div>
+</section>
+
+<section class="band alt" id="modos">
+<div class="wrap">
+<h2>Primero, los modos normales: la hessiana pesada con las masas</h2>
+<div class="grid2">
+<div>
+<p>En la aproximación armónica, la energía alrededor del mínimo es cuadrática en los desplazamientos cartesianos u<sub>ai</sub> (átomo a, eje i). La hessiana se obtiene por diferencias centrales de las fuerzas analíticas:</p>
+<div class="eq">$$H_{ai,bj}=\frac{\partial^2E}{\partial u_{ai}\,\partial u_{bj}}\approx-\frac{F_{bj}(u_{ai}+\delta)-F_{bj}(u_{ai}-\delta)}{2\delta},\qquad \delta=0.005\ \text{Å}$$</div>
+<p>Se divide por las masas y se diagonaliza. Los vectores propios e<sub>k</sub> dan los modos; los valores propios, las frecuencias:</p>
+<div class="eq">$$D=M^{-1/2}HM^{-1/2},\qquad D\,\mathbf e_k=\lambda_k\mathbf e_k,\qquad \tilde\nu_k[\text{cm}^{-1}]=521.47\sqrt{\lambda_k[\text{eV}\,\text{Å}^{-2}\,\text{amu}^{-1}]}$$</div>
+<p>El desplazamiento cartesiano de un modo es <b>L<sub>k</sub> = M<sup>−1/2</sup>e<sub>k</sub></b>. La coordenada normal Q mide cuánto se avanza por él: x = x₀ + Q·L<sub>k</sub>, con Q en Å·amu<sup>½</sup>. Es la coordenada respecto a la que se derivan α (Raman) y μ (IR).</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">El atajo del tornillo</h3>
+<p>Una hessiana de 480 átomos pide 480 × 3 × 2 = 2880 cálculos de fuerzas. La hélice es invariante bajo un tornillo C₁₀ (giro de 36° más c/10), así que sus 480 átomos forman <b>48 órbitas de 10</b>. Basta desplazar un átomo por órbita y rotar sus filas:</p>
+<div class="stat"><div><b>288</b><span>cálculos de fuerzas en vez de 2880</span></div><div><b>1440</b><span>modos, ninguno imaginario</span></div><div><b class="hot">335</b><span>modos &gt; 900 cm⁻¹ con |m| ≤ 2</span></div></div>
+<p>Cada modo lleva un número cuántico de tornillo m. α es un tensor de rango 2, así que solo los modos con |m| ≤ 2 pueden ser Raman-activos; μ es de rango 1, así que solo m = 0 y |m| = 1 son IR-activos.</p>
+<p class="small">En las hélices dopadas el N rompe el tornillo: se recalculan solo las filas de los átomos a menos de 6 Å del dopante (hessiana incrustada) y el resto se toma de la pristine.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="placzek">
+<div class="wrap">
+<h2>Un modo es Raman-activo si mueve la polarizabilidad</h2>
+<div class="grid2">
+<div>
+<p>Un campo E induce un dipolo μ = α·E. Si el modo k modula α, la luz dispersada lleva bandas laterales en ω<sub>L</sub> ± ω<sub>k</sub>. Desarrollando α en Q (aproximación de Placzek):</p>
+<div class="eq">$$\alpha(Q)=\alpha_0+\left(\frac{\partial\alpha}{\partial Q}\right)_0Q+\dots,\qquad R_k=\frac{\partial\alpha}{\partial Q_k}=\sum_{a,i}\frac{\partial\alpha}{\partial x_{ai}}L_k[a,i]$$</div>
+<p>De un tensor R se usan dos invariantes rotacionales, la parte isótropa a′ y la anisotropía γ′:</p>
+<div class="eq">$$a'=\tfrac13(R_{xx}+R_{yy}+R_{zz}),\qquad \gamma'^2=\tfrac12\big[(R_{xx}-R_{yy})^2+(R_{yy}-R_{zz})^2+(R_{zz}-R_{xx})^2\big]+3\big(R_{xy}^2+R_{yz}^2+R_{zx}^2\big)$$</div>
+<div class="eq">$$S_k=45a'^2+7\gamma'^2\ \ [\text{Å}^4/\text{amu}],\qquad \rho_k=\frac{3\gamma'^2}{45a'^2+4\gamma'^2}$$</div>
+<p>S es la actividad (orientación promediada, como en un polvo o un líquido) y ρ la razón de despolarización: ρ &lt; 0.75 indica un modo totalmente simétrico. La intensidad medida añade el factor de la luz y el de Bose:</p>
+<div class="eq">$$I_k\propto\frac{(\omega_L-\omega_k)^4}{\omega_k}\,\big[n(\omega_k)+1\big]\,S_k$$</div>
+<p>El IR es lo mismo con el momento dipolar: I<sub>k</sub><sup>IR</sup> ∝ |∂μ/∂Q<sub>k</sub>|². Por eso en una molécula con centro de inversión ningún modo es activo en los dos: exclusión mutua.</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">CO₂: exclusión mutua en vivo</h3>
+<div class="row" id="tri-modes"></div>
+<svg id="tri" class="plot" viewBox="0 0 400 120" role="img" aria-label="Molécula de CO2 vibrando"></svg>
+<svg id="tri-plot" class="plot" height="230" role="img" aria-label="Polarizabilidad y dipolo frente a la coordenada normal"></svg>
+<div class="ctrl"><label for="tri-s">Paso s (Å·amu½)</label><input type="range" id="tri-s" min="0.005" max="0.3" step="0.005" value="0.1"><span id="tri-sv" class="mono"></span></div>
+<div class="stat" id="tri-stat"></div>
+<p class="small">α₀ = 4.19 Å³ es la componente axial del α de CO₂ calculado con GPAW (FD, campo finito). Las curvas α(Q) y μ(Q) son de juguete, elegidas para mostrar la simetría; las frecuencias son las experimentales, aproximadas.</p>
+</div>
+</div>
+<h3>Calculadora de invariantes</h3>
+<div class="grid2">
+<div class="panel">
+<div class="row" id="inv-presets"></div>
+<div class="scroll"><table id="inv-tab" style="max-width:420px"></table></div>
+<div class="stat" id="inv-out"></div>
+</div>
+<div>
+<p>Escribe un tensor o carga uno real. Los tres primeros son α de moléculas calculados con GPAW; los tensores de α tienen la misma estructura que los R = ∂α/∂Q, así que sirven para ver qué mide cada invariante: CH₄ es isótropo (γ = 0), C₂H₂ es una varilla, C₆H₆ un disco.</p>
+<p>Los otros son ∂α/∂Q estáticos de tbkit en la hélice con amina, en Å²/amu<sup>½</sup>, los que GPAW va a recalcular. Solo tienen xx, yy y xy: la componente zz, a lo largo del eje periódico, necesitaría la fase de Berry y queda fuera en los dos métodos. Por eso la comparación es componente a componente y no por S.</p>
+<p class="warn">Fíjate en el control débil: su ∂α/∂Q estático es mayor que el del modo más intenso, pero su actividad resonante es 500 veces menor. El orden estático y el resonante no tienen por qué coincidir; eso es lo que la ronda L5 pone a prueba.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="resonancia">
+<div class="wrap">
+<h2>Cerca de una transición, α crece y el espectro cambia con el láser</h2>
+<div class="grid2">
+<div>
+<p>En tbkit, α a la frecuencia del láser es una suma sobre pares de estados (respuesta interbanda de partículas independientes, con los dipolos intraatómicos s–p en el operador de posición):</p>
+<div class="eq">$$\alpha_{ij}(\omega)=e^2\sum_{n,m}\big(f_n-f_m\big)\frac{\langle n|r_i|m\rangle\langle m|r_j|n\rangle}{\varepsilon_m-\varepsilon_n-\hbar\omega-i\eta}$$</div>
+<p>Con η &gt; 0 el tensor es complejo. Se deriva a lo largo de cada modo por diferencias centrales (±δL<sub>k</sub>, δ = 0.005 Å) y la actividad usa los invariantes complejos: S = 45|a′|² + 7γ′². Es el método de fonón congelado de Gillet, Giantomassi y Gonze (2013).</p>
+<p>Para dos niveles separados por Δ y con dipolo d, cada término queda d²[1/(Δ−ħω−iη) + 1/(Δ+ħω+iη)]. Un modo que cambia Δ da ∂α/∂Q ∝ ∂α/∂Δ, que diverge como 1/(Δ−ħω)² cuando el láser toca la transición. Mueve Δ y η:</p>
+<p class="small">La hélice tiene un gap de 0.55 eV (tbkit) o 0.37 eV (PBE): los tres láseres están muy por encima y resuenan con transiciones π–π* distintas. Por eso la banda dominante cambia de láser a láser. Las energías de resonancia son las del modelo, no ópticas experimentales.</p>
+</div>
+<div class="panel">
+<svg id="res" class="plot" height="260" role="img" aria-label="Amplificación resonante frente a la energía del láser"></svg>
+<div class="ctrl"><label for="res-d">Transición Δ (eV)</label><input type="range" id="res-d" min="0.4" max="3.5" step="0.01" value="2.2"><span id="res-dv" class="mono"></span></div>
+<div class="ctrl"><label for="res-e">Ancho η (eV)</label><input type="range" id="res-e" min="0.02" max="0.5" step="0.01" value="0.1"><span id="res-ev" class="mono"></span></div>
+<div class="stat" id="res-stat"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="campo">
+<div class="wrap">
+<h2>GPAW lo comprueba con un campo eléctrico finito</h2>
+<div class="grid2">
+<div>
+<p>Un SCF de DFT con un campo constante E da el dipolo μ(E). La polarizabilidad estática es su pendiente, y su derivada respecto al modo es una segunda diferencia, ahora en la geometría:</p>
+<div class="eq">$$\alpha_{ij}=\frac{\partial\mu_i}{\partial E_j}\approx\frac{\mu_i(E\,\hat e_j)-\mu_i(0)}{E},\qquad\frac{\partial\alpha_{ij}}{\partial Q}\approx\frac{\alpha_{ij}(+s)-\alpha_{ij}(-s)}{2s}$$</div>
+<p>Por modo son <b>seis SCF</b>: dos geometrías x₀ ± s·L<sub>k</sub> por tres campos (0, x, y). El paso s se elige para que el átomo que más se mueve lo haga 0.01 Å.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Ajuste</th><th>Valor</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td>Modo, base</td><td class="n">LCAO dzp, PBE, h 0.2 Å</td><td>los de L1–L4</td></tr>
+<tr><td>Puntos k</td><td class="n">(1, 1, 2)</td><td>la malla de tbkit</td></tr>
+<tr><td>Ocupaciones</td><td class="n">Fermi–Dirac 0.01 eV</td><td>gap PBE de ~0.4 eV: no difuminar la respuesta</td></tr>
+<tr><td>Campo</td><td class="n">0.005 V/Å</td><td>~0.2 V a lo ancho de 44 Å: menos que el gap, respuesta lineal</td></tr>
+<tr><td>Convergencia</td><td class="n">densidad 10⁻⁷, estados 10⁻¹⁰</td><td>la diferencia de dipolos es pequeña</td></tr>
+<tr><td>Contorno</td><td class="n">periódico solo en z</td><td>celda neutra: GPAW admite bordes mixtos, el campo en x, y está definido</td></tr>
+</tbody></table></div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">El núcleo de <code>gpaw_alpha.py</code></h3>
+<div class="codebox"><button data-copy="code-alpha">Copiar</button><pre><code id="code-alpha"># --- Ajustes del cálculo ---
+from ase.io import read
+from gpaw import GPAW, FermiDirac
+from gpaw.external import ConstantElectricField
+
+FIELD = 0.005   # V/Å
+SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 2),
+                occupations=FermiDirac(0.01),
+                convergence={"density": 1e-7, "eigenstates": 1e-10})
+DIRS = {"0": [1, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}
+
+# --- Un modo: para cada campo, +s desde cero y −s desde la densidad de +s ---
+dip = {}
+for tag in ("0", "x", "y"):
+    E = 0.0 if tag == "0" else FIELD           # "0": campo nulo del mismo tipo
+    atoms = None
+    for geom in ("p", "m"):
+        new = read(f"mode_1388_{geom}.extxyz")
+        if atoms is None:
+            atoms = new
+            atoms.calc = GPAW(external=ConstantElectricField(E, DIRS[tag]),
+                              txt=f"{geom}_{tag}.txt", **SETTINGS)
+        else:                                   # mismo calculador: reusa la densidad
+            atoms.set_positions(new.positions)
+        atoms.get_potential_energy()
+        dip[geom, tag] = atoms.calc.get_dipole_moment()   # e·Å
+
+# --- α en ±s y su derivada a lo largo del modo ---
+alpha = {g: {j: (dip[g, j] - dip[g, "0"]) / FIELD for j in "xy"} for g in "pm"}
+s = 0.1963                                      # step_Q del modo (Å·amu½)
+dadq_xx = (alpha["p"]["x"][0] - alpha["m"]["x"][0]) / (2 * s)</code></pre></div>
+<p class="small" style="margin-top:10px">Dos detalles medidos: cambiar el campo con <code>set()</code> en GPAW 26 descarta la densidad (no ahorra nada), y partir de la densidad de +s ahorra ~15 % de iteraciones en −s con el mismo dα/ds dentro de 0.1–0.7 %. El dipolo sale en e·Å; con E en V/Å, α queda en e·Å²/V (× 14.40 da Å³).</p>
+</div>
+</div>
+<h3>Los modos que GPAW está recalculando</h3>
+<div class="scroll"><table class="stack" id="l5-tab"></table></div>
+<p class="small">Actividad relativa: Raman resonante de tbkit a 1.96 / 2.33 / 2.54 eV, normalizada al modo más intenso de cada láser en esa estructura. ∂α/∂Q estático en Å²/amu<sup>½</sup>. El piridínico salió de la cola: su geometría de tbkit está colapsada.</p>
+</div>
+</section>
+
+<section class="band alt" id="espectro">
+<div class="wrap">
+<h2>El espectro: líneas, anchura y factor de escala</h2>
+<div class="grid2">
+<div class="panel" style="grid-column:1/-1">
+<div class="row"><span id="sp-las" class="row" style="margin:0"></span><button id="sp-scale" aria-pressed="false">Escala ×0.9385</button></div>
+<svg id="sp" class="plot" height="300" role="img" aria-label="Espectro Raman resonante de la hélice pristine"></svg>
+<div class="ctrl" style="max-width:640px"><label for="sp-w">FWHM (cm⁻¹)</label><input type="range" id="sp-w" min="4" max="60" step="1" value="12"><span id="sp-wv" class="mono"></span></div>
+</div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div>
+<p>Cada modo da una línea en su frecuencia con altura S<sub>k</sub>; el espectro es la suma de lorentzianas de anchura completa a media altura Γ:</p>
+<div class="eq">$$I(\tilde\nu)=\sum_k S_k\,\frac{(\Gamma/2)^2}{(\tilde\nu-\tilde\nu_k)^2+(\Gamma/2)^2}$$</div>
+<p>Son 289 de los 335 modos candidatos (los demás tienen menos de 0.2 % de la actividad máxima). Con un FWHM pequeño se ven los modos sueltos; con 60 cm⁻¹, las bandas anchas que daría un experimento.</p>
+</div>
+<div>
+<p><b>Frecuencias del modelo, sin escalar.</b> <code>xu_chn</code> da la banda G del grafeno en 1685.6 cm⁻¹ (malla de 128 k, por la anomalía de Kohn), PBE en 1607 y el experimento en 1582. El factor experimento/tbkit 0.9385 se muestra como eje aparte; el de PBE/tbkit (0.951–0.954) coincide con el medido en la coil de 204 átomos (0.950), lo que indica que es del modelo y se transfiere a la red con pentágonos y heptágonos.</p>
+<p class="small">El factor no vale para los N–H (&gt; 3000 cm⁻¹), con un error propio de −1 %.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="xps">
+<div class="wrap">
+<h2>XPS: la energía para arrancar un electrón 1s depende del entorno</h2>
+<div class="grid2">
+<div>
+<p>La energía de enlace de un nivel interno es la diferencia entre el sistema con un hueco en ese nivel y el sistema neutro:</p>
+<div class="eq">$$E_B(i)=E\big[N-1;\ 1s_i^{-1}\big]-E[N]$$</div>
+<p>El valor absoluto depende de muchas constantes (referencia de vacío o de Fermi, función de trabajo, la celda). Lo que se interpreta es el <b>desplazamiento</b> respecto a un sitio de referencia:</p>
+<div class="eq">$$\Delta E_B(i)=E_B(i)-E_B(\text{ref})=\Delta E_{\text{inicial}}+\Delta E_{\text{relajación}}$$</div>
+<p><b>Estado inicial</b>: el potencial electrostático que siente el 1s antes de ionizar (un C unido a N u O pierde carga y su 1s se hunde: +ΔE<sub>B</sub>). <b>Relajación</b>: la valencia apantalla el hueco y baja la energía final; un entorno más polarizable (un π extendido) relaja más.</p>
+<p>Koopmans toma E<sub>B</sub> ≈ −ε<sub>1s</sub> y solo ve el estado inicial; en carbonos el apantallamiento es del mismo orden que los desplazamientos, así que hace falta ΔSCF.</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">tbkit: el hueco dentro del SCC</h3>
+<p>Se pone una carga +1 en el núcleo del átomo A. En el hamiltoniano SCC aparece un potencial sobre los demás átomos B, con la misma γ de Klopman–Ohno del SCC:</p>
+<div class="eq">$$V_B=-\gamma^{h}_{AB},\qquad J_A=\frac{\partial\varepsilon_{\text{valencia}}}{\partial n_{\text{núcleo}}}\ \ (\text{átomo libre de GPAW})$$</div>
+<p>Se deja relajar la valencia y se separa:</p>
+<div class="eq">$$I=E[\text{hueco}]-E[\text{base}],\qquad \Delta E_{\text{inicial}}=\sum_B V_B\,\Delta q_B^{(0)}$$</div>
+<p>con las cargas Δq<sub>B</sub><sup>(0)</sup> del estado base; la relajación es el resto. J no se ajusta. Sin calibrar, frente a ΔSCF de GPAW: N 1s r = 0.993 y error medio 1.16 eV; C 1s r = 0.95 y error medio 1.07 eV (sin contar los sitios de referencia). Por eso se leen el orden y la separación, no los valores.</p>
+<p class="small">En la hélice el SCC con hueco necesita mezcla 0.1: con 0.3 la carga oscilaba ~1 e durante cientos de iteraciones (gap pequeño).</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="dscf">
+<div class="wrap">
+<h2>ΔSCF en GPAW: un setup con el hueco ya puesto</h2>
+<div class="grid2">
+<div>
+<p>GPAW trabaja con PAW: el núcleo congelado de cada elemento va en un «setup». Para un hueco 1s se genera un setup nuevo con medio, o un, electrón 1s menos, y se asigna solo al átomo ionizado:</p>
+<div class="codebox"><button data-copy="code-setup">Copiar</button><pre><code id="code-setup"># --- Setups con hueco 1s completo y su base dzp (una vez, sin MPI) ---
+gpaw dataset C -f PBE --core-hole=1s,1.0 -t 1s1ch -w
+gpaw basis C.1s1ch.PBE -t dzp
+mv C.dzp.basis C.1s1ch.dzp.basis</code></pre></div>
+<div class="codebox"><button data-copy="code-dscf">Copiar</button><pre><code id="code-dscf"># --- Energía total con los setups dados (celda periódica en x, y, z) ---
+import gpaw
+from ase.io import read
+from gpaw import GPAW, FermiDirac
+
+gpaw.setup_paths.insert(0, "setups")
+SETTINGS = dict(mode="lcao", basis="dzp", xc="PBE", h=0.2, kpts=(1, 1, 2),
+                occupations=FermiDirac(0.05), convergence={"density": 1e-5})
+
+def energy(setups, txt):
+    atoms = read("structure.extxyz")
+    atoms.pbc = True                    # celda cargada: GPAW pide las tres periódicas
+    atoms.calc = GPAW(setups=setups, txt=txt, **SETTINGS)
+    return atoms.get_potential_energy()
+
+# --- Estado base neutro y un hueco 1s en el N 480 (sin charge=1) ---
+e0 = energy({}, "ground.txt")
+e1 = energy({480: "1s1ch"}, "site_0480.txt")
+print("E_B + constante =", e1 - e0)</code></pre></div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">El primer resultado de L4, a mano</h3>
+<p>Energías totales de GPAW (eV) ya calculadas en la Legion. Cambia cualquiera y el desplazamiento se rehace:</p>
+<div class="scroll"><table id="dscf-tab"></table></div>
+<div class="stat" id="dscf-out"></div>
+<p>La constante de la celda (el hueco se repite cada 8.219 Å y GPAW lo neutraliza con un fondo uniforme) es la misma en las dos estructuras, que tienen la misma celda: se cancela en la resta. tbkit hace lo mismo con Ewald sin el término G = 0, así que la comparación es de igual a igual.</p>
+<div class="warn"><b>No pongas <code>charge=1</code>.</b> El setup <code>1s1ch</code> ya lleva el +1. Con los dos, el ion queda doblemente cargado y la energía se va de −6 a −16 eV.</div>
+<p class="small">En la validación molecular la celda no es periódica (FD, contorno cero, ion aislado). En la hélice, el modo LCAO dzp se comprobó antes contra ese ΔSCF FD: CO, C₂H₂ y C₂H₆ frente a CH₄ dentro de 0.17, 0.04 y 0.01 eV.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="moleculas">
+<div class="wrap">
+<h2>En moléculas, tbkit acierta el orden y se equivoca en la escala</h2>
+<p>Cada sitio de la validación de tbkit, con la misma geometría en los dos métodos. Referencias: CH₄ (C 1s), NH₃ (N 1s), H₂O (O 1s). Elige una molécula y toca un átomo marcado.</p>
+<div class="row" id="mol-list"></div>
+<div class="grid2">
+<div class="panel">
+<svg id="mol" class="mol" viewBox="0 0 400 300" role="img" aria-label="Estructura de la molécula elegida"></svg>
+<div id="mol-read" style="margin-top:10px"></div>
+<div class="bars" id="mol-bars"></div>
+<p class="small">Barras centradas en cero, de −7 a +7 eV. tbkit: conjunto <code>xu_chno</code>, método del hueco, sin calibrar.</p>
+</div>
+<div class="panel">
+<div class="row" id="sc-el"></div>
+<svg id="sc" class="plot" height="340" role="img" aria-label="Desplazamientos de tbkit frente a GPAW"></svg>
+<div class="stat" id="sc-stat"></div>
+<p class="small">La recta discontinua es y = x. Un buen orden con pendiente distinta de 1 es justo lo que una calibración lineal (pesos de estado inicial y relajación) corrige; se publica solo con r ≥ 0.95 y una mejora en sitios no usados en el ajuste. C 1s se queda corto (r = 0.949) y no lleva calibración.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="n1s">
+<div class="wrap">
+<h2>N 1s en la hélice: piridínico abajo, grafítico arriba</h2>
+<div class="grid2">
+<div class="panel">
+<svg id="ladder" class="plot" height="330" role="img" aria-label="Escalera de energías N 1s"></svg>
+</div>
+<div>
+<p>La escalera es el resultado que se usa para asignar picos de espectros reales: piridínico ~398.5 eV, amina o pirrólico ~400 eV, grafítico ~401 eV. La escala de la derecha suma una constante de la literatura (N grafítico = 401.1 eV); no se ajusta nada.</p>
+<p>El primer sitio de GPAW ya llegó: la amina queda <b class="hot">0.51 eV</b> por debajo del grafítico, frente a 0.16 eV en tbkit. El orden se mantiene y PBE separa más los dos motivos, como se sospechaba («la separación amina–grafítico es pequeña en el modelo»).</p>
+<p><b>C 1s en la hélice</b> (colorea la hélice de arriba con «C 1s de tbkit»): los 480 C de la pristine se reparten entre −0.33 y +0.17 eV por la curvatura y los anillos 5/7. Los C sp³ son los que más se mueven: C31 de la amina +0.63 eV y C29 del N en pentágono +0.80 eV, la firma de la rehibridación.</p>
+<p class="small">El piridínico se calcula sobre la geometría corregida por PBE en un fragmento C₈₂H₁₆N₄: <code>xu_chn</code> colapsa su divacancia (N···N 1.97 Å frente a 2.64 Å).</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="receta">
+<div class="wrap">
+<h2>La receta completa, en orden</h2>
+<div class="grid2">
+<div>
+<h3 style="margin-top:0">Raman</h3>
+<ol class="steps">
+<li><b>Relajar con el tornillo fijo.</b> <code>helix_study relax</code>: L-BFGS precondicionado hasta f<sub>max</sub> &lt; 0.02 eV/Å, con SCC, k (1,1,2), kT 0.05 eV.</li>
+<li><b>Hessiana.</b> <code>helix_study symmetry</code>: 288 cálculos de fuerzas (δ = 0.005 Å), filas rotadas, diagonalizar con masas; asignar m a cada modo.</li>
+<li><b>Raman resonante.</b> <code>helix_study raman</code>: α(ω<sub>L</sub>+iη) a ±δL<sub>k</sub> para los 335 modos, η = 0.1 eV, tres láseres.</li>
+<li><b>Dopados.</b> Hessiana incrustada (6 Å) y Raman solo de modos locales (&gt; 20 % en la región) y parecidos a los fuertes de la pristine.</li>
+<li><b>Pedido a GPAW.</b> Por dopante, tres modos: geometrías <code>mode_K_p/m.extxyz</code> con el átomo más movido a 0.01 Å, y ∂α/∂Q estático de tbkit al lado.</li>
+<li><b>GPAW.</b> <code>NP=2 bash run_all.sh</code>: seis SCF por modo, cada dipolo guardado en cuanto converge. 15–20 h por modo.</li>
+<li><b>Comparar.</b> <code>python compare.py</code>: xx, yy, xy de los dos métodos, modo a modo.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">XPS</h3>
+<ol class="steps">
+<li><b>Sitios.</b> Los N de cada motivo y C elegidos (sp³, vecinos del N, extremos de la pristine).</li>
+<li><b>tbkit.</b> <code>scripts/xps_helix.py</code>: hueco +1 en el SCC, mezcla 0.1; separa estado inicial y relajación.</li>
+<li><b>Setups.</b> <code>python ../gpaw_dscf.py setups</code>, una vez y sin MPI: C y N con hueco 1s y base dzp.</li>
+<li><b>Estado base.</b> <code>python ../gpaw_dscf.py ground</code> en cada carpeta: un SCF neutro por estructura.</li>
+<li><b>Huecos.</b> <code>python ../gpaw_dscf.py site 480</code>: un SCF por sitio, 3–4 h y ~10 GB cada uno.</li>
+<li><b>Huella.</b> Cada resultado guarda el hash de <code>structure.extxyz</code>: si la geometría cambia, los viejos van a <code>superseded/</code> y nunca se mezclan.</li>
+<li><b>Comparar.</b> <code>python compare.py</code>: desplazamientos frente a g024 N24 y pristine C2, RMS y r por elemento.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="limites">
+<div class="wrap">
+<h2>Lo que no hay que leer en estos números</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Magnitud</th><th>Límite</th><th>Consecuencia</th></tr></thead>
+<tbody>
+<tr><td>Raman de GPAW</td><td>estático (ω = 0), solo en el plano</td><td>valida el orden de ∂α/∂Q, no la resonancia ni zz</td></tr>
+<tr><td>Energías de resonancia</td><td>las del modelo (gap +0.18 eV frente a PBE)</td><td>qué láser enciende cada banda es cualitativo</td></tr>
+<tr><td>Frecuencias C–C</td><td>+6.5 % frente al experimento</td><td>eje escalado ×0.9385, datos sin escalar</td></tr>
+<tr><td>Flexión H–N–H</td><td>−10 % (base mínima)</td><td>la tijera NH₂ sale en 1459 y no en ~1612 cm⁻¹</td></tr>
+<tr><td>XPS absoluto</td><td>sin calibrar en <code>xu_chn</code>, RMS ~1 eV</td><td>solo orden y separación entre sitios</td></tr>
+<tr><td>Celda cargada</td><td>constante del fondo neutralizador</td><td>solo diferencias entre estructuras con la misma celda</td></tr>
+<tr><td>Piridínico N₄V₂</td><td>divacancia colapsada en <code>xu_chn</code></td><td>espectros vibracionales marcados †; XPS sobre la geometría PBE</td></tr>
+<tr><td>Electrones impares</td><td>N grafítico y en pentágono, sin espín</td><td>su «gap» separa niveles con ocupación fraccionaria</td></tr>
+</tbody></table></div>
+<h3>Dónde está cada cosa</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Qué</th><th>Archivo</th></tr></thead>
+<tbody>
+<tr><td>Métodos con todos los ajustes</td><td><code>validation/helix480/METODOS.md</code></td></tr>
+<tr><td>Resultados</td><td><code>validation/helix480/REPORTE.md</code></td></tr>
+<tr><td>ΔSCF de GPAW (L4)</td><td><code>validation/legion/helix480_xps/gpaw_dscf.py</code></td></tr>
+<tr><td>Campo finito de GPAW (L5)</td><td><code>validation/legion/helix480_raman/gpaw_alpha.py</code></td></tr>
+<tr><td>XPS de moléculas, tbkit frente a GPAW</td><td><code>validation/xps_tb_vs_gpaw.json</code>, receta <code>recipes/xps_validation.py</code></td></tr>
+<tr><td>Datos de esta guía</td><td><code>docs/guia_raman_xps/extraer_datos.py</code></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap small" style="color:#c9d3ee">Datos del 11 de diciembre de 2026 (L4 con 2 de 10 sitios, L5 en curso). Referencias: Xu et al., J. Phys.: Condens. Matter 4, 6047 (1992); Elstner et al., Phys. Rev. B 58, 7260 (1998); Gillet, Giantomassi y Gonze, Phys. Rev. B 88, 094305 (2013); Mortensen et al., J. Chem. Phys. 160, 092503 (2024); Susi, Pichler y Ayala, Beilstein J. Nanotechnol. 6, 177 (2015).</div>
+</footer>
+
+<script id="datos" type="application/json">{"helix":{"c":8.219,"center":[22.162,21.778],"pos":[[18.3,14.17,6.85],[16.17,15.68,6.46],[17.47,15.13,6.06],[15.52,16.8,5.63],[17.6,15.05,4.63],[18.57,14.02,4.23],[15.6,16.69,4.24],[16.4,15.48,3.84],[17.99,13.04,3.38],[18.63,11.69,3.28],[15.78,14.49,3.02],[16.56,13.24,3.0],[17.68,10.6,3.19],[17.93,9.22,3.38],[14.3,14.56,2.64],[15.73,12.07,2.99],[16.28,10.82,3.3],[17.12,8.31,4.22],[13.62,13.28,2.67],[14.33,12.13,3.07],[15.52,9.92,4.08],[16.02,8.84,4.83],[12.22,13.03,2.71],[13.62,11.21,3.88],[14.32,10.31,4.64],[15.89,8.91,6.24],[16.84,8.41,7.06],[11.53,12.09,3.62],[12.33,11.37,4.45],[14.19,10.39,6.05],[15.28,10.06,6.81],[10.38,12.7,4.22],[17.48,9.39,7.98],[12.22,11.47,5.86],[13.41,11.38,6.61],[15.89,11.04,7.62],[17.22,10.79,8.01],[10.29,12.82,5.64],[11.33,12.32,6.46],[13.98,12.41,7.38],[15.34,12.34,7.69],[18.18,11.88,8.04],[11.91,13.39,7.3],[13.28,13.64,7.49],[16.15,13.52,7.68],[17.59,13.24,7.67],[13.97,14.92,7.41],[15.45,14.79,7.31],[14.57,17.89,6.03],[13.73,20.37,5.63],[14.46,19.16,5.24],[13.86,21.66,4.81],[14.51,19.02,3.81],[14.7,17.61,3.41],[13.87,21.52,3.41],[13.8,20.07,3.01],[13.64,17.16,2.56],[13.38,15.69,2.46],[12.72,19.63,2.2],[12.61,18.16,2.18],[11.96,15.37,2.37],[11.36,14.11,2.56],[11.56,20.56,1.82],[11.26,17.7,2.17],[10.96,16.37,2.48],[10.17,13.84,3.4],[10.26,19.93,1.85],[10.15,18.58,2.24],[9.82,16.09,3.26],[9.59,14.92,4.01],[8.97,20.54,1.89],[9.04,18.25,3.05],[9.07,17.11,3.82],[9.52,15.06,5.42],[10.0,14.09,6.24],[7.86,20.19,2.8],[8.09,19.13,3.62],[9.02,17.25,5.23],[9.71,16.34,5.99],[7.29,21.36,3.4],[11.09,14.51,7.16],[8.06,19.29,5.04],[8.97,18.51,5.78],[10.78,16.78,6.8],[11.71,15.79,7.19],[7.29,21.51,4.82],[7.84,20.49,5.64],[10.04,19.01,6.56],[11.1,18.15,6.87],[13.12,16.11,7.22],[8.94,21.02,6.48],[10.2,20.41,6.67],[12.44,18.63,6.86],[13.45,17.56,6.84],[11.5,21.04,6.59],[12.63,20.07,6.49],[8.92,21.92,1.74],[20.9,13.33,7.28],[22.28,13.65,6.88],[19.71,13.85,6.45],[19.85,13.81,5.06],[21.2,13.3,4.66],[21.28,12.14,3.84],[20.04,11.32,3.47],[20.25,9.88,3.5],[21.5,9.36,3.89],[19.26,8.85,3.53],[21.46,8.21,4.7],[19.26,7.69,4.45],[20.33,7.58,5.27],[17.97,7.51,5.04],[20.17,7.6,6.68],[21.19,8.22,7.43],[17.82,7.55,6.46],[18.96,7.76,7.29],[21.05,9.39,8.21],[22.19,10.14,8.52],[18.79,8.97,8.13],[19.76,9.98,8.32],[22.15,11.56,8.5],[19.56,11.41,8.23],[20.84,12.18,8.13],[30.59,20.46,1.1],[29.81,17.96,0.7],[29.93,19.37,0.31],[28.95,17.0,8.1],[29.97,19.52,7.09],[30.65,20.76,6.7],[29.03,17.11,6.7],[29.93,18.24,6.3],[31.77,20.51,5.85],[32.85,21.54,5.74],[31.06,17.96,5.49],[32.02,19.09,5.47],[34.18,20.96,5.66],[31.46,16.53,5.11],[33.38,18.66,5.46],[34.4,19.57,5.77],[36.53,21.15,6.69],[32.88,16.28,5.14],[33.76,17.31,5.53],[35.49,19.12,6.55],[36.36,19.94,7.29],[33.56,15.03,5.17],[34.85,16.92,6.34],[35.49,17.86,7.11],[36.34,19.78,0.49],[36.52,20.85,1.31],[34.66,14.66,6.09],[35.1,15.65,6.91],[35.45,17.72,0.29],[35.43,18.86,1.06],[34.44,13.38,6.69],[35.39,21.15,2.23],[35.03,15.51,8.33],[34.75,16.67,0.85],[34.31,19.13,1.87],[34.14,20.48,2.26],[34.35,13.25,8.11],[34.51,14.4,0.71],[33.6,16.89,1.63],[33.24,18.21,1.94],[32.81,21.05,2.29],[33.31,14.61,1.55],[32.65,15.85,1.74],[31.87,18.61,1.93],[31.69,20.07,1.91],[31.22,16.1,1.66],[30.88,17.56,1.55],[28.21,15.76,8.49],[26.11,14.2,8.1],[27.03,15.27,7.7],[24.84,13.92,7.27],[27.15,15.36,6.27],[28.43,15.97,5.88],[24.98,13.97,5.88],[26.37,14.35,5.48],[29.19,15.1,5.02],[30.67,15.3,4.92],[27.12,13.46,4.67],[28.55,13.81,4.65],[31.41,14.06,4.84],[32.79,13.88,5.03],[26.6,12.07,4.29],[29.41,12.66,4.64],[30.76,12.8,4.95],[33.41,12.83,5.87],[27.6,11.03,4.32],[28.92,11.34,4.71],[31.39,11.8,5.73],[32.57,11.94,6.47],[27.41,9.62,4.35],[29.58,10.39,5.52],[30.65,10.77,6.28],[32.46,11.83,7.89],[33.23,12.59,8.71],[28.09,8.67,5.27],[29.03,9.21,6.09],[30.53,10.68,7.69],[31.18,11.61,8.46],[27.16,7.77,5.87],[32.5,13.49,1.4],[28.89,9.14,7.5],[29.34,10.24,8.25],[30.43,12.5,1.05],[31.09,13.69,1.44],[27.01,7.72,7.29],[27.82,8.56,8.11],[28.54,11.11,9.03],[29.03,12.38,1.12],[30.35,14.93,1.47],[26.97,9.43,8.95],[27.16,10.82,9.14],[28.15,13.51,1.11],[28.87,14.8,1.09],[26.15,11.86,9.05],[26.74,13.24,8.95],[23.51,13.35,7.67],[22.42,13.65,5.45],[23.82,13.39,5.05],[23.92,12.25,4.2],[25.23,11.54,4.1],[22.65,11.58,3.83],[25.1,10.1,4.02],[26.12,9.14,4.2],[22.67,10.15,3.81],[23.84,9.46,4.13],[26.0,7.92,5.05],[23.76,8.28,4.9],[24.8,7.7,5.65],[22.56,7.89,5.46],[24.65,7.68,7.06],[25.71,7.84,7.89],[22.41,7.88,6.87],[23.48,8.25,7.63],[25.66,9.0,8.8],[23.4,9.41,8.44],[24.62,9.99,8.84],[24.76,11.43,8.87],[23.48,12.19,8.49],[13.73,23.1,5.21],[14.52,25.59,4.81],[14.39,24.18,4.42],[15.38,26.56,3.99],[14.35,24.04,2.98],[13.68,22.8,2.59],[15.3,26.44,2.59],[14.39,25.31,2.19],[12.56,23.05,1.74],[11.48,22.02,1.63],[13.26,25.59,1.38],[12.31,24.47,1.36],[10.15,22.59,1.55],[12.87,27.03,1.0],[10.94,24.89,1.35],[9.92,23.99,1.66],[7.8,22.41,2.58],[11.44,27.28,1.03],[10.56,26.25,1.42],[8.83,24.43,2.44],[7.96,23.62,3.18],[10.77,28.53,1.06],[9.47,26.64,2.23],[8.83,25.69,3.0],[7.98,23.77,4.6],[7.81,22.71,5.42],[9.66,28.9,1.98],[9.22,27.91,2.8],[8.87,25.84,4.4],[8.89,24.7,5.17],[9.89,30.18,2.58],[8.93,22.4,6.34],[9.29,28.05,4.22],[9.57,26.89,4.96],[10.01,24.42,5.98],[10.19,23.08,6.37],[9.98,30.31,4.0],[9.82,29.15,4.82],[10.73,26.66,5.74],[11.08,25.35,6.05],[11.51,22.51,6.4],[11.02,28.94,5.66],[11.68,27.71,5.85],[12.45,24.95,6.04],[12.63,23.48,6.02],[13.1,27.45,5.77],[13.44,26.0,5.66],[16.11,27.8,4.39],[18.22,29.36,3.99],[17.29,28.29,3.59],[19.48,29.63,3.16],[17.17,28.2,2.16],[15.89,27.59,1.77],[19.35,29.59,1.77],[17.96,29.2,1.37],[15.14,28.45,0.91],[13.66,28.25,0.81],[17.21,30.1,0.56],[15.77,29.75,0.54],[12.92,29.5,0.73],[11.53,29.68,0.92],[17.73,31.49,0.18],[14.92,30.89,0.53],[13.56,30.76,0.84],[10.91,30.73,1.76],[16.72,32.53,0.21],[15.4,32.21,0.6],[12.94,31.76,1.62],[11.75,31.61,2.36],[16.91,33.94,0.24],[14.75,33.17,1.41],[13.68,32.78,2.17],[11.86,31.72,3.78],[11.09,30.97,4.6],[16.23,34.88,1.16],[15.3,34.34,1.98],[13.8,32.87,3.58],[13.14,31.94,4.35],[17.17,35.79,1.76],[11.83,30.06,5.51],[15.43,34.42,3.39],[14.98,33.32,4.14],[13.89,31.06,5.16],[13.24,29.87,5.55],[17.32,35.84,3.18],[16.51,35.0,4.0],[15.78,32.45,4.92],[15.29,31.18,5.23],[13.97,28.63,5.58],[17.36,34.12,4.84],[17.16,32.74,5.03],[16.17,30.05,5.22],[15.45,28.76,5.2],[18.17,31.69,4.94],[17.59,30.32,4.84],[20.81,30.2,3.56],[22.05,29.91,2.77],[21.9,29.91,1.34],[20.51,30.16,0.94],[20.4,31.31,0.09],[19.09,32.02,-0.01],[21.68,31.98,-0.28],[19.22,33.46,-0.09],[18.21,34.42,0.1],[21.66,33.41,-0.3],[20.48,34.1,0.02],[18.32,35.64,0.94],[20.57,35.27,0.79],[19.52,35.85,1.54],[21.77,35.67,1.35],[19.68,35.88,2.95],[18.61,35.72,3.78],[21.92,35.67,2.76],[20.84,35.3,3.52],[18.67,34.55,4.69],[20.92,34.15,4.33],[19.7,33.57,4.73],[19.56,32.13,4.76],[20.84,31.37,4.38],[23.43,30.23,3.17],[24.61,29.71,2.34],[24.48,29.75,0.95],[23.12,30.26,0.55],[23.04,31.42,-0.27],[24.28,32.24,-0.64],[24.08,33.67,-0.61],[22.83,34.19,-0.22],[25.06,34.7,-0.58],[22.86,35.35,0.59],[25.07,35.87,0.34],[24.0,35.98,1.16],[26.36,36.05,0.94],[24.15,35.96,2.57],[23.13,35.33,3.32],[26.51,36.0,2.36],[25.36,35.8,3.18],[23.27,34.16,4.1],[22.13,33.42,4.41],[25.53,34.59,4.02],[24.56,33.58,4.21],[22.18,31.99,4.4],[24.76,32.15,4.12],[23.48,31.38,4.02],[26.02,29.39,2.74],[28.15,27.87,2.35],[26.85,28.42,1.95],[28.81,26.75,1.52],[26.73,28.51,0.52],[25.75,29.53,0.12],[28.72,26.87,0.13],[27.93,28.07,-0.27],[26.34,30.52,-0.73],[25.69,31.87,-0.83],[28.54,29.06,7.13],[27.77,30.32,7.11],[26.65,32.95,-0.92],[26.39,34.33,-0.73],[30.02,29.0,6.75],[28.59,31.49,7.1],[28.05,32.73,-0.81],[27.2,35.25,0.11],[30.7,30.27,6.78],[30.0,31.43,7.18],[28.8,33.63,-0.03],[28.3,34.72,0.72],[32.11,30.53,6.82],[30.7,32.35,-0.23],[30.01,33.25,0.53],[28.44,34.65,2.13],[27.48,35.14,2.95],[32.79,31.47,-0.49],[31.99,32.19,0.34],[30.13,33.16,1.94],[29.04,33.5,2.7],[33.94,30.86,0.11],[26.85,34.17,3.87],[32.1,32.08,1.75],[30.92,32.17,2.5],[28.43,32.51,3.51],[27.1,32.77,3.9],[34.04,30.73,1.53],[32.99,31.24,2.35],[30.34,31.15,3.27],[28.98,31.22,3.59],[26.14,31.68,3.93],[32.42,30.16,3.2],[31.04,29.92,3.38],[28.18,30.03,3.57],[26.73,30.31,3.56],[30.36,28.64,3.3],[28.87,28.77,3.2],[29.76,25.67,1.92],[30.59,23.19,1.52],[29.86,24.4,1.13],[30.46,21.9,0.7],[29.81,24.54,-0.3],[29.62,25.94,7.52],[30.46,22.04,7.52],[30.52,23.48,7.12],[30.68,26.4,6.67],[30.95,27.86,6.57],[31.6,23.92,6.31],[31.72,25.39,6.29],[32.36,28.18,6.48],[32.96,29.45,6.67],[32.77,23.0,5.93],[33.07,25.85,6.28],[33.36,27.18,6.59],[34.15,29.71,7.51],[34.07,23.63,5.96],[34.18,24.98,6.35],[34.5,27.47,7.37],[34.73,28.64,-0.1],[35.35,23.01,6.0],[35.29,25.31,7.16],[35.25,26.45,7.93],[34.8,28.5,1.31],[34.32,29.46,2.13],[36.46,23.37,6.91],[36.23,24.42,7.73],[35.3,26.3,1.12],[34.62,27.22,1.88],[37.03,22.2,7.51],[33.23,29.05,3.05],[36.26,24.27,0.93],[35.35,25.04,1.67],[33.55,26.78,2.69],[32.62,27.76,3.08],[37.03,22.04,0.71],[36.48,23.07,1.53],[34.28,24.55,2.45],[33.23,25.41,2.76],[31.2,27.45,3.11],[35.39,22.53,2.37],[34.13,23.14,2.56],[31.88,24.92,2.75],[30.88,26.0,2.73],[32.83,22.51,2.48],[31.7,23.49,2.38],[35.41,21.63,5.85]],"bonds":[[0,2],[0,45],[0,99],[1,2],[1,3],[1,47],[2,4],[3,6],[3,48],[4,5],[4,7],[5,8],[5,100],[6,7],[6,53],[7,10],[8,9],[8,11],[9,12],[9,103],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[13,106],[14,18],[14,57],[15,16],[15,19],[16,20],[17,21],[17,110],[18,19],[18,22],[19,23],[20,21],[20,24],[21,25],[22,27],[22,61],[23,24],[23,28],[24,29],[25,26],[25,30],[26,32],[26,113],[27,28],[27,31],[28,33],[29,30],[29,34],[30,35],[31,37],[31,65],[32,36],[32,117],[33,34],[33,38],[34,39],[35,36],[35,40],[36,41],[37,38],[37,74],[38,42],[39,40],[39,43],[40,44],[41,45],[41,120],[42,43],[42,80],[43,46],[44,45],[44,47],[46,47],[46,89],[48,50],[48,93],[49,50],[49,51],[49,95],[50,52],[51,54],[51,240],[52,53],[52,55],[53,56],[54,55],[54,245],[55,58],[56,57],[56,59],[57,60],[58,59],[58,62],[59,63],[60,61],[60,64],[61,65],[62,66],[62,249],[63,64],[63,67],[64,68],[65,69],[66,67],[66,70],[67,71],[68,69],[68,72],[69,73],[70,75],[70,96],[71,72],[71,76],[72,77],[73,74],[73,78],[74,80],[75,76],[75,79],[76,81],[77,78],[77,82],[78,83],[79,85],[79,256],[80,84],[81,82],[81,86],[82,87],[83,84],[83,88],[84,89],[85,86],[85,265],[86,90],[87,88],[87,91],[88,92],[89,93],[90,91],[90,271],[91,94],[92,93],[92,95],[94,95],[94,280],[96,252],[96,256],[97,98],[97,99],[97,121],[98,217],[98,218],[99,100],[100,101],[101,102],[101,218],[102,103],[102,222],[103,104],[104,105],[104,106],[105,107],[105,225],[106,108],[107,109],[107,230],[108,109],[108,110],[109,111],[110,113],[111,112],[111,114],[112,115],[112,233],[113,114],[114,117],[115,116],[115,118],[116,119],[116,236],[117,118],[118,120],[119,121],[119,239],[120,121],[122,124],[122,166],[122,434],[123,124],[123,168],[125,128],[125,169],[126,127],[126,129],[127,130],[127,437],[128,129],[128,174],[129,132],[130,131],[130,133],[131,134],[131,445],[132,133],[132,135],[133,136],[134,137],[134,479],[135,139],[135,178],[136,137],[136,140],[137,141],[138,142],[138,462],[138,479],[139,140],[139,143],[140,144],[141,142],[141,145],[143,148],[143,182],[144,145],[144,149],[146,147],[146,151],[147,153],[147,468],[148,149],[148,152],[149,154],[150,151],[150,155],[151,156],[152,158],[152,186],[153,157],[153,473],[155,160],[156,157],[156,161],[157,162],[158,195],[159,163],[160,161],[160,164],[161,165],[162,166],[162,477],[163,164],[163,201],[164,167],[165,166],[165,168],[167,168],[167,210],[169,171],[170,171],[170,172],[170,216],[171,173],[172,175],[172,217],[173,174],[173,176],[174,177],[175,176],[175,219],[176,179],[177,178],[177,180],[178,181],[179,180],[179,183],[180,184],[181,182],[181,185],[182,186],[183,187],[183,221],[184,185],[184,188],[185,189],[186,190],[187,188],[187,191],[188,192],[189,190],[189,193],[190,194],[191,196],[191,224],[192,193],[192,197],[193,198],[194,195],[194,199],[196,197],[196,200],[197,202],[198,199],[198,203],[200,206],[200,227],[201,205],[202,203],[202,207],[203,208],[204,205],[204,209],[205,210],[206,207],[206,232],[207,211],[208,212],[209,213],[210,214],[211,212],[211,235],[212,215],[213,214],[215,216],[215,238],[217,239],[218,219],[219,220],[220,221],[220,222],[221,223],[222,225],[223,224],[223,226],[224,227],[225,226],[226,228],[227,229],[228,229],[228,230],[229,231],[230,233],[231,232],[231,234],[232,235],[233,234],[234,236],[235,237],[236,237],[237,238],[238,239],[240,242],[240,284],[241,242],[241,243],[241,286],[242,244],[243,246],[243,287],[244,245],[244,247],[245,248],[246,247],[246,292],[247,250],[248,249],[248,251],[249,252],[250,251],[250,253],[251,254],[252,255],[253,257],[253,296],[254,255],[254,258],[255,259],[256,260],[257,258],[257,261],[258,262],[259,260],[259,263],[260,264],[261,266],[261,300],[262,263],[262,267],[263,268],[264,265],[264,269],[265,271],[266,267],[266,270],[267,272],[268,269],[268,273],[269,274],[270,276],[270,304],[271,275],[272,273],[272,277],[273,278],[274,275],[274,279],[275,280],[276,277],[276,313],[277,281],[278,279],[278,282],[279,283],[280,284],[281,282],[281,319],[282,285],[283,284],[283,286],[285,286],[285,328],[287,289],[287,332],[288,289],[288,290],[288,334],[289,291],[290,293],[290,335],[291,292],[291,294],[292,295],[293,294],[293,338],[294,297],[295,296],[295,298],[296,299],[297,298],[297,301],[298,302],[299,300],[299,303],[300,304],[301,305],[301,340],[302,303],[302,306],[303,307],[304,308],[305,306],[305,309],[306,310],[307,308],[307,311],[308,312],[309,314],[309,343],[310,311],[310,315],[311,316],[312,313],[312,317],[313,319],[314,315],[314,318],[315,320],[316,317],[316,321],[317,322],[318,324],[318,346],[319,323],[320,321],[320,325],[321,326],[322,323],[322,327],[323,328],[324,325],[324,351],[325,329],[326,327],[326,330],[327,331],[328,332],[329,330],[329,354],[330,333],[331,332],[331,334],[333,334],[333,357],[335,336],[335,358],[336,337],[336,359],[337,338],[337,362],[338,339],[339,340],[339,341],[340,342],[341,344],[341,363],[342,343],[342,345],[343,346],[344,345],[344,366],[345,347],[346,348],[347,348],[347,349],[348,350],[349,352],[349,368],[350,351],[350,353],[351,354],[352,353],[352,373],[353,355],[354,356],[355,356],[355,377],[356,357],[357,358],[358,380],[359,360],[359,382],[360,361],[360,383],[361,362],[361,388],[362,363],[363,364],[364,365],[364,392],[365,366],[365,367],[366,368],[367,369],[367,396],[368,370],[369,370],[369,371],[370,372],[371,374],[371,400],[372,373],[372,375],[373,376],[374,375],[374,409],[375,378],[376,377],[376,379],[377,380],[378,379],[378,415],[379,381],[380,382],[381,382],[381,424],[383,385],[383,428],[384,385],[384,386],[384,430],[385,387],[386,389],[386,431],[387,388],[387,390],[388,391],[389,390],[391,392],[392,395],[393,394],[393,397],[394,398],[395,396],[395,399],[396,400],[397,401],[397,440],[398,402],[399,403],[400,404],[401,402],[401,405],[403,404],[403,407],[404,408],[405,444],[406,407],[406,411],[407,412],[408,409],[408,413],[409,415],[410,411],[410,414],[411,416],[412,413],[412,417],[413,418],[414,420],[415,419],[416,417],[416,421],[417,422],[418,419],[418,423],[419,424],[420,421],[420,457],[421,425],[422,423],[422,426],[423,427],[424,428],[425,426],[425,463],[426,429],[427,428],[427,430],[429,430],[429,472],[431,433],[431,476],[432,433],[432,434],[432,478],[433,435],[436,439],[437,438],[438,441],[439,440],[439,442],[440,443],[441,442],[441,445],[442,446],[443,444],[443,447],[444,448],[445,449],[446,447],[446,450],[447,451],[449,450],[449,453],[450,454],[451,455],[452,456],[453,458],[453,479],[454,455],[454,459],[456,457],[456,461],[457,463],[458,459],[458,462],[460,461],[460,465],[461,466],[463,467],[464,465],[464,469],[465,470],[466,467],[466,471],[467,472],[468,469],[469,473],[470,471],[470,474],[471,475],[472,476],[473,474],[474,477],[475,476],[475,478],[477,478]],"wrap":[[123,125],[124,126],[142,146],[145,150],[154,155],[154,159],[158,159],[169,214],[195,201],[199,204],[208,209],[213,216],[389,436],[390,393],[391,394],[398,399],[402,406],[405,410],[414,448],[434,437],[435,436],[435,438],[448,452],[451,452],[455,460],[459,464],[462,468]],"kind":[7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,5,7,6,7,7,7,7,7,6,6,5,6,5,6,5,6,6,5,5,6,6,5,6,6,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,6,7,7,7,6,6,5,6,6,5,6,6,6,6,5,6,6,5,6,6,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,6,6,7,7,7,6,6,5,6,6,5,6,6,6,6,5,6,6,5,6,6,7,7,7,7,7,7,7,7,6,6,5,6,5,6,5,6,6,5,5,6,6,5,6,6,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,7,7,6,7,6,7,7,7,7,7,7,6,6,5,7,6,6,5,6,6,6,6,5,6,6,6,5,5,6,6,6,5,5,6,6,6,6,5,5,6,6,7,5,6,6,7,7,7,5],"c1s":[-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.22,-0.008,-0.005,0.086,0.086,-0.018,0.138,0.095,0.17,0.145,-0.252,0.01,-0.314,0.051,-0.316,0.041,-0.008,-0.316,-0.334,0.155,0.14,-0.222,0.164,0.051,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.005,-0.007,0.122,0.133,0.051,0.165,-0.22,0.14,0.156,-0.331,-0.007,0.043,-0.035,0.054,-0.311,-0.035,0.011,-0.25,0.146,0.172,0.095,0.138,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.005,-0.005,-0.007,0.122,0.133,0.051,0.165,-0.22,0.14,0.156,-0.331,-0.007,0.043,-0.035,0.054,-0.311,-0.035,0.011,-0.25,0.146,0.172,0.095,0.138,-0.008,0.086,0.086,-0.018,0.138,0.095,0.17,0.145,-0.252,0.01,-0.314,0.051,-0.316,0.041,-0.008,-0.316,-0.334,0.155,0.14,-0.222,0.164,0.051,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.018,-0.008,-0.005,0.086,-0.005,-0.007,0.086,-0.018,0.122,0.133,0.138,0.051,0.165,-0.22,0.095,0.14,0.156,-0.331,0.17,0.145,-0.007,0.043,-0.252,0.01,-0.035,0.054,-0.311,-0.314,0.051,-0.035,0.011,-0.316,-0.25,0.041,-0.008,0.146,0.172,-0.316,-0.334,0.155,0.14,0.095,-0.222,0.164,0.051,0.138,0.132,0.122,-0.22],"orbits":48,"screw_error_A":1.2508919652984825e-08,"rings":{"5":20,"6":200,"7":20}},"raman":{"lasers":[1.96,2.33,2.54],"freq":[903.5,903.5,905.0,905.0,920.0,952.0,952.0,960.7,973.1,973.1,976.0,977.1,977.1,982.3,982.3,991.4,991.4,1002.4,1002.4,1013.4,1013.4,1013.4,1014.6,1014.6,1017.7,1017.7,1039.2,1041.3,1041.3,1045.0,1045.0,1046.4,1046.4,1052.6,1052.6,1071.0,1071.0,1071.7,1078.6,1078.6,1088.2,1088.2,1088.8,1092.2,1092.2,1101.3,1101.3,1116.2,1116.2,1116.2,1116.2,1129.1,1129.1,1137.0,1137.0,1147.3,1147.3,1156.1,1159.7,1159.7,1169.8,1169.8,1184.0,1184.0,1194.6,1194.6,1202.5,1202.5,1205.8,1205.8,1207.0,1207.0,1207.3,1213.2,1213.2,1225.3,1225.3,1225.3,1225.3,1232.4,1235.0,1235.0,1238.6,1238.6,1243.9,1243.9,1248.1,1248.1,1249.1,1255.1,1255.1,1255.9,1255.9,1262.7,1264.4,1264.4,1265.5,1265.5,1268.3,1268.3,1269.3,1273.3,1273.3,1273.9,1273.9,1281.9,1281.9,1282.4,1286.6,1286.6,1288.3,1288.3,1294.7,1294.7,1299.0,1299.0,1301.2,1301.2,1303.9,1304.0,1304.0,1318.1,1318.1,1318.5,1318.5,1324.2,1324.2,1324.9,1324.9,1337.4,1338.2,1338.2,1340.4,1340.4,1349.5,1349.5,1351.5,1351.5,1353.6,1358.1,1358.1,1359.7,1359.7,1367.2,1367.2,1368.8,1368.8,1377.2,1377.2,1378.7,1378.7,1379.7,1384.1,1384.1,1384.6,1384.6,1390.8,1391.3,1391.3,1392.6,1392.6,1415.3,1415.3,1416.5,1416.5,1417.5,1440.9,1440.9,1441.0,1441.3,1441.3,1447.6,1447.6,1455.1,1455.1,1457.1,1457.1,1458.4,1468.1,1468.1,1470.5,1470.5,1490.9,1490.9,1496.6,1496.6,1499.4,1499.6,1499.6,1500.4,1500.4,1508.3,1508.3,1508.7,1508.7,1509.6,1515.7,1515.7,1519.1,1519.1,1523.9,1523.9,1523.9,1523.9,1524.5,1538.9,1541.6,1541.6,1547.8,1547.8,1549.0,1549.0,1550.3,1550.3,1557.9,1557.9,1558.3,1558.3,1558.4,1562.9,1562.9,1564.7,1564.7,1565.4,1566.7,1566.7,1567.1,1567.1,1610.1,1610.1,1611.8,1611.8,1616.2,1616.2,1617.6,1617.6,1618.2,1630.6,1630.6,1632.3,1632.3,1632.9,1639.6,1639.6,1641.5,1641.5,1643.5,1643.5,1643.5,1643.5,1650.8,1650.8,1652.0,1652.0,1654.7,1654.7,1655.0,1679.4,1679.4,1680.8,1680.8,1681.4,1692.6,1692.6,1693.9,1693.9,1743.9,1743.9,1745.4,1745.4,1756.5,1758.0,1758.0,1761.7,1761.7,1792.0,1792.2,1792.2,1792.8,1792.8,1804.7,1804.7,1809.1,1809.1,1810.9,1845.4,1845.4,1848.1,1848.1],"act":[[0.0012,0.0012,0.0004,0.0004,0.0142,0.0006,0.0006,0.0132,0.0128,0.0128,0.0351,0.0025,0.0024,0.0072,0.0072,0.0029,0.0029,0.0024,0.0024,0.0102,0.0102,0.1371,0.0033,0.0033,0.0084,0.0084,0.0231,0.0087,0.0087,0.0001,0.0001,0.014,0.014,0.0003,0.0003,0.001,0.001,0.0128,0.0076,0.0076,0.0009,0.0009,0.0596,0.0055,0.0055,0.0054,0.0054,0.0017,0.0017,0.0029,0.0029,0.0014,0.0014,0.0035,0.0035,0.027,0.027,0.0098,0.0197,0.0197,0.016,0.016,0.0053,0.0053,0.0003,0.0003,0.047,0.047,0.0062,0.0062,0.0031,0.0031,0.4798,0.0033,0.0033,0.0009,0.0009,0.0637,0.0636,0.042,0.0136,0.0136,0.0118,0.0118,0.0016,0.0016,0.0205,0.0205,0.0134,0.0004,0.0004,0.0013,0.0012,0.058,0.0185,0.0185,0.0027,0.0027,0.0003,0.0003,0.0458,0.0045,0.0045,0.0197,0.0197,0.0806,0.0806,0.1348,0.0032,0.0032,0.0119,0.0119,0.0392,0.0391,0.0098,0.0098,0.0015,0.0015,0.2947,0.0085,0.0084,0.0021,0.0021,0.0546,0.0546,0.0484,0.0484,0.0031,0.0031,0.3716,0.0037,0.0037,0.0062,0.0062,0.0003,0.0003,0.0164,0.0164,0.0515,0.0039,0.0039,0.0079,0.0079,0.0011,0.0011,0.0045,0.0045,0.0002,0.0002,0.0475,0.0475,0.0428,0.0108,0.0108,0.0047,0.0047,0.1535,0.0038,0.0038,0.0611,0.0611,0.0028,0.0028,0.0065,0.0065,0.1164,0.0057,0.0057,0.1364,0.0014,0.0014,0.0028,0.0028,0.0145,0.0145,0.0142,0.0142,0.0854,0.0029,0.0029,0.0246,0.0246,0.0159,0.0159,0.0358,0.0358,0.5554,0.0102,0.0102,0.0259,0.0259,0.004,0.004,0.0452,0.0451,0.8876,0.0139,0.0139,0.0259,0.026,0.0023,0.0023,0.0198,0.0198,0.1605,1.0,0.0174,0.0174,0.1471,0.1472,0.0431,0.0431,0.0075,0.0075,0.0206,0.0206,0.0136,0.0136,0.5697,0.0207,0.0207,0.0097,0.0097,0.0732,0.0086,0.0086,0.0167,0.0167,0.0127,0.0127,0.0046,0.0046,0.0065,0.0065,0.0033,0.0033,0.0571,0.0023,0.0023,0.0094,0.0094,0.1003,0.0041,0.0041,0.0048,0.0048,0.1146,0.1146,0.0112,0.0113,0.0076,0.0076,0.0288,0.0288,0.0163,0.0163,0.8001,0.0584,0.0584,0.0105,0.0105,0.9785,0.0064,0.0064,0.0005,0.0005,0.0096,0.0096,0.0082,0.0082,0.4285,0.0171,0.0171,0.0175,0.0175,0.1343,0.0081,0.0082,0.0069,0.007,0.0157,0.0157,0.0116,0.0116,0.0372,0.0191,0.0191,0.002,0.002],[0.0022,0.0022,0.0013,0.0013,0.0159,0.0136,0.0136,0.0009,0.0072,0.0072,0.0027,0.001,0.0011,0.0033,0.0033,0.0005,0.0005,0.0019,0.0019,0.0042,0.0042,0.0096,0.0026,0.0026,0.0006,0.0006,0.0261,0.006,0.006,0.0016,0.0016,0.0037,0.0037,0.0142,0.0142,0.0039,0.0039,0.0909,0.0041,0.0041,0.0039,0.0039,0.009,0.0037,0.0037,0.0052,0.0052,0.0073,0.0073,0.0007,0.0007,0.0097,0.0097,0.0036,0.0036,0.0024,0.0025,0.0252,0.0012,0.0012,0.0174,0.0173,0.0003,0.0003,0.0083,0.0083,0.0189,0.0189,0.0044,0.0044,0.0015,0.0015,0.2708,0.0275,0.0275,0.0047,0.0047,0.0298,0.0299,0.0452,0.0274,0.0274,0.0027,0.0027,0.0079,0.0079,0.0107,0.0107,0.0113,0.0033,0.0033,0.0015,0.0014,0.0612,0.0011,0.0011,0.0089,0.0089,0.0038,0.0038,0.0485,0.0028,0.0028,0.0368,0.0368,0.0143,0.0143,0.1396,0.0002,0.0002,0.0059,0.0059,0.0148,0.0148,0.0451,0.0452,0.0149,0.0148,0.0413,0.0187,0.0187,0.0075,0.0075,0.1121,0.1121,0.0121,0.0121,0.003,0.003,0.0686,0.0124,0.0124,0.0125,0.0124,0.0104,0.0104,0.012,0.012,0.0122,0.0097,0.0097,0.0502,0.0501,0.0068,0.0068,0.0021,0.0021,0.0032,0.0033,0.0036,0.0036,0.1219,0.0017,0.0017,0.0028,0.0028,0.2676,0.0099,0.0099,0.2023,0.2024,0.0495,0.0495,0.0231,0.0231,0.2096,0.0486,0.0486,0.0288,0.0092,0.0092,0.0053,0.0052,0.0322,0.0322,0.0015,0.0015,0.0036,0.0171,0.0171,0.0199,0.0199,0.1806,0.1803,0.0134,0.0134,1.0,0.0103,0.0103,0.0695,0.0695,0.0244,0.0244,0.0098,0.0098,0.4853,0.0032,0.0032,0.0174,0.0174,0.0004,0.0004,0.1011,0.1011,0.0925,0.0843,0.0072,0.0072,0.1052,0.1051,0.0546,0.0546,0.0114,0.0114,0.046,0.046,0.0522,0.0521,0.048,0.0057,0.0057,0.0051,0.0051,0.0123,0.0093,0.0093,0.0056,0.0056,0.0411,0.0411,0.0022,0.0022,0.0001,0.0001,0.0028,0.0028,0.2076,0.0319,0.0318,0.0157,0.0157,0.287,0.0068,0.0068,0.0103,0.0103,0.0062,0.0062,0.0187,0.0188,0.0008,0.0008,0.0603,0.0603,0.2648,0.2646,0.1061,0.0126,0.0126,0.0129,0.0129,0.6235,0.0107,0.0107,0.0163,0.0163,0.0447,0.0446,0.0034,0.0034,0.0356,0.0751,0.0751,0.049,0.0488,0.259,0.0043,0.0043,0.0508,0.0506,0.0014,0.0014,0.0298,0.0298,0.0277,0.006,0.006,0.0018,0.0018],[0.0027,0.0027,0.0044,0.0044,0.0341,0.0227,0.0227,0.0137,0.003,0.003,0.0575,0.0025,0.0025,0.0008,0.0008,0.0017,0.0017,0.0026,0.0026,0.0024,0.0024,0.0024,0.003,0.003,0.0008,0.0008,0.0401,0.0018,0.0018,0.003,0.003,0.0033,0.0033,0.0182,0.0182,0.0062,0.0062,0.0752,0.0042,0.0042,0.012,0.012,0.0336,0.0146,0.0146,0.0008,0.0008,0.0042,0.0042,0.003,0.003,0.0118,0.0118,0.0093,0.0093,0.0401,0.0401,0.0101,0.0024,0.0024,0.0187,0.0187,0.0025,0.0025,0.0027,0.0027,0.0047,0.0047,0.0004,0.0004,0.0011,0.0011,0.2303,0.0144,0.0144,0.0166,0.0166,0.0295,0.0295,0.0617,0.0095,0.0095,0.0094,0.0094,0.0079,0.008,0.0124,0.0124,0.0216,0.0027,0.0027,0.0121,0.0121,0.1916,0.0227,0.0226,0.0026,0.0026,0.0011,0.0011,0.0668,0.0403,0.0403,0.0109,0.0109,0.0052,0.0052,0.0447,0.0047,0.0047,0.0062,0.0062,0.0622,0.0623,0.0046,0.0046,0.001,0.001,0.0421,0.0341,0.0341,0.0033,0.0033,0.1321,0.1321,0.0181,0.0181,0.019,0.019,0.0585,0.0042,0.0042,0.0044,0.0044,0.0017,0.0017,0.0093,0.0093,0.0185,0.0046,0.0046,0.0405,0.0405,0.0024,0.0024,0.0044,0.0044,0.0386,0.0386,0.0267,0.0267,0.0418,0.0002,0.0002,0.0007,0.0007,0.0826,0.0034,0.0034,0.0747,0.0747,0.0862,0.0862,0.0125,0.0126,0.3819,0.1253,0.1254,0.1812,0.0328,0.0328,0.0688,0.0688,0.0141,0.0141,0.0101,0.0101,0.1044,0.0411,0.0411,0.0074,0.0074,0.2797,0.2795,0.1022,0.1021,0.6869,0.0137,0.0137,0.0189,0.0189,0.0548,0.0548,0.0139,0.0139,0.1951,0.0078,0.0078,0.0157,0.0157,0.0126,0.0126,0.0237,0.0237,0.0593,0.2088,0.0354,0.0354,0.0602,0.0602,0.0109,0.0109,0.0147,0.0147,0.0473,0.0473,0.1229,0.1229,0.1521,0.0153,0.0153,0.0104,0.0104,0.0208,0.0398,0.0398,0.0022,0.0022,0.0316,0.0316,0.003,0.003,0.0038,0.0038,0.0011,0.0011,0.2608,0.0409,0.0409,0.0125,0.0125,0.3389,0.0073,0.0073,0.0034,0.0034,0.0129,0.0129,0.0091,0.009,0.0084,0.0084,0.0119,0.0119,0.1207,0.1207,0.0774,0.0009,0.0009,0.0178,0.0178,0.175,0.0018,0.0018,0.0114,0.0114,0.053,0.053,0.0051,0.0051,0.4092,0.0529,0.0529,0.1022,0.102,1.0,0.0585,0.0585,0.1193,0.1196,0.0878,0.0879,0.0442,0.0442,0.1495,0.0358,0.0358,0.0056,0.0056]]},"mol":{"CH4":{"sym":["C","H","H","H","H"],"xyz":[[0.0,0.0,0.0],[-0.63,-0.63,-0.63],[0.63,0.63,-0.63],[-0.63,0.63,0.63],[0.63,-0.63,0.63]],"sites":[{"i":0,"el":"C","gpaw":0.0,"tb":0.0,"ini":0.0,"rel":0.0}]},"C2H6":{"sym":["C","C","H","H","H","H","H","H"],"xyz":[[-0.76,0.0,0.0],[0.76,0.0,-0.0],[-1.16,0.0,1.02],[-1.16,0.88,-0.51],[-1.16,-0.88,-0.51],[1.16,0.0,-1.02],[1.16,0.88,0.51],[1.16,-0.88,0.51]],"sites":[{"i":0,"el":"C","gpaw":-0.087,"tb":-0.197,"ini":0.103,"rel":-0.299}]},"C2H4":{"sym":["C","C","H","H","H","H"],"xyz":[[0.67,0.0,0.0],[-0.67,0.0,0.0],[1.24,0.92,0.0],[1.24,-0.92,0.0],[-1.24,0.92,0.0],[-1.24,-0.92,0.0]],"sites":[{"i":0,"el":"C","gpaw":-0.03,"tb":-0.593,"ini":-0.027,"rel":-0.566}]},"C2H2":{"sym":["C","C","H","H"],"xyz":[[0.61,0.0,0.0],[-0.61,0.0,0.0],[-1.67,0.0,0.0],[1.67,0.0,0.0]],"sites":[{"i":0,"el":"C","gpaw":0.526,"tb":-0.523,"ini":-0.153,"rel":-0.37}]},"C6H6":{"sym":["C","C","C","C","C","C","H","H","H","H","H","H"],"xyz":[[-0.0,-1.4,0.0],[1.21,-0.7,0.0],[1.21,0.7,0.0],[0.0,1.4,0.0],[-1.21,0.7,0.0],[-1.21,-0.7,0.0],[-0.0,-2.48,0.0],[2.15,-1.24,0.0],[2.15,1.24,0.0],[0.0,2.48,0.0],[-2.15,1.24,0.0],[-2.15,-1.24,0.0]],"sites":[{"i":0,"el":"C","gpaw":-0.645,"tb":-1.164,"ini":0.13,"rel":-1.293}]},"CH3OH":{"sym":["C","O","H","H","H","H"],"xyz":[[-0.36,0.0,-0.0],[0.95,0.55,0.0],[-1.04,0.85,-0.0],[1.58,-0.2,0.0],[-0.56,-0.6,-0.89],[-0.56,-0.6,0.89]],"sites":[{"i":0,"el":"C","gpaw":1.474,"tb":0.512,"ini":0.635,"rel":-0.122},{"i":1,"el":"O","gpaw":-0.945,"tb":-0.522,"ini":0.313,"rel":-0.835}]},"H2CO":{"sym":["O","C","H","H"],"xyz":[[1.21,0.0,0.0],[-0.01,0.0,0.0],[-0.6,-0.93,0.0],[-0.6,0.93,0.0]],"sites":[{"i":0,"el":"O","gpaw":-0.525,"tb":-0.542,"ini":0.448,"rel":-0.99},{"i":1,"el":"C","gpaw":3.568,"tb":1.964,"ini":1.877,"rel":0.088}]},"HCOOH":{"sym":["O","C","O","H","H"],"xyz":[[0.81,0.56,0.0],[-0.42,0.01,0.0],[-0.66,-1.18,0.0],[1.44,-0.19,0.0],[-1.18,0.81,0.0]],"sites":[{"i":0,"el":"O","gpaw":0.785,"tb":0.862,"ini":1.907,"rel":-1.044},{"i":1,"el":"C","gpaw":4.577,"tb":2.093,"ini":2.084,"rel":0.009},{"i":2,"el":"O","gpaw":-1.129,"tb":-1.088,"ini":0.008,"rel":-1.096}]},"CO":{"sym":["O","C"],"xyz":[[-0.58,0.0],[0.58,0.0]],"sites":[{"i":0,"el":"O","gpaw":2.63,"tb":1.308,"ini":2.037,"rel":-0.729},{"i":1,"el":"C","gpaw":5.531,"tb":2.172,"ini":1.465,"rel":0.707}]},"CO2":{"sym":["C","O","O"],"xyz":[[0.0,0.0,0.0],[-1.18,0.0,0.0],[1.18,0.0,0.0]],"sites":[{"i":0,"el":"C","gpaw":6.304,"tb":3.723,"ini":3.414,"rel":0.31},{"i":1,"el":"O","gpaw":1.278,"tb":0.995,"ini":1.962,"rel":-0.967}]},"HCN":{"sym":["C","N","H"],"xyz":[[0.04,0.0,0.0],[-1.14,0.0,0.0],[1.1,0.0,0.0]],"sites":[{"i":0,"el":"C","gpaw":2.71,"tb":1.639,"ini":1.551,"rel":0.089},{"i":1,"el":"N","gpaw":1.323,"tb":-0.112,"ini":0.422,"rel":-0.534}]},"CH3CN":{"sym":["C","C","N","H","H","H"],"xyz":[[0.5,0.0,0.0],[-0.97,0.0,0.0],[-2.14,0.0,0.0],[0.87,0.0,-1.02],[0.87,-0.89,0.51],[0.87,0.89,0.51]],"sites":[{"i":0,"el":"C","gpaw":1.798,"tb":1.085,"ini":1.436,"rel":-0.351},{"i":1,"el":"C","gpaw":1.963,"tb":1.32,"ini":1.526,"rel":-0.207},{"i":2,"el":"N","gpaw":0.154,"tb":-0.636,"ini":0.28,"rel":-0.916}]},"NH3":{"sym":["N","H","H","H"],"xyz":[[0.0,0.0,0.29],[0.0,-0.94,-0.1],[-0.81,0.47,-0.1],[0.81,0.47,-0.1]],"sites":[{"i":0,"el":"N","gpaw":0.0,"tb":0.0,"ini":0.0,"rel":0.0}]},"C5H5N":{"sym":["N","C","C","C","C","C","H","H","H","H","H"],"xyz":[[-0.0,1.61,0.0],[0.0,-1.2,0.0],[1.14,0.91,0.0],[-1.14,0.91,0.0],[-1.2,-0.48,0.0],[1.2,-0.48,0.0],[0.0,-2.28,0.0],[2.06,1.5,0.0],[-2.06,1.5,0.0],[-2.16,-0.99,0.0],[2.16,-0.99,0.0]],"sites":[{"i":0,"el":"N","gpaw":-0.933,"tb":-1.618,"ini":0.049,"rel":-1.668},{"i":1,"el":"C","gpaw":0.098,"tb":-0.619,"ini":0.572,"rel":-1.191},{"i":2,"el":"C","gpaw":0.387,"tb":-0.67,"ini":0.597,"rel":-1.267},{"i":4,"el":"C","gpaw":-0.198,"tb":-0.809,"ini":0.423,"rel":-1.232}]},"C4H4NH":{"sym":["H","N","C","C","C","C","H","H","H","H"],"xyz":[[0.0,2.15,0.0],[0.0,1.14,0.0],[1.12,0.35,0.0],[-1.12,0.35,0.0],[0.71,-0.96,0.0],[-0.71,-0.96,0.0],[2.11,0.79,0.0],[-2.11,0.79,0.0],[1.36,-1.83,0.0],[-1.36,-1.83,0.0]],"sites":[{"i":1,"el":"N","gpaw":0.601,"tb":-0.138,"ini":1.334,"rel":-1.472},{"i":2,"el":"C","gpaw":-0.144,"tb":-1.142,"ini":0.014,"rel":-1.155},{"i":4,"el":"C","gpaw":-1.04,"tb":-1.75,"ini":-0.716,"rel":-1.034}]},"coronene":{"sym":["C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H"],"xyz":[[-0.47,1.34,0.0],[-1.4,0.26,0.0],[-0.92,-1.08,0.0],[0.47,-1.34,0.0],[1.4,-0.26,0.0],[0.92,1.08,0.0],[-0.02,3.76,0.0],[-0.94,2.68,0.0],[1.85,2.16,0.0],[1.38,3.5,0.0],[-1.85,-2.16,0.0],[-1.38,-3.5,0.0],[0.02,-3.76,0.0],[0.94,-2.68,0.0],[-2.34,2.94,0.0],[-3.26,1.86,0.0],[-2.79,0.52,0.0],[-3.72,-0.55,0.0],[-3.24,-1.89,0.0],[2.79,-0.52,0.0],[3.72,0.55,0.0],[3.24,1.89,0.0],[2.34,-2.94,0.0],[3.26,-1.86,0.0],[-0.38,4.79,0.0],[2.09,4.32,0.0],[-2.09,-4.32,0.0],[0.38,-4.79,0.0],[-2.7,3.97,0.0],[-4.33,2.06,0.0],[-4.79,-0.35,0.0],[-3.95,-2.72,0.0],[4.79,0.35,0.0],[3.95,2.72,0.0],[2.7,-3.97,0.0],[4.33,-2.06,0.0]],"sites":[{"i":0,"el":"C","gpaw":-1.072,"tb":-1.806,"ini":0.356,"rel":-2.162},{"i":6,"el":"C","gpaw":-1.354,"tb":-2.091,"ini":0.217,"rel":-2.307},{"i":7,"el":"C","gpaw":-1.09,"tb":-1.852,"ini":0.354,"rel":-2.206}]},"coronene_N_graphitic":{"sym":["N","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H"],"xyz":[[-0.47,1.34,0.0],[-1.4,0.26,0.0],[-0.92,-1.08,0.0],[0.47,-1.34,0.0],[1.4,-0.26,0.0],[0.92,1.08,0.0],[-0.02,3.76,0.0],[-0.94,2.68,0.0],[1.85,2.16,0.0],[1.38,3.5,0.0],[-1.85,-2.16,0.0],[-1.38,-3.5,0.0],[0.02,-3.76,0.0],[0.94,-2.68,0.0],[-2.34,2.94,0.0],[-3.26,1.86,0.0],[-2.79,0.52,0.0],[-3.72,-0.55,0.0],[-3.24,-1.89,0.0],[2.79,-0.52,0.0],[3.72,0.55,0.0],[3.24,1.89,0.0],[2.34,-2.94,0.0],[3.26,-1.86,0.0],[-0.38,4.79,0.0],[2.09,4.32,0.0],[-2.09,-4.32,0.0],[0.38,-4.79,0.0],[-2.7,3.97,0.0],[-4.33,2.06,0.0],[-4.79,-0.35,0.0],[-3.95,-2.72,0.0],[4.79,0.35,0.0],[3.95,2.72,0.0],[2.7,-3.97,0.0],[4.33,-2.06,0.0]],"sites":[{"i":0,"el":"N","gpaw":0.396,"tb":-0.833,"ini":2.21,"rel":-3.043},{"i":1,"el":"C","gpaw":-0.344,"tb":-1.343,"ini":1.303,"rel":-2.646},{"i":6,"el":"C","gpaw":-1.432,"tb":-2.296,"ini":0.408,"rel":-2.704},{"i":7,"el":"C","gpaw":-0.341,"tb":-1.474,"ini":1.013,"rel":-2.488}]},"coronene_N_pyridinic":{"sym":["C","C","C","C","C","C","N","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H"],"xyz":[[-0.36,1.51,0.0],[-1.37,0.51,0.0],[-1.01,-0.86,0.0],[0.36,-1.24,0.0],[1.37,-0.23,0.0],[1.01,1.14,0.0],[0.28,3.88,0.0],[-0.73,2.88,0.0],[2.01,2.14,0.0],[1.65,3.51,0.0],[-2.01,-1.87,0.0],[-1.65,-3.24,0.0],[-0.28,-3.61,0.0],[0.73,-2.61,0.0],[-2.1,3.25,0.0],[-3.11,2.25,0.0],[-2.74,0.88,0.0],[-3.75,-0.12,0.0],[-3.38,-1.49,0.0],[2.74,-0.61,0.0],[3.75,0.4,0.0],[3.38,1.77,0.0],[2.1,-2.98,0.0],[3.11,-1.98,0.0],[2.42,4.28,0.0],[-2.42,-4.01,0.0],[-0.0,-4.66,0.0],[-2.38,4.31,0.0],[-4.16,2.54,0.0],[-4.8,0.16,0.0],[-4.16,-2.26,0.0],[4.8,0.11,0.0],[4.16,2.54,0.0],[2.38,-4.03,0.0],[4.16,-2.26,0.0]],"sites":[{"i":6,"el":"N","gpaw":-2.075,"tb":-3.116,"ini":-0.288,"rel":-2.828},{"i":0,"el":"C","gpaw":-0.921,"tb":-1.665,"ini":0.491,"rel":-2.156},{"i":7,"el":"C","gpaw":-0.389,"tb":-1.732,"ini":0.544,"rel":-2.276},{"i":8,"el":"C","gpaw":-0.894,"tb":-1.62,"ini":0.576,"rel":-2.196},{"i":9,"el":"C","gpaw":-0.496,"tb":-1.753,"ini":0.681,"rel":-2.434},{"i":14,"el":"C","gpaw":-1.3,"tb":-2.083,"ini":0.23,"rel":-2.313},{"i":12,"el":"C","gpaw":-1.177,"tb":-1.94,"ini":0.353,"rel":-2.293}]},"H2O":{"sym":["O","H","H"],"xyz":[[0.0,0.4,0.0],[-0.76,-0.2,0.0],[0.76,-0.2,0.0]],"sites":[{"i":0,"el":"O","gpaw":0.0,"tb":0.0,"ini":0.0,"rel":0.0}]},"CH3OCH3":{"sym":["C","O","C","H","H","H","H","H","H"],"xyz":[[-1.17,-0.04,0.0],[0.0,-0.84,0.0],[1.17,-0.04,0.0],[-2.02,-0.72,0.0],[-1.21,0.6,-0.89],[-1.21,0.6,0.89],[2.02,-0.72,0.0],[1.21,0.6,0.89],[1.21,0.6,-0.89]],"sites":[{"i":0,"el":"C","gpaw":1.148,"tb":0.291,"ini":0.643,"rel":-0.352},{"i":1,"el":"O","gpaw":-1.303,"tb":-0.874,"ini":0.546,"rel":-1.42}]},"CH3CHO":{"sym":["O","C","H","C","H","H","H"],"xyz":[[-1.59,-0.93,-0.0],[-0.85,0.04,-0.0],[-1.27,1.07,-0.0],[0.65,-0.04,-0.0],[0.96,-1.09,-0.0],[1.05,0.47,0.88],[1.05,0.47,-0.88]],"sites":[{"i":0,"el":"O","gpaw":-1.565,"tb":-1.046,"ini":0.227,"rel":-1.274},{"i":1,"el":"C","gpaw":2.921,"tb":1.589,"ini":1.808,"rel":-0.219},{"i":3,"el":"C","gpaw":0.501,"tb":0.593,"ini":0.939,"rel":-0.347}]},"H2O2":{"sym":["O","O","H","H"],"xyz":[[-0.61,0.41,0.24],[0.61,-0.41,0.24],[-1.2,-0.21,-0.24],[1.2,0.21,-0.24]],"sites":[{"i":0,"el":"O","gpaw":0.959,"tb":0.681,"ini":1.297,"rel":-0.617}]},"CH3COOH":{"sym":["C","O","O","H","C","H","H","H"],"xyz":[[-0.48,0.33,-0.0],[-0.91,1.47,-0.0],[-1.29,-0.76,0.0],[-2.21,-0.41,-0.0],[0.96,-0.08,0.0],[1.59,0.82,0.0],[1.17,-0.68,-0.88],[1.17,-0.68,0.88]],"sites":[{"i":0,"el":"C","gpaw":3.943,"tb":1.753,"ini":2.021,"rel":-0.268},{"i":1,"el":"O","gpaw":-1.785,"tb":-1.489,"ini":-0.192,"rel":-1.296},{"i":2,"el":"O","gpaw":0.226,"tb":0.437,"ini":1.623,"rel":-1.186},{"i":4,"el":"C","gpaw":0.472,"tb":0.512,"ini":0.891,"rel":-0.379}]},"CH3NO2":{"sym":["C","N","H","H","H","O","O"],"xyz":[[-0.66,0.0,0.01],[0.83,-0.0,0.02],[-0.97,0.0,-1.04],[-0.99,0.9,0.51],[-0.99,-0.9,0.51],[1.39,-1.1,-0.0],[1.39,1.1,-0.0]],"sites":[{"i":0,"el":"C","gpaw":1.822,"tb":0.983,"ini":1.636,"rel":-0.653},{"i":1,"el":"N","gpaw":6.552,"tb":4.363,"ini":5.247,"rel":-0.883},{"i":5,"el":"O","gpaw":-0.962,"tb":-0.182,"ini":1.57,"rel":-1.752}]},"C4H4O":{"sym":["O","C","C","C","C","H","H","H","H"],"xyz":[[0.0,-1.39,0.0],[-1.09,-0.57,0.0],[1.09,-0.57,0.0],[-0.71,0.74,0.0],[0.71,0.74,0.0],[-2.05,-1.07,0.0],[2.05,-1.07,0.0],[-1.37,1.6,0.0],[1.37,1.6,0.0]],"sites":[{"i":0,"el":"O","gpaw":0.195,"tb":-0.144,"ini":1.674,"rel":-1.818},{"i":1,"el":"C","gpaw":0.731,"tb":-0.539,"ini":0.528,"rel":-1.066},{"i":3,"el":"C","gpaw":-0.29,"tb":-1.132,"ini":-0.194,"rel":-0.938}]},"coronene_epoxide":{"sym":["C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H","O"],"xyz":[[-1.33,-0.61,-0.22],[-1.2,0.83,-0.21],[0.07,1.47,-0.18],[1.29,0.69,-0.46],[1.15,-0.9,-0.46],[-0.19,-1.46,-0.19],[-3.79,-0.36,-0.07],[-3.67,1.02,-0.07],[-2.39,1.65,-0.09],[-2.64,-1.21,-0.09],[-2.74,-2.63,0.06],[-0.3,-2.85,0.07],[-1.61,-3.42,0.18],[-2.24,3.06,0.07],[-0.98,3.65,0.19],[0.21,2.86,0.08],[2.62,1.25,-0.12],[3.73,0.38,-0.1],[3.6,-1.03,-0.09],[2.36,-1.68,-0.12],[1.53,3.43,0.23],[2.67,2.65,0.18],[2.17,-3.07,0.18],[0.9,-3.64,0.23],[-4.57,1.65,-0.01],[-3.75,-3.08,0.14],[-1.71,-4.51,0.35],[-3.15,3.69,0.13],[-0.89,4.74,0.36],[4.73,0.83,0.04],[4.52,-1.64,0.05],[1.61,4.51,0.44],[3.66,3.11,0.36],[3.06,-3.69,0.38],[0.79,-4.72,0.45],[-4.79,-0.84,-0.01],[1.25,-0.11,-1.67]],"sites":[{"i":36,"el":"O","gpaw":-2.567,"tb":-2.654,"ini":0.264,"rel":-2.918},{"i":3,"el":"C","gpaw":0.625,"tb":-0.892,"ini":1.012,"rel":-1.904},{"i":4,"el":"C","gpaw":0.746,"tb":-0.89,"ini":1.014,"rel":-1.904},{"i":6,"el":"C","gpaw":-1.282,"tb":-2.01,"ini":0.304,"rel":-2.314}]},"coronene_diol":{"sym":["C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H","O","H","O","H"],"xyz":[[-1.4,0.18,-0.38],[-0.51,1.36,-0.03],[0.87,1.19,-0.05],[1.47,-0.16,-0.43],[0.58,-1.33,-0.01],[-0.8,-1.16,0.02],[-3.36,1.67,0.2],[-2.51,2.79,0.23],[-1.1,2.66,0.17],[-2.85,0.36,0.06],[-3.64,-0.8,0.24],[-1.67,-2.29,0.24],[-3.08,-2.08,0.3],[-0.22,3.77,0.36],[1.15,3.61,0.35],[1.74,2.32,0.16],[2.92,-0.32,-0.02],[3.43,-1.63,0.14],[2.59,-2.75,0.21],[1.17,-2.62,0.18],[3.15,2.12,0.19],[3.71,0.83,0.13],[0.3,-3.74,0.39],[-1.08,-3.58,0.42],[-2.95,3.79,0.38],[-4.73,-0.67,0.4],[-3.74,-2.96,0.47],[-0.67,4.78,0.52],[1.82,4.48,0.52],[4.52,-1.76,0.28],[3.03,-3.75,0.36],[3.81,2.99,0.35],[4.81,0.71,0.28],[0.75,-4.74,0.54],[-1.74,-4.45,0.58],[-4.45,1.8,0.36],[1.54,-0.19,-1.9],[0.58,-0.08,-2.19],[-1.41,0.2,-1.88],[-2.02,-0.53,-2.14]],"sites":[{"i":36,"el":"O","gpaw":-3.126,"tb":-2.805,"ini":-0.525,"rel":-2.28},{"i":38,"el":"O","gpaw":-2.17,"tb":-2.713,"ini":-0.336,"rel":-2.378},{"i":3,"el":"C","gpaw":0.955,"tb":-1.032,"ini":0.881,"rel":-1.913},{"i":6,"el":"C","gpaw":-1.319,"tb":-2.152,"ini":0.322,"rel":-2.474}]}},"alpha":{"CH4":[[2.708,-0.0,0.0],[-0.0,2.708,0.0],[0.0,0.0,2.708]],"C2H6":[[4.413,0.0,-0.0],[0.0,4.412,0.001],[-0.0,0.001,5.075]],"C2H4":[[3.523,0.0,-0.0],[0.0,4.082,0.0],[-0.0,0.0,5.587]],"C2H2":[[3.072,-0.0,-0.0],[-0.0,3.072,0.0],[-0.0,0.0,5.011]],"C6H6":[[13.015,-0.0,-0.0],[-0.0,13.008,0.0],[-0.0,0.0,6.921]],"NH3":[[2.244,-0.0,-0.0],[-0.0,2.244,-0.015],[-0.0,-0.015,2.591]],"HCN":[[2.243,-0.0,-0.0],[-0.0,2.243,-0.0],[-0.0,-0.0,3.649]],"N2":[[1.616,-0.0,0.0],[-0.0,1.616,-0.0],[0.0,-0.0,2.386]],"H3CNH2":[[4.082,-0.055,-0.0],[-0.055,4.681,0.0],[-0.0,0.0,3.925]],"C5H5N":[[6.31,-0.0,0.0],[-0.0,12.447,-0.0],[0.0,-0.0,11.678]],"CH3CN":[[3.876,0.0,0.0],[0.0,3.877,-0.048],[0.0,-0.048,6.552]],"N2H4":[[3.535,-0.016,-0.0],[-0.016,4.309,0.0],[-0.0,0.0,3.593]],"C3H8":[[6.086,-0.0,0.0],[-0.0,7.296,0.0],[0.0,0.0,6.479]],"butadiene":[[7.97,1.828,-0.0],[1.828,13.576,-0.0],[-0.0,-0.0,5.774]],"C4H4NH":[[6.071,0.0,-0.0],[0.0,10.246,0.0],[-0.0,0.0,9.742]],"isobutene":[[6.646,-0.0,0.0],[-0.0,8.678,-0.0],[0.0,-0.0,10.319]],"H2CCHCN":[[5.797,-0.351,0.0],[-0.351,10.277,0.0],[0.0,0.0,4.513]],"H2O":[[1.604,0.0,0.0],[0.0,1.652,0.0],[0.0,0.0,1.624]],"CH3OH":[[3.349,-0.071,-0.0],[-0.071,3.832,-0.0],[-0.0,-0.0,3.284]],"H2CO":[[2.073,-0.0,0.0],[-0.0,3.025,0.0],[0.0,0.0,3.644]],"HCOOH":[[4.453,0.129,-0.0],[0.129,4.016,-0.0],[-0.0,-0.0,2.608]],"CO2":[[2.047,0.0,-0.0],[0.0,2.047,-0.0],[-0.0,-0.0,4.187]],"CO":[[1.882,-0.0,0.0],[-0.0,1.882,-0.0],[0.0,-0.0,2.46]],"CH3OCH3":[[5.125,-0.0,0.0],[-0.0,6.343,-0.0],[0.0,-0.0,5.217]],"C4H4O":[[5.426,-0.0,0.0],[-0.0,9.391,-0.0],[0.0,-0.0,8.452]],"CH3COOH":[[6.243,-0.206,0.0],[-0.206,6.273,0.0],[0.0,0.0,4.256]],"CH3CH2OH":[[6.017,-0.155,0.0],[-0.155,5.425,-0.0],[0.0,-0.0,5.002]],"CH3COCH3":[[5.462,0.0,0.0],[0.0,7.664,-0.0],[0.0,-0.0,7.631]],"HCOOCH3":[[6.538,0.379,0.0],[0.379,5.906,-0.0],[0.0,-0.0,4.259]]},"l5":{"amina_a031_h037":[{"mode":1259,"freq":1537.4,"kind":"local intenso","step":0.1577,"act":[0.113,0.048,0.101],"static":{"xx":-3.799,"yy":14.79,"xy":-5.358}},{"mode":1388,"freq":1681.2,"kind":"el más intenso","step":0.1963,"act":[1.0,0.743,0.202],"static":{"xx":-725.807,"yy":-926.924,"xy":359.397}},{"mode":1143,"freq":1385.6,"kind":"local débil (control)","step":0.2051,"act":[0.002,0.001,0.001],"static":{"xx":-1085.93,"yy":-1124.752,"xy":-14.973}}],"grafitico_g024":[{"mode":955,"freq":1207.9,"kind":"local intenso","step":0.2128,"act":[0.265,0.153,0.197],"static":{"xx":-1205.559,"yy":-1119.935,"xy":188.153}},{"mode":1252,"freq":1539.5,"kind":"el más intenso","step":0.2563,"act":[1.0,0.077,0.23],"static":{"xx":186.773,"yy":306.813,"xy":-9.371}},{"mode":976,"freq":1240.9,"kind":"local débil (control)","step":0.208,"act":[0.001,0.003,0.005],"static":{"xx":981.593,"yy":893.857,"xy":-124.82}}],"pentagono_q029_034_030":[{"mode":1252,"freq":1538.0,"kind":"local intenso","step":0.1396,"act":[0.776,0.124,0.117],"static":{"xx":805.791,"yy":1713.361,"xy":-236.115}},{"mode":1378,"freq":1681.1,"kind":"el más intenso","step":0.1832,"act":[1.0,1.0,0.155],"static":{"xx":-345.65,"yy":-485.897,"xy":220.269}},{"mode":1325,"freq":1628.2,"kind":"local débil (control)","step":0.15,"act":[0.005,0.011,0.013],"static":{"xx":1345.992,"yy":399.648,"xy":593.896}}],"piridinico_p037_038":[{"mode":1219,"freq":1502.1,"kind":"local intenso","step":0.148,"act":[0.246,0.329,0.303],"static":{"xx":2.089,"yy":57.976,"xy":74.18}},{"mode":1376,"freq":1681.2,"kind":"el más intenso","step":0.1904,"act":[1.0,1.0,0.236],"static":{"xx":-198.156,"yy":-268.222,"xy":83.149}},{"mode":992,"freq":1255.2,"kind":"local débil (control)","step":0.1988,"act":[0.002,0.003,0.016],"static":{"xx":-789.256,"yy":-1516.34,"xy":-193.852}}]},"helix_xps":{"sites":[{"structure":"g024","index":24,"element":"N","neighbours":["C","C","C"],"tb_shift_eV":0.0,"gpaw_shift_eV":0.0,"tb_minus_gpaw_eV":0.0},{"structure":"a031_h037","index":480,"element":"N","neighbours":["C","H","H"],"tb_shift_eV":-0.15832766442463253,"gpaw_shift_eV":-0.5125156176691235,"tb_minus_gpaw_eV":0.3541879532444909},{"structure":"a031_h037","index":31,"element":"C","neighbours":["C","C","C","N"],"tb_shift_eV":0.6349479656978474},{"structure":"q029_034_030","index":33,"element":"N","neighbours":["C","C","C"],"tb_shift_eV":-0.7027617797562016},{"structure":"q029_034_030","index":29,"element":"C","neighbours":["C","C","C","N"],"tb_shift_eV":0.8036448487332564},{"structure":"p037_038","index":31,"element":"N","neighbours":["C","C"],"tb_shift_eV":-2.2388857052501407},{"structure":"p037_038","index":40,"element":"N","neighbours":["C","C"],"tb_shift_eV":-2.114477740708935},{"structure":"p037_038","index":27,"element":"C","neighbours":["C","C","N"],"tb_shift_eV":-0.44313385770738023},{"structure":"pristine","index":2,"element":"C","neighbours":["C","C","C"],"tb_shift_eV":0.0},{"structure":"pristine","index":38,"element":"C","neighbours":["C","C","C"],"tb_shift_eV":-0.32955404845324665}],"summary":{"N":{"n":1,"rms_eV":0.3541879532444909,"r":null}},"reference":{"N":["g024","24"],"C":["pristine","2"]}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('datos').textContent);
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = name => { const t = document.createElement('span'); t.style.color = `var(${name})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
+const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const press = (group, btn) => { for (const b of group) b.setAttribute('aria-pressed', b === btn); };
+
+try { renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}]}); } catch (e) {}
+
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copiado'; }
+  catch (e) { b.textContent = 'Selecciona y copia'; }
+  setTimeout(() => b.textContent = 'Copiar', 1600);
+});
+
+/* ---------- hélice ---------- */
+const H = D.helix, cv = $('#helix'), cx = cv.getContext('2d');
+let yaw = 0.6, pitch = 0.25, mode = 'ring', pick = -1;
+const N = H.pos.length, c = H.c, [x0, y0] = H.center;
+const cells = [-1, 0, 1];
+function divColor(v) {
+  const t = Math.max(-1, Math.min(1, v / 0.34));
+  const a = [232, 236, 246], b = t < 0 ? [44, 123, 229] : [224, 17, 95], k = Math.abs(t);
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`;
+}
+function atomColor(i) {
+  if (mode === 'c1s') return divColor(H.c1s[i]);
+  return H.kind[i] === 5 ? '#ff3d84' : H.kind[i] === 7 ? '#5aa9ff' : '#8a97b8';
+}
+let proj = [];
+function drawHelix() {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const sc = Math.min(w / 34, h / 40);
+  proj = [];
+  for (const k of cells) for (let i = 0; i < N; i++) {
+    const p = H.pos[i], X = p[0] - x0, Y = p[1] - y0, Z = p[2] + k * c - c / 2;
+    const xr = X * cy - Y * sy, yr = X * sy + Y * cy;
+    const zv = Z * cp - yr * sp, depth = Z * sp + yr * cp;
+    proj.push({i, k, x: w / 2 + xr * sc, y: h / 2 - zv * sc, d: depth});
+  }
+  const P = (k, i) => proj[(k + 1) * N + i];
+  const segs = [];
+  for (const k of cells) {
+    for (const [i, j] of H.bonds) segs.push([P(k, i), P(k, j)]);
+    for (const [i, j] of H.wrap) {
+      const zi = H.pos[i][2], zj = H.pos[j][2];
+      const [lo, hi] = zi < zj ? [i, j] : [j, i];
+      if (k < 1) segs.push([P(k, hi), P(k + 1, lo)]);
+    }
+  }
+  const items = segs.map(s => ({t: 0, s, d: (s[0].d + s[1].d) / 2})).concat(proj.map(p => ({t: 1, p, d: p.d})));
+  items.sort((a, b) => a.d - b.d);
+  const dmax = 22;
+  for (const it of items) {
+    const fade = 0.35 + 0.65 * (1 - (it.d + dmax) / (2 * dmax)) ;
+    if (it.t === 0) {
+      cx.strokeStyle = `rgba(190,205,240,${(0.25 + 0.5 * fade).toFixed(2)})`; cx.lineWidth = 1.1 * sc / 9;
+      cx.beginPath(); cx.moveTo(it.s[0].x, it.s[0].y); cx.lineTo(it.s[1].x, it.s[1].y); cx.stroke();
+    } else {
+      const p = it.p, mid = p.k === 0;
+      cx.globalAlpha = mid ? 1 : 0.45;
+      cx.fillStyle = atomColor(p.i);
+      const r = (p.i === pick && mid ? 2.6 : 1.5) * sc / 9 * (1 + 0.15 * fade);
+      cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fill();
+      if (p.i === pick && mid) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke(); }
+      cx.globalAlpha = 1;
+    }
+  }
+}
+const kindName = k => k === 5 ? 'pentágono' : k === 7 ? 'heptágono' : 'solo hexágonos';
+function readHelix() {
+  const r = $('#v-read');
+  if (pick < 0) { r.textContent = mode === 'c1s' ? 'C 1s de tbkit frente a la media de la pristine: azul más bajo (−0.33 eV), rosa más alto (+0.17 eV). Diez átomos por órbita comparten valor.' : 'Pentágonos en rosa, heptágonos en azul, hexágonos en gris.'; return; }
+  r.textContent = `C${pick}: en un ${kindName(H.kind[pick])}; C 1s de tbkit ${fmt(H.c1s[pick])} eV frente a la media de la pristine (uno de los 10 átomos de su órbita).`;
+}
+let drag = null, moved = false;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = false; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+  if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  yaw += dx * 0.01; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy * 0.01)); drag = [e.clientX, e.clientY]; drawHelix();
+});
+cv.addEventListener('pointerup', e => {
+  cv.style.cursor = 'grab'; drag = null;
+  if (moved) return;
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  let best = -1, bd = 400, bz = -1e9;
+  for (const p of proj) if (p.k === 0) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd || (d < 100 && p.d > bz && d < bd + 40)) { bd = d; best = p.i; bz = p.d; } }
+  pick = best; drawHelix(); readHelix();
+});
+const vb = [$('#v-ring'), $('#v-c1s')];
+vb[0].addEventListener('click', () => { mode = 'ring'; press(vb, vb[0]); $('#v-scale').hidden = true; drawHelix(); readHelix(); });
+vb[1].addEventListener('click', () => { mode = 'c1s'; press(vb, vb[1]); $('#v-scale').hidden = false; drawHelix(); readHelix(); });
+const roH = new ResizeObserver(drawHelix); roH.observe(cv);
+
+/* ---------- utilidades de gráficos SVG ---------- */
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function clear(svg) { while (svg.firstChild) svg.firstChild.remove(); }
+function axes(svg, w, h, m, xr, yr, xl, yl, xt, yt) {
+  const X = v => m.l + (v - xr[0]) / (xr[1] - xr[0]) * (w - m.l - m.r);
+  const Y = v => h - m.b - (v - yr[0]) / (yr[1] - yr[0]) * (h - m.t - m.b);
+  const g = svgEl('g', {fill: 'var(--mute)', 'font-size': 12.5}, svg);
+  svgEl('line', {x1: m.l, x2: w - m.r, y1: h - m.b, y2: h - m.b, stroke: 'var(--line)'}, g);
+  svgEl('line', {x1: m.l, x2: m.l, y1: m.t, y2: h - m.b, stroke: 'var(--line)'}, g);
+  for (const v of xt || []) { svgEl('text', {x: X(v), y: h - m.b + 16, 'text-anchor': 'middle'}, g).textContent = v; }
+  for (const v of yt || []) { svgEl('text', {x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end'}, g).textContent = v; }
+  if (xl) svgEl('text', {x: (m.l + w - m.r) / 2, y: h - 4, 'text-anchor': 'middle'}, g).textContent = xl;
+  if (yl) svgEl('text', {x: m.l, y: m.t - 8}, g).textContent = yl;
+  return [X, Y];
+}
+
+/* ---------- CO2 ---------- */
+const TRI = {
+  sim: {name: 'Estiramiento simétrico', nu: 1333, a: [1.9, 0.8, 1.5], m: [0, 0], move: q => [[-q, 0], [0, 0], [q, 0]]},
+  asim: {name: 'Estiramiento antisimétrico', nu: 2349, a: [0, 1.2, 0], m: [1.4, 0], move: q => [[q, 0], [-0.73 * q, 0], [q, 0]]},
+  flex: {name: 'Flexión (×2)', nu: 667, a: [0, 0.6, 0], m: [0.9, 0], move: q => [[0, -0.37 * q], [0, q], [0, -0.37 * q]]},
+};
+const A0 = D.alpha.CO2 ? D.alpha.CO2[2][2] : 4.19;
+let triMode = 'sim', triT = 0;
+const triBtns = Object.entries(TRI).map(([k, v]) => { const b = document.createElement('button'); b.textContent = v.name; b.dataset.k = k; b.setAttribute('aria-pressed', k === triMode); $('#tri-modes').appendChild(b); return b; });
+for (const b of triBtns) b.addEventListener('click', () => { triMode = b.dataset.k; press(triBtns, b); drawTriPlot(); });
+const alphaQ = (m, q) => A0 + m.a[0] * q + m.a[1] * q * q + m.a[2] * q ** 3;
+const muQ = (m, q) => m.m[0] * q;
+function drawTri() {
+  const svg = $('#tri'); clear(svg);
+  const m = TRI[triMode], q = Math.sin(triT) * 0.35, base = [[-1.16, 0], [0, 0], [1.16, 0]], d = m.move(q);
+  const P = base.map((b, i) => [200 + (b[0] + d[i][0]) * 110, 60 - (b[1] + d[i][1]) * 70]);
+  svgEl('line', {x1: P[0][0], y1: P[0][1], x2: P[1][0], y2: P[1][1], stroke: 'var(--hex)', 'stroke-width': 6}, svg);
+  svgEl('line', {x1: P[1][0], y1: P[1][1], x2: P[2][0], y2: P[2][1], stroke: 'var(--hex)', 'stroke-width': 6}, svg);
+  P.forEach((p, i) => {
+    svgEl('circle', {cx: p[0], cy: p[1], r: i === 1 ? 17 : 20, fill: i === 1 ? '#3a4560' : '#e0115f'}, svg);
+    svgEl('text', {x: p[0], y: p[1] + 5, fill: '#fff', 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700}, svg).textContent = i === 1 ? 'C' : 'O';
+  });
+}
+function drawTriPlot() {
+  const svg = $('#tri-plot'), w = svg.clientWidth || 400, h = 230; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); clear(svg);
+  const m = TRI[triMode], s = +$('#tri-s').value; $('#tri-sv').textContent = s.toFixed(3);
+  const qs = Array.from({length: 61}, (_, i) => -0.3 + i * 0.01);
+  const al = qs.map(q => alphaQ(m, q)), mu = qs.map(q => muQ(m, q));
+  const lo = Math.min(...al, A0 - 0.6), hi = Math.max(...al, A0 + 0.6);
+  const [X, Y] = axes(svg, w, h, {l: 44, r: 54, t: 22, b: 34}, [-0.3, 0.3], [lo, hi], 'Q (Å·amu½)', 'α∥ (Å³)', [-0.3, 0, 0.3], [lo.toFixed(1), hi.toFixed(1)]);
+  const yMu = v => Y(lo + (v + 0.5) / 1 * (hi - lo));
+  svgEl('path', {d: 'M' + qs.map((q, i) => `${X(q)},${yMu(mu[i])}`).join('L'), fill: 'none', stroke: 'var(--acc2)', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg);
+  svgEl('text', {x: w - 50, y: yMu(muQ(m, 0.3)) - 6, fill: 'var(--acc2)', 'font-size': 13}, svg).textContent = 'μ(Q)';
+  svgEl('path', {d: 'M' + qs.map((q, i) => `${X(q)},${Y(al[i])}`).join('L'), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.5}, svg);
+  svgEl('text', {x: w - 50, y: Y(alphaQ(m, 0.3)) + (m.a[0] ? -8 : 16), fill: 'var(--acc)', 'font-size': 13}, svg).textContent = 'α(Q)';
+  const ap = alphaQ(m, s), am = alphaQ(m, -s), num = (ap - am) / (2 * s);
+  svgEl('line', {x1: X(-0.3), x2: X(0.3), y1: Y(A0 - num * 0.3), y2: Y(A0 + num * 0.3), stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0.6}, svg);
+  for (const [q, v] of [[s, ap], [-s, am]]) svgEl('circle', {cx: X(q), cy: Y(v), r: 5, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2}, svg);
+  const exact = m.a[0], err = num - exact, dmu = m.m[0];
+  $('#tri-stat').innerHTML = [
+    [num.toFixed(3), '∂α/∂Q numérico (±s)'], [exact.toFixed(3), '∂α/∂Q exacto'],
+    [Math.abs(err) < 5e-4 ? '0' : err.toExponential(1), 'error, = a₃s²'],
+    [m.a[0] ? 'activo' : 'inactivo', `Raman, ${m.nu} cm⁻¹`], [dmu ? 'activo' : 'inactivo', 'IR, |∂μ/∂Q|² ' + (dmu * dmu).toFixed(2)],
+  ].map(([b, s2]) => `<div><b${/inactivo/.test(b) ? '' : ' class="hot"'}>${b}</b><span>${s2}</span></div>`).join('');
+}
+$('#tri-s').addEventListener('input', drawTriPlot);
+const roT = new ResizeObserver(drawTriPlot); roT.observe($('#tri-plot'));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function animate(t) { triT = t / 260; drawTri(); if (!still.matches) requestAnimationFrame(animate); }
+if (still.matches) { triT = 1.2; drawTri(); } else requestAnimationFrame(animate);
+
+/* ---------- invariantes ---------- */
+const ax = ['x', 'y', 'z'];
+const tab = $('#inv-tab');
+tab.innerHTML = '<tr><th></th>' + ax.map(a => `<th>${a}</th>`).join('') + '</tr>' + ax.map((r, i) => `<tr><th>${r}</th>` + ax.map((cc, j) => `<td><input type="number" step="any" id="t${i}${j}" aria-label="R${r}${cc}"></td>`).join('') + '</tr>').join('');
+const L5 = D.l5.amina_a031_h037 || [];
+const plane = st => [[st.xx, st.xy, 0], [st.xy, st.yy, 0], [0, 0, 0]];
+const presets = [
+  ['α CH₄ (GPAW)', D.alpha.CH4], ['α C₂H₂ (GPAW)', D.alpha.C2H2], ['α C₆H₆ (GPAW)', D.alpha.C6H6],
+  ...L5.map(e => [`∂α/∂Q amina ${e.freq.toFixed(0)} cm⁻¹ (${e.kind})`, plane(e.static)]),
+].filter(p => p[1]);
+const pb = presets.map(([n, t]) => { const b = document.createElement('button'); b.textContent = n; b.addEventListener('click', () => { press(pb, b); setT(t); }); $('#inv-presets').appendChild(b); return b; });
+function setT(t) { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) $(`#t${i}${j}`).value = +t[i][j].toFixed(3); inv(); }
+function inv() {
+  const R = [0, 1, 2].map(i => [0, 1, 2].map(j => +$(`#t${i}${j}`).value || 0));
+  const S = (i, j) => (R[i][j] + R[j][i]) / 2;
+  const a = (R[0][0] + R[1][1] + R[2][2]) / 3;
+  const g2 = 0.5 * ((R[0][0] - R[1][1]) ** 2 + (R[1][1] - R[2][2]) ** 2 + (R[2][2] - R[0][0]) ** 2) + 3 * (S(0, 1) ** 2 + S(1, 2) ** 2 + S(0, 2) ** 2);
+  const Sact = 45 * a * a + 7 * g2, rho = Sact > 0 ? 3 * g2 / (45 * a * a + 4 * g2) : 0;
+  const n = v => Math.abs(v) >= 1e4 ? v.toExponential(2) : v.toFixed(Math.abs(v) < 10 ? 3 : 1);
+  $('#inv-out').innerHTML = [[n(a), 'a, parte isótropa'], [n(Math.sqrt(g2)), 'γ, anisotropía'], [n(Sact), 'S = 45a² + 7γ²'], [rho.toFixed(3), 'ρ, despolarización']]
+    .map(([b, s], i) => `<div><b${i === 2 ? ' class="hot"' : ''}>${b}</b><span>${s}</span></div>`).join('');
+}
+tab.addEventListener('input', () => { press(pb, null); inv(); });
+if (pb[2]) pb[2].click(); else setT([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+
+/* ---------- resonancia de dos niveles ---------- */
+const LAS = [[1.96, '633 nm'], [2.33, '532 nm'], [2.54, '488 nm']];
+function amp(w, Dl, eta) {
+  // |∂α/∂Δ|² con α = 1/(Δ−ω−iη) + 1/(Δ+ω+iη), relativo al valor estático
+  const t = (re, im) => { const m2 = re * re + im * im; return [(re * re - im * im) / (m2 * m2), (2 * re * im) / (m2 * m2)]; };
+  const a = t(Dl - w, -eta), b = t(Dl + w, eta), s0 = 2 / (Dl * Dl);
+  const re = a[0] + b[0], im = a[1] + b[1];
+  return (re * re + im * im) / (s0 * s0);
+}
+function drawRes() {
+  const svg = $('#res'), w = svg.clientWidth || 400, h = 260; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); clear(svg);
+  const Dl = +$('#res-d').value, eta = +$('#res-e').value;
+  $('#res-dv').textContent = Dl.toFixed(2); $('#res-ev').textContent = eta.toFixed(2);
+  const [X, Y] = axes(svg, w, h, {l: 44, r: 14, t: 24, b: 34}, [0, 4], [0, 5], 'ħω del láser (eV)', 'log₁₀ de la amplificación', [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5]);
+  const ws = Array.from({length: 401}, (_, i) => i * 0.01);
+  const ly = v => Math.max(0, Math.min(5, Math.log10(v)));
+  for (const [e, n] of LAS) {
+    svgEl('line', {x1: X(e), x2: X(e), y1: Y(0), y2: Y(5), stroke: 'var(--acc2)', 'stroke-width': 1.5, opacity: 0.6}, svg);
+    svgEl('text', {x: X(e) + 3, y: Y(5) + 10, fill: 'var(--acc2)', 'font-size': 11.5}, svg).textContent = e;
+  }
+  svgEl('line', {x1: X(Dl), x2: X(Dl), y1: Y(0), y2: Y(5), stroke: 'var(--acc)', 'stroke-dasharray': '3 4'}, svg);
+  svgEl('text', {x: X(Dl) + 4, y: Y(0.3), fill: 'var(--acc)', 'font-size': 12.5}, svg).textContent = 'Δ';
+  svgEl('path', {d: 'M' + ws.map(x => `${X(x)},${Y(ly(amp(x, Dl, eta)))}`).join('L'), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.2}, svg);
+  $('#res-stat').innerHTML = LAS.map(([e, n]) => `<div><b>×${Math.round(amp(e, Dl, eta)).toLocaleString('es')}</b><span>${e} eV (${n})</span></div>`).join('');
+}
+for (const id of ['#res-d', '#res-e']) $(id).addEventListener('input', drawRes);
+const roR = new ResizeObserver(drawRes); roR.observe($('#res'));
+
+/* ---------- tabla L5 ---------- */
+const nice = {amina_a031_h037: 'amina', grafitico_g024: 'N grafítico', pentagono_q029_034_030: 'N en pentágono', piridinico_p037_038: 'piridínico †'};
+let rows = '<thead><tr><th>Dopante</th><th>Modo</th><th>cm⁻¹</th><th>Tipo</th><th>Actividad 1.96/2.33/2.54</th><th>∂α/∂Q xx, yy, xy</th></tr></thead><tbody>';
+for (const [k, list] of Object.entries(D.l5)) for (const e of list)
+  rows += `<tr><td>${esc(nice[k] || k)}</td><td class="n">${esc(e.mode)}</td><td class="n">${e.freq.toFixed(0)}</td><td>${esc(e.kind)}</td><td class="n">${e.act.map(v => v.toFixed(3)).join(' / ')}</td><td class="n">${[e.static.xx, e.static.yy, e.static.xy].map(v => v.toFixed(0)).join(', ')}</td></tr>`;
+$('#l5-tab').innerHTML = rows + '</tbody>';
+
+/* ---------- espectro ---------- */
+const R = D.raman; let las = 1, scaled = false;
+const lb = R.lasers.map((e, i) => { const b = document.createElement('button'); b.textContent = `${e} eV`; b.setAttribute('aria-pressed', i === las); b.addEventListener('click', () => { las = i; press(lb, b); drawSp(); }); $('#sp-las').appendChild(b); return b; });
+$('#sp-scale').addEventListener('click', e => { scaled = !scaled; e.currentTarget.setAttribute('aria-pressed', scaled); drawSp(); });
+function drawSp() {
+  const svg = $('#sp'), w = svg.clientWidth || 600, h = 300; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); clear(svg);
+  const G = +$('#sp-w').value, f = scaled ? 0.9385 : 1; $('#sp-wv').textContent = G;
+  const xr = scaled ? [850, 1800] : [900, 1900];
+  const nu = R.freq.map(v => v * f), act = R.act[las];
+  const xs = Array.from({length: 501}, (_, i) => xr[0] + i * (xr[1] - xr[0]) / 500);
+  const I = xs.map(x => nu.reduce((s, v, k) => s + act[k] * (G / 2) ** 2 / ((x - v) ** 2 + (G / 2) ** 2), 0));
+  const mx = Math.max(...I);
+  const ticks = []; for (let t = Math.ceil(xr[0] / 200) * 200; t <= xr[1]; t += 200) ticks.push(t);
+  const [X, Y] = axes(svg, w, h, {l: 16, r: 16, t: 26, b: 36}, xr, [0, 1.12], scaled ? 'cm⁻¹, escalado ×0.9385' : 'cm⁻¹ del modelo, sin escalar', '', ticks, []);
+  nu.forEach((v, k) => { if (act[k] > 0.01 && v > xr[0] && v < xr[1]) svgEl('line', {x1: X(v), x2: X(v), y1: Y(0), y2: Y(act[k] * 0.35), stroke: 'var(--acc2)', 'stroke-width': 1.2, opacity: 0.7}, svg); });
+  svgEl('path', {d: 'M' + xs.map((x, i) => `${X(x)},${Y(I[i] / mx)}`).join('L'), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.4}, svg);
+  const peaks = [];
+  for (let i = 1; i < 500; i++) if (I[i] > I[i - 1] && I[i] >= I[i + 1] && I[i] / mx > 0.3) peaks.push([I[i], xs[i]]);
+  peaks.sort((a, b) => b[0] - a[0]).slice(0, 4).forEach(([v, x]) => svgEl('text', {x: X(x), y: Y(v / mx) - 7, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 12.5, 'font-weight': 700}, svg).textContent = Math.round(x));
+  svgEl('text', {x: 18, y: 16, fill: 'var(--mute)', 'font-size': 12.5}, svg).textContent = `Láser ${R.lasers[las]} eV, η = 0.1 eV; barras: actividad por modo (escala 0.35)`;
+}
+$('#sp-w').addEventListener('input', drawSp);
+const roS = new ResizeObserver(drawSp); roS.observe($('#sp'));
+
+/* ---------- moléculas ---------- */
+const RAD = {H: 0.31, C: 0.76, N: 0.71, O: 0.66};
+const ACOL = {H: '#c7cfdf', C: '#3a4560', N: '#2c6be0', O: '#e0115f'};
+const label = n => n.replace('coronene_N_graphitic', 'coroneno, N grafítico').replace('coronene_N_pyridinic', 'coroneno, N piridínico').replace('coronene_epoxide', 'coroneno, epóxido').replace('coronene_diol', 'coroneno, diol').replace('coronene', 'coroneno').replace(/(\d)/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+let mol = 'C5H5N', site = null;
+const mb = Object.keys(D.mol).map(n => { const b = document.createElement('button'); b.textContent = label(n); b.setAttribute('aria-pressed', n === mol); b.addEventListener('click', () => { mol = n; site = null; press(mb, b); drawMol(); drawSc(); }); $('#mol-list').appendChild(b); return b; });
+function drawMol() {
+  const svg = $('#mol'); clear(svg);
+  const M = D.mol[mol], xs = M.xyz.map(p => p[0]), ys = M.xyz.map(p => p[1]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * 4 / 3, 2.2);
+  const sc = 330 / span, mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const P = M.xyz.map(p => [200 + (p[0] - mx) * sc, 150 - (p[1] - my) * sc]);
+  const n = M.sym.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const d = Math.hypot(...[0, 1, 2].map(k => M.xyz[i][k] - M.xyz[j][k]));
+    if (d < 1.2 * (RAD[M.sym[i]] + RAD[M.sym[j]])) svgEl('line', {x1: P[i][0], y1: P[i][1], x2: P[j][0], y2: P[j][1], stroke: 'var(--hex)', 'stroke-width': Math.max(2, sc / 14)}, svg);
+  }
+  const order = [...Array(n).keys()].sort((a, b) => M.xyz[a][2] - M.xyz[b][2]);
+  const sites = Object.fromEntries(M.sites.map(s => [s.i, s]));
+  if (!site || !sites[site.i]) site = M.sites.find(s => s.el !== 'C' && s.gpaw !== 0) || M.sites[M.sites.length - 1];
+  for (const i of order) {
+    const r = Math.max(6, Math.min(18, sc * (M.sym[i] === 'H' ? 0.16 : 0.26)));
+    const g = svgEl('g', {}, svg);
+    if (sites[i]) { g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${M.sym[i]}${i}`); g.style.cursor = 'pointer';
+      svgEl('circle', {cx: P[i][0], cy: P[i][1], r: r + 7, fill: 'none', stroke: site.i === i ? 'var(--acc)' : 'var(--acc2)', 'stroke-width': site.i === i ? 4 : 2, 'stroke-dasharray': site.i === i ? '' : '4 3'}, g);
+      const go = () => { site = sites[i]; drawMol(); drawSc(); };
+      g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+    svgEl('circle', {cx: P[i][0], cy: P[i][1], r, fill: ACOL[M.sym[i]] || '#888', stroke: 'var(--bg)', 'stroke-width': 1.5}, g);
+    if (M.sym[i] !== 'H' && r > 9) svgEl('text', {x: P[i][0], y: P[i][1] + 4.5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12.5, 'font-weight': 700, 'pointer-events': 'none'}, g).textContent = M.sym[i];
+  }
+  const s = site, ref = {C: 'CH₄', N: 'NH₃', O: 'H₂O'}[s.el];
+  $('#mol-read').innerHTML = `<b>${esc(s.el)} 1s del átomo ${esc(s.i)}</b> en ${esc(label(mol))}, frente a ${ref}. Diferencia tbkit − GPAW: <b class="hot">${fmt(s.tb - s.gpaw)} eV</b>.`;
+  const bars = [['GPAW ΔSCF', s.gpaw, 'var(--ink)'], ['tbkit total', s.tb, 'var(--acc)'], ['tbkit inicial', s.ini, 'var(--acc2)'], ['tbkit relajación', s.rel, 'var(--warm)']];
+  $('#mol-bars').innerHTML = bars.map(([n2, v, c2]) => { const w2 = Math.min(50, Math.abs(v) / 7 * 50); return `<div class="bar"><span>${n2}</span><span class="track"><i style="background:${c2};left:${v < 0 ? 50 - w2 : 50}%;width:${w2}%"></i></span><span class="mono">${fmt(v)}</span></div>`; }).join('');
+}
+let scEl = 'N';
+const eb = ['C', 'N', 'O'].map(e => { const b = document.createElement('button'); b.textContent = `${e} 1s`; b.setAttribute('aria-pressed', e === scEl); b.addEventListener('click', () => { scEl = e; press(eb, b); drawSc(); }); $('#sc-el').appendChild(b); return b; });
+function drawSc() {
+  const svg = $('#sc'), w = svg.clientWidth || 400, h = 340; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); clear(svg);
+  const pts = [];
+  for (const [n, M] of Object.entries(D.mol)) for (const s of M.sites) if (s.el === scEl && !['CH4', 'NH3', 'H2O'].includes(n)) pts.push({n, s});
+  const vals = pts.flatMap(p => [p.s.gpaw, p.s.tb]);
+  const lo = Math.floor(Math.min(...vals, -1)), hi = Math.ceil(Math.max(...vals, 1));
+  const tk = []; for (let t = lo; t <= hi; t += hi - lo > 6 ? 2 : 1) tk.push(t);
+  const [X, Y] = axes(svg, w, h, {l: 40, r: 14, t: 26, b: 36}, [lo, hi], [lo, hi], 'GPAW ΔSCF (eV)', 'tbkit, hueco (eV)', tk, tk);
+  svgEl('line', {x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: 'var(--mute)', 'stroke-dasharray': '5 5'}, svg);
+  for (const p of pts) {
+    const on = p.n === mol && site && p.s.i === site.i;
+    const cc = svgEl('circle', {cx: X(p.s.gpaw), cy: Y(p.s.tb), r: on ? 8 : 5, fill: on ? 'var(--acc)' : 'var(--acc2)', opacity: on ? 1 : 0.7, stroke: on ? 'var(--ink)' : 'none', 'stroke-width': 1.5}, svg);
+    svgEl('title', {}, cc).textContent = `${label(p.n)} ${p.s.el}${p.s.i}: GPAW ${p.s.gpaw.toFixed(2)}, tbkit ${p.s.tb.toFixed(2)} eV`;
+    if (on) svgEl('text', {x: X(p.s.gpaw) + 10, y: Y(p.s.tb) - 8, fill: 'var(--ink)', 'font-size': 12.5, 'font-weight': 700}, svg).textContent = label(p.n);
+  }
+  const xs = pts.map(p => p.s.gpaw), ys = pts.map(p => p.s.tb), n = xs.length;
+  const mxv = xs.reduce((a, b) => a + b, 0) / n, myv = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0, se = 0, ae = 0;
+  for (let i = 0; i < n; i++) { sxy += (xs[i] - mxv) * (ys[i] - myv); sxx += (xs[i] - mxv) ** 2; syy += (ys[i] - myv) ** 2; se += (ys[i] - xs[i]) ** 2; ae += Math.abs(ys[i] - xs[i]); }
+  const r = sxy / Math.sqrt(sxx * syy);
+  $('#sc-stat').innerHTML = [[n, 'sitios, sin la referencia'], [r.toFixed(3), 'r de Pearson'], [(ae / n).toFixed(2) + ' eV', 'error medio absoluto'], [(sxy / sxx).toFixed(2), 'pendiente tbkit/GPAW']]
+    .map(([b, s], i) => `<div><b${i === 1 ? ' class="hot"' : ''}>${b}</b><span>${s}</span></div>`).join('');
+}
+const roM = new ResizeObserver(drawSc); roM.observe($('#sc'));
+drawMol();
+
+/* ---------- ΔSCF a mano ---------- */
+const E = {g0: -4078.520276137525, g1: -4089.990192688545, a0: -4098.557976118377, a1: -4110.540408287066};
+$('#dscf-tab').innerHTML = '<tr><th>Estructura</th><th>E base</th><th>E con hueco N 1s</th></tr>' +
+  `<tr><td>N grafítico g024 (N24)</td><td><input type="number" step="any" id="e-g0" value="${E.g0.toFixed(3)}" aria-label="Energía base g024"></td><td><input type="number" step="any" id="e-g1" value="${E.g1.toFixed(3)}" aria-label="Energía con hueco g024"></td></tr>` +
+  `<tr><td>Amina a031_h037 (N480)</td><td><input type="number" step="any" id="e-a0" value="${E.a0.toFixed(3)}" aria-label="Energía base amina"></td><td><input type="number" step="any" id="e-a1" value="${E.a1.toFixed(3)}" aria-label="Energía con hueco amina"></td></tr>`;
+function dscf() {
+  const v = k => +$('#e-' + k).value;
+  const ig = v('g1') - v('g0'), ia = v('a1') - v('a0'), d = ia - ig;
+  $('#dscf-out').innerHTML = [[ig.toFixed(3), 'E_B + C, grafítico'], [ia.toFixed(3), 'E_B + C, amina'], [fmt(d, 3) + ' eV', 'ΔE_B GPAW'], ['−0.158 eV', 'ΔE_B tbkit']]
+    .map(([b, s], i) => `<div><b${i === 2 ? ' class="hot"' : ''}>${b}</b><span>${s}</span></div>`).join('');
+}
+$('#dscf-tab').addEventListener('input', dscf); dscf();
+
+/* ---------- escalera N 1s ---------- */
+function drawLadder() {
+  const svg = $('#ladder'), w = svg.clientWidth || 400, h = 330; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); clear(svg);
+  const sites = D.helix_xps.sites.filter(s => s.element === 'N');
+  const name = {g024: 'grafítico', a031_h037: 'amina', q029_034_030: 'N en pentágono', p037_038: 'piridínico'};
+  const lo = -2.6, hi = 0.4, Y = v => 40 + (hi - v) / (hi - lo) * (h - 80);
+  const xT = w * 0.36, xG = w * 0.64;
+  const g = svgEl('g', {'font-size': 13}, svg);
+  for (let t = -2.5; t <= 0.01; t += 0.5) {
+    svgEl('line', {x1: 70, x2: w - 10, y1: Y(t), y2: Y(t), stroke: 'var(--line)'}, g);
+    svgEl('text', {x: 62, y: Y(t) + 4, 'text-anchor': 'end', fill: 'var(--mute)'}, g).textContent = t.toFixed(1);
+    svgEl('text', {x: w - 10, y: Y(t) - 4, 'text-anchor': 'end', fill: 'var(--mute)', 'font-size': 11.5}, g).textContent = (401.1 + t).toFixed(1) + ' eV';
+  }
+  svgEl('text', {x: xT, y: 22, 'text-anchor': 'middle', fill: 'var(--acc)', 'font-weight': 700}, g).textContent = 'tbkit';
+  svgEl('text', {x: xG, y: 22, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-weight': 700}, g).textContent = 'GPAW ΔSCF';
+  svgEl('text', {x: 8, y: 22, fill: 'var(--mute)', 'font-size': 12}, g).textContent = 'ΔE_B (eV)';
+  let lastY = -99;
+  for (const s of [...sites].sort((a, b) => b.tb_shift_eV - a.tb_shift_eV)) {
+    const y = Y(s.tb_shift_eV), ly = Math.max(y, lastY + 14); lastY = ly;
+    svgEl('line', {x1: xT - 40, x2: xT + 40, y1: y, y2: y, stroke: 'var(--acc)', 'stroke-width': 3}, g);
+    svgEl('text', {x: xT - 46, y: ly + 4, 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 12}, g).textContent = `${name[s.structure] || s.structure} N${s.index}`;
+    if (s.gpaw_shift_eV !== undefined) {
+      const y2 = Y(s.gpaw_shift_eV);
+      svgEl('line', {x1: xT + 40, x2: xG - 40, y1: y, y2: y2, stroke: 'var(--mute)', 'stroke-dasharray': '3 3'}, g);
+      svgEl('line', {x1: xG - 40, x2: xG + 40, y1: y2, y2: y2, stroke: 'var(--ink)', 'stroke-width': 3}, g);
+      svgEl('text', {x: xG + 46, y: y2 + 4, fill: 'var(--ink)', 'font-size': 12}, g).textContent = fmt(s.gpaw_shift_eV);
+    } else {
+      svgEl('line', {x1: xG - 40, x2: xG + 40, y1: y, y2: y, stroke: 'var(--line)', 'stroke-width': 3, 'stroke-dasharray': '6 4'}, g);
+      svgEl('text', {x: xG + 46, y: y + 4, fill: 'var(--mute)', 'font-size': 12}, g).textContent = 'en cola';
+    }
+  }
+}
+const roL = new ResizeObserver(drawLadder); roL.observe($('#ladder'));
+readHelix();
+}
+</script>
+</body>
+</html>
