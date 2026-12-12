@@ -203,9 +203,21 @@ def alphas():
     return out
 
 
+# --- Modos de moléculas (GPAW) con Raman e IR de tbkit: de modos_moleculas.py -----------
+def vibrations():
+    d = json.loads(Path(__file__).with_name("modos_moleculas.json").read_text())
+    out = {}
+    for name, m in d["molecules"].items():
+        # Los modos imaginarios de GPAW (geometría fuera del mínimo) no se muestran.
+        keep = [e for e in m["modes"] if e["f"] > 0]
+        out[name] = {"sym": m["sym"], "pos": m["pos"], "inversion": m["inversion"],
+                     "modes": keep, "imaginary": len(m["modes"]) - len(keep)}
+    return {"model": d["model"], "molecules": out}
+
+
 # --- Escritura -------------------------------------------------------------------------
 if __name__ == "__main__":
-    data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(),
+    data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(), "vib": vibrations(),
             "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
     # Pega los datos dentro de la página, sustituyendo los anteriores.
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
