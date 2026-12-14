@@ -12,7 +12,7 @@ What each folder answers, and the energy that comes out of it:
 * ``ref_<M>_atomo``: the free atom (spin-polarised, 14 Å box). E_b = E(host+M) - E(host) -
   E(M atom) is the binding the adsorption literature quotes.
 * ``ref_<M>_metal``: the bulk metal at its experimental lattice constant (bcc Na, bcc K,
-  fcc Ca), dense k mesh. E(host+M) - E(host) - E(M metal) < 0 means M inserts rather than
+  fcc Ca), same 30 Å k rule as the rest. E(host+M) - E(host) - E(M metal) < 0 means M inserts rather than
   plating out as metal: the battery criterion.
 * ``grafeno_4x4`` and ``grafeno_4x4_<M>``: M over a hollow of a 4x4 sheet, the validation
   against the published PBE-D3 numbers before anything curved is trusted.
@@ -129,7 +129,7 @@ for symbol, (lattice, a) in METALS.items():
             "átomo libre: referencia de E_enlace")
     metal = bulk(symbol, lattice, a=a, cubic=True)
     metal.set_initial_magnetic_moments(np.zeros(len(metal)))
-    request(f"ref_{symbol}_metal", metal, SINGLE, {"kpts": kpts_for(metal, 60.0)},
+    request(f"ref_{symbol}_metal", metal, SINGLE, {"kpts": kpts_for(metal)},
             "metal en volumen a la red experimental: criterio de inserción frente a depósito")
 
 # --- Grupo 2: validación en grafeno 4x4 (M sobre el centro de un hexágono) ---------------

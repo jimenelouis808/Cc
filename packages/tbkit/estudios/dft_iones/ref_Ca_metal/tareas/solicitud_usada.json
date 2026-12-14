@@ -4,7 +4,7 @@
  "origen": {
   "programa": "tbkit",
   "version": "0.1.0",
-  "fecha": "2026-12-10 04:23",
+  "fecha": "2026-12-14 08:05",
   "motivo": "metal en volumen a la red experimental: criterio de inserción frente a depósito"
  },
  "estructura": "estructura.extxyz",
@@ -19,9 +19,9 @@
   "carga": 0,
   "vdw_corr": "dft-d3bj",
   "kpts": [
-   11,
-   11,
-   11
+   6,
+   6,
+   6
   ]
  },
  "tareas": [
