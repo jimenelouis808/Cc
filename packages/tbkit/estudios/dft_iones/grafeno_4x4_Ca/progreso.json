@@ -1,0 +1,11 @@
+{
+ "label": "grafeno_4x4_Ca: relajación relax",
+ "done": 8,
+ "total": 300,
+ "started": 1797245117.7083254,
+ "updated": 1797246994.9843056,
+ "pid": 8487,
+ "seconds_per_step": 234.6594945192337,
+ "remaining_seconds": 68520.57239961624,
+ "note": "|F|máx 0.044 eV/Å"
+}
