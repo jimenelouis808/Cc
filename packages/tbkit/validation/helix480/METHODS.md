@@ -306,6 +306,12 @@ Each computed mode was classified by where its weight w_i = |e_i|² (normalised 
   periodic boundary.
 - **"delocalised":** everything else.
 
+**Threshold-free test** (`scripts/robustez_5_7.py`). Because the classification depends on the
+threshold, we also computed the weight of the activity on the atoms of each ring type,
+P_r = Σ_k S_k w_k(r) / Σ_k S_k, and its ratio to the atomic fraction of r. This was done for the
+helix and for the 204-atom coil, at the three lasers, and for thresholds of 1.15, 1.3 and 1.5
+(`dopados/robustez_5_7.json`).
+
 The mode-origin figure shows:
 - activity bars per mode, coloured by class;
 - the broadened spectrum at two widths (FWHM 10 and 60 cm⁻¹), each normalised to the pristine
@@ -383,6 +389,8 @@ Results (`../legion/helix480/compare.json` and `../legion/helix480_dopants/compa
 | g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
 | a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
 | p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
+| g017 | — | 0.010* | 1.72 | 0.90 / 0.76 |
+| q028_027_023 | — | 0.060* | 1.52 | 0.73 / 0.78 |
 
 \* Odd number of electrons (see Section 9).
 
@@ -402,9 +410,10 @@ For q029_034_030, the whole-helix f_max (3.23 eV/Å) lies far from the dopant; n
   | graphitic N | g027 vs g024 | +0.060 | +0.038 |
   | amine | a037_h031 vs a031_h037 | +0.017 | +0.085 |
   | pyridinic | p026_113 vs p037_038 | +2.61 | +1.01 |
-  | N in pentagon | q028_027_023 vs q029_034_030 | +0.99 | pending |
+  | graphitic N | g017 vs g024 | +0.077 | −0.014 |
+  | N in pentagon | q028_027_023 vs q029_034_030 | +0.99 | +0.97 |
 
-  The order holds in the three motifs checked. For graphitic N and the amine, the differences are
+  The order holds in all four motifs; the only inversion (g017 vs g024) is 14 meV, within the precision. N in pentagon has a strong site preference, reproduced quantitatively (0.99 vs 0.97 eV). For graphitic N and the amine, the differences are
   tens of meV with both methods. For the pyridinic motif the magnitude is not comparable: both sites
   were computed with the collapsed `xu_chn` divacancy, and the second also exceeds the force
   background (4.67 eV/Å).
@@ -529,6 +538,10 @@ break it):
 - LCAO dzp, PBE, h 0.2 Å, k (1, 1, 2), Fermi–Dirac 0.05 eV, on the same five structures. The
   pyridinic structure uses the corrected geometry of 11.3.
 - N 1s sites: g024 N24 (reference), amine N480, q029 N33 and pyridinic N31 and N40.
+- **N 1s result (complete).** GPAW shifts relative to g024 N24: amine −0.51, N in pentagon −0.22,
+  pyridinic N31 −2.52 and N40 −2.57 eV. Against tbkit: r = 0.95 and RMS 0.40 eV over 4 sites. The
+  pyridinic separation is confirmed; the order of amine and N in pentagon, which differ by 0.3 eV,
+  is inverted in tbkit. C 1s in progress.
 - C 1s sites: pristine C2 (reference) and C38, q029 C29 (sp³), amine C31 and pyridinic C27.
 
 **L5: GPAW finite-field static Raman** (`../legion/helix480_raman`).
@@ -554,7 +567,7 @@ break it):
 | N–H stretches | −1 % | 11.2 |
 | N₄V₂ divacancy | collapsed (N···N 1.97 Å vs 2.64 Å in PBE) | 11.3 |
 | Gap | +0.18 eV vs PBE (pristine) | 11.1 |
-| Absolute N 1s | uncalibrated; use only order and separation | 10 |
+| N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
 
 **Other approximations.**
 - **Fixed period:** without van der Waals, c is not optimised.

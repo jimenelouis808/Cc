@@ -18,6 +18,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 AQUI = Path(__file__).resolve().parent.parent
 XPS = json.loads((AQUI / "xps/xps.json").read_text())["structures"]
 PBE = json.loads((AQUI / "fragmento_piridinico/xps_pbe.json").read_text())["sitios"]
+# ΔSCF de GPAW (L4, Legion): los sitios que ya terminaron, con la misma referencia que tbkit.
+L4 = AQUI.parent / "legion/helix480_xps/compare.json"
+GPAW = {}
+if L4.exists():
+    for x in json.loads(L4.read_text())["sites"]:
+        if "gpaw_shift_eV" in x:
+            GPAW.setdefault((x["structure"], x["element"]), []).append(
+                (f"{x['element']}{x['index']}", x["gpaw_shift_eV"]))
 # Anclas de la literatura para el eje superior de energía de enlace: solo suman una constante a
 # cada panel (no se ajusta nada). N grafítico 401.1 eV y C sp² 284.5 eV (Susi, Pichler y Ayala,
 # Beilstein J. Nanotechnol. 6, 177 (2015)). Las tablas y el eje inferior siguen en desplazamientos.
@@ -32,9 +40,9 @@ T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
             "rango": "rango de los 480 C",
             "eje": "energía de enlace (eV), con {} = {} eV",
             "ancla": {"N": "N grafítico", "C": "C sp² medio"},
+            "gpaw": "◆ GPAW ΔSCF (PBE, L4)", "tb": "● tbkit",
             "lleno": "● geometría corregida (PBE)", "hueco": "○ geometría de xu_chn",
-            "titulo": "XPS de tbkit (método del hueco, sin calibrar): solo cuentan el orden y "
-                      "la separación",
+            "titulo": "XPS: tbkit (método del hueco, sin calibrar) y GPAW ΔSCF",
             "nota": "† Piridínico: puntos llenos sobre la geometría corregida por PBE; "
                     "huecos sobre la colapsada de xu_chn. Eje superior: desplazamientos más una "
                     "constante de la literatura (Susi et al., Beilstein J. Nanotechnol. 6, 177 "
@@ -48,9 +56,9 @@ T = {"es": {"nombres": {"pristine": "pristine", "g024": "N grafítico",
             "rango": "range of the 480 C",
             "eje": "binding energy (eV), with {} = {} eV",
             "ancla": {"N": "graphitic N", "C": "mean sp² C"},
+            "gpaw": "◆ GPAW ΔSCF (PBE, L4)", "tb": "● tbkit",
             "lleno": "● corrected geometry (PBE)", "hueco": "○ xu_chn geometry",
-            "titulo": "tbkit XPS (core-hole method, uncalibrated): only order and separation "
-                      "are meaningful",
+            "titulo": "XPS: tbkit (core-hole method, uncalibrated) and GPAW ΔSCF",
             "nota": "† Pyridinic: filled markers on the PBE-corrected geometry; open markers "
                     "on the collapsed xu_chn geometry. Top axis: shifts plus one literature "
                     "constant (Susi et al., Beilstein J. Nanotechnol. 6, 177 (2015)); order and "
@@ -97,6 +105,9 @@ def figura(idioma):
                     ax.annotate(lab, (x, y), xytext=(0, 9 if k % 2 == 0 else -14),
                                 textcoords="offset points", ha="center", fontsize=7.5,
                                 color="#333333")
+            # GPAW ΔSCF (L4), un rombo negro por sitio, un poco por debajo de la fila de tbkit.
+            for lab, x in GPAW.get((n, elemento), []):
+                ax.plot(x, y - 0.22, "D", ms=6.5, mfc="#222222", mec="white", mew=0.8)
         ax.set_yticks(range(len(filas)))
         ax.set_yticklabels([t["nombres"][n] for n, _ in reversed(filas)])
         ax.set_ylim(-0.7, len(filas) - 0.3)
@@ -111,6 +122,12 @@ def figura(idioma):
         c = ANCLA[elemento]
         top = ax.secondary_xaxis("top", functions=(lambda x, c=c: x + c, lambda x, c=c: x - c))
         top.set_xlabel(t["eje"].format(t["ancla"][elemento], c), fontsize=9)
+    # Leyenda de métodos: círculos de color (tbkit) y rombos negros (GPAW).
+    if GPAW:
+        h = [plt.Line2D([], [], ls="", marker="o", ms=7, mfc="#777777", mec="#777777"),
+             plt.Line2D([], [], ls="", marker="D", ms=6, mfc="#222222", mec="white")]
+        fig.legend(h, [t["tb"][2:], t["gpaw"][2:]], loc="upper right", fontsize=8.5,
+                   frameon=False, bbox_to_anchor=(0.99, 0.995))
     fig.suptitle(t["titulo"], fontsize=11)
     fig.text(0.01, 0.01, t["nota"], fontsize=7.5, color="#444444", wrap=True)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
