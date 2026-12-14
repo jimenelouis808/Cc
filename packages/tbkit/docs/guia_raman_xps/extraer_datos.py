@@ -215,9 +215,23 @@ def vibrations():
     return {"model": d["model"], "molecules": out}
 
 
+# --- Energías totales de GPAW (L4): estado base y cada hueco, tal como llegaron -----------
+def dscf_energies():
+    base = VAL / "legion/helix480_xps"
+    out = []
+    for d in sorted(p for p in base.iterdir() if (p / "ground.json").exists()):
+        e0 = json.loads((d / "ground.json").read_text())["energy_eV"]
+        for f in sorted(d.glob("site_*.json")):
+            s = json.loads(f.read_text())
+            out.append({"structure": d.name, "index": s["index"], "element": s["element"],
+                        "ground": round(e0, 4), "hole": round(s["energy_eV"], 4)})
+    return out
+
+
 # --- Escritura -------------------------------------------------------------------------
 if __name__ == "__main__":
     data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(), "vib": vibrations(),
+            "dscf": dscf_energies(),
             "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
     # Pega los datos dentro de la página, sustituyendo los anteriores.
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
