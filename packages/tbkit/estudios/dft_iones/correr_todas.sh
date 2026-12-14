@@ -15,8 +15,10 @@ bash "$ROOT/herramientas/instalar_gpaw.sh" >/dev/null
 source /home/user/gpaw-env/bin/activate
 export OMP_NUM_THREADS=1
 
-# Orden: referencias del metal, validación en grafeno, anfitriones de menor a mayor.
-ORDER=(ref_ grafeno_4x4 P_GC10 P_GC11 P_GC20 D_GC10)
+# Orden: referencias del metal, validación en grafeno y la celda curva pequeña (fase 0).
+# P_GC11, P_GC20 y D_GC10 (144-225 átomos) quedan para después de la fase 1: en este contenedor
+# (4 núcleos, 15 GB) cada paso de relajación lleva horas. ORDER="..." bash correr_todas.sh los incluye.
+read -r -a ORDER <<< "${ORDER:-ref_ grafeno_4x4 P_GC10}"
 done_folder() { python -c "import json,sys;sys.exit(0 if json.load(open('$1/resultado.json')).get('terminado') else 1)" 2>/dev/null; }
 
 failed=0

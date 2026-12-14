@@ -4,7 +4,7 @@
  "origen": {
   "programa": "tbkit",
   "version": "0.1.0",
-  "fecha": "2026-12-10 04:23",
+  "fecha": "2026-12-14 13:40",
   "motivo": "Ca en la cavidad 2 (distancia libre 2.68 Å a los C)"
  },
  "estructura": "estructura.extxyz",
@@ -19,9 +19,9 @@
   "carga": 0,
   "vdw_corr": "dft-d3bj",
   "kpts": [
-   3,
-   3,
-   3
+   2,
+   2,
+   2
   ]
  },
  "tareas": [
