@@ -1,0 +1,14 @@
+{
+ "carpeta": "ref_K_metal",
+ "energia_eV": -6.988110120096828,
+ "atomos": 2,
+ "kpts": [
+  6,
+  6,
+  6
+ ],
+ "convergida": true,
+ "pasos": 0,
+ "segundos": 1.0,
+ "carga_metal": -4.440892098500626e-16
+}
