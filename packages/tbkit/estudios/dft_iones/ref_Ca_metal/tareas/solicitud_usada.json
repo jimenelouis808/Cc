@@ -1,0 +1,38 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "ref_Ca_metal",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-12-10 04:23",
+  "motivo": "metal en volumen a la red experimental: criterio de inserción frente a depósito"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.05,
+  "espin": true,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj",
+  "kpts": [
+   11,
+   11,
+   11
+  ]
+ },
+ "tareas": [
+  {
+   "id": "sp",
+   "tipo": "punto_simple"
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}
