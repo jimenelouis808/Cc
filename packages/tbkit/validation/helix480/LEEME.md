@@ -6,6 +6,8 @@ lo que se generó en `out/helix480/`, que no está en git.
 
 - **Métodos:** `METODOS.md` (español) y `METHODS.md` (inglés), con todos los ajustes, criterios y
   errores declarados.
+- **Resultados:** `REPORTE.md` (español) y `REPORT.md` (inglés), con lo terminado y la validación
+  que ya llegó de la Legion.
 - **Cálculos de GPAW de la Legion:** están en `../legion/`:
   - `helix480`: L1, pristine;
   - `helix480_dopants`: L3, dopantes;
@@ -31,12 +33,13 @@ lo que se generó en `out/helix480/`, que no está en git.
 | `dopados/spectra_broadened.csv` | curvas ensanchadas, una columna por estructura y espectro (para Origin, Excel, etc.) | `scripts/comparativa.py` |
 | `dopados/spectra_lines.csv` | líneas sin ensanchar (frecuencia, actividad o intensidad) | `scripts/comparativa.py` |
 | `dopados/origen_modos.json`, `mode_origin.csv` | clase de cada modo (dopante, pentágonos, heptágonos, repartido) y fracción de la actividad | `scripts/origen_modos.py 0.9385` |
+| `dopados/robustez_5_7.json` | peso de la actividad Raman en pentágonos, heptágonos y hexágonos (hélice y coil 204), sin umbral y con tres umbrales | `scripts/robustez_5_7.py` |
 | `dopados/electronica_resumen.json` | gap y peso sobre N de los estados a menos de 1 eV de E_F | `scripts/electronica.py` |
 | `xps/xps.json`, `xps/report.txt` | C 1s y N 1s de tbkit (método del hueco) de todos los sitios | `scripts/xps_helix.py` |
 | `calibracion_G/` | G del grafeno con tbkit (k 24–128) y GPAW, y factores de escala | `scripts/grafeno_G.py` |
 | `fragmento_amina/` | fragmento C–NH₂: geometría, fuerzas y modos con tbkit y PBE | `scripts/fragmento_amina.py` |
 | `fragmento_piridinico/` | fragmento N₄V₂: geometrías, fuerzas y XPS sobre la geometría corregida | `scripts/fragmento_piridinico.py`, `incrustar_piridinico.py` |
-| `figuras/` | comparativa Raman/IR y origen de modos por láser, en español e inglés | `scripts/comparativa.py`, `origen_modos.py` |
+| `figuras/` | comparativa Raman/IR, origen de modos por láser y XPS (tbkit y GPAW ΔSCF), en español e inglés | `scripts/comparativa.py`, `origen_modos.py`, `figura_xps.py` |
 
 ## Lo que no está y por qué
 
