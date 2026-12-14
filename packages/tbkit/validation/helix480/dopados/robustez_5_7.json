@@ -1,0 +1,165 @@
+{
+ "que": "Raman resonante (xu_chn+SCC) de las espirales pristine: peso de la actividad en pentágonos, heptágonos y hexágonos, sin umbral y con tres umbrales",
+ "helice480": {
+  "fraccion_atomos": {
+   "pentágonos": 0.208,
+   "heptágonos": 0.292,
+   "hexágonos": 0.5
+  },
+  "1.96": {
+   "peso_actividad": {
+    "pentágonos": 0.241,
+    "heptágonos": 0.197,
+    "hexágonos": 0.562
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.16,
+    "heptágonos": 0.68,
+    "hexágonos": 1.12
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.401,
+    "heptágonos": 0.215
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.372,
+    "heptágonos": 0.214
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.335,
+    "heptágonos": 0.174
+   }
+  },
+  "2.33": {
+   "peso_actividad": {
+    "pentágonos": 0.225,
+    "heptágonos": 0.271,
+    "hexágonos": 0.504
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.08,
+    "heptágonos": 0.93,
+    "hexágonos": 1.01
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.388,
+    "heptágonos": 0.34
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.363,
+    "heptágonos": 0.338
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.33,
+    "heptágonos": 0.313
+   }
+  },
+  "2.54": {
+   "peso_actividad": {
+    "pentágonos": 0.223,
+    "heptágonos": 0.262,
+    "hexágonos": 0.515
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.07,
+    "heptágonos": 0.9,
+    "hexágonos": 1.03
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.404,
+    "heptágonos": 0.342
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.34,
+    "heptágonos": 0.339
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.312,
+    "heptágonos": 0.328
+   }
+  },
+  "n_modos": 335,
+  "desvio_emparejamiento_cm1": 0.0
+ },
+ "coil204": {
+  "fraccion_atomos": {
+   "pentágonos": 0.235,
+   "heptágonos": 0.412,
+   "hexágonos": 0.353
+  },
+  "1.96": {
+   "peso_actividad": {
+    "pentágonos": 0.253,
+    "heptágonos": 0.377,
+    "hexágonos": 0.37
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.08,
+    "heptágonos": 0.91,
+    "hexágonos": 1.05
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.447,
+    "heptágonos": 0.272
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.39,
+    "heptágonos": 0.22
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.358,
+    "heptágonos": 0.114
+   }
+  },
+  "2.33": {
+   "peso_actividad": {
+    "pentágonos": 0.278,
+    "heptágonos": 0.33,
+    "hexágonos": 0.392
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.18,
+    "heptágonos": 0.8,
+    "hexágonos": 1.11
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.531,
+    "heptágonos": 0.211
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.477,
+    "heptágonos": 0.151
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.438,
+    "heptágonos": 0.065
+   }
+  },
+  "2.54": {
+   "peso_actividad": {
+    "pentágonos": 0.257,
+    "heptágonos": 0.368,
+    "hexágonos": 0.374
+   },
+   "enriquecimiento": {
+    "pentágonos": 1.09,
+    "heptágonos": 0.89,
+    "hexágonos": 1.06
+   },
+   "umbral_1.15": {
+    "pentágonos": 0.471,
+    "heptágonos": 0.249
+   },
+   "umbral_1.3": {
+    "pentágonos": 0.439,
+    "heptágonos": 0.188
+   },
+   "umbral_1.5": {
+    "pentágonos": 0.39,
+    "heptágonos": 0.119
+   }
+  },
+  "n_modos": 282,
+  "desvio_emparejamiento_cm1": 0.0
+ }
+}

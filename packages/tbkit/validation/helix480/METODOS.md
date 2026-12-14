@@ -314,6 +314,12 @@ Cada modo calculado se clasificó por dónde está su peso w_i = |e_i|² (vector
   frontera periódica.
 - **«repartido»:** el resto.
 
+**Prueba sin umbral** (`scripts/robustez_5_7.py`). Como la clasificación depende del umbral, se
+calculó también el peso de la actividad sobre los átomos de cada tipo de anillo,
+P_r = Σ_k S_k w_k(r) / Σ_k S_k, y su cociente con la fracción de átomos de r. Se hizo para la
+hélice y para la coil de 204 átomos, con los tres láseres, y para umbrales de 1.15, 1.3 y 1.5
+(`dopados/robustez_5_7.json`).
+
 La figura de origen muestra:
 - barras de actividad por modo, coloreadas por clase;
 - el espectro ensanchado con dos anchos (FWHM 10 y 60 cm⁻¹), cada uno normalizado al máximo de la
@@ -394,6 +400,8 @@ Resultados (`../legion/helix480/compare.json` y `../legion/helix480_dopants/comp
 | g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
 | a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
 | p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
+| g017 | — | 0.010* | 1.72 | 0.90 / 0.76 |
+| q028_027_023 | — | 0.060* | 1.52 | 0.73 / 0.78 |
 
 \* Número impar de electrones (ver sección 9).
 
@@ -413,9 +421,10 @@ En q029_034_030, la f_max de toda la hélice (3.23 eV/Å) está lejos del dopant
   | N grafítico | g027 frente a g024 | +0.060 | +0.038 |
   | amina | a037_h031 frente a a031_h037 | +0.017 | +0.085 |
   | piridínico | p026_113 frente a p037_038 | +2.61 | +1.01 |
-  | N en pentágono | q028_027_023 frente a q029_034_030 | +0.99 | pendiente |
+  | N grafítico | g017 frente a g024 | +0.077 | −0.014 |
+  | N en pentágono | q028_027_023 frente a q029_034_030 | +0.99 | +0.97 |
 
-  El orden se mantiene en los tres motivos comprobados. En el grafítico y la amina, las diferencias
+  El orden se mantiene en los cuatro motivos; la única inversión (g017 frente a g024) es de 14 meV, dentro de la precisión. El N en pentágono tiene una preferencia de sitio fuerte y cuantitativamente reproducida (0.99 frente a 0.97 eV). En el grafítico y la amina, las diferencias
   son de decenas de meV en ambos métodos. En el piridínico, la magnitud no es comparable: los dos
   sitios se calcularon con la divacancia colapsada de `xu_chn`, y el segundo también supera el fondo
   de fuerzas (4.67 eV/Å).
@@ -544,6 +553,10 @@ la rompen):
   piridínico usa la geometría corregida de 11.3.
 - Sitios N 1s: g024 N24 (referencia), amina N480, q029 N33 y piridínico N31 y N40.
 - Sitios C 1s: pristine C2 (referencia) y C38, q029 C29 (sp³), amina C31 y piridínico C27.
+- **Resultado N 1s (completo).** Desplazamientos GPAW respecto a g024 N24: amina −0.51, N en
+  pentágono −0.22, piridínico N31 −2.52 y N40 −2.57 eV. Frente a tbkit: r = 0.95 y RMS 0.40 eV en
+  4 sitios. La separación del piridínico se confirma; el orden entre amina y N en pentágono, que
+  difieren en 0.3 eV, se invierte en tbkit. C 1s en curso.
 
 **L5: Raman estático por campo finito con GPAW** (`../legion/helix480_raman`).
 - Hasta tres modos por dopante: el local más intenso, el más intenso en total y un control débil.
@@ -568,7 +581,7 @@ la rompen):
 | Estiramientos N–H | −1 % | 11.2 |
 | Divacancia N₄V₂ | colapsada (N···N 1.97 Å frente a 2.64 Å en PBE) | 11.3 |
 | Gap | +0.18 eV frente a PBE (pristine) | 11.1 |
-| N 1s absoluto | sin calibrar; usar solo el orden y la separación | 10 |
+| N 1s | RMS 0.40 eV frente a ΔSCF; separaciones < 0.5 eV no resueltas | 11.5 |
 
 **Otras aproximaciones.**
 - **Período fijo:** sin van der Waals, c no se optimiza.
