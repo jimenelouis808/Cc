@@ -97,6 +97,14 @@ def figura(idioma):
                 # Eje invertido: el texto va a la izquierda de la barra (energías más altas).
                 ax.text(max(xs) + 0.05, y, t["rango"], va="center", ha="right", fontsize=8,
                         color="#333333")
+                # Sitios de la pristine calculados también con GPAW (C2 es la referencia de GPAW;
+                # difiere de la media de tbkit en 0.005 eV): rombo de GPAW y círculo de tbkit.
+                tb = {lab: x for lab, x, _ in pts}
+                for lab, x in GPAW.get((n, elemento), []):
+                    ax.plot(tb[lab], y, "o", ms=7, mfc=color, mec=color)
+                    ax.plot(x, y - 0.22, "D", ms=6.5, mfc="#222222", mec="white", mew=0.8)
+                    ax.annotate(lab, (tb[lab], y), xytext=(0, 9), textcoords="offset points",
+                                ha="center", fontsize=7.5, color="#333333")
                 continue
             # Etiquetas alternadas arriba/abajo para que no choquen sitios cercanos.
             for k, (lab, x, viejo) in enumerate(sorted(pts, key=lambda p: p[1])):
