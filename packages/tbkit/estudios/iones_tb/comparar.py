@@ -16,7 +16,9 @@ method: in DFT the symmetric P GC(1,0) stopped 2.6 eV above the framework that N
 (``../anfitrion_distorsionado.py``), and an insertion energy against a host that is not at its
 minimum carries that difference. In TB the same holds for the metal: the lower of the start
 from ``estructura.extxyz`` and the start from GPAW's relaxed geometry (``<folder>_desde_dft``,
-``tb_iones.py NAME@dft``), since the TB relaxation from the symmetric frame can stay there.
+``tb_iones.py NAME@dft``), since the TB relaxation from the symmetric frame can stay there;
+and in both methods ``<folder>_dist`` when it exists, the metal on the distorted framework
+(``../ion_en_armazon.py``: DFT K stayed on the symmetric one).
 """
 import json
 from pathlib import Path
@@ -88,13 +90,15 @@ rows, missing = [], []
 for folder in sorted(p for p in DFT.iterdir() if p.is_dir() and not p.name.startswith("ref_")):
     parts = folder.name.split("_")
     symbol = next((p for p in parts if p in METALS), None)
-    if symbol is None:
+    # Las carpetas «_dist» con metal son otro arranque de su carpeta, no un renglón propio.
+    if symbol is None or folder.name.endswith("_dist"):
         continue
     host = folder.name.split(f"_{symbol}")[0]
     values = {}
     for method, reader in (("dft", dft), ("tb", tb)):
-        # El metal: el menor entre el arranque propio y el «desde DFT» (solo TB lo tiene).
-        both = (lowest(reader, folder.name, f"{folder.name}_desde_dft"),
+        # El metal: el menor entre el arranque propio, el armazón distorsionado («_dist»,
+        # ../ion_en_armazon.py) y, solo en TB, el que parte de la geometría de GPAW.
+        both = (lowest(reader, folder.name, f"{folder.name}_dist", f"{folder.name}_desde_dft"),
                 lowest(reader, host, f"{host}_dist"))
         if None in both:
             break
