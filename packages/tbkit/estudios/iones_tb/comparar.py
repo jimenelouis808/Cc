@@ -10,6 +10,11 @@ E_ins is the number judged (acceptance: |error| < 0.2-0.3 eV and the same order 
 metals). E_b is shown but not judged: tbkit runs the free atom without spin and GPAW with it, so
 their atomic references differ by the atom's spin energy, which is not a property of the host.
 Only folders finished in both methods are compared; the rest are listed.
+
+The host reference is the lowest finished energy among ``<host>`` and ``<host>_dist`` in each
+method: in DFT the symmetric P GC(1,0) stopped 2.6 eV above the framework that Na distorts
+(``../anfitrion_distorsionado.py``), and an insertion energy against a host that is not at its
+minimum carries that difference.
 """
 import json
 from pathlib import Path
@@ -64,6 +69,15 @@ for method, reader in (("dft", dft), ("tb", tb)):
             if got is not None:
                 refs[method, symbol, kind] = got[0] / len(got[1])
 
+# --- Anfitrión de referencia: el de menor energía entre <host> y <host>_dist ---------------
+def host_energy(reader, host: str):
+    """(energy, folder) of the lowest finished host of ``host``, or None."""
+    found = [(got[0], name) for name in (host, f"{host}_dist") if (got := reader(name))]
+    return min(found) if found else None
+
+
+host_used = {}
+
 # --- Un renglón por carpeta con metal terminada en los dos métodos -------------------------
 rows, missing = [], []
 for folder in sorted(p for p in DFT.iterdir() if p.is_dir() and not p.name.startswith("ref_")):
@@ -74,10 +88,11 @@ for folder in sorted(p for p in DFT.iterdir() if p.is_dir() and not p.name.start
     host = folder.name.split(f"_{symbol}")[0]
     values = {}
     for method, reader in (("dft", dft), ("tb", tb)):
-        both = reader(folder.name), reader(host)
+        both = reader(folder.name), host_energy(reader, host)
         if None in both:
             break
-        (e, atoms), (e_host, _) = both
+        (e, atoms), (e_host, host_name) = both
+        host_used[method, host] = host_name
         values[method] = (e - e_host - refs.get((method, symbol, "metal"), np.nan),
                           e - e_host - refs.get((method, symbol, "atomo"), np.nan),
                           shortest_mc(atoms))
@@ -104,6 +119,10 @@ for name, symbol, (ins_d, b_d, mc_d), (ins_t, b_t, mc_t) in rows:
                  f"{b_d:+.2f} | {b_t:+.2f} | {mc_d:.2f} | {mc_t:.2f} |")
 lines += ["", "Cohesión del metal (eV/átomo; E_b no se juzga: el átomo libre de TB va sin espín):",
           "", "| M | DFT | TB |", "|---|---|---|", *cohesion]
+if host_used:
+    used = sorted({(h, m, n) for (m, h), n in host_used.items()})
+    lines += ["", "Anfitrión de referencia (el de menor energía): "
+              + ", ".join(f"{h} {m.upper()} → {n}" for h, m, n in used)]
 if missing:
     lines += ["", "Sin terminar en algún método: " + ", ".join(missing)]
 text = "\n".join(lines) + "\n"

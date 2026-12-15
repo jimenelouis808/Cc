@@ -17,4 +17,6 @@ Cohesión del metal (eV/átomo; E_b no se juzga: el átomo libre de TB va sin es
 | K | 1.02 | 1.11 |
 | Ca | 2.23 | 0.07 |
 
+Anfitrión de referencia (el de menor energía): P_GC10 DFT → P_GC10, grafeno_4x4 DFT → grafeno_4x4, grafeno_4x4 TB → grafeno_4x4
+
 Sin terminar en algún método: D_GC10_Ca_s1, D_GC10_Ca_s2, D_GC10_K_s1, D_GC10_K_s2, D_GC10_Na_s1, D_GC10_Na_s2, P_GC10_Ca_s1, P_GC10_K_s1, P_GC10_Na_s1, P_GC11_Ca_s1, P_GC11_K_s1, P_GC11_Na_s1, P_GC20_Ca_s1, P_GC20_Ca_s2, P_GC20_K_s1, P_GC20_K_s2, P_GC20_Na_s1, P_GC20_Na_s2
