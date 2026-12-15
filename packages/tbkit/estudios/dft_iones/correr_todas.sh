@@ -19,7 +19,9 @@ export OMP_NUM_THREADS=1
 # P_GC11, P_GC20 y D_GC10 (144-225 átomos) quedan para después de la fase 1: en este contenedor
 # (4 núcleos, 15 GB) cada paso de relajación lleva horas. ORDER="..." bash correr_todas.sh los incluye.
 # Na y K antes que Ca en P GC(1,0): son los que deciden la fase 1 (Ca ya falla en TB).
-read -r -a ORDER <<< "${ORDER:-ref_ grafeno_4x4 P_GC10_Na P_GC10_K P_GC10}"
+# P_GC10_dist (el anfitrión desde el armazón que distorsiona el Na) va justo después del Na:
+# es la referencia de las energías de inserción en esa celda.
+read -r -a ORDER <<< "${ORDER:-ref_ grafeno_4x4 P_GC10_Na P_GC10_dist P_GC10_K P_GC10}"
 done_folder() { python -c "import json,sys;sys.exit(0 if json.load(open('$1/resultado.json')).get('terminado') else 1)" 2>/dev/null; }
 
 failed=0

@@ -47,6 +47,13 @@ Los anfitriones usan la regla de 20 Å para k (3³ en P GC(1,0), 2³ en las dem�
 del resto: con 30 Å P GC(1,0) pedía 5³ con espín y GPAW se quedó sin memoria en el contenedor
 (15 GB). tbkit lee la misma malla de cada solicitud.
 
+`P_GC10_dist` es el anfitrión P GC(1,0) relajado desde el armazón que deja el Na: en DFT, al
+romper el Na la simetría, la energía de `P_GC10_Na_s1` bajó unos 2.7 eV con la topología intacta
+(todos los C con tres enlaces), y una traslación rígida de la celda dio la misma energía y fuerzas,
+así que la caída es física. `P_GC10` se había quedado en el punto simétrico; si `P_GC10_dist` baja
+también, es la referencia de las energías de inserción en esa celda
+(`../anfitrion_distorsionado.py` escribe la carpeta).
+
 `correr_todas.sh` corre por defecto solo referencias, grafeno y P GC(1,0) (fase 0). Las tres
 celdas grandes esperan a que la fase 1 diga si TB basta: `ORDER="P_GC11 P_GC20 D_GC10" bash
 correr_todas.sh` las corre.
