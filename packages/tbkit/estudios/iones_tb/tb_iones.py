@@ -1,6 +1,6 @@
 """Na, K and Ca in curved carbons with tbkit and the 3ob .skf set (DFTB2), mirroring dft_iones.
 
-    uv run python estudios/iones_tb/tb_iones.py [NAME ...]
+    uv run python estudios/iones_tb/tb_iones.py [NAME ...] [NAME@dft ...]
 
 Phase 1 of step 4: the same structures as the DFT requests of ``estudios/dft_iones`` (read
 from their ``estructura.extxyz``, so both start from the same geometry), relaxed with tbkit
@@ -17,6 +17,11 @@ What it is and is not:
   ordering of sites do not, and are what the comparison is judged on.
 * Same k rule as the DFT (30 Å per periodic axis, one point across a vacuum), Fermi-Dirac
   kT 0.05 eV, BFGS to 0.05 eV/Å with the cell fixed.
+
+``NAME@dft`` starts instead from the last frame of that folder's GPAW relaxation and is saved
+as ``<NAME>_desde_dft``: a second start, for when the DFT left the symmetric frame of the
+host and the TB relaxation from ``estructura.extxyz`` did not (P_GC10_Na_s1). ``comparar.py``
+takes the lower of the two.
 
 One JSON per folder in ``resultados/``; a rerun skips what is there. A relaxation keeps its
 trajectory and BFGS state (``resultados/<name>.traj``, ``<name>_bfgs.json``) and a relaunch
@@ -66,11 +71,17 @@ def metal_charge(atoms) -> float | None:
 
 # --- Un cálculo: leer la estructura de la carpeta DFT, relajar (si hay más de un átomo) -----
 def run(name: str) -> dict:
+    # «NAME@dft»: segundo arranque desde la geometría relajada por GPAW (<NAME>_desde_dft).
+    folder, from_dft = (name[:-4], True) if name.endswith("@dft") else (name, False)
+    if from_dft:
+        name = f"{folder}_desde_dft"
     path = OUT / f"{name}.json"
     if path.exists():
         return json.loads(path.read_text())
-    atoms = read(DFT / name / "estructura.extxyz")
-    atoms.info = {"carpeta": name}
+    atoms = read(DFT / folder / "estructura.extxyz")
+    if from_dft:
+        atoms.positions = read(DFT / folder / "tareas" / "relax" / "relax.traj", -1).positions
+    atoms.info = {"carpeta": folder}
     kpts = kpoints(atoms)
     atoms.calc = TBCalculator(MODEL, kpts=kpts, kT=KT)
     start = time.time()

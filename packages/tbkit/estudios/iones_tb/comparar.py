@@ -14,7 +14,9 @@ Only folders finished in both methods are compared; the rest are listed.
 The host reference is the lowest finished energy among ``<host>`` and ``<host>_dist`` in each
 method: in DFT the symmetric P GC(1,0) stopped 2.6 eV above the framework that Na distorts
 (``../anfitrion_distorsionado.py``), and an insertion energy against a host that is not at its
-minimum carries that difference.
+minimum carries that difference. In TB the same holds for the metal: the lower of the start
+from ``estructura.extxyz`` and the start from GPAW's relaxed geometry (``<folder>_desde_dft``,
+``tb_iones.py NAME@dft``), since the TB relaxation from the symmetric frame can stay there.
 """
 import json
 from pathlib import Path
@@ -69,11 +71,14 @@ for method, reader in (("dft", dft), ("tb", tb)):
             if got is not None:
                 refs[method, symbol, kind] = got[0] / len(got[1])
 
-# --- Anfitrión de referencia: el de menor energía entre <host> y <host>_dist ---------------
-def host_energy(reader, host: str):
-    """(energy, folder) of the lowest finished host of ``host``, or None."""
-    found = [(got[0], name) for name in (host, f"{host}_dist") if (got := reader(name))]
-    return min(found) if found else None
+# --- Lo de menor energía entre varios arranques (anfitrión: <host> y <host>_dist) ---------
+def lowest(reader, *names):
+    """(energy, atoms, name) of the lowest finished of ``names``, or None."""
+    found = [(got[0], name, got[1]) for name in names if (got := reader(name))]
+    if not found:
+        return None
+    energy, name, atoms = min(found, key=lambda f: f[0])
+    return energy, atoms, name
 
 
 host_used = {}
@@ -88,10 +93,12 @@ for folder in sorted(p for p in DFT.iterdir() if p.is_dir() and not p.name.start
     host = folder.name.split(f"_{symbol}")[0]
     values = {}
     for method, reader in (("dft", dft), ("tb", tb)):
-        both = reader(folder.name), host_energy(reader, host)
+        # El metal: el menor entre el arranque propio y el «desde DFT» (solo TB lo tiene).
+        both = (lowest(reader, folder.name, f"{folder.name}_desde_dft"),
+                lowest(reader, host, f"{host}_dist"))
         if None in both:
             break
-        (e, atoms), (e_host, host_name) = both
+        (e, atoms, _), (e_host, _, host_name) = both
         host_used[method, host] = host_name
         values[method] = (e - e_host - refs.get((method, symbol, "metal"), np.nan),
                           e - e_host - refs.get((method, symbol, "atomo"), np.nan),
