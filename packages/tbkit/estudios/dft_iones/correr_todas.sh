@@ -22,8 +22,8 @@ export OMP_NUM_THREADS=1
 # P_GC10_dist (el anfitrión desde el armazón que distorsiona el Na) va justo después del Na:
 # es la referencia de las energías de inserción en esa celda. El K se quedó en el armazón
 # simétrico: P_GC10_K_s1_dist y P_GC10_Ca_s1_dist (../ion_en_armazon.py, el metal sobre el
-# armazón distorsionado) van antes que el Ca simétrico.
-read -r -a ORDER <<< "${ORDER:-ref_ grafeno_4x4 P_GC10_Na P_GC10_dist P_GC10_K P_GC10_Ca_s1_dist P_GC10}"
+# armazón distorsionado) van antes que el K y el Ca simétricos, que siguen donde quedaron.
+read -r -a ORDER <<< "${ORDER:-ref_ grafeno_4x4 P_GC10_Na P_GC10_dist P_GC10_K_s1_dist P_GC10_Ca_s1_dist P_GC10}"
 done_folder() { python -c "import json,sys;sys.exit(0 if json.load(open('$1/resultado.json')).get('terminado') else 1)" 2>/dev/null; }
 
 failed=0
