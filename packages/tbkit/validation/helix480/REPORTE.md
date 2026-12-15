@@ -5,7 +5,7 @@
 - Validación con DFT:
   - L1 y L3 (geometrías, gaps y energías de los 9 sitios): completas;
   - fragmentos y calibración con el grafeno: completos;
-  - L4 (XPS por ΔSCF): N 1s completo; C 1s en curso;
+  - L4 (XPS por ΔSCF): completo (5 N 1s y 5 C 1s);
   - L5 (Raman estático): pendiente, después de L4.
 
 Los métodos están en `METODOS.md`; las secciones se citan aquí como §. Las frecuencias son las del
@@ -261,12 +261,27 @@ geometrías, con la misma referencia (`../legion/helix480_xps/compare.json`).
   conjuntos sin calibrar. Conclusión práctica: tbkit separa bien los N 1s que difieren en más de
   ~1 eV (piridínico frente al resto), no los que difieren en décimas.
 
-**C 1s** (tbkit; GPAW en curso en L4):
-- **Pristine:** los 480 C se reparten en 0.5 eV (de −0.33 a +0.17 eV), por la curvatura y los
-  anillos 5/7.
-- **C unidos al N grafítico:** +0.19 a +0.28 eV.
-- **C sp³:** C31 de la amina +0.63 eV y C29 del N en pentágono +0.80 eV. Son los desplazamientos
-  más grandes, la firma de la rehibridación.
+**C 1s** (respecto a la pristine; GPAW toma como referencia C2, que difiere de la media de tbkit
+en 0.005 eV):
+
+| Sitio | tbkit (eV) | GPAW ΔSCF (eV) | En el eje anclado, GPAW (eV) |
+|---|---|---|---|
+| N en pentágono, C29 (sp³, unido al N) | +0.80 | +1.99 | 286.5 |
+| Amina, C31 (sp³, unido al NH₂) | +0.63 | +1.03 | 285.5 |
+| Pristine, C2 (referencia) | 0 | 0 | 284.5 |
+| Piridínico, C27 (unido a N) | −0.44 | −0.38 | 284.1 |
+| Pristine, C38 | −0.33 | −0.75 | 283.8 |
+
+**Lectura.**
+- **Orden:** se mantiene para los C sp³ y la referencia. Solo se invierten C27 y C38, los dos por
+  debajo de la referencia.
+- **tbkit comprime la escala del C 1s:** los desplazamientos de los C sp³ son 1.6–2.5 veces más
+  grandes en PBE (r = 0.96, RMS 0.66 eV en 4 sitios).
+- **Predicción:** el C sp³ unido al N en pentágono da una componente a ~286.5 eV, 2 eV por encima
+  del C sp², y el de la amina otra a ~285.5 eV. Es la región que en los espectros se asigna a C–N y
+  C sp³.
+- **Pristine:** los C de la red curva se reparten más en PBE que en tbkit (C38 −0.75 frente a
+  −0.33 eV). El ancho del C 1s de la hélice sin dopar sería mayor que el que da el modelo.
 
 ---
 
@@ -279,6 +294,7 @@ geometrías, con la misma referencia (`../legion/helix480_xps/compare.json`).
 | Fuerzas PBE en el piridínico (L3) | 7.9 eV/Å (p037_038) y 4.7 eV/Å (p026_113) | geometría colapsada |
 | ΔE dentro de cada motivo (L3, 9 sitios) | mismo orden en los 4 motivos; N en pentágono 0.99 frente a 0.97 eV | cribado de tbkit confirmado |
 | N 1s, GPAW ΔSCF (L4) | RMS 0.40 eV, r = 0.95; piridínico −2.5 eV confirmado; amina y N en pentágono invertidos | XPS fiable para diferencias > 1 eV |
+| C 1s, GPAW ΔSCF (L4) | r = 0.96, RMS 0.66 eV; orden de los C sp³ correcto; escala comprimida (PBE 1.6–2.5×) | C 1s cualitativo; usar los valores de GPAW |
 | Reparto 5/7 de la actividad Raman (hélice y coil 204) | pentágonos ×1.07–1.18, heptágonos ×0.68–0.93 | sin dominio 5/7; pentágonos algo favorecidos |
 | Fragmento de la amina | C–N −0.05 Å; N–H −1 %; tijera −10 % | errores declarados |
 | Fragmento piridínico | PBE reabre la divacancia: N···N de 1.97 a 2.64 Å | piridínico marcado †; XPS recalculado |
@@ -289,8 +305,6 @@ geometrías, con la misma referencia (`../legion/helix480_xps/compare.json`).
 
 ## 8. Lo que falta y dónde entra
 
-- **L4, C 1s** (pristine C2 ya hecho; faltan C38, q029 C29, amina C31 y piridínico C27). Validará
-  los desplazamientos de los C sp³ (+0.6 a +0.8 eV en tbkit).
 - **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~17 de diciembre). Tres modos: el local más intenso
   de la amina, del N grafítico y del N en pentágono. Validará el orden de las actividades Raman que
   sostiene la sección 4. El piridínico no se calcula (§11.5).

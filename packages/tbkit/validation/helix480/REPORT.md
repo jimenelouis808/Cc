@@ -5,7 +5,7 @@
 - DFT validation:
   - L1 and L3 (geometries, gaps and energies of the 9 sites): complete;
   - fragments and graphene calibration: complete;
-  - L4 (ΔSCF XPS): N 1s complete; C 1s in progress;
+  - L4 (ΔSCF XPS): complete (5 N 1s and 5 C 1s);
   - L5 (static Raman): pending, after L4.
 
 Methods are in `METHODS.md`; its sections are cited here as §. Frequencies are the model's; the
@@ -259,12 +259,26 @@ reference (`../legion/helix480_xps/compare.json`).
   other uncalibrated sets. Practical conclusion: tbkit separates N 1s shifts that differ by more
   than ~1 eV (pyridinic vs the rest), not those that differ by tenths.
 
-**C 1s** (tbkit; GPAW in progress in L4):
-- **Pristine:** the 480 C spread over 0.5 eV (from −0.33 to +0.17 eV), through curvature and the
-  5/7 rings.
-- **C bonded to graphitic N:** +0.19 to +0.28 eV.
-- **sp³ C:** amine C31 +0.63 eV and N-in-pentagon C29 +0.80 eV. These are the largest shifts, the
-  signature of rehybridisation.
+**C 1s** (relative to the pristine helix; GPAW uses C2 as reference, which differs from the
+tbkit mean by 0.005 eV):
+
+| Site | tbkit (eV) | GPAW ΔSCF (eV) | On the anchored axis, GPAW (eV) |
+|---|---|---|---|
+| N in pentagon, C29 (sp³, bonded to N) | +0.80 | +1.99 | 286.5 |
+| Amine, C31 (sp³, bonded to NH₂) | +0.63 | +1.03 | 285.5 |
+| Pristine, C2 (reference) | 0 | 0 | 284.5 |
+| Pyridinic, C27 (bonded to N) | −0.44 | −0.38 | 284.1 |
+| Pristine, C38 | −0.33 | −0.75 | 283.8 |
+
+**Reading.**
+- **Order:** it holds for the sp³ C and the reference. Only C27 and C38 swap, both below the
+  reference.
+- **tbkit compresses the C 1s scale:** sp³ C shifts are 1.6–2.5 times larger in PBE (r = 0.96, RMS
+  0.66 eV over 4 sites).
+- **Prediction:** the sp³ C bonded to N in pentagon gives a component at ~286.5 eV, 2 eV above sp²
+  C, and the amine's another at ~285.5 eV. This is the region assigned to C–N and sp³ C in spectra.
+- **Pristine:** the carbons of the curved network spread more in PBE than in tbkit (C38 −0.75 vs
+  −0.33 eV). The C 1s width of the undoped helix would be larger than the model gives.
 
 ---
 
@@ -277,6 +291,7 @@ reference (`../legion/helix480_xps/compare.json`).
 | PBE forces on pyridinic (L3) | 7.9 eV/Å (p037_038) and 4.7 eV/Å (p026_113) | collapsed geometry |
 | ΔE within each motif (L3, 9 sites) | same order in all 4 motifs; N in pentagon 0.99 vs 0.97 eV | tbkit screening confirmed |
 | N 1s, GPAW ΔSCF (L4) | RMS 0.40 eV, r = 0.95; pyridinic −2.5 eV confirmed; amine and N in pentagon inverted | XPS reliable for differences > 1 eV |
+| C 1s, GPAW ΔSCF (L4) | r = 0.96, RMS 0.66 eV; sp³ C order correct; scale compressed (PBE 1.6–2.5×) | C 1s qualitative; use the GPAW values |
 | 5/7 share of the Raman activity (helix and 204 coil) | pentagons ×1.07–1.18, heptagons ×0.68–0.93 | no 5/7 dominance; pentagons somewhat favoured |
 | Amine fragment | C–N −0.05 Å; N–H −1 %; scissor −10 % | errors stated |
 | Pyridinic fragment | PBE reopens the divacancy: N···N from 1.97 to 2.64 Å | pyridinic marked †; XPS recomputed |
@@ -287,8 +302,6 @@ reference (`../legion/helix480_xps/compare.json`).
 
 ## 8. What is missing and where it goes
 
-- **L4, C 1s** (pristine C2 done; C38, q029 C29, amine C31 and pyridinic C27 remaining). It will
-  validate the sp³ C shifts (+0.6 to +0.8 eV in tbkit).
 - **L5, static ∂α/∂Q with GPAW** (round 1, ~17 December). Three modes: the strongest local mode of
   the amine, of graphitic N and of N in pentagon. It will validate the order of the Raman
   activities behind Section 4. Pyridinic N is not computed (§11.5).

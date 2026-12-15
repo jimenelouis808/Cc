@@ -545,7 +545,7 @@ la rompen):
 - Las frecuencias, los espectros y los archivos de datos se dan siempre sin escalar.
 - No se aplica a la región N–H (> 3000 cm⁻¹), cuyo error es distinto (sección 11.2).
 
-### 11.5 Cálculos en curso (L4 y L5)
+### 11.5 XPS ΔSCF (L4, completo) y Raman estático (L5, en curso)
 
 **L4: XPS por ΔSCF con GPAW** (`../legion/helix480_xps`).
 - Diez huecos 1s, con setups de hueco completo y sin carga añadida (el setup ya lleva el +1).
@@ -556,7 +556,11 @@ la rompen):
 - **Resultado N 1s (completo).** Desplazamientos GPAW respecto a g024 N24: amina −0.51, N en
   pentágono −0.22, piridínico N31 −2.52 y N40 −2.57 eV. Frente a tbkit: r = 0.95 y RMS 0.40 eV en
   4 sitios. La separación del piridínico se confirma; el orden entre amina y N en pentágono, que
-  difieren en 0.3 eV, se invierte en tbkit. C 1s en curso.
+  difieren en 0.3 eV, se invierte en tbkit.
+- **Resultado C 1s (completo).** Respecto a pristine C2: q029 C29 +1.99, amina C31 +1.03,
+  piridínico C27 −0.38 y pristine C38 −0.75 eV. Frente a tbkit: r = 0.96 y RMS 0.66 eV; el orden de
+  los C sp³ se mantiene y tbkit comprime la escala (los C sp³ salen 1.6–2.5 veces más desplazados en
+  PBE).
 
 **L5: Raman estático por campo finito con GPAW** (`../legion/helix480_raman`).
 - Hasta tres modos por dopante: el local más intenso, el más intenso en total y un control débil.
@@ -582,6 +586,7 @@ la rompen):
 | Divacancia N₄V₂ | colapsada (N···N 1.97 Å frente a 2.64 Å en PBE) | 11.3 |
 | Gap | +0.18 eV frente a PBE (pristine) | 11.1 |
 | N 1s | RMS 0.40 eV frente a ΔSCF; separaciones < 0.5 eV no resueltas | 11.5 |
+| C 1s | escala comprimida 1.6–2.5× en los C sp³ frente a ΔSCF (RMS 0.66 eV) | 11.5 |
 
 **Otras aproximaciones.**
 - **Período fijo:** sin van der Waals, c no se optimiza.

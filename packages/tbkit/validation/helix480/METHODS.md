@@ -531,7 +531,7 @@ break it):
 - Frequencies, spectra and data files are always given unscaled.
 - It is not applied to the N–H region (> 3000 cm⁻¹), whose error is different (Section 11.2).
 
-### 11.5 Calculations in progress (L4 and L5)
+### 11.5 ΔSCF XPS (L4, complete) and static Raman (L5, in progress)
 
 **L4: GPAW ΔSCF XPS** (`../legion/helix480_xps`).
 - Ten 1s holes, with full core-hole setups and no added charge (the setup already carries the +1).
@@ -541,7 +541,10 @@ break it):
 - **N 1s result (complete).** GPAW shifts relative to g024 N24: amine −0.51, N in pentagon −0.22,
   pyridinic N31 −2.52 and N40 −2.57 eV. Against tbkit: r = 0.95 and RMS 0.40 eV over 4 sites. The
   pyridinic separation is confirmed; the order of amine and N in pentagon, which differ by 0.3 eV,
-  is inverted in tbkit. C 1s in progress.
+  is inverted in tbkit.
+- **C 1s result (complete).** Relative to pristine C2: q029 C29 +1.99, amine C31 +1.03, pyridinic
+  C27 −0.38 and pristine C38 −0.75 eV. Against tbkit: r = 0.96 and RMS 0.66 eV; the sp³ C order
+  holds and tbkit compresses the scale (sp³ C shifts are 1.6–2.5 times larger in PBE).
 - C 1s sites: pristine C2 (reference) and C38, q029 C29 (sp³), amine C31 and pyridinic C27.
 
 **L5: GPAW finite-field static Raman** (`../legion/helix480_raman`).
@@ -568,6 +571,7 @@ break it):
 | N₄V₂ divacancy | collapsed (N···N 1.97 Å vs 2.64 Å in PBE) | 11.3 |
 | Gap | +0.18 eV vs PBE (pristine) | 11.1 |
 | N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
+| C 1s | scale compressed 1.6–2.5× for sp³ C vs ΔSCF (RMS 0.66 eV) | 11.5 |
 
 **Other approximations.**
 - **Fixed period:** without van der Waals, c is not optimised.
