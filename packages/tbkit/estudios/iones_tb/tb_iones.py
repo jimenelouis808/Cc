@@ -18,7 +18,9 @@ What it is and is not:
 * Same k rule as the DFT (30 Å per periodic axis, one point across a vacuum), Fermi-Dirac
   kT 0.05 eV, BFGS to 0.05 eV/Å with the cell fixed.
 
-One JSON per folder in ``resultados/``; a rerun skips what is there. 3ob is read from
+One JSON per folder in ``resultados/``; a rerun skips what is there. A relaxation keeps its
+trajectory and BFGS state (``resultados/<name>.traj``, ``<name>_bfgs.json``) and a relaunch
+resumes from them. 3ob is read from
 ``skf_3ob/`` (``obtener_3ob.sh``), never from git.
 """
 import json
@@ -28,6 +30,7 @@ from pathlib import Path
 
 import numpy as np
 from ase.io import read, write
+from ase.io.trajectory import Trajectory
 from ase.optimize import BFGS
 
 from tbkit.calculator import TBCalculator
@@ -73,9 +76,18 @@ def run(name: str) -> dict:
     start = time.time()
     steps, converged = 0, True
     if len(atoms) > 1 and not name.startswith("ref_"):
-        optimizer = BFGS(atoms, logfile=None)
-        converged = bool(optimizer.run(fmax=0.05, steps=300))
-        steps = optimizer.nsteps
+        # Reanudable: retoma las posiciones del último paso guardado y el estado de BFGS.
+        OUT.mkdir(exist_ok=True)
+        traj, state = OUT / f"{name}.traj", OUT / f"{name}_bfgs.json"
+        done = 0
+        if traj.exists() and traj.stat().st_size > 0:
+            frames = read(traj, ":")
+            done = len(frames)
+            atoms.positions = frames[-1].positions
+        with Trajectory(traj, "a", atoms) as log:
+            optimizer = BFGS(atoms, logfile=None, restart=str(state), trajectory=log)
+            converged = bool(optimizer.run(fmax=0.05, steps=max(300 - done, 1)))
+        steps = done + optimizer.nsteps
     energy = float(atoms.get_potential_energy())
     row = {"carpeta": name, "energia_eV": energy, "atomos": len(atoms), "kpts": list(kpts),
            "convergida": converged, "pasos": steps, "segundos": round(time.time() - start, 1),
