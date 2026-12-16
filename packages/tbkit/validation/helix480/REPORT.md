@@ -279,6 +279,12 @@ tbkit mean by 0.005 eV):
   C, and the amine's another at ~285.5 eV. This is the region assigned to C–N and sp³ C in spectra.
 - **Pristine:** the carbons of the curved network spread more in PBE than in tbkit (C38 −0.75 vs
   −0.33 eV). The C 1s width of the undoped helix would be larger than the model gives.
+- **Why C38:** it is a pentagon carbon with strong pyramidalisation (13.8°, vs 9.0° for C2, which
+  sits between three hexagons). In tbkit, the shift of the 48 pristine sites follows the
+  pyramidalisation (r = −0.91), and pentagon carbons lie 0.29 eV below on average. This is
+  curvature physics, not an artefact. C2 is a valid reference: in tbkit it lies 0.005 eV from the
+  mean of the 480 C. Prediction: pentagon carbons give a low-energy shoulder of the C 1s
+  (~283.8–284.2 eV).
 
 ---
 
