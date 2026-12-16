@@ -279,6 +279,12 @@ tbkit mean by 0.005 eV):
   C, and the amine's another at ~285.5 eV. This is the region assigned to C–N and sp³ C in spectra.
 - **Pristine:** the carbons of the curved network spread more in PBE than in tbkit (C38 −0.75 vs
   −0.33 eV). The C 1s width of the undoped helix would be larger than the model gives.
+- **Why C38:** it is a pentagon carbon with strong pyramidalisation (13.8°, vs 9.0° for C2, which
+  sits between three hexagons). In tbkit, the shift of the 48 pristine sites follows the
+  pyramidalisation (r = −0.91), and pentagon carbons lie 0.29 eV below on average. This is
+  curvature physics, not an artefact. C2 is a valid reference: in tbkit it lies 0.005 eV from the
+  mean of the 480 C. Prediction: pentagon carbons give a low-energy shoulder of the C 1s
+  (~283.8–284.2 eV).
 
 ---
 
@@ -302,9 +308,12 @@ tbkit mean by 0.005 eV):
 
 ## 8. What is missing and where it goes
 
-- **L5, static ∂α/∂Q with GPAW** (round 1, ~17 December). Three modes: the strongest local mode of
-  the amine, of graphitic N and of N in pentagon. It will validate the order of the Raman
-  activities behind Section 4. Pyridinic N is not computed (§11.5).
+- **L5, static ∂α/∂Q with GPAW** (round 1, ~18 December). First mode (amine) done: tbkit's Raman
+  in the plane perpendicular to the axis does not match GPAW because the periodic response has no
+  local fields. With screening by self-consistent charges, the static α comes within 10 % of GPAW
+  and the sign of ∂α/∂Q is fixed, but its size stays ~2.7 times too large (§11.5). **The Raman
+  intensities of Section 4 remain unvalidated**; frequencies, mode origin and IR do not depend on
+  this. Graphitic N and N in pentagon remain.
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
 

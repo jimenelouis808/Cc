@@ -556,6 +556,19 @@ break it):
 - It is compared with the tbkit static (ω = 0) ∂α/∂Q on the same modes and displacements. GPAW does
   not give the resonance, so this comparison validates the order of the activities, not the resonant
   intensities.
+- **First mode (amine, mode 1259, 1537 cm⁻¹).** The tbkit static ∂α/∂Q prepared for L5
+  (independent particles, no local fields) does not match GPAW: activity 0.30 of GPAW's and
+  opposite signs in yy and xy. The diagnosis (`scripts/l5_campo_tbkit.py`,
+  `l5_campo/amina_a031_h037_1259.json`) shows the cause is the missing screening:
+  - In-plane α: independent particles ~5900–6300 Å³; tbkit by finite field with self-consistent
+    charges 1258 Å³; GPAW 1139 Å³.
+  - The unscreened ∂α/∂Q is unstable: −730/−933/+362 at these geometries vs −3.8/+14.8/−5.4 with the
+    displacement of modes.json.
+  - Screened ∂α/∂Q (xx, yy, xy): −57/−57/−5 vs GPAW −19/−23/+6.5. The dominant components have the
+    right sign but are ~2.7 times larger; the activity, ~6.6 times.
+  - Consequence: the resonant Raman intensities (independent-particle periodic response, no local
+    fields) are not validated in the plane perpendicular to the axis. IR does not have this
+    problem: its Born charges come from finite field with self-consistent charges (§7).
 
 ---
 

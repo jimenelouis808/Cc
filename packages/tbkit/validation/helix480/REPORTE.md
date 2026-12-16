@@ -282,6 +282,12 @@ en 0.005 eV):
   C sp³.
 - **Pristine:** los C de la red curva se reparten más en PBE que en tbkit (C38 −0.75 frente a
   −0.33 eV). El ancho del C 1s de la hélice sin dopar sería mayor que el que da el modelo.
+- **Por qué C38:** es un C de pentágono con fuerte piramidalización (13.8°, frente a 9.0° de C2,
+  que está entre tres hexágonos). En tbkit, el desplazamiento de los 48 sitios de la pristine sigue
+  a la piramidalización (r = −0.91), y los C de pentágono quedan en promedio 0.29 eV por debajo. Es
+  física de la curvatura, no un artefacto. C2 sirve como referencia: en tbkit cae a 0.005 eV de la
+  media de los 480 C. Predicción: los C de pentágono dan un hombro del C 1s hacia energías bajas
+  (~283.8–284.2 eV).
 
 ---
 
@@ -305,9 +311,12 @@ en 0.005 eV):
 
 ## 8. Lo que falta y dónde entra
 
-- **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~17 de diciembre). Tres modos: el local más intenso
-  de la amina, del N grafítico y del N en pentágono. Validará el orden de las actividades Raman que
-  sostiene la sección 4. El piridínico no se calcula (§11.5).
+- **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~18 de diciembre). Primer modo (amina) hecho: el
+  Raman de tbkit en el plano perpendicular al eje no coincide con GPAW porque la respuesta
+  periódica no tiene campos locales. Con apantallamiento por cargas autoconsistentes, el α estático
+  cae a 10 % de GPAW y el signo de ∂α/∂Q se corrige, pero su tamaño sigue ~2.7 veces grande
+  (§11.5). **Las intensidades Raman de la sección 4 quedan sin validar**; las frecuencias, el
+  origen de los modos y el IR no dependen de esto. Faltan el N grafítico y el N en pentágono.
 Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
 ---
