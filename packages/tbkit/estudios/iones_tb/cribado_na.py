@@ -16,7 +16,7 @@ For each host (a catalogue file, every axis crossed by bonds, all carbon):
   exactly on it stays there.
 * Na goes into each distinct cavity of the relaxed host, found as in ``iones_escribir.py``
   (local maxima of the distance to the nearest C with room for Na-C >= 2.4 Å, one per class
-  of free distance, up to SITES classes, the metal 2.7 Å from a wall in a wide cavity), and
+  of free distance, up to SITES (2) classes, the metal 2.7 Å from a wall in a wide cavity), and
   the whole cell is relaxed again.
 * E_ins = E(host + Na) - E(host) - μ_Na, with μ_Na the TB bulk metal of ``tb_iones.py``;
   E_ins < 0 means Na enters rather than plating out.
@@ -64,7 +64,7 @@ PHASE1_HOSTS = {"goldberg-primitive_m1n0": "P_GC10", "goldberg-primitive_m1n1": 
                 "goldberg-primitive_m2n0": "P_GC20", "goldberg-diamond_m1n0": "D_GC10"}
 K_LENGTH = 20.0        # Å: regla de k de las solicitudes DFT de los anfitriones
 RATTLE = 0.02          # Å: sacudida inicial del anfitrión, para salir de un punto simétrico
-SITES = 3              # clases de cavidad por anfitrión
+SITES = 2              # clases de cavidad por anfitrión (como la fase 1)
 MIN_ROOM = 2.4         # Å: distancia mínima Na-C para que una cavidad cuente
 WALL_START = 2.7       # Å: en cavidades anchas el Na arranca a esta distancia del C
 FMAX, STEPS = 0.05, 300
