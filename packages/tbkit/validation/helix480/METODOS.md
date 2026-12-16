@@ -571,6 +571,20 @@ la rompen):
 - Se compara con el ∂α/∂Q estático (ω = 0) de tbkit en los mismos modos y desplazamientos. GPAW no
   da la resonancia, de modo que esta comparación valida el orden de las actividades, no las
   intensidades resonantes.
+- **Primer modo (amina, modo 1259, 1537 cm⁻¹).** El ∂α/∂Q estático de tbkit que se había preparado
+  (partículas independientes, sin campos locales) no coincide con GPAW: actividad 0.30 de la de
+  GPAW y signos opuestos en yy y xy. El diagnóstico (`scripts/l5_campo_tbkit.py`,
+  `l5_campo/amina_a031_h037_1259.json`) muestra que la causa es la falta de apantallamiento:
+  - α en el plano: partículas independientes ~5900–6300 Å³; tbkit por campo finito con cargas
+    autoconsistentes 1258 Å³; GPAW 1139 Å³.
+  - ∂α/∂Q sin apantallar es inestable: −730/−933/+362 en estas geometrías frente a −3.8/+14.8/−5.4
+    con el desplazamiento de modes.json.
+  - ∂α/∂Q apantallado (xx, yy, xy): −57/−57/−5 frente a GPAW −19/−23/+6.5. Los componentes
+    dominantes tienen el signo correcto, pero son ~2.7 veces más grandes; la actividad, ~6.6 veces.
+  - Consecuencia: las intensidades del Raman resonante (respuesta periódica de partículas
+    independientes, sin campos locales) no están validadas en el plano perpendicular al eje. El IR
+    no tiene este problema: sus cargas de Born se calculan por campo finito con cargas
+    autoconsistentes (§7).
 
 ---
 

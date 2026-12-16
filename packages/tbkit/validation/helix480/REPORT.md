@@ -308,9 +308,12 @@ tbkit mean by 0.005 eV):
 
 ## 8. What is missing and where it goes
 
-- **L5, static ∂α/∂Q with GPAW** (round 1, ~17 December). Three modes: the strongest local mode of
-  the amine, of graphitic N and of N in pentagon. It will validate the order of the Raman
-  activities behind Section 4. Pyridinic N is not computed (§11.5).
+- **L5, static ∂α/∂Q with GPAW** (round 1, ~18 December). First mode (amine) done: tbkit's Raman
+  in the plane perpendicular to the axis does not match GPAW because the periodic response has no
+  local fields. With screening by self-consistent charges, the static α comes within 10 % of GPAW
+  and the sign of ∂α/∂Q is fixed, but its size stays ~2.7 times too large (§11.5). **The Raman
+  intensities of Section 4 remain unvalidated**; frequencies, mode origin and IR do not depend on
+  this. Graphitic N and N in pentagon remain.
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
 
