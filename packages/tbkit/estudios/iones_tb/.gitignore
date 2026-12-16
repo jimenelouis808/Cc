@@ -3,3 +3,4 @@ __pycache__/
 # temporal mientras corre tb_iones.py; se quita al terminar
 resultados/
 tb_iones.log
+marcos/
