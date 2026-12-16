@@ -1,0 +1,9 @@
+# Cribado de Na con 3ob (tbkit, DFTB2)
+
+Generado por `cribado_na.py --tabla`. E_ins frente al Na metálico (TB), eV por Na; negativo: el Na entra en vez de depositarse. Error de 3ob frente a GPAW en la fase 1: +0.08 (grafeno) y +0.19 eV (P_GC10). Cribado, no energías finales.
+
+| anfitrión | átomos C | sitio | E_ins | Na-C (Å) | q Na |
+|---|---|---|---|---|---|
+| goldberg-primitive_m1n0 | 48 | s1 | -0.95 | 2.97 | +0.33 |
+| goldberg-primitive_m1n1 | 144 | s1 | +0.73 | 2.70 | +0.74 |
+| goldberg-primitive_m2n0 | 192 | s1 | +0.89 | 2.68 | +0.64 |
