@@ -5,7 +5,7 @@ Criterio de la fase 1: |error de E_ins| < 0.2-0.3 eV y el mismo orden.
 
 | carpeta | M | E_ins DFT | E_ins TB | error | E_b DFT | E_b TB | M–C DFT (Å) | M–C TB (Å) |
 |---|---|---|---|---|---|---|---|---|
-| P_GC10_Ca_s1 | Ca | -2.03 | -2.06 | -0.03 | -4.26 | -2.13 | 2.98 | 2.93 |
+| P_GC10_Ca_s1 | Ca | -2.05 | -2.06 | -0.02 | -4.28 | -2.13 | 2.96 | 2.93 |
 | P_GC10_K_s1 | K | -1.00 | -1.37 | -0.37 | -2.02 | -2.48 | 3.05 | 2.98 |
 | P_GC10_Na_s1 | Na | -1.14 | -0.95 | +0.19 | -2.42 | -2.56 | 3.02 | 2.97 |
 | grafeno_4x4_Ca | Ca | +1.41 | -0.03 | -1.44 | -0.82 | -0.10 | 2.73 | 4.02 |
@@ -22,4 +22,4 @@ Cohesión del metal (eV/átomo; E_b no se juzga: el átomo libre de TB va sin es
 
 Anfitrión de referencia (el de menor energía): P_GC10 DFT → P_GC10_dist, P_GC10 TB → P_GC10_dist, grafeno_4x4 DFT → grafeno_4x4, grafeno_4x4 TB → grafeno_4x4
 
-Sin terminar en algún método: D_GC10_Ca_s1, D_GC10_Ca_s2, D_GC10_K_s1, D_GC10_K_s2, D_GC10_Na_s1, D_GC10_Na_s2, P_GC11_Ca_s1, P_GC11_K_s1, P_GC11_Na_s1, P_GC20_Ca_s1, P_GC20_Ca_s2, P_GC20_K_s1, P_GC20_K_s2, P_GC20_Na_s1, P_GC20_Na_s2
+Sin terminar en algún método: D_GC10_Ca_s1, D_GC10_Ca_s2, D_GC10_K_s1, D_GC10_K_s2, D_GC10_Na_s1, D_GC10_Na_s2, P_GC10_K_s1_dist_marco, P_GC10_Na_s1_marco, P_GC11_Ca_s1, P_GC11_K_s1, P_GC11_Na_s1, P_GC20_Ca_s1, P_GC20_Ca_s2, P_GC20_K_s1, P_GC20_K_s2, P_GC20_Na_s1, P_GC20_Na_s2, grafeno_4x4_K_marco, grafeno_4x4_Na_marco

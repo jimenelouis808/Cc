@@ -5,7 +5,7 @@ Generado por `descomponer.py`. Todas las energías en eV, puntos simples sobre l
 | carpeta | E_ins DFT | E_def DFT | E_int DFT | E_def 3ob | E_int 3ob | E_def sp3 carbono (Xu, Wang, Chan, Ho 1992) | E_def Xu con acoplamiento y dispersión entre capas (xu_capas) | E_def Carbono dependiente del entorno (forma de Tang et al. 1996, ajustado a GPAW) |
 |---|---|---|---|---|---|---|---|---|
 | grafeno_4x4_Na | +0.65 | – | – | +0.01 | +0.72 | +0.01 | +0.01 | +0.01 |
-| grafeno_4x4_K | +0.16 | – | – | +0.01 | +0.19 | +0.01 | +0.01 | +0.01 |
+| grafeno_4x4_K | +0.16 | -0.00 | +0.16 | +0.01 | +0.19 | +0.01 | +0.01 | +0.01 |
 | P_GC10_Na_s1 | -1.14 | – | – | -0.05 | -0.77 | +0.28 | +0.29 | -0.02 |
 | P_GC10_K_s1_dist | -1.00 | – | – | +0.03 | -1.18 | +0.12 | +0.13 | -0.08 |
 
