@@ -585,6 +585,12 @@ la rompen):
     independientes, sin campos locales) no están validadas en el plano perpendicular al eje. El IR
     no tiene este problema: sus cargas de Born se calculan por campo finito con cargas
     autoconsistentes (§7).
+- **Segundo modo (N grafítico, modo 955, 1208 cm⁻¹).** Sin apantallar, tbkit da ∂α/∂Q 50 veces el
+  de GPAW (−1206/−1120/+188 frente a −24/−26/+3), con la hélice casi metálica (gap PBE 0.018 eV).
+  Apantallado: −57/−51/+0.2, y α en el plano 1265–1318 Å³ frente a 1147–1161 Å³ de GPAW. Con los
+  dos modos, el ∂α/∂Q apantallado de tbkit tiene el signo de GPAW en los componentes dominantes y
+  un tamaño 2.2–2.7 veces mayor (actividad 4.7–6.6 veces). Que el factor sea parecido en los dos
+  modos sugiere un error de escala más que de orden; con dos modos no se puede afirmar.
 
 ---
 

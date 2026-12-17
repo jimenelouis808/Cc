@@ -569,6 +569,12 @@ break it):
   - Consequence: the resonant Raman intensities (independent-particle periodic response, no local
     fields) are not validated in the plane perpendicular to the axis. IR does not have this
     problem: its Born charges come from finite field with self-consistent charges (§7).
+- **Second mode (graphitic N, mode 955, 1208 cm⁻¹).** Unscreened, tbkit gives ∂α/∂Q 50 times
+  GPAW's (−1206/−1120/+188 vs −24/−26/+3), with the helix nearly metallic (PBE gap 0.018 eV).
+  Screened: −57/−51/+0.2, and in-plane α 1265–1318 Å³ vs GPAW's 1147–1161 Å³. With both modes, the
+  screened tbkit ∂α/∂Q has GPAW's sign in the dominant components and a size 2.2–2.7 times larger
+  (activity 4.7–6.6 times). That the factor is similar in both modes suggests a scale error rather
+  than an order error; two modes are not enough to claim it.
 
 ---
 

@@ -313,7 +313,8 @@ tbkit mean by 0.005 eV):
   local fields. With screening by self-consistent charges, the static α comes within 10 % of GPAW
   and the sign of ∂α/∂Q is fixed, but its size stays ~2.7 times too large (§11.5). **The Raman
   intensities of Section 4 remain unvalidated**; frequencies, mode origin and IR do not depend on
-  this. Graphitic N and N in pentagon remain.
+  this. Graphitic N gives the same: unscreened, 50 times GPAW (nearly metallic helix); screened,
+  2.2 times and with the right sign. N in pentagon remains (~18 December).
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
 
