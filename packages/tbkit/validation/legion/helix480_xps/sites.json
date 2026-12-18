@@ -113,8 +113,39 @@
      "C",
      "C"
     ]
+   },
+   "36": {
+    "element": "C",
+    "tb_shift_eV": 0.17150076369821932,
+    "tb_ionisation_eV": -5.195984205442983,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   "8": {
+    "element": "C",
+    "tb_shift_eV": 0.12247640706587504,
+    "tb_ionisation_eV": -5.245008562075327,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   "22": {
+    "element": "C",
+    "tb_shift_eV": -0.2524331118355292,
+    "tb_ionisation_eV": -5.619918080976731,
+    "neighbours": [
+     "C",
+     "C",
+     "C"
+    ]
    }
   }
  },
- "nota_p037_038": "geometría corregida: 31 átomos del centro relajados con GPAW PBE en un fragmento C82H16N4 (out/helix480/piridinico_fragmento) e incrustados en la hélice; xu_chn colapsaba la divacancia 4N. tb_shift_eV es el XPS de tbkit sobre esa geometría; tb_shift_geometria_tbkit_eV, sobre la de tbkit"
+ "nota_p037_038": "geometría corregida: 31 átomos del centro relajados con GPAW PBE en un fragmento C82H16N4 (out/helix480/piridinico_fragmento) e incrustados en la hélice; xu_chn colapsaba la divacancia 4N. tb_shift_eV es el XPS de tbkit sobre esa geometría; tb_shift_geometria_tbkit_eV, sobre la de tbkit",
+ "nota_pristine_extra": "C36 (hexágonos, poco piramidalizado), C8 (heptágono) y C22 (pentágono, menos piramidalizado que C38): prueban en PBE la relación desplazamiento-curvatura que tbkit da con r = −0.91 en los 48 sitios"
 }
