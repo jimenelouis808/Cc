@@ -314,7 +314,9 @@ tbkit mean by 0.005 eV):
   and the sign of ∂α/∂Q is fixed, but its size stays ~2.7 times too large (§11.5). **The Raman
   intensities of Section 4 remain unvalidated**; frequencies, mode origin and IR do not depend on
   this. Graphitic N gives the same: unscreened, 50 times GPAW (nearly metallic helix); screened,
-  2.2 times and with the right sign. N in pentagon remains (~18 December).
+  2.2 times and with the right sign. N in pentagon, whose mode changes sign in GPAW, also comes out
+  with the right sign and the same activity (0.97). Round 1: right sign in all 3 modes, size 1–2.7
+  times; Round 2 (strongest modes) is under way, with blind predictions already fixed.
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
 

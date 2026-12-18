@@ -591,6 +591,13 @@ la rompen):
   dos modos, el ∂α/∂Q apantallado de tbkit tiene el signo de GPAW en los componentes dominantes y
   un tamaño 2.2–2.7 veces mayor (actividad 4.7–6.6 veces). Que el factor sea parecido en los dos
   modos sugiere un error de escala más que de orden; con dos modos no se puede afirmar.
+- **Tercer modo (N en pentágono, modo 1252, 1538 cm⁻¹): la prueba del signo.** GPAW da el signo
+  contrario a los otros dos modos (+23.5/+36.4/−3.9). tbkit apantallado lo reproduce (+32/+28/−4.7),
+  con una actividad igual a la de GPAW (cociente 0.97). Sin apantallar daba +806/+1713/−236.
+  **Ronda 1, conclusión:** apantallado, tbkit acierta el signo de los componentes dominantes en los
+  3 modos; el tamaño va de 1 a 2.7 veces el de GPAW (actividad de 1 a 6.6 veces). El factor no es
+  uniforme, así que no se puede usar una sola escala. Predicciones a ciegas de la Ronda 2 en
+  `l5_campo/`, fijadas antes de que GPAW las calcule.
 
 ---
 
