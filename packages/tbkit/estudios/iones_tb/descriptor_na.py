@@ -149,10 +149,11 @@ def main() -> None:
     # --- Datos de entrenamiento: cada sitio cribado con sus descriptores -------------------
     train = []
     for stem, n, site, e_ins, _, _ in screened_rows():
-        k = int(site[1:]) - 1
         rooms = rooms_of(stem)
+        # s1, s2: las clases más anchas; se: la más estrecha.
+        room = rooms[-1] if site == "se" else rooms[int(site[1:]) - 1]
         train.append({"stem": stem, "atoms": n, "site": site, "E_ins": e_ins,
-                      "hueco": rooms[k],
+                      "hueco": room,
                       "f_def": defect_density(index[stem]["census"], int(index[stem]["atoms"]))})
     y = np.array([r["E_ins"] for r in train])
     features = {"hueco": ["hueco"], "f_def": ["f_def"], "hueco + f_def": ["hueco", "f_def"]}

@@ -16,8 +16,9 @@ For each host (a catalogue file, every axis crossed by bonds, all carbon):
   exactly on it stays there.
 * Na goes into each distinct cavity of the relaxed host, found as in ``iones_escribir.py``
   (local maxima of the distance to the nearest C with room for Na-C >= 2.4 Å, one per class
-  of free distance, up to SITES (2) classes, the metal 2.7 Å from a wall in a wide cavity), and
-  the whole cell is relaxed again.
+  of free distance, the SITES (2) widest classes s1, s2 and the narrowest one, se; the metal
+  2.7 Å from a wall in a wide cavity), and the whole cell is relaxed again.
+  ``--solo-estrecho`` adds only se to hosts already screened.
 * E_ins = E(host + Na) - E(host) - μ_Na, with μ_Na the TB bulk metal of ``tb_iones.py``;
   E_ins < 0 means Na enters rather than plating out.
 
@@ -71,7 +72,9 @@ FMAX, STEPS = 0.05, 300
 
 
 # --- Cavidades: máximos locales de la distancia al C más cercano (como iones_escribir) -----
-def cavity_sites(atoms, spacing: float = 0.2):
+def cavity_sites(atoms, spacing: float = 0.2, narrow: bool = False):
+    """The SITES widest cavity classes as (start point, free radius); with ``narrow``, only
+    the narrowest class instead (an empty list if it is already among the widest)."""
     cell = np.diag(np.asarray(atoms.cell))
     tree = cKDTree(np.mod(atoms.get_positions(), cell), boxsize=cell)
     counts = np.ceil(cell / spacing).astype(int)
@@ -85,8 +88,11 @@ def cavity_sites(atoms, spacing: float = 0.2):
     for room, point in found:
         if all(abs(room - r) > 0.05 for _, r in sites):
             sites.append((point, room))
+    chosen = sites[:SITES]
+    if narrow:
+        chosen = sites[-1:] if len(sites) > SITES else []
     out = []
-    for point, room in sites[:SITES]:
+    for point, room in chosen:
         # En una cavidad ancha el Na arranca cerca de una pared: en el centro las fuerzas se
         # anulan por simetría y la relajación lo dejaría flotando.
         if room > WALL_START + 0.5:
@@ -133,7 +139,7 @@ def mu_na() -> float:
 
 
 # --- Un anfitrión: relajarlo sacudido, y Na en cada clase de cavidad ----------------------
-def screen(stem: str, sites: bool = True) -> None:
+def screen(stem: str, sites: bool = True, only_narrow: bool = False) -> None:
     host = read(CATALOGUE / f"{stem}.xyz")
     host.info = {}
     host.pbc = (True, True, True)
@@ -145,8 +151,14 @@ def screen(stem: str, sites: bool = True) -> None:
     if not sites:
         return
     relaxed = read(OUT / f"{stem}.extxyz")
-    for k, (point, room) in enumerate(cavity_sites(relaxed), start=1):
-        name = f"{stem}_Na_s{k}"
+    # Las SITES cavidades más anchas (s1, s2) y la más estrecha (se): en la fase 2b el sitio
+    # estrecho de m2n1 (4.1 Å) fue el mejor de su celda, y las celdas grandes tienen cavidades
+    # de 2.4-3 Å que las dos más anchas no prueban.
+    wide = [] if only_narrow else [(f"s{k}", *site) for k, site in
+                                   enumerate(cavity_sites(relaxed), start=1)]
+    for label, point, room in wide + [("se", *site) for site in
+                                      cavity_sites(relaxed, narrow=True)]:
+        name = f"{stem}_Na_{label}"
         atoms = relaxed.copy()
         atoms.calc = None
         atoms.append("Na")
@@ -212,6 +224,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Cribado de Na con 3ob (fase 2 del paso 4)")
     parser.add_argument("stems", nargs="*", help="archivos del catálogo (sin .xyz)")
     parser.add_argument("--tabla", action="store_true", help="solo escribir cribado_na.md")
+    parser.add_argument("--solo-estrecho", action="store_true",
+                        help="solo el sitio más estrecho (se) de cada anfitrión")
     parser.add_argument("--solo-anfitrion", action="store_true",
                         help="solo el anfitrión sacudido (las celdas de la fase 1: "
                              "goldberg-primitive_m1n1, goldberg-primitive_m2n0, goldberg-diamond_m1n0)")
@@ -220,4 +234,4 @@ if __name__ == "__main__":
         table()
     else:
         for stem in args.stems or HOSTS:
-            screen(stem, sites=not args.solo_anfitrion)
+            screen(stem, sites=not args.solo_anfitrion, only_narrow=args.solo_estrecho)
