@@ -36,6 +36,7 @@ lo que se generó en `out/helix480/`, que no está en git.
 | `dopados/robustez_5_7.json` | peso de la actividad Raman en pentágonos, heptágonos y hexágonos (hélice y coil 204), sin umbral y con tres umbrales | `scripts/robustez_5_7.py` |
 | `dopados/electronica_resumen.json` | gap y peso sobre N de los estados a menos de 1 eV de E_F | `scripts/electronica.py` |
 | `xps/xps.json`, `xps/report.txt` | C 1s y N 1s de tbkit (método del hueco) de todos los sitios | `scripts/xps_helix.py` |
+| `xps_calibrado/` | **solo referencia**: XPS de tbkit calibrado contra GPAW (ajuste en moléculas, prueba en la hélice); no sustituye nada | `scripts/xps_calibracion.py`, `figura_xps_calibrado.py` |
 | `calibracion_G/` | G del grafeno con tbkit (k 24–128) y GPAW, y factores de escala | `scripts/grafeno_G.py` |
 | `fragmento_amina/` | fragmento C–NH₂: geometría, fuerzas y modos con tbkit y PBE | `scripts/fragmento_amina.py` |
 | `fragmento_piridinico/` | fragmento N₄V₂: geometrías, fuerzas y XPS sobre la geometría corregida | `scripts/fragmento_piridinico.py`, `incrustar_piridinico.py` |

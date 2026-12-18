@@ -1,0 +1,743 @@
+{
+ "que": "calibración de referencia del XPS de tbkit (xu_chn, hueco): Δ = a·Δinicial + b·Δrelajación, ajustada en moléculas C/H/N y probada en la hélice (L4). No sustituye los valores sin calibrar.",
+ "elementos": {
+  "C": {
+   "a_inicial": 1.35000802759476,
+   "b_relajacion": 0.6993888345215972,
+   "moleculas": {
+    "n": 24,
+    "sin_calibrar": {
+     "r": 0.9723796487531606,
+     "rms_eV": 0.7945417664823555
+    },
+    "calibrado": {
+     "r": 0.9587866328845803,
+     "rms_eV": 0.3176597872107438
+    }
+   },
+   "helice_fuera_del_ajuste": {
+    "n": 4,
+    "sin_calibrar": {
+     "r": 0.9603105232496555,
+     "rms_eV": 0.6613204334463938
+    },
+    "calibrado": {
+     "r": 0.9959338746483773,
+     "rms_eV": 0.5313302651051085
+    }
+   },
+   "sitios_helice": [
+    {
+     "estructura": "a031_h037",
+     "indice": 31,
+     "gpaw": 1.0336425950540615,
+     "tbkit": 0.6349479656978474,
+     "tbkit_calibrado": 0.4491236205285079
+    },
+    {
+     "estructura": "q029_034_030",
+     "indice": 29,
+     "gpaw": 1.9918734312846027,
+     "tbkit": 0.8036448487332564,
+     "tbkit_calibrado": 1.1493295633333307
+    },
+    {
+     "estructura": "p037_038",
+     "indice": 27,
+     "gpaw": -0.37630597772977126,
+     "tbkit": -0.4431338577073801,
+     "tbkit_calibrado": -0.3463750471427925
+    },
+    {
+     "estructura": "pristine",
+     "indice": 38,
+     "gpaw": -0.746769011467677,
+     "tbkit": -0.32955404845324665,
+     "tbkit_calibrado": -0.46962475145466187
+    }
+   ]
+  },
+  "N": {
+   "a_inicial": 1.1987632044044962,
+   "b_relajacion": 0.6460922790411503,
+   "moleculas": {
+    "n": 6,
+    "sin_calibrar": {
+     "r": 0.9720621970020578,
+     "rms_eV": 0.9805321551173031
+    },
+    "calibrado": {
+     "r": 0.9285022303955546,
+     "rms_eV": 0.450417330038651
+    }
+   },
+   "helice_fuera_del_ajuste": {
+    "n": 4,
+    "sin_calibrar": {
+     "r": 0.9494359092424556,
+     "rms_eV": 0.40203141729431174
+    },
+    "calibrado": {
+     "r": 0.9960507516736147,
+     "rms_eV": 0.40300746065257137
+    }
+   },
+   "sitios_helice": [
+    {
+     "estructura": "a031_h037",
+     "indice": 480,
+     "gpaw": -0.5125156176691235,
+     "tbkit": -0.15832766442463253,
+     "tbkit_calibrado": -1.1359073082236002
+    },
+    {
+     "estructura": "q029_034_030",
+     "indice": 33,
+     "gpaw": -0.2183379355847137,
+     "tbkit": -0.7027617797562017,
+     "tbkit_calibrado": -0.6898255656092352
+    },
+    {
+     "estructura": "p037_038",
+     "indice": 31,
+     "gpaw": -2.5152587288075665,
+     "tbkit": -2.238885705250141,
+     "tbkit_calibrado": -2.694361990694247
+    },
+    {
+     "estructura": "p037_038",
+     "indice": 40,
+     "gpaw": -2.5727565060810775,
+     "tbkit": -2.114477740708935,
+     "tbkit_calibrado": -2.6543916077811307
+    }
+   ]
+  }
+ },
+ "todos_los_sitios": [
+  {
+   "estructura": "pristine",
+   "indice": 0,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.013376729435094326,
+   "tbkit_calibrado": 0.05107302774177919
+  },
+  {
+   "estructura": "pristine",
+   "indice": 1,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.003161191344588532,
+   "tbkit_calibrado": 0.06051075704808344
+  },
+  {
+   "estructura": "pristine",
+   "indice": 2,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.0,
+   "tbkit_calibrado": 0.0
+  },
+  {
+   "estructura": "pristine",
+   "indice": 3,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.09043405387456,
+   "tbkit_calibrado": 0.11427795451138671
+  },
+  {
+   "estructura": "pristine",
+   "indice": 4,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -3.385564923297224e-06,
+   "tbkit_calibrado": -2.429632065167678e-06
+  },
+  {
+   "estructura": "pristine",
+   "indice": 5,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.002895354861721211,
+   "tbkit_calibrado": 0.06069627996002647
+  },
+  {
+   "estructura": "pristine",
+   "indice": 6,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.09045137799057573,
+   "tbkit_calibrado": 0.11428992443261324
+  },
+  {
+   "estructura": "pristine",
+   "indice": 7,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.013560474999394778,
+   "tbkit_calibrado": 0.05094502748485932
+  },
+  {
+   "estructura": "pristine",
+   "indice": 8,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.12707446878857853,
+   "tbkit_calibrado": 0.15660321330375057
+  },
+  {
+   "estructura": "pristine",
+   "indice": 9,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.13787741559190225,
+   "tbkit_calibrado": 0.1709372453101374
+  },
+  {
+   "estructura": "pristine",
+   "indice": 10,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1423482497248192,
+   "tbkit_calibrado": 0.16765479767938885
+  },
+  {
+   "estructura": "pristine",
+   "indice": 11,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.055436754453694226,
+   "tbkit_calibrado": 0.05340328690069773
+  },
+  {
+   "estructura": "pristine",
+   "indice": 12,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1697196914783492,
+   "tbkit_calibrado": 0.08028432050108698
+  },
+  {
+   "estructura": "pristine",
+   "indice": 13,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.21510451633366767,
+   "tbkit_calibrado": -0.3692936380722758
+  },
+  {
+   "estructura": "pristine",
+   "indice": 14,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.09919894530776202,
+   "tbkit_calibrado": 0.15225727283871765
+  },
+  {
+   "estructura": "pristine",
+   "indice": 15,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1450153068690273,
+   "tbkit_calibrado": 0.07832433799672253
+  },
+  {
+   "estructura": "pristine",
+   "indice": 16,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.16019500548191012,
+   "tbkit_calibrado": 0.070655316905363
+  },
+  {
+   "estructura": "pristine",
+   "indice": 17,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.3259075561722963,
+   "tbkit_calibrado": -0.46707913483745256
+  },
+  {
+   "estructura": "pristine",
+   "indice": 18,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.17471936076799466,
+   "tbkit_calibrado": 0.08385411993571792
+  },
+  {
+   "estructura": "pristine",
+   "indice": 19,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.14994563961727214,
+   "tbkit_calibrado": 0.07081202195722029
+  },
+  {
+   "estructura": "pristine",
+   "indice": 20,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.0024711013097654666,
+   "tbkit_calibrado": -0.09694261169506437
+  },
+  {
+   "estructura": "pristine",
+   "indice": 21,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.048005208795985244,
+   "tbkit_calibrado": -0.05174978282979162
+  },
+  {
+   "estructura": "pristine",
+   "indice": 22,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.24783505011282614,
+   "tbkit_calibrado": -0.39078082600666364
+  },
+  {
+   "estructura": "pristine",
+   "indice": 23,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.014569076116003887,
+   "tbkit_calibrado": -0.08327999062501161
+  },
+  {
+   "estructura": "pristine",
+   "indice": 24,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.030620037179687865,
+   "tbkit_calibrado": -0.11977494306063291
+  },
+  {
+   "estructura": "pristine",
+   "indice": 25,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.05845292643562039,
+   "tbkit_calibrado": -0.040669836964636635
+  },
+  {
+   "estructura": "pristine",
+   "indice": 26,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.3062260908236567,
+   "tbkit_calibrado": -0.45045352595062577
+  },
+  {
+   "estructura": "pristine",
+   "indice": 27,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.30972078702006883,
+   "tbkit_calibrado": -0.4528943738165181
+  },
+  {
+   "estructura": "pristine",
+   "indice": 28,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.05580242877249442,
+   "tbkit_calibrado": -0.04252158377502066
+  },
+  {
+   "estructura": "pristine",
+   "indice": 29,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.03067576988269105,
+   "tbkit_calibrado": -0.11981403985420648
+  },
+  {
+   "estructura": "pristine",
+   "indice": 30,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.015215833358979913,
+   "tbkit_calibrado": -0.08282953792477017
+  },
+  {
+   "estructura": "pristine",
+   "indice": 31,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.3112370045532767,
+   "tbkit_calibrado": -0.48467461233703557
+  },
+  {
+   "estructura": "pristine",
+   "indice": 32,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.24547555197659654,
+   "tbkit_calibrado": -0.3891312498392947
+  },
+  {
+   "estructura": "pristine",
+   "indice": 33,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.045278240031621175,
+   "tbkit_calibrado": -0.05365397278724231
+  },
+  {
+   "estructura": "pristine",
+   "indice": 34,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.0033403595730306934,
+   "tbkit_calibrado": -0.09754805248853636
+  },
+  {
+   "estructura": "pristine",
+   "indice": 35,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.15057455333135317,
+   "tbkit_calibrado": 0.07125069266210755
+  },
+  {
+   "estructura": "pristine",
+   "indice": 36,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.17609882542092237,
+   "tbkit_calibrado": 0.08481945984302601
+  },
+  {
+   "estructura": "pristine",
+   "indice": 37,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.31119292822631917,
+   "tbkit_calibrado": -0.4846435308032082
+  },
+  {
+   "estructura": "pristine",
+   "indice": 38,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.32955404845324665,
+   "tbkit_calibrado": -0.46962475145466187
+  },
+  {
+   "estructura": "pristine",
+   "indice": 39,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.15940569754684442,
+   "tbkit_calibrado": 0.0701047582969064
+  },
+  {
+   "estructura": "pristine",
+   "indice": 40,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1449320051624451,
+   "tbkit_calibrado": 0.07826628177096208
+  },
+  {
+   "estructura": "pristine",
+   "indice": 41,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.09997659880082177,
+   "tbkit_calibrado": 0.15280300840142236
+  },
+  {
+   "estructura": "pristine",
+   "indice": 42,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": -0.2176277264125016,
+   "tbkit_calibrado": -0.37105723720272454
+  },
+  {
+   "estructura": "pristine",
+   "indice": 43,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.16820183906293118,
+   "tbkit_calibrado": 0.07922245002825072
+  },
+  {
+   "estructura": "pristine",
+   "indice": 44,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.05539525274616641,
+   "tbkit_calibrado": 0.05337422184996354
+  },
+  {
+   "estructura": "pristine",
+   "indice": 45,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1423200827225629,
+   "tbkit_calibrado": 0.16763474209225043
+  },
+  {
+   "estructura": "pristine",
+   "indice": 46,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.1370008977087307,
+   "tbkit_calibrado": 0.17032250361638895
+  },
+  {
+   "estructura": "pristine",
+   "indice": 47,
+   "elemento": "C",
+   "multiplicidad": 10,
+   "tbkit": 0.12704689096517552,
+   "tbkit_calibrado": 0.1565846095661664
+  },
+  {
+   "estructura": "g024",
+   "indice": 20,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.18983390355424445,
+   "tbkit_calibrado": 0.5386590332217404
+  },
+  {
+   "estructura": "g024",
+   "indice": 23,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.22884781538732568,
+   "tbkit_calibrado": 0.58296758923515
+  },
+  {
+   "estructura": "g024",
+   "indice": 24,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": 0.0,
+   "tbkit_calibrado": 0.0
+  },
+  {
+   "estructura": "g024",
+   "indice": 29,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.2848816571436146,
+   "tbkit_calibrado": 0.6620231452662679
+  },
+  {
+   "estructura": "a031_h037",
+   "indice": 31,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.6349479656978474,
+   "tbkit_calibrado": 0.4491236205285079
+  },
+  {
+   "estructura": "a031_h037",
+   "indice": 37,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.45105223020163976,
+   "tbkit_calibrado": 0.15580983528648867
+  },
+  {
+   "estructura": "a031_h037",
+   "indice": 480,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -0.15832766442463253,
+   "tbkit_calibrado": -1.1359073082236002
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 27,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": -0.4431338577073801,
+   "tbkit_calibrado": -0.3463750471427925
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 28,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.003259668007558697,
+   "tbkit_calibrado": 0.017224296832928455
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 31,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -2.238885705250141,
+   "tbkit_calibrado": -2.694361990694247
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 33,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -1.9288869166421136,
+   "tbkit_calibrado": -2.3399606591842277
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 34,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": -0.0760721942806416,
+   "tbkit_calibrado": -0.13552825805095464
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 40,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -2.114477740708935,
+   "tbkit_calibrado": -2.6543916077811307
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 41,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.1332969903332923,
+   "tbkit_calibrado": 0.1330513904195512
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 63,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": -0.4388078150141153,
+   "tbkit_calibrado": -0.4530086246129286
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 71,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.14768395894589087,
+   "tbkit_calibrado": 0.1674801846651306
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 72,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -2.0912386348536525,
+   "tbkit_calibrado": -2.608818304993927
+  },
+  {
+   "estructura": "p037_038",
+   "indice": 78,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.23059821886045062,
+   "tbkit_calibrado": 0.16802596904868333
+  },
+  {
+   "estructura": "q021_017_020",
+   "indice": 13,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.21788818316326786,
+   "tbkit_calibrado": 0.2858878720315556
+  },
+  {
+   "estructura": "q021_017_020",
+   "indice": 17,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -0.22123903571537096,
+   "tbkit_calibrado": -0.3514786869582788
+  },
+  {
+   "estructura": "q021_017_020",
+   "indice": 20,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.21361952473444024,
+   "tbkit_calibrado": 0.5046997472881447
+  },
+  {
+   "estructura": "q021_017_020",
+   "indice": 109,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.24360736232301894,
+   "tbkit_calibrado": 0.508105972721066
+  },
+  {
+   "estructura": "q028_027_023",
+   "indice": 22,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.19561739913160664,
+   "tbkit_calibrado": 0.26360217146353604
+  },
+  {
+   "estructura": "q028_027_023",
+   "indice": 23,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.25852205921000826,
+   "tbkit_calibrado": 0.5334401914735547
+  },
+  {
+   "estructura": "q028_027_023",
+   "indice": 27,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -0.21741647171256806,
+   "tbkit_calibrado": -0.3522230347524135
+  },
+  {
+   "estructura": "q028_027_023",
+   "indice": 30,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.2560218293788237,
+   "tbkit_calibrado": 0.5270502867738843
+  },
+  {
+   "estructura": "q029_034_030",
+   "indice": 29,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.8036448487332564,
+   "tbkit_calibrado": 1.1493295633333307
+  },
+  {
+   "estructura": "q029_034_030",
+   "indice": 32,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.2686172952912781,
+   "tbkit_calibrado": 0.5889366312809299
+  },
+  {
+   "estructura": "q029_034_030",
+   "indice": 33,
+   "elemento": "N",
+   "multiplicidad": 1,
+   "tbkit": -0.7027617797562017,
+   "tbkit_calibrado": -0.6898255656092352
+  },
+  {
+   "estructura": "q029_034_030",
+   "indice": 38,
+   "elemento": "C",
+   "multiplicidad": 1,
+   "tbkit": 0.20507898985442818,
+   "tbkit_calibrado": 0.6663256267800746
+  }
+ ]
+}
