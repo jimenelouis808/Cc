@@ -39,7 +39,7 @@ lo que se generó en `out/helix480/`, que no está en git.
 | `calibracion_G/` | G del grafeno con tbkit (k 24–128) y GPAW, y factores de escala | `scripts/grafeno_G.py` |
 | `fragmento_amina/` | fragmento C–NH₂: geometría, fuerzas y modos con tbkit y PBE | `scripts/fragmento_amina.py` |
 | `fragmento_piridinico/` | fragmento N₄V₂: geometrías, fuerzas y XPS sobre la geometría corregida | `scripts/fragmento_piridinico.py`, `incrustar_piridinico.py` |
-| `figuras/` | comparativa Raman/IR, origen de modos por láser y XPS (tbkit y GPAW ΔSCF), en español e inglés | `scripts/comparativa.py`, `origen_modos.py`, `figura_xps.py` |
+| `figuras/` | comparativa Raman/IR, origen de modos por láser, XPS de GPAW ΔSCF con tbkit (`xps_tbkit`) y solo GPAW (`xps_gpaw`), en español e inglés | `scripts/comparativa.py`, `origen_modos.py`, `figura_xps.py` |
 
 ## Lo que no está y por qué
 
