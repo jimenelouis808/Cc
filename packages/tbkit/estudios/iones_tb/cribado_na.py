@@ -167,7 +167,8 @@ def phase1_lowest(*names):
     return min(found, key=lambda r: r["energia_eV"]) if found else None
 
 
-def table() -> None:
+def screened_rows() -> list[tuple]:
+    """(stem, C atoms, site, E_ins, Na-C, q Na) for every finished Na site, sorted by E_ins."""
     mu = mu_na()
     rows = []
     for stem, short in PHASE1_HOSTS.items():
@@ -189,6 +190,11 @@ def table() -> None:
         rows.append((stem, row["atomos"] - 1, row["nombre"][-2:], row["E_ins_eV"],
                      row["NaC_min_A"], row["carga_Na"]))
     rows.sort(key=lambda r: r[3])
+    return rows
+
+
+def table() -> None:
+    rows = screened_rows()
     lines = ["# Cribado de Na con 3ob (tbkit, DFTB2)", "",
              "Generado por `cribado_na.py --tabla`. E_ins frente al Na metálico (TB), eV por Na; "
              "negativo: el Na entra en vez de depositarse. Error de 3ob frente a GPAW en la "
