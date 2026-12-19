@@ -2,78 +2,78 @@
 
 Generado por `descriptor_na.py`. Ajuste lineal de la E_ins del cribado TB (`cribado_na.md`) frente a descriptores que solo usan la geometría del catálogo, y predicción para las celdas 3D que el cribado no cubre. Es un cribado de un cribado: al error del ajuste se suma el de 3ob frente a DFT (+0.08 a +0.19 eV para Na en la fase 1).
 
-## Modelos (19 sitios; desviación típica de E_ins 0.52 eV)
+## Modelos (21 sitios; desviación típica de E_ins 0.53 eV)
 
 | descriptores | coeficientes | RMSE ajuste (eV) | RMSE dejando un sitio fuera (eV) | RMSE dejando una celda fuera (eV) |
 |---|---|---|---|---|
-| hueco | -0.63 +0.096·hueco | 0.44 | 0.48 | 0.52 |
-| f_def | +0.30 -3.164·f_def | 0.34 | 0.37 | 0.39 |
-| hueco + f_def **(elegido)** | +0.03 +0.034·hueco -2.725·f_def | 0.33 | 0.37 | 0.39 |
+| hueco | -0.71 +0.103·hueco | 0.43 | 0.46 | 0.52 |
+| f_def | +0.29 -3.017·f_def | 0.33 | 0.35 | 0.40 |
+| hueco + f_def **(elegido)** | +0.02 +0.034·hueco -2.567·f_def | 0.32 | 0.35 | 0.38 |
 
 ## Datos de entrenamiento
 
 | anfitrión | átomos C | sitio | hueco (Å) | f_def | E_ins TB | E_ins ajuste |
 |---|---|---|---|---|---|---|
 | super-cubic_m2n0_f2_r1_w1 | 464 | se | 2.42 | 0.052 | -0.23 | -0.03 |
-| goldberg-diamond_m1n0 | 224 | s2 | 2.68 | 0.429 | -1.04 | -1.04 |
-| goldberg-diamond_m1n0 | 224 | s1 | 3.14 | 0.429 | -0.97 | -1.03 |
-| goldberg-primitive_m1n0 | 48 | s1 | 3.42 | 0.250 | -0.95 | -0.53 |
+| goldberg-diamond_m1n0 | 224 | s2 | 2.68 | 0.429 | -1.04 | -0.99 |
+| goldberg-diamond_m1n0 | 224 | se | 2.68 | 0.429 | -0.85 | -0.99 |
+| goldberg-diamond_m1n0 | 224 | s1 | 3.14 | 0.429 | -0.97 | -0.97 |
+| goldberg-primitive_m1n0 | 48 | s1 | 3.42 | 0.250 | -0.95 | -0.50 |
 | goldberg-primitive_m2n0 | 192 | s2 | 3.43 | 0.062 | +0.29 | -0.02 |
 | goldberg-primitive_m2n1 | 336 | s2 | 4.06 | 0.036 | -0.42 | +0.07 |
 | goldberg-primitive_m3n0 | 432 | se | 4.33 | 0.028 | -0.29 | +0.10 |
 | knee-schwarzite-primitive_k20_r7 | 488 | se | 5.12 | 0.049 | +0.23 | +0.07 |
-| goldberg-primitive_m1n1 | 144 | s1 | 5.68 | 0.083 | +0.73 | -0.00 |
-| goldberg-primitive_m2n0 | 192 | s1 | 6.29 | 0.062 | +0.89 | +0.07 |
+| goldberg-primitive_m1n1 | 144 | s1 | 5.68 | 0.083 | +0.73 | +0.00 |
+| goldberg-primitive_m2n0 | 192 | s1 | 6.29 | 0.062 | +0.89 | +0.08 |
 | knee-schwarzite-primitive_k20_r7 | 488 | s2 | 7.35 | 0.049 | +0.05 | +0.15 |
 | super-cubic_m2n0_f2_r1_w1 | 464 | s2 | 7.38 | 0.052 | +0.21 | +0.14 |
-| goldberg-primitive_m2n1 | 336 | s1 | 8.34 | 0.036 | +0.16 | +0.22 |
-| goldberg-primitive_m3n0 | 432 | s2 | 8.93 | 0.028 | +0.19 | +0.26 |
+| goldberg-primitive_m2n1 | 336 | s1 | 8.34 | 0.036 | +0.16 | +0.21 |
+| goldberg-primitive_m3n0 | 432 | s2 | 8.93 | 0.028 | +0.19 | +0.25 |
 | goldberg-primitive_m3n0 | 432 | s1 | 9.08 | 0.028 | +0.19 | +0.26 |
 | knee-schwarzite-primitive_k20_r7 | 488 | s1 | 10.34 | 0.049 | +0.16 | +0.25 |
+| goldberg-primitive_m2n2 | 576 | s1 | 10.81 | 0.021 | +0.31 | +0.33 |
 | super-cubic_m2n0_f2_r1_w1 | 464 | s1 | 10.88 | 0.052 | -0.00 | +0.26 |
-| goldberg-primitive_m3n1 | 624 | s2 | 10.95 | 0.019 | +0.35 | +0.35 |
-| goldberg-primitive_m3n1 | 624 | s1 | 11.11 | 0.019 | +0.35 | +0.36 |
+| goldberg-primitive_m3n1 | 624 | s2 | 10.95 | 0.019 | +0.35 | +0.34 |
+| goldberg-primitive_m3n1 | 624 | s1 | 11.11 | 0.019 | +0.35 | +0.35 |
 
-## Predicción (modelo «hueco + f_def», error esperado ±0.39 eV)
+## Predicción (modelo «hueco + f_def», error esperado ±0.38 eV)
 
 Huecos de entrenamiento: 2.42–11.11 Å; fuera de ese intervalo la predicción es una extrapolación (marcada con *). «Pendiente»: celda dentro del rango del cribado que aún no ha terminado, para comparar después. «Hueco mínimo»: la cavidad más estrecha de la celda (≥ 2.4 Å); el cribado la prueba como sitio «se» cuando no es ya s1 o s2.
 
 | celda | átomos C | estado | sitio | hueco (Å) | E_ins prevista (eV) | hueco mínimo (Å) |
 |---|---|---|---|---|---|---|
-| goldberg-primitive_m2n2 | 576 | pendiente | s1 | 10.81 | +0.34 | 5.23 |
-| goldberg-primitive_m2n2 | 576 | pendiente | s2 | 5.23 | +0.15 | 5.23 |
-| goldberg-diamond_m1n1 | 672 | pendiente | s1 | 5.10 | -0.18 | 4.63 |
-| goldberg-diamond_m1n1 | 672 | pendiente | s2 | 5.01 | -0.19 | 4.63 |
-| super-cubic_m1n0_f6_r1_w4 | 684 | pendiente | s1 | 10.60 | +0.30 | 2.53 |
-| super-cubic_m1n0_f6_r1_w4 | 684 | pendiente | s2 | 8.57 | +0.23 | 2.53 |
-| goldberg-primitive_m4n0 | 768 | pendiente | s1 | 11.72* | +0.39 | 5.66 |
-| goldberg-primitive_m4n0 | 768 | pendiente | s2 | 5.66 | +0.18 | 5.66 |
-| goldberg-diamond_m2n0 | 896 | pendiente | s1 | 5.46 | -0.08 | 3.93 |
-| goldberg-diamond_m2n0 | 896 | pendiente | s2 | 5.26 | -0.08 | 3.93 |
-| knee-schwarzite-primitive_k20_r9 | 968 | pendiente | s1 | 14.26* | +0.45 | 7.04 |
+| goldberg-diamond_m1n1 | 672 | pendiente | s1 | 5.10 | -0.17 | 4.63 |
+| goldberg-diamond_m1n1 | 672 | pendiente | s2 | 5.01 | -0.17 | 4.63 |
+| super-cubic_m1n0_f6_r1_w4 | 684 | pendiente | s1 | 10.60 | +0.29 | 2.53 |
+| super-cubic_m1n0_f6_r1_w4 | 684 | pendiente | s2 | 8.57 | +0.22 | 2.53 |
+| goldberg-primitive_m4n0 | 768 | pendiente | s1 | 11.72* | +0.38 | 5.66 |
+| goldberg-primitive_m4n0 | 768 | pendiente | s2 | 5.66 | +0.17 | 5.66 |
+| goldberg-diamond_m2n0 | 896 | pendiente | s1 | 5.46 | -0.07 | 3.93 |
+| goldberg-diamond_m2n0 | 896 | pendiente | s2 | 5.26 | -0.07 | 3.93 |
+| knee-schwarzite-primitive_k20_r9 | 968 | pendiente | s1 | 14.26* | +0.44 | 7.04 |
 | knee-schwarzite-primitive_k20_r9 | 968 | pendiente | s2 | 10.88 | +0.33 | 7.04 |
-| super-cubic_m2n0_f2_r2_w1_double | 1216 | grande | s1 | 5.95 | +0.13 | 2.45 |
+| super-cubic_m2n0_f2_r2_w1_double | 1216 | grande | s1 | 5.95 | +0.12 | 2.45 |
 | super-cubic_m2n0_f2_r2_w1_double | 1216 | grande | s2 | 5.85 | +0.12 | 2.45 |
 | knee-schwarzite-diamond_k18_r5 | 1440 | grande | s1 | 7.31 | +0.10 | 3.57 |
 | knee-schwarzite-diamond_k18_r5 | 1440 | grande | s2 | 7.12 | +0.09 | 3.57 |
 | knee-schwarzite-lonsdaleite_k18_r5 | 1440 | grande | s1 | 7.32 | +0.10 | 2.83 |
 | knee-schwarzite-lonsdaleite_k18_r5 | 1440 | grande | s2 | 5.93 | +0.05 | 2.83 |
-| super-bcc_m2n0_f3_r1_w1 | 1440 | grande | s1 | 8.79 | +0.10 | 2.58 |
-| super-bcc_m2n0_f3_r1_w1 | 1440 | grande | s2 | 6.48 | +0.02 | 2.58 |
+| super-bcc_m2n0_f3_r1_w1 | 1440 | grande | s1 | 8.79 | +0.11 | 2.58 |
+| super-bcc_m2n0_f3_r1_w1 | 1440 | grande | s2 | 6.48 | +0.03 | 2.58 |
 | goldberg-diamond_m2n1 | 1568 | grande | s1 | 7.51 | +0.12 | 5.06 |
 | goldberg-diamond_m2n1 | 1568 | grande | s2 | 6.66 | +0.09 | 5.06 |
 | knee-schwarzite-gyroid_k20_r5 | 1744 | grande | s1 | 9.98 | +0.29 | 6.94 |
 | knee-schwarzite-gyroid_k20_r5 | 1744 | grande | s2 | 9.86 | +0.29 | 6.94 |
 | goldberg-diamond_m3n0 | 2016 | grande | s1 | 8.28 | +0.18 | 5.64 |
 | goldberg-diamond_m3n0 | 2016 | grande | s2 | 7.63 | +0.16 | 5.64 |
-| wythoff-truncated-cubic_m1n0_f4_r2_w1 | 2100 | grande | s1 | 27.94* | +0.71 | 2.40 |
-| wythoff-truncated-cubic_m1n0_f4_r2_w1 | 2100 | grande | s2 | 18.53* | +0.39 | 2.40 |
+| wythoff-truncated-cubic_m1n0_f4_r2_w1 | 2100 | grande | s1 | 27.94* | +0.72 | 2.40 |
+| wythoff-truncated-cubic_m1n0_f4_r2_w1 | 2100 | grande | s2 | 18.53* | +0.40 | 2.40 |
 | wythoff-rectified-cubic_m1n0_f6_r1_w2 | 2148 | grande | s1 | 12.50* | +0.26 | 2.43 |
 | wythoff-rectified-cubic_m1n0_f6_r1_w2 | 2148 | grande | s2 | 9.18 | +0.15 | 2.43 |
 | super-srs_m1n0_f4_r1_w3 | 2848 | grande | s1 | 14.78* | +0.39 | 4.23 |
 | super-srs_m1n0_f4_r1_w3 | 2848 | grande | s2 | 14.72* | +0.39 | 4.23 |
 | super-srs_m2n0_f2_r1_w1 | 3136 | grande | s1 | 19.93* | +0.58 | 2.53 |
-| super-srs_m2n0_f2_r1_w1 | 3136 | grande | s2 | 19.83* | +0.58 | 2.53 |
+| super-srs_m2n0_f2_r1_w1 | 3136 | grande | s2 | 19.83* | +0.57 | 2.53 |
 | knee-schwarzite-bcc_k36_r13 | 3624 | grande | s1 | 19.02* | +0.55 | 2.42 |
 | knee-schwarzite-bcc_k36_r13 | 3624 | grande | s2 | 11.33* | +0.29 | 2.42 |
 | wythoff-bitruncated-cubic_m1n0_f4_r1_w2 | 3792 | grande | s1 | 18.81* | +0.43 | 2.58 |
@@ -92,9 +92,9 @@ Huecos de entrenamiento: 2.42–11.11 Å; fuera de ese intervalo la predicción 
 | wythoff-cantitruncated-cubic_m1n0_f4_r1_w2 | 7680 | grande | s2 | 19.44* | +0.46 | 2.78 |
 | wythoff-cantellated-cubic_m1n0_f6_r1_w2 | 8640 | grande | s1 | 23.90* | +0.66 | 2.56 |
 | wythoff-cantellated-cubic_m1n0_f6_r1_w2 | 8640 | grande | s2 | 15.18* | +0.36 | 2.56 |
-| knee-schwarzite-gyroid_k20_r9_double | 11168 | grande | s1 | 14.62* | +0.50 | 5.11 |
-| knee-schwarzite-gyroid_k20_r9_double | 11168 | grande | s2 | 14.45* | +0.50 | 5.11 |
+| knee-schwarzite-gyroid_k20_r9_double | 11168 | grande | s1 | 14.62* | +0.49 | 5.11 |
+| knee-schwarzite-gyroid_k20_r9_double | 11168 | grande | s2 | 14.45* | +0.49 | 5.11 |
 | wythoff-omnitruncated-cubic_m1n0_f4_r1_w2 | 15360 | grande | s1 | 34.36* | +0.94 | 3.11 |
 | wythoff-omnitruncated-cubic_m1n0_f4_r1_w2 | 15360 | grande | s2 | 16.87* | +0.35 | 3.11 |
-| wythoff-runcitruncated-cubic_m1n0_f6_r1_w2 | 17280 | grande | s1 | 36.51* | +1.11 | 2.77 |
-| wythoff-runcitruncated-cubic_m1n0_f6_r1_w2 | 17280 | grande | s2 | 26.37* | +0.77 | 2.77 |
+| wythoff-runcitruncated-cubic_m1n0_f6_r1_w2 | 17280 | grande | s1 | 36.51* | +1.10 | 2.77 |
+| wythoff-runcitruncated-cubic_m1n0_f6_r1_w2 | 17280 | grande | s2 | 26.37* | +0.76 | 2.77 |
