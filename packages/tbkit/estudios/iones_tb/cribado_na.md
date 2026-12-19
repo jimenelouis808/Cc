@@ -8,13 +8,16 @@ Generado por `cribado_na.py --tabla`. E_ins frente al Na metálico (TB), eV por 
 | goldberg-diamond_m1n0 | 224 | s1 | -0.97 | 2.78 | +0.39 |
 | goldberg-primitive_m1n0 | 48 | s1 | -0.95 | 2.97 | +0.33 |
 | goldberg-primitive_m2n1 | 336 | s2 | -0.42 | 2.62 | +0.63 |
+| goldberg-primitive_m3n0 | 432 | se | -0.29 | 2.67 | +0.63 |
 | super-cubic_m2n0_f2_r1_w1 | 464 | s1 | -0.00 | 2.64 | +0.64 |
 | knee-schwarzite-primitive_k20_r7 | 488 | s2 | +0.05 | 2.61 | +0.69 |
 | goldberg-primitive_m2n1 | 336 | s1 | +0.16 | 2.70 | +0.76 |
 | knee-schwarzite-primitive_k20_r7 | 488 | s1 | +0.16 | 2.65 | +0.72 |
 | goldberg-primitive_m3n0 | 432 | s1 | +0.19 | 2.68 | +0.76 |
 | goldberg-primitive_m3n0 | 432 | s2 | +0.19 | 2.68 | +0.76 |
+| super-cubic_m2n0_f2_r1_w1 | 464 | s2 | +0.21 | 2.64 | +0.73 |
 | goldberg-primitive_m2n0 | 192 | s2 | +0.29 | 2.71 | +0.54 |
 | goldberg-primitive_m3n1 | 624 | s1 | +0.35 | 2.69 | +0.76 |
+| goldberg-primitive_m3n1 | 624 | s2 | +0.35 | 2.69 | +0.76 |
 | goldberg-primitive_m1n1 | 144 | s1 | +0.73 | 2.70 | +0.74 |
 | goldberg-primitive_m2n0 | 192 | s1 | +0.89 | 2.68 | +0.64 |
