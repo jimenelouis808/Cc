@@ -317,8 +317,10 @@ en 0.005 eV):
   cae a 10 % de GPAW y el signo de ∂α/∂Q se corrige, pero su tamaño sigue ~2.7 veces grande
   (§11.5). **Las intensidades Raman de la sección 4 quedan sin validar**; las frecuencias, el
   origen de los modos y el IR no dependen de esto. El N grafítico da lo mismo: sin apantallar,
-  50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. Falta el N
-  en pentágono (~18 de diciembre).
+  50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. El N
+  en pentágono, cuyo modo cambia de signo en GPAW, también sale con el signo correcto y la misma
+  actividad (0.97). Ronda 1: signo correcto en los 3 modos, tamaño 1–2.7 veces; la Ronda 2 (modos
+  más intensos) está en marcha, con predicciones a ciegas ya fijadas.
 Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
 ---

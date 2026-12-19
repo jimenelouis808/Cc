@@ -575,6 +575,13 @@ break it):
   screened tbkit ∂α/∂Q has GPAW's sign in the dominant components and a size 2.2–2.7 times larger
   (activity 4.7–6.6 times). That the factor is similar in both modes suggests a scale error rather
   than an order error; two modes are not enough to claim it.
+- **Third mode (N in pentagon, mode 1252, 1538 cm⁻¹): the sign test.** GPAW gives the opposite sign
+  to the other two modes (+23.5/+36.4/−3.9). Screened tbkit reproduces it (+32/+28/−4.7), with an
+  activity equal to GPAW's (ratio 0.97). Unscreened it gave +806/+1713/−236. **Round 1,
+  conclusion:** screened, tbkit gets the sign of the dominant components right in all 3 modes; the
+  size ranges from 1 to 2.7 times GPAW's (activity 1 to 6.6 times). The factor is not uniform, so a
+  single scale cannot be used. Blind predictions for Round 2 are in `l5_campo/`, fixed before GPAW
+  computes them.
 
 ---
 
