@@ -216,8 +216,8 @@ def main() -> None:
               f"Huecos de entrenamiento: {lo:.2f}–{hi:.2f} Å; fuera de ese intervalo la "
               "predicción es una extrapolación (marcada con *). «Pendiente»: celda dentro del "
               "rango del cribado que aún no ha terminado, para comparar después. «Hueco "
-              "mínimo»: la cavidad más estrecha de la celda (≥ 2.4 Å), que el cribado no "
-              "prueba si no está entre las dos más anchas.", "",
+              "mínimo»: la cavidad más estrecha de la celda (≥ 2.4 Å); el cribado "
+              "la prueba como sitio «se» cuando no es ya s1 o s2.", "",
               "| celda | átomos C | estado | sitio | hueco (Å) | E_ins prevista (eV) | "
               "hueco mínimo (Å) |", "|---|---|---|---|---|---|---|"]
     for stem, n, sites, narrow, state in predictions:
