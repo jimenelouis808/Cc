@@ -16,6 +16,7 @@ Generado por `cribado_na.py --tabla`. E_ins frente al Na metálico (TB), eV por 
 | goldberg-primitive_m2n1 | 336 | s1 | +0.16 | 2.70 | +0.76 |
 | knee-schwarzite-primitive_k20_r7 | 488 | s1 | +0.16 | 2.65 | +0.72 |
 | goldberg-primitive_m3n0 | 432 | s1 | +0.19 | 2.68 | +0.76 |
+| goldberg-primitive_m2n2 | 576 | s2 | +0.19 | 2.63 | +0.74 |
 | goldberg-primitive_m3n0 | 432 | s2 | +0.19 | 2.68 | +0.76 |
 | super-cubic_m2n0_f2_r1_w1 | 464 | s2 | +0.21 | 2.64 | +0.73 |
 | knee-schwarzite-primitive_k20_r7 | 488 | se | +0.23 | 2.71 | +0.80 |
