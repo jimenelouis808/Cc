@@ -207,6 +207,12 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   Two SCC solutions per open axis instead of six per atom; it equals `born_rows` to the
   displacements' own O(δ²) error (tested on pyridine and an N-doped ribbon). The SCC
   takes a field on a periodic system only across its periodic axes.
+- Wires (one periodic axis): a field across a wire with the periodic SCC's γ sees the induced
+  dipoles of the image wires of the supercell (tinfoil), not small for a wide wire in a few-nm
+  box. `dipoles.polarizability_wire` screens charges, intra-atomic and extra dipoles with
+  `dipoles.wire_kernel` (images along the axis only, the line-charge tail subtracted): a
+  molecule in a long cell must give its finite α and the result must not depend on the vacuum
+  (both tested). Static only; the resonant α of wires is still independent-particle.
 - IR uses the same position operator as α (charges + intra-atomic dipoles,
   λ = 1): do not switch the default to "charges only" to improve static
   dipoles without re-running the GPAW comparison. Born charges must sum to
