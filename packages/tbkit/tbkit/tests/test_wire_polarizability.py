@@ -24,7 +24,7 @@ from tbkit.dipoles import (
 from tbkit.hamiltonian import System
 from tbkit.infrared import born_by_field
 from tbkit.params import load_parameters
-from tbkit.scc import energy_and_forces, self_consistent
+from tbkit.scc import boundary, energy_and_forces, self_consistent
 
 GAMMA_ONLY = dict(kpts=np.zeros((1, 3)), weights=np.ones(1))
 
@@ -99,7 +99,10 @@ class TestBornChargesOfAWire:
                         for vacuum in (3.0, 8.0))
         assert loose[:, :, :2] == pytest.approx(tight[:, :, :2], abs=1e-6)
         # The Ewald γ of the same 3 Å box does depend on it (the image wires' dipoles).
-        box = born_by_field(_in_cell(pyridine, 3.0, 4.0, wire=True), model, kmesh=2)
+        box = born_by_field(_in_cell(pyridine, 3.0, 4.0, wire=True), model, kmesh=2, wire=False)
+        default = born_by_field(_in_cell(pyridine, 3.0, 4.0, wire=True), model, kmesh=2)
+        # Open by default (300 images against 100: a few 10⁻⁶).
+        assert default[:, :, :2] == pytest.approx(tight[:, :, :2], abs=2e-5)
         assert np.abs(box[:, :, :2] - tight[:, :, :2]).max() > 1e-2
         assert np.abs(tight[:, :, :2].sum(axis=0)).max() < 1e-8          # Σ Z* = 0
 
@@ -117,11 +120,12 @@ class TestBornChargesOfAWire:
         kpts, weights = np.array([[0, 0, 0], [0, 0, 0.5]]), np.array([0.5, 0.5])
 
         def solve(atoms):
+            # The SCC's own default for a wire (scc.boundary: open sides, ewald.wire_gamma).
             system = System.build(atoms, model)
-            gamma, gradient = wire_gamma(system, images=100)
-            result = self_consistent(system, kT=0.05, tol=1e-11, kpts=kpts, weights=weights,
-                                     gamma=gamma)
-            return energy_and_forces(result, gamma_gradient=gradient)
+            assert boundary(system) == "wire"
+            result = self_consistent(system, kT=0.05, tol=1e-11, kpts=kpts, weights=weights)
+            assert np.array_equal(result.gamma, wire_gamma(system)[0])
+            return energy_and_forces(result)
 
         _, forces, _ = solve(stack)
         h = 1e-4

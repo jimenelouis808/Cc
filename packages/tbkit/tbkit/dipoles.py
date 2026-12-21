@@ -350,11 +350,13 @@ def polarizability_finite_field(system: System, field: float = 0.002, kT: float 
 # --------------------------------------------------------------------------
 
 def _wire_axis(system: System) -> tuple[int, np.ndarray]:
-    """The single periodic axis of a wire and its lattice vector."""
-    pbc = np.asarray(system.atoms.get_pbc(), dtype=bool)
-    if pbc.sum() != 1:
+    """The single lattice axis of a wire (:func:`tbkit.scc._wire_axis_index`: vacuum axes
+    declared periodic do not count) and its lattice vector."""
+    from .scc import _wire_axis_index
+
+    axis = _wire_axis_index(system)
+    if axis is None:
         raise ValueError("Hilo: hace falta exactamente un eje periódico.")
-    axis = int(np.flatnonzero(pbc)[0])
     return axis, np.asarray(system.atoms.cell[axis], dtype=float)
 
 
@@ -393,13 +395,14 @@ def _wire_sums(system: System, U, images: int, hessian: bool):
 
 def wire_gamma(system: System, U=None, images: int = 300) -> tuple[np.ndarray, np.ndarray]:
     """The charge-charge γ of a wire with truly open sides and its gradient
-    ``∂γ_AB/∂R_A`` (N, N, 3): images along the axis only (:func:`wire_kernel`'s q-q block).
+    ``∂γ_AB/∂R_A`` (N, N, 3): :func:`tbkit.ewald.wire_gamma` on the model atoms (the q-q block
+    of :func:`wire_kernel`). The SCC of a wire uses it by default (:func:`tbkit.scc.boundary`)."""
+    from .ewald import wire_gamma as sums
+    from .scc import _u_atom
 
-    For the SCC of a wire (:func:`tbkit.infrared.born_by_field_wire`) in place of the Ewald
-    γ, which treats the open sides as a supercell. It differs from a true line sum by a
-    constant (the subtracted line-charge tail), which no neutral structure feels."""
-    gamma, grad0, _, grad_img, _ = _wire_sums(system, U, images, hessian=False)
-    return gamma, grad0 + grad_img
+    axis, lattice = _wire_axis(system)
+    positions = system.atoms.get_positions()[system.basis.atoms]
+    return sums(positions, lattice, _u_atom(system, U), images)
 
 
 def wire_kernel(system: System, U=None, dipoles: bool = True, extra: bool = True,

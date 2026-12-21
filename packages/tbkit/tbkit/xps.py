@@ -71,10 +71,16 @@ def hole_potential(system, index: int, U=None) -> np.ndarray:
     u[a] = j
     positions = system.atoms.get_positions()[atoms]
     if system.periodic:
-        from .ewald import periodic_gamma
+        from .ewald import periodic_gamma, wire_gamma
+        from .scc import WIRE_IMAGES, _wire_axis_index, boundary
 
-        gamma, _ = periodic_gamma(positions, np.asarray(system.atoms.get_cell()), u)
-        row = gamma[a]
+        cell = np.asarray(system.atoms.get_cell())
+        if boundary(system) == "wire":
+            axis = _wire_axis_index(system)
+            row = wire_gamma(positions, cell[axis], u, WIRE_IMAGES, rows=a)[0][0]
+        else:
+            gamma, _ = periodic_gamma(positions, cell, u)
+            row = gamma[a]
     else:
         r = np.linalg.norm(positions - positions[a], axis=1)
         ubar = 0.5 * (u[a] + u)

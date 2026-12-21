@@ -124,7 +124,13 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   Checks: NaCl Madelung constant, a molecule in a large box equals the finite
   result, forces against finite differences (h-BN). Summing the r⁻³ tail in
   real space oscillated by 10⁻² eV: do not go back to it. Vacuum directions
-  are a supercell. SCC linear-response α of crystals
+  of slabs (and of a molecule in a 3D box) are a supercell; a wire's are not: `scc.boundary`
+  sums its γ along the axis only (`ewald.wire_gamma`, line-charge tail subtracted), so ground
+  state, forces, phonons, Born charges, XPS holes and α of a wire never see image wires beside
+  it. A declared periodic axis no bond crosses with ≥ 5 Å of vacuum counts as open (the boxed
+  ribbon of `test_progress` must equal the ribbon). `atoms.info["scc_boundary"] = "supercell"`
+  restores the old Ewald box; results computed before dic-2026 used it (the helix's box Born
+  charges were 1.8× too large in IR intensity, same shape). SCC linear-response α of crystals
   (`optics.polarizability_periodic_screened`, q → 0, charge local fields through
   the Ewald γ without G = 0): a molecule in a box must give the finite α with its
   Lorentz field, α/(1 - 4πα/3V), and pristine h-BN exactly the unscreened α
@@ -213,8 +219,8 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   `dipoles.wire_kernel` (images along the axis only, the line-charge tail subtracted): a
   molecule in a long cell must give its finite α and the result must not depend on the vacuum
   (both tested). Static only; the resonant α of wires is still independent-particle.
-  `born_by_field(wire=True)` does the same for Born charges (the SCC with `dipoles.wire_gamma`,
-  charge screening as in the box version): Z* of a pyridine stack moved 11 % between 3 and 12 Å
+  Born charges by field follow the SCC's boundary (open for wires; `wire=False` forces the box;
+  cached force files are `force_wire_*` vs `force_*`, never mixed): Z* of a pyridine stack moved 11 % between 3 and 12 Å
   of vacuum with the Ewald γ and not at all with the wire γ (tested, with its forces against
   finite differences of the energy).
 - IR uses the same position operator as α (charges + intra-atomic dipoles,
