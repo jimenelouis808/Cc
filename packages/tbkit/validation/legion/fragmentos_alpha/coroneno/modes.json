@@ -1,0 +1,17 @@
+{
+ "max_displacement_A": 0.01,
+ "modes": [
+  {
+   "mode": 88,
+   "etiqueta": "G",
+   "cm1": 1610.1,
+   "step_Q": 0.12205530836619528
+  },
+  {
+   "mode": 25,
+   "etiqueta": "respiracion",
+   "cm1": 484.4,
+   "step_Q": 0.1387765969968977
+  }
+ ]
+}

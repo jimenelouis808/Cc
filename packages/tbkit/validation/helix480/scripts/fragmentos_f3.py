@@ -163,8 +163,9 @@ if __name__ == "__main__":
         atoms = build()
         atoms.center(vacuum=8.0)
         atoms.pbc = False
-        rel = relax(atoms, model, kT=KT, fmax=0.005)
-        rel = rel[0] if isinstance(rel, tuple) else rel
+        info, rel = relax(atoms, model, kT=KT, fmax=0.005)
+        if not info["converged"]:
+            raise RuntimeError(f"{nombre}: la relajación no convergió ({info}).")
         rel.calc = None
         write(carpeta / "relajado.extxyz", rel)
         vib = vibrations(rel, model, kT=KT)
