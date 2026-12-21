@@ -582,6 +582,13 @@ break it):
   size ranges from 1 to 2.7 times GPAW's (activity 1 to 6.6 times). The factor is not uniform, so a
   single scale cannot be used. Blind predictions for Round 2 are in `l5_campo/`, fixed before GPAW
   computes them.
+- **Round 2, first mode (amine, mode 1388, 1681 cm⁻¹; the strongest in tbkit's resonant Raman).**
+  The blind prediction fails: screened tbkit −86.5/−83.0/−13.9, GPAW −1.0/−1.3/+0.4 (unscreened,
+  −726/−927/+359). In the plane, PBE makes this mode almost inactive in the static limit and tbkit
+  does not. Since GPAW does not give the component along the axis (zz), it is unknown whether
+  tbkit's resonant activity for this mode comes from there. Reading: tbkit's screening (charges
+  only; intra-atomic dipoles are not screened in periodic systems) is not enough for in-plane
+  intensities.
 
 ---
 

@@ -598,6 +598,13 @@ la rompen):
   3 modos; el tamaño va de 1 a 2.7 veces el de GPAW (actividad de 1 a 6.6 veces). El factor no es
   uniforme, así que no se puede usar una sola escala. Predicciones a ciegas de la Ronda 2 en
   `l5_campo/`, fijadas antes de que GPAW las calcule.
+- **Ronda 2, primer modo (amina, modo 1388, 1681 cm⁻¹; el más intenso del Raman resonante de
+  tbkit).** La predicción a ciegas falla: tbkit apantallado −86.5/−83.0/−13.9, GPAW −1.0/−1.3/+0.4
+  (sin apantallar, −726/−927/+359). En el plano, PBE da este modo casi inactivo en el límite
+  estático y tbkit no. Como GPAW no da la componente a lo largo del eje (zz), no se sabe si la
+  actividad resonante de tbkit de este modo viene de ahí. Lectura: el apantallamiento de tbkit
+  (solo cargas; los dipolos intraatómicos no se apantallan en sistemas periódicos) no basta para
+  las intensidades en el plano.
 
 ---
 

@@ -320,7 +320,10 @@ en 0.005 eV):
   50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. El N
   en pentágono, cuyo modo cambia de signo en GPAW, también sale con el signo correcto y la misma
   actividad (0.97). Ronda 1: signo correcto en los 3 modos, tamaño 1–2.7 veces; la Ronda 2 (modos
-  más intensos) está en marcha, con predicciones a ciegas ya fijadas.
+  más intensos) está en marcha. Su primer modo (amina, 1681 cm⁻¹, el más intenso de tbkit) falla
+  la predicción a ciegas: tbkit apantallado −86/−83 frente a −1.0/−1.3 de GPAW. **Las intensidades
+  Raman de tbkit no son fiables ni siquiera con apantallamiento**; el artículo debería usar el
+  Raman solo por frecuencias y asignación de modos.
 Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
 ---
