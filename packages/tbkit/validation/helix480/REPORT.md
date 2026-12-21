@@ -306,7 +306,7 @@ tbkit mean by 0.005 eV):
 | Pyridinic fragment | PBE reopens the divacancy: N···N from 1.97 to 2.64 Å | pyridinic marked †; XPS recomputed |
 | Graphene G | tbkit 1686, PBE 1607, experiment 1582 cm⁻¹ | factor 0.9385 on the secondary axis |
 | PBE/tbkit factor, graphene vs coil | 0.951–0.954 vs 0.950 | the factor transfers to the 5/7 network |
-| Static ∂α/∂Q, open boundaries (L5, 5 modes) | 0.35–1.0× GPAW, right sign in the 4 active ones; amine 1388 fails | static Raman semi-quantitative, with one unexplained failure in a network mode; resonant unvalidated |
+| Static ∂α/∂Q, open boundaries (L5, 5 modes) | 0.35–1.0× GPAW, right sign in the 4 active ones; amine 1388 fails | with kT 0.01: right sign, size ×0.45–0.65, no false bands; resonant unvalidated |
 | IR with open boundaries | absolute ×0.52–0.57; shape r ≥ 0.995; doped/pristine ratios ±0.13 | IR conclusions intact |
 
 ---
@@ -327,9 +327,10 @@ tbkit mean by 0.005 eV):
   reliable even with screening**; the article should use Raman only for frequencies and mode
   assignment. **Open boundaries (methods §11.5).** All of the above was computed in the 3D box,
   whose supercell inflated ∂α/∂Q ~2.8 times. With open boundaries the size is 0.35–1.0 times
-  GPAW's with the right sign in all 4 active modes; amine 1388 still fails. That mode does not move the amine (weight within
-  10 Å of N: 0.00): it is a carbon-network mode on the opposite side of the helix, and the cause is
-  still unidentified. tbkit's static Raman with open boundaries is semi-quantitative; the
+  GPAW's with the right sign in all 4 active modes; amine 1388 still failed with kT 0.05 eV. **With kT 0.01 eV (GPAW's) the
+  failure disappears** (−2.1/−2.1 vs −1.0/−1.3): it was the electronic smearing, not the model.
+  With kT 0.01, right sign in all 4 active modes and uniformly low size (amplitude 0.45–0.65 times
+  GPAW's, like the in-plane α, ~35 % low). IR hardly changes with kT (≤ 15 %). tbkit's static Raman with open boundaries is semi-quantitative; the
   resonant one of Section 4 still has no local fields and is unvalidated.
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.

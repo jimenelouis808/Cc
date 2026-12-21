@@ -62,3 +62,12 @@ la prueba: A_tbkit/A_GPAW = 0.85 (amina 1259), 0.61 (grafítico 955), 0.34 (graf
 (pentágono 1252); amina 1388 activa en tbkit e inactiva en GPAW. Criterio 1: se cumple (4 de 4).
 Criterio 2: falla (2 de 4). Criterio 3: falla (amina 1388). Es decir, hoy tbkit no pasa en
 desarrollo; la prueba dirá si eso se mantiene en modos no vistos.
+
+**Anexo (21-dic, 22:00 UTC, antes de cualquier GPAW de prueba).** Con kT 0.01 eV, el ajuste
+fijado arriba, los modos de desarrollo dan (∂α/∂Q xx/yy/xy; A_tbkit/A_GPAW):
+amina 1259 −9.4/−10.8/+2.7 (0.22); amina 1388 −2.1/−2.1/+0.1 (inactivo en los dos);
+grafítico 955 −17.2/−15.7/−0.4 (0.43); grafítico 1252 +15.6/+16.3/+1.1 (0.21);
+pentágono 1252 +16.5/+22.8/−1.4 (0.42). Criterio 1: se cumple (4 de 4). Criterio 2: falla
+(0 de 4; tbkit queda uniformemente bajo, A ×0.21–0.43, amplitud ×0.45–0.65). Criterio 3: se
+cumple. Predicciones de prueba commiteadas en d46d597: pentágono 1378 +34.1/+21.3/+12.1 y la
+Ronda 3 (`prediccion_ronda3.json`).
