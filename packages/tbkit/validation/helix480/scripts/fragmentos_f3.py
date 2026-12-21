@@ -3,8 +3,9 @@
 Para separar el error de tbkit del de la referencia GPAW (base dzp frente a tzp y a la rejilla
 FD) en moléculas donde todo es barato, con el mismo protocolo que la hélice:
   - geometría relajada con xu_chn (tbkit), modos de su hessiana;
-  - modos elegidos por carácter, no por actividad de tbkit: el estiramiento C=C tipo G más alto
-    en 1450-1750 cm⁻¹ con todos los C en fase, la respiración radial, y en la anilina la tijera
+  - modos elegidos por carácter: el estiramiento C=C tipo G (1450-1750 cm⁻¹, peso en C > 0.7;
+    entre esos, el de mayor actividad de tbkit, porque en coroneno el más alto es inactivo por
+    simetría y daría cero en los dos métodos), la respiración radial, y en la anilina la tijera
     del NH₂ y el estiramiento C–N;
   - geometrías x0 ± s·L con 0.01 Å de desplazamiento atómico máximo (las de la hélice);
   - predicción de tbkit (α y dα/dQ, tensor completo, molécula aislada) guardada ANTES de que
@@ -123,10 +124,11 @@ def elegir(vib, atoms, nombre):
     radial = atoms.positions - centro
     radial /= np.linalg.norm(radial, axis=1, keepdims=True)
     elegidos = {}
-    # G: el más alto en 1450-1750 con casi todo el peso en C.
-    g = [k for k in range(len(f)) if 1450 < f[k] < 1750 and w[k, c].sum() > 0.8]
+    # G: candidatos C=C en 1450-1750 con casi todo el peso en C; se elige luego, entre ellos,
+    # el de mayor actividad (los demás son inactivos por simetría en coroneno, D6h).
+    g = [k for k in range(len(f)) if 1450 < f[k] < 1750 and w[k, c].sum() > 0.7]
     if g:
-        elegidos["G"] = max(g, key=lambda k: f[k])
+        elegidos["G"] = g
     # Respiración: máxima proyección radial y en fase de los C, 200-1100 cm⁻¹.
     proy = np.array([np.sum(np.einsum("ax,ax->a", L[k][c], radial[c])) /
                      np.sqrt(np.sum(L[k][c] ** 2) * c.sum()) for k in range(len(f))])
@@ -173,6 +175,18 @@ if __name__ == "__main__":
         filas, pred = [], {"modelo": MODELO, "campo_V_A": CAMPO, "kT_eV": KT, "modos": {}}
         alpha0 = polarizability_finite_field(System.build(rel, model), field=CAMPO, kT=KT)
         pred["alpha_equilibrio"] = plano(alpha0)
+        if "G" in modos:
+            # El candidato G de mayor actividad en el plano y fuera de él (traza del tensor²).
+            def actividad(k):
+                L = vib.modes[k]
+                s = MAX_DESPLAZAMIENTO / float(np.linalg.norm(L, axis=1).max())
+                a = [polarizability_finite_field(System.build(Atoms(rel.symbols,
+                     positions=rel.positions + sg * s * L, cell=rel.cell), model),
+                     field=CAMPO, kT=KT) for sg in (1, -1)]
+                return float(np.sum(((a[0] - a[1]) / (2 * s)) ** 2))
+            pred["candidatos_G"] = {int(k): round(float(vib.frequencies[k]), 1)
+                                    for k in modos["G"]}
+            modos["G"] = max(modos["G"], key=actividad)
         for etiqueta, k in modos.items():
             L = vib.modes[k]
             s = MAX_DESPLAZAMIENTO / float(np.linalg.norm(L, axis=1).max())
