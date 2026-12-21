@@ -223,6 +223,10 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   cached force files are `force_wire_*` vs `force_*`, never mixed): Z* of a pyridine stack moved 11 % between 3 and 12 Å
   of vacuum with the Ewald γ and not at all with the wire γ (tested, with its forces against
   finite differences of the energy).
+- Smearing in responses of small-gap systems: kT enters ∂α/∂Q through thermal occupation. In
+  the 480-atom helix (tbkit gaps 0.34-0.55 eV, N levels within 0.02 eV of E_F) one mode went
+  from -32 (kT 0.05 eV) to -2.1 (kT 0.01) against GPAW's -1.0 (kT 0.01); IR moved ≤ 15 %. Compare
+  responses with a reference at the same kT, and check kT ≪ gap before trusting a Raman number.
 - IR uses the same position operator as α (charges + intra-atomic dipoles,
   λ = 1): do not switch the default to "charges only" to improve static
   dipoles without re-running the GPAW comparison. Born charges must sum to
