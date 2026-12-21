@@ -635,7 +635,9 @@ break it):
   - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
     boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
     1252 0.58, pentagon 1252 0.35) with the right sign in all 4 active modes. Amine 1388 still fails
-    (−32/−29 vs −1.0/−1.3): a model error near the NH₂, not of the screening or the box. The
+    (−32/−29 vs −1.0/−1.3), so it is neither the box nor the screening. That mode does not move
+    the amine: its weight within 10 Å of N is 0.00 (participation ~76 atoms, 69 % on the opposite
+    side of the helix); it is a carbon-network mode. The cause is still unidentified. The
     open-boundary blind prediction for pentagon 1378 is fixed in the table before GPAW computes it.
   - The resonant Raman of Section 4 still uses the independent-particle periodic α; an
     open-boundary resonant version does not exist in tbkit yet.

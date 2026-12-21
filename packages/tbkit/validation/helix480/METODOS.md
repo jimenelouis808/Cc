@@ -651,8 +651,10 @@ la rompen):
   - **Conclusión.** El exceso de 1–2.7 veces de las rondas anteriores era la supercelda. Con bordes
     abiertos, el tamaño es 0.35–1.0 veces el de GPAW (amina 1259 0.97, grafítico 955 0.78,
     grafítico 1252 0.58, pentágono 1252 0.35) con el signo correcto en los 4 modos activos. La amina
-    1388 sigue fallando (−32/−29 frente a −1.0/−1.3): es un error del modelo cerca del NH₂, no del
-    apantallamiento ni de la caja. La predicción a ciegas del pentágono 1378 con bordes abiertos
+    1388 sigue fallando (−32/−29 frente a −1.0/−1.3), así que no es la caja ni el apantallamiento.
+    Ese modo no mueve la amina: su peso a menos de 10 Å del N es 0.00 (participación ~76 átomos, 69 %
+    en el lado opuesto de la hélice); es un modo de la red de carbono. La causa sigue sin
+    identificar. La predicción a ciegas del pentágono 1378 con bordes abiertos
     queda fijada en la tabla antes de que GPAW la calcule.
   - El Raman resonante de la sección 4 sigue usando la α periódica de partículas independientes;
     la versión resonante con bordes abiertos no existe aún en tbkit.

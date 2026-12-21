@@ -309,7 +309,7 @@ en 0.005 eV):
 | Fragmento piridínico | PBE reabre la divacancia: N···N de 1.97 a 2.64 Å | piridínico marcado †; XPS recalculado |
 | G del grafeno | tbkit 1686, PBE 1607, experimento 1582 cm⁻¹ | factor 0.9385 en el eje secundario |
 | Factor PBE/tbkit, grafeno frente a coil | 0.951–0.954 frente a 0.950 | el factor se transfiere a la red 5/7 |
-| ∂α/∂Q estático, bordes abiertos (L5, 5 modos) | 0.35–1.0× GPAW, signo correcto en los 4 activos; amina 1388 falla | Raman estático semicuantitativo salvo cerca del NH₂; resonante sin validar |
+| ∂α/∂Q estático, bordes abiertos (L5, 5 modos) | 0.35–1.0× GPAW, signo correcto en los 4 activos; amina 1388 falla | Raman estático semicuantitativo, con un fallo sin explicar en un modo de la red; resonante sin validar |
 | IR con bordes abiertos | absolutas ×0.52–0.57; forma r ≥ 0.995; cocientes dopado/pristine ±0.13 | conclusiones del IR intactas |
 
 ---
@@ -332,8 +332,9 @@ en 0.005 eV):
   Raman solo por frecuencias y asignación de modos.
   **Bordes abiertos (métodos §11.5).** Todo lo anterior se calculó en la caja 3D, cuya supercelda
   inflaba ∂α/∂Q ~2.8 veces. Con bordes abiertos, el tamaño queda en 0.35–1.0 veces el de GPAW con
-  el signo correcto en los 4 modos activos; la amina 1388 sigue fallando, así que el error ahí es
-  del modelo cerca del NH₂. El Raman estático de tbkit con bordes abiertos es semicuantitativo; el
+  el signo correcto en los 4 modos activos; la amina 1388 sigue fallando. Ese modo no mueve la amina (peso a menos de
+  10 Å del N: 0.00): es un modo de la red de carbono del lado opuesto de la hélice, y la causa sigue
+  sin identificar. El Raman estático de tbkit con bordes abiertos es semicuantitativo; el
   resonante de la sección 4 sigue sin campos locales y sin validar.
 Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
