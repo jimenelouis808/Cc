@@ -589,6 +589,11 @@ break it):
   tbkit's resonant activity for this mode comes from there. Reading: tbkit's screening (charges
   only; intra-atomic dipoles are not screened in periodic systems) is not enough for in-plane
   intensities.
+- **Round 2, second mode (graphitic N, mode 1252, 1540 cm⁻¹).** The blind prediction gets the sign
+  right: screened tbkit +52.0/+60.6/+7.8, GPAW +34.4/+35.1/+0.2 (unscreened, +983/+894/−125); size
+  1.5–1.7 times. It also reproduces the sign change from mode 955 of the same dopant (−57/−51 →
+  +52/+61; GPAW −24/−26 → +34/+35). Balance over the 5 modes with GPAW: right sign in 4, factor
+  1–2.7 in the active ones, and one mode (amine 1388) that tbkit makes active and PBE inactive.
 
 ---
 

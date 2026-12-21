@@ -605,6 +605,12 @@ la rompen):
   actividad resonante de tbkit de este modo viene de ahí. Lectura: el apantallamiento de tbkit
   (solo cargas; los dipolos intraatómicos no se apantallan en sistemas periódicos) no basta para
   las intensidades en el plano.
+- **Ronda 2, segundo modo (N grafítico, modo 1252, 1540 cm⁻¹).** La predicción a ciegas acierta
+  el signo: tbkit apantallado +52.0/+60.6/+7.8, GPAW +34.4/+35.1/+0.2 (sin apantallar,
+  +983/+894/−125); tamaño 1.5–1.7 veces. Reproduce además el cambio de signo respecto al modo 955
+  del mismo dopante (−57/−51 → +52/+61; GPAW −24/−26 → +34/+35). Balance de los 5 modos con GPAW:
+  signo correcto en 4, factor 1–2.7 en los activos, y un modo (amina 1388) que tbkit da activo y
+  PBE inactivo.
 
 ---
 

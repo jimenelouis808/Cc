@@ -317,7 +317,8 @@ tbkit mean by 0.005 eV):
   2.2 times and with the right sign. N in pentagon, whose mode changes sign in GPAW, also comes out
   with the right sign and the same activity (0.97). Round 1: right sign in all 3 modes, size 1–2.7
   times; Round 2 (strongest modes) is under way. Its first mode (amine, 1681 cm⁻¹, tbkit's strongest) fails the
-  blind prediction: screened tbkit −86/−83 vs GPAW −1.0/−1.3. **tbkit Raman intensities are not
+  blind prediction: screened tbkit −86/−83 vs GPAW −1.0/−1.3; the second (graphitic N, 1540 cm⁻¹)
+  gets the sign right with size 1.5–1.7 times. **tbkit Raman intensities are not
   reliable even with screening**; the article should use Raman only for frequencies and mode
   assignment.
 
