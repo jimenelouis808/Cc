@@ -293,6 +293,20 @@ Delocalised modes that are weak in the pristine helix are omitted on both sides.
 - For the doped structures, Born charges are computed on the whole doped helix, without embedding,
   and projected onto the modes of the embedded Hessian.
 
+**Open boundaries (`scripts/ir_hilo.py`, `ir_hilo/`).**
+- The periodic SCC of the Born charges has the same supercell as α (§11.5): in a transverse field
+  each helix feels the induced dipoles of its images. They were repeated with
+  `born_by_field(wire=True)`, which uses the γ with images along the axis only
+  (`dipoles.wire_gamma`), same field, k and kT. In a pyridine stack Z* changes by 11 % between 3 and
+  12 Å of vacuum with the Ewald γ and not at all with the wire γ (tbkit test, forces checked against
+  finite differences of the energy).
+- Helix: absolute intensities drop to 0.52–0.57 times in all five structures; the shape does not
+  change (r ≥ 0.995 mode by mode, same peaks; degenerate pairs, which the 44.5 × 43.4 Å box split,
+  come out equal). Total IR doped/pristine, box → open boundaries: graphitic 1.72 → 1.68, amine
+  1.76 → 1.80, pentagon 2.42 → 2.29, pyridinic 1.42 → 1.47.
+- The km/mol intensities in the report are the box ones; open-boundary absolute values are ~0.55
+  times those. Ratios and shapes do not change.
+
 ---
 
 ## 8. Origin of each Raman mode
@@ -594,6 +608,37 @@ break it):
   1.5–1.7 times. It also reproduces the sign change from mode 955 of the same dopant (−57/−51 →
   +52/+61; GPAW −24/−26 → +34/+35). Balance over the 5 modes with GPAW: right sign in 4, factor
   1–2.7 in the active ones, and one mode (amine 1388) that tbkit makes active and PBE inactive.
+- **Open boundaries (`tbkit.dipoles.polarizability_wire`, `scripts/l5_hilo_tbkit.py`, `l5_hilo/`).**
+  The finite-field α of the previous points used the periodic SCC, whose Ewald γ treats the vacuum
+  around the helix as a supercell: in a transverse field each helix feels the induced dipoles of
+  its images, ~44 Å away (tinfoil boundary). It was repeated with each interaction summed only over
+  the images along the axis (`dipoles.wire_kernel`; the line-charge tail, the same for every pair,
+  is subtracted and no neutral change feels it), in two variants: charges only, and full (charges,
+  intra-atomic dipoles and extra polarisability, screened among themselves). The kernel is
+  converged in the images (300 vs 600: 10⁻⁶ relative); a molecule in a long cell gives its finite
+  α and the result does not depend on the vacuum (tbkit tests). k = 2 along the axis, kT 0.05 eV,
+  field 0.005 V/Å.
+  - In-plane α: 790–816 Å³ (charges) and 840–875 Å³ (full), vs 1258–1340 Å³ in the box and
+    1139–1205 Å³ from GPAW. The box inflated α by ~60 % and ∂α/∂Q by ~2.8 times, nearly the same in
+    every mode.
+  - ∂α/∂Q (xx/yy/xy, Å²/amu^½):
+
+  | Mode | tbkit, open boundaries (full) | tbkit, 3D box | GPAW |
+  |---|---|---|---|
+  | amine 1259 | −20.7/−20.0/−2.0 | −57/−57/−5 | −19.0/−23.1/+6.5 |
+  | amine 1388 | −32.1/−29.3/−5.1 | −86.5/−83.0/−13.9 | −1.0/−1.3/+0.4 |
+  | graphitic 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
+  | graphitic 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
+  | pentagon 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
+  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | pending |
+  - Intra-atomic dipoles and the extra polarisability change ∂α/∂Q by less than 2 %.
+  - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
+    boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
+    1252 0.58, pentagon 1252 0.35) with the right sign in all 4 active modes. Amine 1388 still fails
+    (−32/−29 vs −1.0/−1.3): a model error near the NH₂, not of the screening or the box. The
+    open-boundary blind prediction for pentagon 1378 is fixed in the table before GPAW computes it.
+  - The resonant Raman of Section 4 still uses the independent-particle periodic α; an
+    open-boundary resonant version does not exist in tbkit yet.
 
 ---
 
@@ -610,6 +655,8 @@ break it):
 | Gap | +0.18 eV vs PBE (pristine) | 11.1 |
 | N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
 | C 1s | scale compressed 1.6–2.5× for sp³ C vs ΔSCF (RMS 0.66 eV) | 11.5 |
+| In-plane static α (open boundaries) | −26 % vs GPAW | 11.5 |
+| In-plane static ∂α/∂Q (open boundaries) | 0.35–1.0× GPAW, right sign in 4 of 4 active modes; amine 1388 active in tbkit, inactive in PBE | 11.5 |
 
 **Other approximations.**
 - **Fixed period:** without van der Waals, c is not optimised.
