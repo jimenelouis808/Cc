@@ -232,14 +232,18 @@ def raman(name: str = "pristine", part=(0, 1), limit: int | None = None,
 
 def born(name: str = "pristine") -> np.ndarray:
     """Born charges by field (2 SCC solutions per open axis, x and y)."""
-    from ..infrared import born_by_field
+    from ..infrared import born_by_field, born_field_prefix
     from ..params import load_parameters
 
-    path = folder(name) / "born.npy"
+    atoms = relaxed(name)
+    # Con bordes abiertos (lo normal en un hilo) el resultado va a born_hilo.npy: el born.npy
+    # de la caja periódica, si existe, no se reutiliza.
+    wire = born_field_prefix(atoms, load_parameters(MODEL)) == "force_wire"
+    path = folder(name) / ("born_hilo.npy" if wire else "born.npy")
     if path.exists():
         return np.load(path)
     # Cargas de Born: fuerza que aparece en cada átomo con un campo eléctrico pequeño en x e y.
-    z = born_by_field(relaxed(name), load_parameters(MODEL), kmesh=KZ, kT=KT, field=FIELD,
+    z = born_by_field(atoms, load_parameters(MODEL), kmesh=KZ, kT=KT, field=FIELD,
                       folder=folder(name) / "born_field")
     np.save(path, z)
     return z

@@ -651,11 +651,39 @@ la rompen):
   - **Conclusión.** El exceso de 1–2.7 veces de las rondas anteriores era la supercelda. Con bordes
     abiertos, el tamaño es 0.35–1.0 veces el de GPAW (amina 1259 0.97, grafítico 955 0.78,
     grafítico 1252 0.58, pentágono 1252 0.35) con el signo correcto en los 4 modos activos. La amina
-    1388 sigue fallando (−32/−29 frente a −1.0/−1.3): es un error del modelo cerca del NH₂, no del
-    apantallamiento ni de la caja. La predicción a ciegas del pentágono 1378 con bordes abiertos
+    1388 sigue fallando (−32/−29 frente a −1.0/−1.3), así que no es la caja ni el apantallamiento.
+    Ese modo no mueve la amina: su peso a menos de 10 Å del N es 0.00 (participación ~76 átomos, 69 %
+    en el lado opuesto de la hélice); es un modo de la red de carbono. La causa sigue sin
+    identificar. La predicción a ciegas del pentágono 1378 con bordes abiertos
     queda fijada en la tabla antes de que GPAW la calcule.
   - El Raman resonante de la sección 4 sigue usando la α periódica de partículas independientes;
     la versión resonante con bordes abiertos no existe aún en tbkit.
+- **Ensanchamiento electrónico (`scripts/l5_kt_tbkit.py`, `l5_hilo/kt/`,
+  `l5_hilo/pruebas_amina_1388/`).** Todo lo anterior usaba kT 0.05 eV, el del estudio; GPAW usa
+  0.01. Los gaps de tbkit de las hélices dopadas son 0.34–0.41 eV, y en el grafítico y el
+  pentágono el nivel del N está a menos de 0.02 eV de E_F, así que la ocupación térmica entra en
+  la respuesta. Con kT 0.01 (bordes abiertos, cargas):
+
+  | Modo | tbkit kT 0.01 | GPAW | A_tbkit/A_GPAW |
+  |---|---|---|---|
+  | amina 1259 | −9.4/−10.8/+2.7 | −19.0/−23.1/+6.5 | 0.22 |
+  | amina 1388 | −2.1/−2.1/+0.1 | −1.0/−1.3/+0.4 | inactivo en los dos |
+  | grafítico 955 | −17.2/−15.7/−0.4 | −24.2/−25.5/+2.6 | 0.43 |
+  | grafítico 1252 | +15.6/+16.3/+1.1 | +34.4/+35.1/+0.2 | 0.21 |
+  | pentágono 1252 | +16.5/+22.8/−1.4 | +23.5/+36.4/−3.9 | 0.42 |
+
+  - El fallo de la amina 1388 era el ensanchamiento: el mismo desplazamiento sobre la pristine da
+    −26/−27 con kT 0.05 y −2.1/−2.2 con 0.01. La malla de k no influye (k = 4 igual que k = 2:
+    bandas planas a lo largo del eje).
+  - Con kT 0.01, el signo es correcto en los 4 modos activos, el modo inactivo sale inactivo, y el
+    tamaño queda uniformemente bajo (amplitud 0.45–0.65 veces la de GPAW), coherente con un α
+    en el plano ~35 % menor (750 frente a 1150 Å³): un defecto de escala de la base mínima, no de
+    orden. No se reescala (regla de tbkit).
+  - IR con kT 0.01 (`ir_hilo/*_kt0.01.json`): el total cambia −1 % a +15 % y la forma se conserva
+    (r 0.96–0.98). El ensanchamiento pesa en la respuesta Raman, casi nada en el IR.
+  - Criterios de la fase 3 y predicciones a ciegas fijadas antes de GPAW:
+    `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentágono 1378 con kT 0.01:
+    +34.1/+21.3/+12.1; Ronda 3 en `prediccion_ronda3.json`).
 
 ---
 

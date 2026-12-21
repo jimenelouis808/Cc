@@ -635,10 +635,38 @@ break it):
   - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
     boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
     1252 0.58, pentagon 1252 0.35) with the right sign in all 4 active modes. Amine 1388 still fails
-    (−32/−29 vs −1.0/−1.3): a model error near the NH₂, not of the screening or the box. The
+    (−32/−29 vs −1.0/−1.3), so it is neither the box nor the screening. That mode does not move
+    the amine: its weight within 10 Å of N is 0.00 (participation ~76 atoms, 69 % on the opposite
+    side of the helix); it is a carbon-network mode. The cause is still unidentified. The
     open-boundary blind prediction for pentagon 1378 is fixed in the table before GPAW computes it.
   - The resonant Raman of Section 4 still uses the independent-particle periodic α; an
     open-boundary resonant version does not exist in tbkit yet.
+- **Electronic smearing (`scripts/l5_kt_tbkit.py`, `l5_hilo/kt/`,
+  `l5_hilo/pruebas_amina_1388/`).** Everything above used kT 0.05 eV, the study's; GPAW uses 0.01.
+  tbkit's gaps of the doped helices are 0.34–0.41 eV, and in graphitic and pentagon N the N level
+  lies within 0.02 eV of E_F, so thermal occupation enters the response. With kT 0.01 (open
+  boundaries, charges):
+
+  | Mode | tbkit kT 0.01 | GPAW | A_tbkit/A_GPAW |
+  |---|---|---|---|
+  | amine 1259 | −9.4/−10.8/+2.7 | −19.0/−23.1/+6.5 | 0.22 |
+  | amine 1388 | −2.1/−2.1/+0.1 | −1.0/−1.3/+0.4 | inactive in both |
+  | graphitic 955 | −17.2/−15.7/−0.4 | −24.2/−25.5/+2.6 | 0.43 |
+  | graphitic 1252 | +15.6/+16.3/+1.1 | +34.4/+35.1/+0.2 | 0.21 |
+  | pentagon 1252 | +16.5/+22.8/−1.4 | +23.5/+36.4/−3.9 | 0.42 |
+
+  - The amine 1388 failure was the smearing: the same displacement on the pristine helix gives
+    −26/−27 with kT 0.05 and −2.1/−2.2 with 0.01. The k mesh plays no role (k = 4 equals k = 2:
+    flat bands along the axis).
+  - With kT 0.01 the sign is right in all 4 active modes, the inactive mode comes out inactive,
+    and the size is uniformly low (amplitude 0.45–0.65 times GPAW's), consistent with an in-plane
+    α ~35 % smaller (750 vs 1150 Å³): a scale defect of the minimal basis, not of order. It is not
+    rescaled (tbkit rule).
+  - IR with kT 0.01 (`ir_hilo/*_kt0.01.json`): the total changes by −1 % to +15 % and the shape is
+    kept (r 0.96–0.98). Smearing matters for the Raman response, hardly at all for IR.
+  - Phase-3 criteria and blind predictions fixed before GPAW:
+    `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentagon 1378 with kT 0.01:
+    +34.1/+21.3/+12.1; Round 3 in `prediccion_ronda3.json`).
 
 ---
 

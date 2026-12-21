@@ -103,10 +103,15 @@ def born(name):
     from tbkit.infrared import born_by_field
     from tbkit.params import load_parameters
 
-    path = carpeta(name) / "born.npy"
+    from tbkit.infrared import born_field_prefix
+
+    atoms = read(STRUCTURES[name][0])
+    # Bordes abiertos (por omisión en tbkit desde dic-2026): born_hilo.npy; born.npy es el de la
+    # caja periódica, que ya no se usa.
+    wire = born_field_prefix(atoms, load_parameters(hs.MODEL)) == "force_wire"
+    path = carpeta(name) / ("born_hilo.npy" if wire else "born.npy")
     if path.exists():
         return np.load(path)
-    atoms = read(STRUCTURES[name][0])
     z = born_by_field(atoms, load_parameters(hs.MODEL), kmesh=hs.KZ, kT=hs.KT, field=hs.FIELD,
                       folder=carpeta(name) / "born_field")
     np.save(path, z)

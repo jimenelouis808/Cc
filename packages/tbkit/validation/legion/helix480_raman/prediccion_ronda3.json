@@ -1,0 +1,67 @@
+{
+ "modelo": "xu_chn",
+ "metodo": "tbkit.dipoles.polarizability_wire, cargas, bordes abiertos (los dipolos cambian d\u03b1/dQ < 2 %)",
+ "ajustes": {
+  "kz": 2,
+  "kT_eV": 0.01,
+  "campo_V_A": 0.005
+ },
+ "codigo_tbkit_commit": "e401cdc7a1b1a5408dafbc8e431b6258a3afd534",
+ "criterios": "CRITERIOS_F3.md",
+ "modos": {
+  "amina_a031_h037/mode_1143": {
+   "dopante": "amina_a031_h037",
+   "modo": 1143,
+   "dalpha_dQ": {
+    "xx": 0.24903846192946705,
+    "yy": 0.0018973184902493488,
+    "xy": -0.1885268674036745
+   },
+   "alpha_p": {
+    "xx": 756.819060279525,
+    "yy": 754.274084844915,
+    "xy": 3.7834437836587558
+   },
+   "sha256": {
+    "p": "c03d477392270884f52cc785366a2232a110a3351be17275ef97f773b22713ce",
+    "m": "68f300b5de346c41d92bd500cee90159d536bf05642703153a6ae16e209d6b28"
+   }
+  },
+  "grafitico_g024/mode_0976": {
+   "dopante": "grafitico_g024",
+   "modo": 976,
+   "dalpha_dQ": {
+    "xx": 3.7761081495012454,
+    "yy": 3.2592072657876914,
+    "xy": 1.6327832631321768
+   },
+   "alpha_p": {
+    "xx": 770.5825558841219,
+    "yy": 764.2209848890301,
+    "xy": -8.493856171771945
+   },
+   "sha256": {
+    "p": "5bc0249d385c183ac62e5c84c1168635617f9dc214542264ae8e1f8cb0f09a7a",
+    "m": "09d0154ca3a645acfecacf9ee286039794b49c47799018108dabd2637a68c96f"
+   }
+  },
+  "pentagono_q029_034_030/mode_1325": {
+   "dopante": "pentagono_q029_034_030",
+   "modo": 1325,
+   "dalpha_dQ": {
+    "xx": -0.875167737797296,
+    "yy": -3.2797286489062527,
+    "xy": -0.9899673339881476
+   },
+   "alpha_p": {
+    "xx": 783.2671285917347,
+    "yy": 787.6276526160224,
+    "xy": -14.070736349300994
+   },
+   "sha256": {
+    "p": "e9573d7f16d2a69d2d7496dbe58dc161d4600b8550fe5e3dea84b165fb7ca125",
+    "m": "0b69d8f8fc79c73a637eced0da921b6977f1f327b0797e214a45c5464ed021f9"
+   }
+  }
+ }
+}

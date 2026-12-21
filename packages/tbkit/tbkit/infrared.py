@@ -234,9 +234,19 @@ def born_rows(atoms: Atoms, make_calc, folder, indices=None, delta: float = 0.00
     return out
 
 
+def born_field_prefix(atoms: Atoms, model: TBModel, wire: Optional[bool] = None) -> str:
+    """Name stem of :func:`born_by_field`'s cached ±E force files for these atoms:
+    ``"force_wire"`` when the SCC sums γ with open sides (a wire, by default), else
+    ``"force"``. A cache made with the other boundary is never reused."""
+    from .scc import boundary
+
+    open_sides = boundary(System.build(atoms, model)) == "wire" if wire is None else bool(wire)
+    return "force_wire" if open_sides else "force"
+
+
 def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05,
                   field: float = 0.002, folder=None, U=None,
-                  tol: float = 1e-10, wire: bool = False, images: int = 300) -> np.ndarray:
+                  tol: float = 1e-10, wire: Optional[bool] = None, images: int = 300) -> np.ndarray:
     """Born charges ``Z*[a, i, j] = ∂F_{a,i}/∂E_j`` from ±E along each open axis j: the
     same tensor as :func:`born_rows` (``∂μ_j/∂x_{a,i}``, by the Maxwell relation of the
     energy in a field) at the cost of 2 SCC solutions per open axis instead of 6 per atom.
@@ -253,12 +263,12 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     calculator uses). ``folder``: each ±E force set is saved there
     (``force_<axis>_<p|m>.npy``) and reused.
 
-    ``wire``: a structure with one periodic axis is solved with the open-sided γ of
-    :func:`tbkit.dipoles.wire_gamma` (images along the axis only, ``images`` of them each
-    way) instead of the Ewald γ, whose supercell puts the induced dipoles of the image wires
-    beside the wire (tinfoil): with it Z* depends on the vacuum, without it it does not. Files
-    are then ``force_wire_<axis>_<p|m>.npy``.
-    Returns (n_atoms, 3, 3); atoms outside the model's basis get zeros.
+    ``wire``: how γ is summed for a structure with one periodic axis. ``None`` (default)
+    follows the SCC (:func:`tbkit.scc.boundary`: open sides, unless the atoms ask for the
+    supercell); ``True`` forces the open-sided γ of :func:`tbkit.dipoles.wire_gamma`
+    (``images`` each way); ``False`` the Ewald supercell, whose image wires beside the wire
+    make Z* depend on the vacuum (11 % in a pyridine stack between 3 and 12 Å). With the open
+    sides the files are ``force_wire_<axis>_<p|m>.npy``.
     """
     from pathlib import Path
 
@@ -280,12 +290,21 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     folder = Path(folder) if folder is not None else None
     if folder is not None:
         folder.mkdir(parents=True, exist_ok=True)
+    from .scc import boundary
+
     gamma = gamma_gradient = None
-    if wire:
+    open_sides = boundary(system) == "wire" if wire is None else bool(wire)
+    if open_sides and wire is not None:
         from .dipoles import wire_gamma
 
         gamma, gamma_gradient = wire_gamma(system, U, images)
-    prefix = "force_wire" if wire else "force"
+    elif not open_sides and boundary(system) == "wire":
+        from .ewald import periodic_gamma
+        from .scc import _u_atom
+
+        gamma, gamma_gradient = periodic_gamma(system.atoms.get_positions()[system.basis.atoms],
+                                               np.asarray(atoms.cell), _u_atom(system, U))
+    prefix = "force_wire" if open_sides else "force"
     born = np.full((len(atoms), 3, 3), np.nan)
     dq_start = None
     for axis in range(3):
