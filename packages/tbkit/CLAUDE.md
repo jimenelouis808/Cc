@@ -213,6 +213,10 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   `dipoles.wire_kernel` (images along the axis only, the line-charge tail subtracted): a
   molecule in a long cell must give its finite α and the result must not depend on the vacuum
   (both tested). Static only; the resonant α of wires is still independent-particle.
+  `born_by_field(wire=True)` does the same for Born charges (the SCC with `dipoles.wire_gamma`,
+  charge screening as in the box version): Z* of a pyridine stack moved 11 % between 3 and 12 Å
+  of vacuum with the Ewald γ and not at all with the wire γ (tested, with its forces against
+  finite differences of the energy).
 - IR uses the same position operator as α (charges + intra-atomic dipoles,
   λ = 1): do not switch the default to "charges only" to improve static
   dipoles without re-running the GPAW comparison. Born charges must sum to

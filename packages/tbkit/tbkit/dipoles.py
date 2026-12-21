@@ -358,6 +358,50 @@ def _wire_axis(system: System) -> tuple[int, np.ndarray]:
     return axis, np.asarray(system.atoms.cell[axis], dtype=float)
 
 
+def _wire_sums(system: System, U, images: int, hessian: bool):
+    """γ of a wire (n = 0 plus the images along the axis, line-charge tail subtracted), the
+    n = 0 gradient and Hessian of v and the image parts of both (Hessians None without
+    ``hessian``). ``grad[A, B] = ∂γ_AB/∂R_A``."""
+    axis, lattice = _wire_axis(system)
+    gamma0, grad0, hess0 = _geometry_blocks(_finite_copy(system), U)
+    atoms = system.basis.atoms
+    positions = system.atoms.get_positions()[atoms]
+    diagonal = np.diag(gamma0)
+    ubar = 0.5 * (diagonal[:, None] + diagonal[None, :])
+    a2 = (COULOMB / ubar) ** 2
+    vectors = positions[:, None, :] - positions[None, :, :]
+    length = float(np.linalg.norm(lattice))
+    gamma = gamma0.copy()
+    grad_img = np.zeros_like(grad0)
+    hess_img = np.zeros_like(hess0) if hessian else None
+    eye = np.eye(3)
+    for n in range(1, images + 1):
+        for sign in (1.0, -1.0):
+            # Imagen n del eje: vector entre átomos desplazado n celdas
+            r = vectors - sign * n * lattice
+            base = np.sum(r ** 2, axis=-1) + a2
+            gamma += COULOMB * base ** -0.5
+            grad_img += -COULOMB * r * base[..., None] ** -1.5
+            if hessian:
+                hess_img += COULOMB * (3 * r[..., :, None] * r[..., None, :]
+                                       * base[..., None, None] ** -2.5
+                                       - eye * base[..., None, None] ** -1.5)
+        # Cola de línea de carga: igual para todo par, se cancela con Σ δq = 0
+        gamma -= 2 * COULOMB / (n * length)
+    return gamma, grad0, (hess0 if hessian else None), grad_img, hess_img
+
+
+def wire_gamma(system: System, U=None, images: int = 300) -> tuple[np.ndarray, np.ndarray]:
+    """The charge-charge γ of a wire with truly open sides and its gradient
+    ``∂γ_AB/∂R_A`` (N, N, 3): images along the axis only (:func:`wire_kernel`'s q-q block).
+
+    For the SCC of a wire (:func:`tbkit.infrared.born_by_field_wire`) in place of the Ewald
+    γ, which treats the open sides as a supercell. It differs from a true line sum by a
+    constant (the subtracted line-charge tail), which no neutral structure feels."""
+    gamma, grad0, _, grad_img, _ = _wire_sums(system, U, images, hessian=False)
+    return gamma, grad0 + grad_img
+
+
 def wire_kernel(system: System, U=None, dipoles: bool = True, extra: bool = True,
                 images: int = 300) -> np.ndarray:
     """:func:`response_kernel` of a wire: one periodic axis, the other two open.
@@ -378,29 +422,7 @@ def wire_kernel(system: System, U=None, dipoles: bool = True, extra: bool = True
 
     Same Klopman-Ohno ``v(R) = C/√(|R|² + a²)``, same ``a`` as γ (from U): no parameter.
     """
-    axis, lattice = _wire_axis(system)
-    gamma0, grad0, hess0 = _geometry_blocks(_finite_copy(system), U)
-    atoms = system.basis.atoms
-    positions = system.atoms.get_positions()[atoms]
-    diagonal = np.diag(gamma0)
-    ubar = 0.5 * (diagonal[:, None] + diagonal[None, :])
-    a2 = (COULOMB / ubar) ** 2
-    vectors = positions[:, None, :] - positions[None, :, :]
-    length = float(np.linalg.norm(lattice))
-    gamma = gamma0.copy()
-    grad_img = np.zeros_like(grad0)
-    hess_img = np.zeros_like(hess0)
-    eye = np.eye(3)
-    for n in range(1, images + 1):
-        for sign in (1.0, -1.0):
-            r = vectors - sign * n * lattice
-            base = np.sum(r ** 2, axis=-1) + a2
-            gamma += COULOMB * base ** -0.5
-            grad_img += -COULOMB * r * base[..., None] ** -1.5
-            hess_img += COULOMB * (3 * r[..., :, None] * r[..., None, :]
-                                   * base[..., None, None] ** -2.5
-                                   - eye * base[..., None, None] ** -1.5)
-        gamma -= 2 * COULOMB / (n * length)
+    gamma, grad0, hess0, grad_img, hess_img = _wire_sums(system, U, images, hessian=True)
     q_p, p_q, p_p = _dipole_blocks(grad0, hess0, onsite=True)
     _, _, x_x = _dipole_blocks(grad0, hess0, onsite=False)
     iq_p, ip_q, ip_p = _dipole_blocks(grad_img, hess_img, onsite=True)

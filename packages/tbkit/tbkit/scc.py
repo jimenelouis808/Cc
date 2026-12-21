@@ -124,7 +124,8 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
                     initial_dq: Optional[np.ndarray] = None, kpts=None,
                     weights=None, on_iteration=None,
                     onsite_matrix: Optional[np.ndarray] = None,
-                    external_potential: Optional[np.ndarray] = None) -> SCCResult:
+                    external_potential: Optional[np.ndarray] = None,
+                    gamma: Optional[np.ndarray] = None) -> SCCResult:
     """Solve with self-consistent Mulliken charges.
 
     Parameters
@@ -155,6 +156,10 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
         A fixed potential energy per electron on each model atom (eV, in the order of
         ``system.basis.atoms``), added to the SCC shift like ``field``'s and kept in the
         energy as ``Σ V_A q_A`` (a core hole in :mod:`tbkit.xps`).
+    gamma
+        The γ matrix to use instead of :func:`gamma_matrix` (a wire's open-sided γ,
+        :func:`tbkit.dipoles.wire_gamma`); its forces then need the matching gradient
+        (:func:`energy_and_forces`'s ``gamma_gradient``).
 
     A periodic system takes a ``field`` only across its periodic axes (a wire's or a
     slab's open directions): along a lattice vector ``E·r`` is not periodic.
@@ -173,7 +178,7 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
             kpts, weights = mesh(system)
     else:
         kpts, weights = None, None
-    gamma = gamma_matrix(system, U)
+    gamma = gamma_matrix(system, U) if gamma is None else np.asarray(gamma, dtype=float)
     atoms = system.basis.atoms
     n0 = _neutral(system)
     owner = np.array([atoms.index(o.atom) for o in system.basis.orbitals])
@@ -218,7 +223,8 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
                      shift_in[owner])
 
 
-def energy_and_forces(result: SCCResult, need_forces: bool = True):
+def energy_and_forces(result: SCCResult, need_forces: bool = True,
+                      gamma_gradient: Optional[np.ndarray] = None):
     """Free energy and forces of a converged SCC solution (DFTB2-like).
 
     ``E = Tr[ρ H0] + ½ Δq γ Δq - T S + E_rep`` and
@@ -226,7 +232,8 @@ def energy_and_forces(result: SCCResult, need_forces: bool = True):
         ∂E/∂R = Tr[ρ ∂H0] - Tr[(W - ½ ρ∘(V_μ + V_ν)) ∂S] + ½ Σ Δq_A Δq_B ∂γ_AB + ∂E_rep
 
     with W built from the eigenvalues of the full (shifted) Hamiltonian;
-    the ½ ρ∘(V+V) term accounts for the shift riding on S.
+    the ½ ρ∘(V+V) term accounts for the shift riding on S. ``gamma_gradient``
+    (N, N, 3), ``∂γ_AB/∂R_A``, goes with a γ passed to :func:`self_consistent`.
     """
     from .forces import band_forces, entropy_term
 
@@ -251,8 +258,9 @@ def energy_and_forces(result: SCCResult, need_forces: bool = True):
     forces = band_forces(solution, energy_weighted=weighted) + f_rep
     # Second-order term: γ depends on the distances between model atoms.
     atoms = system.basis.atoms
-    if system.periodic:
-        _, dgamma_periodic = _periodic_gamma(system)
+    if system.periodic or gamma_gradient is not None:
+        dgamma_periodic = _periodic_gamma(system)[1] if gamma_gradient is None \
+            else gamma_gradient
         gradient = np.einsum("a,b,abx->ax", result.dq, result.dq, dgamma_periodic)
         for index, atom in enumerate(atoms):
             forces[atom] -= gradient[index]

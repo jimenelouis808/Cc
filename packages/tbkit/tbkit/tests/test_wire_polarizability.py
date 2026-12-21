@@ -15,9 +15,16 @@ import numpy as np
 import pytest
 from ase.build import molecule
 
-from tbkit.dipoles import polarizability_finite_field, polarizability_wire, wire_kernel
+from tbkit.dipoles import (
+    polarizability_finite_field,
+    polarizability_wire,
+    wire_gamma,
+    wire_kernel,
+)
 from tbkit.hamiltonian import System
+from tbkit.infrared import born_by_field
 from tbkit.params import load_parameters
+from tbkit.scc import energy_and_forces, self_consistent
 
 GAMMA_ONLY = dict(kpts=np.zeros((1, 3)), weights=np.ones(1))
 
@@ -78,3 +85,51 @@ class TestWireKernel:
         wide = polarizability_wire(System.build(_in_cell(stack, 14.0, 4.0, wire=True), model),
                                    field=0.002, kT=0.01, **GAMMA_ONLY)
         assert wide[:2, :2] == pytest.approx(narrow[:2, :2], rel=1e-3, abs=1e-3)
+
+
+class TestBornChargesOfAWire:
+    """born_by_field(wire=True): the SCC with the open-sided γ (dipoles.wire_gamma)."""
+
+    def test_independent_of_the_vacuum(self):
+        model = load_parameters("xu_chn")
+        pyridine = molecule("C5H5N")
+        pyridine.rotate(90, "y")
+        tight, loose = (born_by_field(_in_cell(pyridine, vacuum, 4.0, wire=True), model,
+                                      kmesh=2, wire=True, images=100)
+                        for vacuum in (3.0, 8.0))
+        assert loose[:, :, :2] == pytest.approx(tight[:, :, :2], abs=1e-6)
+        # The Ewald γ of the same 3 Å box does depend on it (the image wires' dipoles).
+        box = born_by_field(_in_cell(pyridine, 3.0, 4.0, wire=True), model, kmesh=2)
+        assert np.abs(box[:, :, :2] - tight[:, :, :2]).max() > 1e-2
+        assert np.abs(tight[:, :, :2].sum(axis=0)).max() < 1e-8          # Σ Z* = 0
+
+    def test_long_cell_equals_the_molecule(self):
+        model = load_parameters("xu_chn")
+        pyridine = molecule("C5H5N")
+        finite = born_by_field(_in_cell(pyridine, 8.0, 30.0, wire=False), model)
+        wire = born_by_field(_in_cell(pyridine, 8.0, 30.0, wire=True), model, kmesh=1,
+                             kT=0.01, wire=True)
+        assert wire[:, :, :2] == pytest.approx(finite[:, :, :2], abs=2e-3)
+        assert np.isnan(wire[:, :, 2]).all()
+
+    def test_forces_are_the_energy_gradient(self, stack):
+        model = load_parameters("xu_chn")
+        kpts, weights = np.array([[0, 0, 0], [0, 0, 0.5]]), np.array([0.5, 0.5])
+
+        def solve(atoms):
+            system = System.build(atoms, model)
+            gamma, gradient = wire_gamma(system, images=100)
+            result = self_consistent(system, kT=0.05, tol=1e-11, kpts=kpts, weights=weights,
+                                     gamma=gamma)
+            return energy_and_forces(result, gamma_gradient=gradient)
+
+        _, forces, _ = solve(stack)
+        h = 1e-4
+        for atom, axis in ((0, 0), (3, 1), (7, 2)):
+            energies = []
+            for sign in (1, -1):
+                moved = stack.copy()
+                moved.positions[atom, axis] += sign * h
+                energies.append(solve(moved)[0])
+            assert forces[atom, axis] == pytest.approx(-(energies[0] - energies[1]) / (2 * h),
+                                                       abs=2e-4)
