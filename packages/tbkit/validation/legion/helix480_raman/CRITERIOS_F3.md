@@ -14,6 +14,14 @@ fecha y el motivo.
 - PBE subestima el gap y sobreestima α: la referencia es "PBE/dzp", no la verdad. La parte de la
   discrepancia que es de la base se mide en los fragmentos (F3-2: dzp frente a FD y tzp).
 
+## Ajustes de tbkit (fijados antes de la Ronda 3)
+
+- kT = 0.01 eV, el de GPAW. Con 0.05 eV (el del estudio), la amina 1388 daba −32/−29 frente a
+  GPAW −1.0/−1.3; con 0.01, −2.1/−2.1 (`l5_hilo/pruebas_amina_1388/`). Los gaps de tbkit de las
+  hélices dopadas son 0.34–0.41 eV y el N grafítico y el del pentágono tienen el nivel donor a
+  menos de 0.02 eV de E_F, así que el ensanchamiento entra en la respuesta. Las predicciones de
+  la Ronda 3 se dan con kT 0.01 (y, como referencia, 0.05).
+
 ## Conjuntos
 
 - **Desarrollo** (vistos al decidir el modelo; se reportan aparte): Ronda 1 (amina 1259,
@@ -21,13 +29,19 @@ fecha y el motivo.
   bordes abiertos se hizo después de ver estos resultados de GPAW. No se ajustó ningún parámetro.
 - **Prueba** (predicción de tbkit commiteada, con el SHA-256 de las geometrías, antes de que GPAW
   calcule): pentágono 1378 de la Ronda 2 (bordes abiertos, commit feafc77) y los tres modos de la
-  Ronda 3 (`l5_hilo/` y `prediccion_ronda3.json`). Modelo fijo: `xu_chn`, `polarizability_wire`
-  completo, k = 2, kT = 0.05 eV, campo 0.005 V/Å.
+  Ronda 3 (`l5_hilo/kt/` y `prediccion_ronda3.json`). Modelo fijo: `xu_chn`,
+  `polarizability_wire` con cargas (los dipolos cambian ∂α/∂Q menos de un 2 %), bordes abiertos,
+  k = 2, kT = 0.01 eV, campo 0.005 V/Å. La del pentágono 1378 de commit feafc77 era con kT 0.05;
+  se añade la de kT 0.01 antes de que llegue GPAW, y se reportan las dos.
 
 ## Barra de error de GPAW (F3-1)
 
-- σ de cada componente = la mayor de |Δ| entre ±s y ±2s, y entre el campo de 0.005 y el de
-  0.0025 V/Å (escalada a ∂α/∂Q). Un componente de GPAW con |∂α/∂Q| < 3σ cuenta como cero.
+- Dos contribuciones, reportadas por separado (propuesta de la Legión): σ_campo = |Δ| entre el
+  campo de 0.005 y el de 0.0025 V/Å (error numérico de la respuesta, escalado a ∂α/∂Q), y
+  Δ_2s = la diferencia entre ±2s y ±s (error numérico del desplazamiento más la anarmonía real,
+  que no son ruido). Solo σ_campo decide la regla: un componente de GPAW con |∂α/∂Q| < 3σ_campo
+  cuenta como cero. Si Δ_2s es mayor que σ_campo, se reporta como anarmonía y no se usa para
+  anular componentes.
 - Si F3-3 (5 Å más de vacío) cambia ∂α/∂Q más que σ, ese cambio se suma a σ en cuadratura.
 
 ## Criterios (sobre los modos de prueba, y por separado sobre los de desarrollo)

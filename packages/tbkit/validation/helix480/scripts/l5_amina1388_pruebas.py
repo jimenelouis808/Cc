@@ -9,6 +9,7 @@ cambian ∂α/∂Q menos de un 2 %):
   amina_kz4      la amina con 4 k a lo largo del eje en vez de 2: ¿convergencia en k?
   amina_kt01     la amina con kT 0.01 eV (la de GPAW) en vez de 0.05: ¿ensanchamiento?
   control_kz4    amina modo 1259 (el que coincide con GPAW) con 4 k: control de la prueba en k
+  pristine_kt01  la pristine con kT 0.01 eV (añadida al ver que kT decide la amina 1388)
 
 Uso, desde packages/tbkit:
     python validation/helix480/scripts/l5_amina1388_pruebas.py [PRUEBA ...]
@@ -37,6 +38,7 @@ PRUEBAS = {
     "amina_kz4": dict(modo=1388, kz=4, kT=0.05, pristine=False),
     "amina_kt01": dict(modo=1388, kz=2, kT=0.01, pristine=False),
     "control_kz4": dict(modo=1259, kz=4, kT=0.05, pristine=False),
+    "pristine_kt01": dict(modo=1388, kz=2, kT=0.01, pristine=True),
 }
 
 
