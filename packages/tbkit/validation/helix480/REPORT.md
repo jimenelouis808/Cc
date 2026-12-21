@@ -226,6 +226,9 @@ Third graphitic site, g017: +0.077 eV in tbkit and −0.014 eV in PBE.
 - For the amine, the graphene factor does not apply to its N–H modes (§11.4). Their errors measured
   against PBE are −1 % for the stretches (3298 → ~3335 cm⁻¹) and −10 % for the scissor
   (1459 → ~1612 cm⁻¹ in PBE).
+- Intensities computed in the 3D box. With open boundaries (methods §7) they drop to ~0.55 times
+  in every structure without changing shape (r ≥ 0.995); the ratios in the table become 1.68, 1.80,
+  2.29 and 1.47.
 
 ---
 
@@ -303,6 +306,8 @@ tbkit mean by 0.005 eV):
 | Pyridinic fragment | PBE reopens the divacancy: N···N from 1.97 to 2.64 Å | pyridinic marked †; XPS recomputed |
 | Graphene G | tbkit 1686, PBE 1607, experiment 1582 cm⁻¹ | factor 0.9385 on the secondary axis |
 | PBE/tbkit factor, graphene vs coil | 0.951–0.954 vs 0.950 | the factor transfers to the 5/7 network |
+| Static ∂α/∂Q, open boundaries (L5, 5 modes) | 0.35–1.0× GPAW, right sign in the 4 active ones; amine 1388 fails | static Raman semi-quantitative except near the NH₂; resonant unvalidated |
+| IR with open boundaries | absolute ×0.52–0.57; shape r ≥ 0.995; doped/pristine ratios ±0.13 | IR conclusions intact |
 
 ---
 
@@ -316,7 +321,15 @@ tbkit mean by 0.005 eV):
   this. Graphitic N gives the same: unscreened, 50 times GPAW (nearly metallic helix); screened,
   2.2 times and with the right sign. N in pentagon, whose mode changes sign in GPAW, also comes out
   with the right sign and the same activity (0.97). Round 1: right sign in all 3 modes, size 1–2.7
-  times; Round 2 (strongest modes) is under way, with blind predictions already fixed.
+  times; Round 2 (strongest modes) is under way. Its first mode (amine, 1681 cm⁻¹, tbkit's strongest) fails the
+  blind prediction: screened tbkit −86/−83 vs GPAW −1.0/−1.3; the second (graphitic N, 1540 cm⁻¹)
+  gets the sign right with size 1.5–1.7 times. **tbkit Raman intensities are not
+  reliable even with screening**; the article should use Raman only for frequencies and mode
+  assignment. **Open boundaries (methods §11.5).** All of the above was computed in the 3D box,
+  whose supercell inflated ∂α/∂Q ~2.8 times. With open boundaries the size is 0.35–1.0 times
+  GPAW's with the right sign in all 4 active modes; amine 1388 still fails, so the error there is
+  the model's near the NH₂. tbkit's static Raman with open boundaries is semi-quantitative; the
+  resonant one of Section 4 still has no local fields and is unvalidated.
 
 When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
 

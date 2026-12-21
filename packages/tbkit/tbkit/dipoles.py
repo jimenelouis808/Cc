@@ -343,3 +343,211 @@ def polarizability_finite_field(system: System, field: float = 0.002, kT: float 
             moments.append(-moment)
         alpha[:, axis] = (moments[0] - moments[1]) / (2 * field)
     return 0.5 * (alpha + alpha.T) * COULOMB
+
+
+# --------------------------------------------------------------------------
+# Wires: one periodic axis, the other two truly open
+# --------------------------------------------------------------------------
+
+def _wire_axis(system: System) -> tuple[int, np.ndarray]:
+    """The single periodic axis of a wire and its lattice vector."""
+    pbc = np.asarray(system.atoms.get_pbc(), dtype=bool)
+    if pbc.sum() != 1:
+        raise ValueError("Hilo: hace falta exactamente un eje periódico.")
+    axis = int(np.flatnonzero(pbc)[0])
+    return axis, np.asarray(system.atoms.cell[axis], dtype=float)
+
+
+def _wire_sums(system: System, U, images: int, hessian: bool):
+    """γ of a wire (n = 0 plus the images along the axis, line-charge tail subtracted), the
+    n = 0 gradient and Hessian of v and the image parts of both (Hessians None without
+    ``hessian``). ``grad[A, B] = ∂γ_AB/∂R_A``."""
+    axis, lattice = _wire_axis(system)
+    gamma0, grad0, hess0 = _geometry_blocks(_finite_copy(system), U)
+    atoms = system.basis.atoms
+    positions = system.atoms.get_positions()[atoms]
+    diagonal = np.diag(gamma0)
+    ubar = 0.5 * (diagonal[:, None] + diagonal[None, :])
+    a2 = (COULOMB / ubar) ** 2
+    vectors = positions[:, None, :] - positions[None, :, :]
+    length = float(np.linalg.norm(lattice))
+    gamma = gamma0.copy()
+    grad_img = np.zeros_like(grad0)
+    hess_img = np.zeros_like(hess0) if hessian else None
+    eye = np.eye(3)
+    for n in range(1, images + 1):
+        for sign in (1.0, -1.0):
+            # Imagen n del eje: vector entre átomos desplazado n celdas
+            r = vectors - sign * n * lattice
+            base = np.sum(r ** 2, axis=-1) + a2
+            gamma += COULOMB * base ** -0.5
+            grad_img += -COULOMB * r * base[..., None] ** -1.5
+            if hessian:
+                hess_img += COULOMB * (3 * r[..., :, None] * r[..., None, :]
+                                       * base[..., None, None] ** -2.5
+                                       - eye * base[..., None, None] ** -1.5)
+        # Cola de línea de carga: igual para todo par, se cancela con Σ δq = 0
+        gamma -= 2 * COULOMB / (n * length)
+    return gamma, grad0, (hess0 if hessian else None), grad_img, hess_img
+
+
+def wire_gamma(system: System, U=None, images: int = 300) -> tuple[np.ndarray, np.ndarray]:
+    """The charge-charge γ of a wire with truly open sides and its gradient
+    ``∂γ_AB/∂R_A`` (N, N, 3): images along the axis only (:func:`wire_kernel`'s q-q block).
+
+    For the SCC of a wire (:func:`tbkit.infrared.born_by_field_wire`) in place of the Ewald
+    γ, which treats the open sides as a supercell. It differs from a true line sum by a
+    constant (the subtracted line-charge tail), which no neutral structure feels."""
+    gamma, grad0, _, grad_img, _ = _wire_sums(system, U, images, hessian=False)
+    return gamma, grad0 + grad_img
+
+
+def wire_kernel(system: System, U=None, dipoles: bool = True, extra: bool = True,
+                images: int = 300) -> np.ndarray:
+    """:func:`response_kernel` of a wire: one periodic axis, the other two open.
+
+    The periodic SCC (:mod:`tbkit.ewald`) treats the open directions as a supercell, so in
+    a field across a wire every induced charge also sees the induced dipoles of the image
+    wires beside it (a 2D array of polarised wires, tinfoil boundary): for a wide wire in a
+    box of a few nm that is not small (α per length over the box area). Here each
+    interaction is summed over the images along the axis only, ``R_A - R_B - nL`` with
+    ``|n| ≤ images``:
+
+    * charge-charge ``v(R) + Σ_{n≥1} [v(R+nL) + v(R-nL) - 2C/(n|L|)]``: the subtracted
+      line-charge tail is the same for every pair, so it drops out of any neutral change
+      (Σ δq = 0) and what is left falls as n⁻³;
+    * charge-dipole ``∓∇v`` and dipole-dipole ``-∇∇v`` summed as they are (n⁻², odd, and
+      n⁻³), including an atom with its own images; on-site terms (n = 0) as in
+      :func:`response_kernel` (a dipole's self-energy, none for the extra dipoles).
+
+    Same Klopman-Ohno ``v(R) = C/√(|R|² + a²)``, same ``a`` as γ (from U): no parameter.
+    """
+    gamma, grad0, hess0, grad_img, hess_img = _wire_sums(system, U, images, hessian=True)
+    q_p, p_q, p_p = _dipole_blocks(grad0, hess0, onsite=True)
+    _, _, x_x = _dipole_blocks(grad0, hess0, onsite=False)
+    iq_p, ip_q, ip_p = _dipole_blocks(grad_img, hess_img, onsite=True)
+    q_p, p_q, p_p, x_x = q_p + iq_p, p_q + ip_q, p_p + ip_p, x_x + ip_p
+    rows = [[gamma]]
+    if dipoles:
+        rows = [[gamma, q_p], [p_q, p_p]]
+    if extra:
+        if dipoles:
+            rows = [[gamma, q_p, q_p], [p_q, p_p, x_x], [p_q, x_x, x_x]]
+        else:
+            rows = [[gamma, q_p], [p_q, x_x]]
+    kernel = np.block(rows)
+    return 0.5 * (kernel + kernel.T)
+
+
+def _finite_copy(system: System) -> System:
+    """The same atoms and model as a finite system (for the n = 0 blocks only)."""
+    atoms = system.atoms.copy()
+    atoms.pbc = False
+    return System.build(atoms, system.model)
+
+
+def polarizability_wire(system: System, field: float = 0.002, kT: float = 0.05,
+                        kpts=None, weights=None, U=None, onsite_dipoles: bool = True,
+                        extra_polarizability: bool = True, tol: float = 1e-8,
+                        mixing: float = 0.3, max_iter: int = 400, images: int = 300
+                        ) -> np.ndarray:
+    """Static α (Å³ per cell) of a wire across its open axes, by finite field, with every
+    response channel screened: atomic charges, intra-atomic dipoles and extra dipoles
+    interacting through :func:`wire_kernel` (open boundaries, images along the axis only).
+
+    The ground state is the model's own periodic SCC; the field ``±E`` along each open axis
+    that is perpendicular to the wire adds ``e E·R_A`` to atom A and ``e E·D`` within it, and
+    the changes δM of charges and dipoles are iterated to self-consistency (Anderson) on the
+    k points of the ground state, as :func:`polarizability_finite_field` does for a finite
+    system (the check: a molecule in a long cell gives its finite α, tested). The axis of
+    the wire needs a Berry phase and is not computed: its row and column are NaN.
+    """
+    from .hubbard import _neutral
+    from .kpoints import mesh
+    from .scc import _solve_shifted, anderson, self_consistent
+
+    if not system.model.scc:
+        raise ValueError("polarizability_wire necesita un modelo SCC.")
+    axis, lattice = _wire_axis(system)
+    if kpts is None:
+        kpts, weights = mesh(system, 4)
+    weights = np.full(len(kpts), 1.0 / len(kpts)) if weights is None else np.asarray(weights)
+    open_axes = [b for b in range(3) if b != axis and abs(lattice[b]) < 1e-9]
+    if len(open_axes) != 2:
+        raise ValueError("El eje del hilo debe ir a lo largo de un eje cartesiano.")
+    dipoles = onsite_dipoles and has_dipoles(system.model)
+    extra = extra_polarizability and has_extra(system.model)
+    d_matrices = dipole_matrices(system) if dipoles else None
+    kernel = wire_kernel(system, U, dipoles, extra, images)
+    atoms = system.basis.atoms
+    n = len(atoms)
+    projector = atom_projector(system)
+    owner = np.argmax(projector, axis=0)
+    neutral_atom = projector @ _neutral(system)
+    ground = self_consistent(system, U=U, kT=kT, tol=1e-10, kpts=kpts, weights=weights)
+    if not ground.converged:
+        raise RuntimeError("SCC del estado base sin converger: " + ground.summary())
+    shift0 = ground.shift
+
+    def multipoles(solution):
+        from .analysis import populations
+
+        dq = projector @ populations(solution).sum(axis=0) - neutral_atom
+        if not dipoles:
+            return dq, None
+        density = np.zeros((system.basis.size,) * 2)
+        for k, w in enumerate(solution.weights):
+            c = solution.vectors[0, k]
+            density += w * np.real((c * solution.occupations[0, k]) @ c.conj().T)
+        return dq, atomic_dipoles(system, density, d_matrices)
+
+    dq0, p0 = multipoles(ground.solution)
+    m0 = np.concatenate([dq0] + ([p0.ravel()] if dipoles else [])
+                        + ([np.zeros(3 * n)] if extra else []))
+    alphas = np.repeat(extra_alphas(system), 3) if extra else None
+    positions = system.atoms.get_positions()[atoms]
+    centred = positions - positions.mean(axis=0)
+    alpha = np.full((3, 3), np.nan)
+    for b in open_axes:
+        moments = []
+        for sign in (1.0, -1.0):
+            e_field = np.zeros(3)
+            e_field[b] = sign * field
+            m_in = m0.copy()
+            inputs, residuals = [], []
+            for _ in range(max_iter):
+                potential = kernel @ (m_in - m0)
+                shift = shift0 + (potential[:n] + centred @ e_field)[owner]
+                offset = n
+                onsite = None
+                if dipoles:
+                    w = potential[offset:offset + 3 * n].reshape(n, 3) + e_field
+                    onsite = np.einsum("am,ax,xmn->mn", projector, w, d_matrices)
+                    offset += 3 * n
+                solution = _solve_shifted(system, shift, 0.0, kT, kpts, weights, onsite)
+                dq, p = multipoles(solution)
+                out = [dq] + ([p.ravel()] if dipoles else [])
+                if extra:
+                    local = potential[offset:] + np.tile(e_field, n)
+                    out.append(-alphas / COULOMB * local)
+                m_out = np.concatenate(out)
+                residual = m_out - m_in
+                if np.abs(residual).max() < tol:
+                    break
+                inputs = (inputs + [m_in])[-6:]
+                residuals = (residuals + [residual])[-6:]
+                m_in = anderson(inputs, residuals, mixing)
+            else:
+                raise RuntimeError("Hilo en campo: sin converger.")
+            moment = dq @ centred
+            if dipoles:
+                moment = moment + p.sum(axis=0)
+            if extra:
+                moment = moment + m_out[offset:].reshape(n, 3).sum(axis=0)
+            moments.append(-moment)
+        column = (moments[0] - moments[1]) / (2 * field) * COULOMB
+        for a in open_axes:
+            alpha[a, b] = column[a]
+    block = np.ix_(open_axes, open_axes)
+    alpha[block] = 0.5 * (alpha[block] + alpha[block].T)
+    return alpha

@@ -236,7 +236,7 @@ def born_rows(atoms: Atoms, make_calc, folder, indices=None, delta: float = 0.00
 
 def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05,
                   field: float = 0.002, folder=None, U=None,
-                  tol: float = 1e-10) -> np.ndarray:
+                  tol: float = 1e-10, wire: bool = False, images: int = 300) -> np.ndarray:
     """Born charges ``Z*[a, i, j] = ∂F_{a,i}/∂E_j`` from ±E along each open axis j: the
     same tensor as :func:`born_rows` (``∂μ_j/∂x_{a,i}``, by the Maxwell relation of the
     energy in a field) at the cost of 2 SCC solutions per open axis instead of 6 per atom.
@@ -252,6 +252,12 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     ``kmesh``: points per periodic axis (``tbkit.kpoints.mesh`` of the System, as the
     calculator uses). ``folder``: each ±E force set is saved there
     (``force_<axis>_<p|m>.npy``) and reused.
+
+    ``wire``: a structure with one periodic axis is solved with the open-sided γ of
+    :func:`tbkit.dipoles.wire_gamma` (images along the axis only, ``images`` of them each
+    way) instead of the Ewald γ, whose supercell puts the induced dipoles of the image wires
+    beside the wire (tinfoil): with it Z* depends on the vacuum, without it it does not. Files
+    are then ``force_wire_<axis>_<p|m>.npy``.
     Returns (n_atoms, 3, 3); atoms outside the model's basis get zeros.
     """
     from pathlib import Path
@@ -274,6 +280,12 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     folder = Path(folder) if folder is not None else None
     if folder is not None:
         folder.mkdir(parents=True, exist_ok=True)
+    gamma = gamma_gradient = None
+    if wire:
+        from .dipoles import wire_gamma
+
+        gamma, gamma_gradient = wire_gamma(system, U, images)
+    prefix = "force_wire" if wire else "force"
     born = np.full((len(atoms), 3, 3), np.nan)
     dq_start = None
     for axis in range(3):
@@ -287,7 +299,7 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
                              "periódicos: alinea el eje periódico con un eje cartesiano.")
         forces = []
         for sign, tag in ((1.0, "p"), (-1.0, "m")):
-            path = folder / f"force_{axis}_{tag}.npy" if folder is not None else None
+            path = folder / f"{prefix}_{axis}_{tag}.npy" if folder is not None else None
             if path is not None and path.exists():
                 forces.append(np.load(path))
                 continue
@@ -296,11 +308,11 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
                 np.einsum("am,x,xmn->mn", projector, e_field, d)
             result = self_consistent(system, U=U, kT=kT, tol=tol, field=e_field,
                                      kpts=kpts, weights=weights, initial_dq=dq_start,
-                                     onsite_matrix=onsite)
+                                     onsite_matrix=onsite, gamma=gamma)
             if not result.converged:
                 raise RuntimeError(f"SCC sin converger con E {'xyz'[axis]} {tag}.")
             dq_start = result.dq
-            _, f, _ = energy_and_forces(result)
+            _, f, _ = energy_and_forces(result, gamma_gradient=gamma_gradient)
             f = np.array(f)
             charges = -result.dq                       # net charge, + = electrons lost
             for index, atom in enumerate(model_atoms):

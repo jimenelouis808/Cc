@@ -228,6 +228,9 @@ Tercer sitio grafítico, g017: +0.077 eV en tbkit y −0.014 eV en PBE.
 - Para la amina, el factor del grafeno no se aplica a sus modos N–H (§11.4). Sus errores medidos
   frente a PBE son de −1 % en los estiramientos (3298 → ~3335 cm⁻¹) y de −10 % en la tijera
   (1459 → ~1612 cm⁻¹ en PBE).
+- Intensidades calculadas en la caja 3D. Con bordes abiertos (métodos §7) bajan a ~0.55 veces en
+  todas las estructuras, sin cambiar la forma (r ≥ 0.995); los cocientes de la tabla pasan a 1.68,
+  1.80, 2.29 y 1.47.
 
 ---
 
@@ -306,6 +309,8 @@ en 0.005 eV):
 | Fragmento piridínico | PBE reabre la divacancia: N···N de 1.97 a 2.64 Å | piridínico marcado †; XPS recalculado |
 | G del grafeno | tbkit 1686, PBE 1607, experimento 1582 cm⁻¹ | factor 0.9385 en el eje secundario |
 | Factor PBE/tbkit, grafeno frente a coil | 0.951–0.954 frente a 0.950 | el factor se transfiere a la red 5/7 |
+| ∂α/∂Q estático, bordes abiertos (L5, 5 modos) | 0.35–1.0× GPAW, signo correcto en los 4 activos; amina 1388 falla | Raman estático semicuantitativo salvo cerca del NH₂; resonante sin validar |
+| IR con bordes abiertos | absolutas ×0.52–0.57; forma r ≥ 0.995; cocientes dopado/pristine ±0.13 | conclusiones del IR intactas |
 
 ---
 
@@ -320,7 +325,16 @@ en 0.005 eV):
   50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. El N
   en pentágono, cuyo modo cambia de signo en GPAW, también sale con el signo correcto y la misma
   actividad (0.97). Ronda 1: signo correcto en los 3 modos, tamaño 1–2.7 veces; la Ronda 2 (modos
-  más intensos) está en marcha, con predicciones a ciegas ya fijadas.
+  más intensos) está en marcha. Su primer modo (amina, 1681 cm⁻¹, el más intenso de tbkit) falla
+  la predicción a ciegas: tbkit apantallado −86/−83 frente a −1.0/−1.3 de GPAW; el segundo (N
+  grafítico, 1540 cm⁻¹) acierta el signo con tamaño 1.5–1.7 veces. **Las intensidades
+  Raman de tbkit no son fiables ni siquiera con apantallamiento**; el artículo debería usar el
+  Raman solo por frecuencias y asignación de modos.
+  **Bordes abiertos (métodos §11.5).** Todo lo anterior se calculó en la caja 3D, cuya supercelda
+  inflaba ∂α/∂Q ~2.8 veces. Con bordes abiertos, el tamaño queda en 0.35–1.0 veces el de GPAW con
+  el signo correcto en los 4 modos activos; la amina 1388 sigue fallando, así que el error ahí es
+  del modelo cerca del NH₂. El Raman estático de tbkit con bordes abiertos es semicuantitativo; el
+  resonante de la sección 4 sigue sin campos locales y sin validar.
 Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
 ---
