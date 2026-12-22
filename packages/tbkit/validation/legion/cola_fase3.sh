@@ -1,6 +1,6 @@
 #!/bin/bash
-# Fase 3 de la Legion (hélice 480, L5): barras de error de la referencia GPAW, fragmentos en dos
-# bases y la Ronda 3 como prueba a ciegas de tbkit con bordes abiertos. Criterios fijados antes:
+# Fase 3 de la Legion (hélice 480, L5): barras de error de la referencia GPAW, fragmentos (dzp,
+# FD, FD fina, QE en el coroneno) y la Ronda 3 como prueba a ciegas de tbkit con bordes abiertos. Criterios fijados antes:
 # helix480_raman/CRITERIOS_F3.md. Se reanuda (cada SCF guarda su dipolo y se salta si ya está).
 # Al final la cola se detiene sola (freno).
 #   PY=~/gpaw-env/bin/python nohup bash cola_fase3.sh > fase3.log 2>&1 &
@@ -9,16 +9,29 @@ cd "$(dirname "$0")"
 export PY=${PY:-python} NP=${NP:-2} OMP_NUM_THREADS=${OMP_NUM_THREADS:-2}
 RUN=${RUN:-"mpiexec -n $NP gpaw python"}
 
-# --- F3-2: fragmentos (coroneno, coranuleno, anilina), LCAO dzp, FD y tzp (horas) -------------
+# --- F3-2: fragmentos (coroneno, coranuleno, anilina), LCAO dzp y rejilla FD (horas) -----------
 # Error de la base de la referencia (dzp frente a la rejilla FD) y tbkit frente a cada una, con
 # la predicción de tbkit guardada antes (fragmentos_alpha/*/prediccion_tbkit.json, con hash).
+# La tzp salió de la cola (22-dic): generada con los ajustes por defecto, no toca la cola de los
+# orbitales, que es el error de α en una LCAO confinada; dzp ≈ tzp no probaría convergencia.
 echo "== F3-2 fragmentos $(date '+%F %H:%M')"
 for f in coroneno coranuleno anilina; do
-  for b in dzp fd tzp; do
+  for b in dzp fd; do
     (cd fragmentos_alpha && $RUN gpaw_fragmento.py $f $b)
   done
 done
+# Rejilla fina en el coroneno (h 0.15 frente a 0.18, resto idéntico): ¿está FD convergida?
+# No detiene la cola si falla (memoria): se dice y se sigue.
+(cd fragmentos_alpha && $RUN gpaw_fragmento.py coroneno fd15) || echo "!! coroneno fd15 falló"
 (cd fragmentos_alpha && $PY compare.py) || true
+
+# --- F3-2b: Quantum ESPRESSO en el coroneno (segundo código; ~8 h, 48 SCF) ------------------
+# Campo finito PBE con el protocolo de GPAW (sierra + corrección de dipolo en el vacío), con
+# convergencia en el corte (60/80 Ry) y control de la caja (+8 Å). pw.x/pp.x del PATH o del
+# entorno conda simcodes; pseudos SSSP 1.3 efficiency (PSEUDO_DIR para cambiarlos). En serie
+# con GPAW, nunca a la vez. No detiene la cola si falla.
+echo "== F3-2b QE coroneno $(date '+%F %H:%M')"
+(cd fragmentos_alpha/coroneno/qe && PY=$PY bash run.sh) || echo "!! QE coroneno falló"
 
 # --- F3-1: barras de error de GPAW en L5 (~2-2.5 días) ---------------------------------------
 # Linealidad en el desplazamiento (±2s) en un modo activo (amina 1259) y en el inactivo (1388),

@@ -71,3 +71,52 @@ pentágono 1252 +16.5/+22.8/−1.4 (0.42). Criterio 1: se cumple (4 de 4). Crite
 (0 de 4; tbkit queda uniformemente bajo, A ×0.21–0.43, amplitud ×0.45–0.65). Criterio 3: se
 cumple. Predicciones de prueba commiteadas en d46d597: pentágono 1378 +34.1/+21.3/+12.1 y la
 Ronda 3 (`prediccion_ronda3.json`).
+
+**Anexo (22-dic, 07:00 UTC): pentágono 1378, primera prueba a ciegas.** GPAW (Legión,
+90a8a1b, 06:17 UTC, posterior a la predicción d46d597 de las 22:01 UTC): ∂α/∂Q xx/yy/xy =
++9.18/+3.04/−0.01, A = 93.5 (el 4.9 % del pentágono 1252, A = 1910). tbkit con kT 0.01, la
+predicción fijada: +34.1/+21.3/+12.1, A = 1909, A_tbkit/A_GPAW = 20.4 (ln 3.02). Las otras dos
+versiones, que no cuentan como prueba: kT 0.05, ×6.2; caja, ×50.
+- Criterio 1 (signo de xx e yy): se cumple. xy no entra en el criterio, pero tbkit da +12 frente
+  a 0 en GPAW.
+- Criterio 2 (factor 2 en A): falla.
+- Criterio 3 (bandas falsas): falla. Con todos los modos medidos hasta hoy, desarrollo y prueba
+  juntos, el 1378 queda por debajo de 0.05 veces la mayor A de GPAW y es la mayor A de tbkit. La
+  evaluación formal por conjunto se hace con la Ronda 3.
+- El modelo no cambia: la Ronda 3 se juzga con el modelo congelado.
+
+Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo para ajustar nada:
+- El 1378 se eligió como «el más intenso» según tbkit (caja, kT 0.05). Elegir por el máximo de un
+  modelo sesga hacia sus sobreestimaciones.
+- Los tres modos «el más intenso» de amina, pentágono y piridínico están en 1681 cm⁻¹: son el
+  mismo modo de la red de carbono, apenas tocado por el dopante. El 80 % del desplazamiento del
+  1378 está a más de 20 Å del N.
+- En la amina (número par de electrones), kT 0.01 lo llevó a la escala de GPAW. En el pentágono
+  (impar, nivel semilleno en E_F) lo empeora.
+- Diagnósticos en curso, sin cambiar el modelo:
+  - descomposición por regiones (`helix480/scripts/l5_regiones.py`);
+  - niveles cerca de E_F en ± (`l5_niveles.py`).
+
+**Diagnósticos del 1378 (22-dic, 11:00 UTC), terminados, sin cambiar el modelo.**
+- Niveles (`l5_hilo/niveles/`): el pentágono tiene 1917 electrones. La banda 958 está semillena en
+  E_F y la 959, vacía, queda a +0.075 eV (+s) y +0.091 eV (−s). El modo modula ese hueco un 20 %.
+  Ambos niveles llevan ~5 % de peso en N (red de carbono). La amina (par) no tiene niveles a
+  ±0.15 eV de E_F.
+- Regiones (`l5_hilo/regiones/`, cáscaras por distancia al N; solo se mueve una región, ±δ). La
+  suma de las regiones reproduce el modo completo (1378: xx 34.5 frente a 34.1; 1252: 16.5 frente
+  a 16.5), así que la respuesta es aditiva y no hay cancelación entre regiones que tbkit pierda.
+
+  | Cáscara (Å) | 1378: peso | 1378: xx/yy/xy | 1252: peso | 1252: xx/yy/xy |
+  |---|---|---|---|---|
+  | 0–8 | 0.04 | +0.3/+0.2/+1.0 | 0.39 | +8.6/+11.2/−2.2 |
+  | 8–20 | 0.16 | +10.4/+0.6/−2.5 | 0.41 | +0.6/+0.8/−2.3 |
+  | 20–28 | 0.79 | +23.5/+20.6/+13.5 | 0.20 | +7.3/+10.8/+3.1 |
+  | ≥ 28 | 0.01 | +0.3/+0.0/+0.3 | 0.00 | −0.1/−0.0/−0.1 |
+
+  La respuesta del 1378 viene de la red de carbono lejana (20–28 Å: 69 % de xx, 97 % de yy), no
+  del entorno del N. Por unidad de desplazamiento, esa cáscara responde igual en los dos modos
+  (xx/peso ≈ 30 en el 1378 y 37 en el 1252). El 1252, que tbkit reproduce, recibe la mitad de su
+  respuesta del entorno del N.
+- Lectura: el exceso del 1378 está en la respuesta de la red de carbono a un modo que modula el
+  par de niveles frontera casi degenerado del sistema impar. No es un error local del N. Falta
+  confirmar con los autovalores de GPAW cerca de E_F en 1378 ± (pedidos a la Legión).
