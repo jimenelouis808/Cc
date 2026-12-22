@@ -96,3 +96,27 @@ Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo pa
 - Diagnósticos en curso, sin cambiar el modelo:
   - descomposición por regiones (`helix480/scripts/l5_regiones.py`);
   - niveles cerca de E_F en ± (`l5_niveles.py`).
+
+**Diagnósticos del 1378 (22-dic, 11:00 UTC), terminados, sin cambiar el modelo.**
+- Niveles (`l5_hilo/niveles/`): el pentágono tiene 1917 electrones. La banda 958 está semillena en
+  E_F y la 959, vacía, queda a +0.075 eV (+s) y +0.091 eV (−s). El modo modula ese hueco un 20 %.
+  Ambos niveles llevan ~5 % de peso en N (red de carbono). La amina (par) no tiene niveles a
+  ±0.15 eV de E_F.
+- Regiones (`l5_hilo/regiones/`, cáscaras por distancia al N; solo se mueve una región, ±δ). La
+  suma de las regiones reproduce el modo completo (1378: xx 34.5 frente a 34.1; 1252: 16.5 frente
+  a 16.5), así que la respuesta es aditiva y no hay cancelación entre regiones que tbkit pierda.
+
+  | Cáscara (Å) | 1378: peso | 1378: xx/yy/xy | 1252: peso | 1252: xx/yy/xy |
+  |---|---|---|---|---|
+  | 0–8 | 0.04 | +0.3/+0.2/+1.0 | 0.39 | +8.6/+11.2/−2.2 |
+  | 8–20 | 0.16 | +10.4/+0.6/−2.5 | 0.41 | +0.6/+0.8/−2.3 |
+  | 20–28 | 0.79 | +23.5/+20.6/+13.5 | 0.20 | +7.3/+10.8/+3.1 |
+  | ≥ 28 | 0.01 | +0.3/+0.0/+0.3 | 0.00 | −0.1/−0.0/−0.1 |
+
+  La respuesta del 1378 viene de la red de carbono lejana (20–28 Å: 69 % de xx, 97 % de yy), no
+  del entorno del N. Por unidad de desplazamiento, esa cáscara responde igual en los dos modos
+  (xx/peso ≈ 30 en el 1378 y 37 en el 1252). El 1252, que tbkit reproduce, recibe la mitad de su
+  respuesta del entorno del N.
+- Lectura: el exceso del 1378 está en la respuesta de la red de carbono a un modo que modula el
+  par de niveles frontera casi degenerado del sistema impar. No es un error local del N. Falta
+  confirmar con los autovalores de GPAW cerca de E_F en 1378 ± (pedidos a la Legión).
