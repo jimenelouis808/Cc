@@ -4,7 +4,11 @@
 Pristine: solo un átomo por órbita del tornillo C10 (48 átomos × 6 desplazamientos); el resto
 se obtiene girando, Z*(g a) = R Z*(a) Rᵀ. Dopados: los átomos a menos de RADIO del heteroátomo
 (los mismos que la hessiana incrustada); fuera, las cargas de la pristine (mismo orden de
-átomos fuera de la región, comprobado como en hessiana_local). kT 0.01 eV (el ensanchamiento
+átomos fuera de la región, comprobado como en hessiana_local). En los dopados, las columnas de
+campo x, y se toman del cálculo por campo de la molécula entera (born_hilo_kt0.01.npy, exacto):
+el dopante cambia las cargas mucho más allá de RADIO (hueco pequeño), y la incrustación a 6 Å
+perdía hasta un 35 % en picos xy del grafítico. Solo la columna z sale de la incrustación; su
+error se estima con el que la incrustación comete en x, y (error_incrustacion_xy). kT 0.01 eV (el ensanchamiento
 de 0.05 entraba en la respuesta Raman; aquí, con el llenado a T = 0 de la fase de Berry, se
 usa el mismo SCC que la referencia de GPAW).
 
@@ -79,6 +83,29 @@ def completas(nombre, atoms, carpeta):
     return z
 
 
+# --- Dopados: columnas x, y exactas (por campo) y z incrustada; error de la incrustación --------
+def con_campo_xy(z, carpeta, modos):
+    zh = np.load(carpeta / "born_hilo_kt0.01.npy")
+    if np.abs(z[:, :, :2] - zh[:, :, :2]).max() > 1.0:
+        raise ValueError("born_hilo_kt0.01 no corresponde a esta estructura")
+    zinc = z.copy()
+    z = z.copy()
+    z[:, :, :2] = zh[:, :, :2]
+    ea = intensidades(zinc, modos, [0, 1])
+    eh = intensidades(z, modos, [0, 1])
+    top = np.argsort(eh)[::-1][:10]
+    err = {"total_incrustada_sobre_exacta": float(ea.sum() / eh.sum()),
+           "picos_10_mayores_cociente": [float(ea[t] / eh[t]) for t in top],
+           "fila_max_diferencia_e": float(np.abs(zinc[:, :, :2] - zh[:, :, :2]).max())}
+    return z, err
+
+
+def intensidades(z, modos, columnas):
+    zz = z.copy()
+    zz[:, :, [c for c in range(3) if c not in columnas]] = np.nan
+    return mode_intensities(zz, modos)[0]
+
+
 # --- Programa ---------------------------------------------------------------------------------
 if __name__ == "__main__":
     paso, nombre = sys.argv[1], sys.argv[2]
@@ -91,9 +118,12 @@ if __name__ == "__main__":
     z = completas(nombre, atoms, carpeta)
     if z is None:
         sys.exit("faltan filas")
-    np.save(carpeta / "born_axial.npy", z)
     keep = np.flatnonzero(vib.frequencies > I.E.IR_MIN_CM1)
     f = vib.frequencies[keep]
+    err = None
+    if nombre != "pristine":
+        z, err = con_campo_xy(z, carpeta, vib.modes[keep])
+    np.save(carpeta / "born_axial.npy", z)
     ir_xyz, info = mode_intensities(z, vib.modes[keep])
     zxy = z.copy()
     zxy[:, :, 2] = np.nan
@@ -103,6 +133,8 @@ if __name__ == "__main__":
     ir_z, _ = mode_intensities(zz, vib.modes[keep])
     out = {"nombre": nombre, "kT_eV": KT, "nk_berry": NK, "radio_A": RADIO,
            "residuo_regla_suma_e": info["sum_rule_residual_e"],
+           "residuo_columna_z_e": [float(x) for x in z[:, :, 2].sum(axis=0)],
+           "error_incrustacion_xy": err,
            "ir_total_xy_km_mol": float(ir_xy.sum()), "ir_total_z_km_mol": float(ir_z.sum()),
            "picos_xy": I.E.picos(f, ir_xy, 10)[2], "picos_z": I.E.picos(f, ir_z, 10)[2],
            "picos_isotropo": I.E.picos(f, ir_xyz, 10)[2]}
