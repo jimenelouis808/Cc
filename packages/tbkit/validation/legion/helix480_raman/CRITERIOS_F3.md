@@ -71,3 +71,28 @@ pentágono 1252 +16.5/+22.8/−1.4 (0.42). Criterio 1: se cumple (4 de 4). Crite
 (0 de 4; tbkit queda uniformemente bajo, A ×0.21–0.43, amplitud ×0.45–0.65). Criterio 3: se
 cumple. Predicciones de prueba commiteadas en d46d597: pentágono 1378 +34.1/+21.3/+12.1 y la
 Ronda 3 (`prediccion_ronda3.json`).
+
+**Anexo (22-dic, 07:00 UTC): pentágono 1378, primera prueba a ciegas.** GPAW (Legión,
+90a8a1b, 06:17 UTC, posterior a la predicción d46d597 de las 22:01 UTC): ∂α/∂Q xx/yy/xy =
++9.18/+3.04/−0.01, A = 93.5 (el 4.9 % del pentágono 1252, A = 1910). tbkit con kT 0.01, la
+predicción fijada: +34.1/+21.3/+12.1, A = 1909, A_tbkit/A_GPAW = 20.4 (ln 3.02). Las otras dos
+versiones, que no cuentan como prueba: kT 0.05, ×6.2; caja, ×50.
+- Criterio 1 (signo de xx e yy): se cumple. xy no entra en el criterio, pero tbkit da +12 frente
+  a 0 en GPAW.
+- Criterio 2 (factor 2 en A): falla.
+- Criterio 3 (bandas falsas): falla. Con todos los modos medidos hasta hoy, desarrollo y prueba
+  juntos, el 1378 queda por debajo de 0.05 veces la mayor A de GPAW y es la mayor A de tbkit. La
+  evaluación formal por conjunto se hace con la Ronda 3.
+- El modelo no cambia: la Ronda 3 se juzga con el modelo congelado.
+
+Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo para ajustar nada:
+- El 1378 se eligió como «el más intenso» según tbkit (caja, kT 0.05). Elegir por el máximo de un
+  modelo sesga hacia sus sobreestimaciones.
+- Los tres modos «el más intenso» de amina, pentágono y piridínico están en 1681 cm⁻¹: son el
+  mismo modo de la red de carbono, apenas tocado por el dopante. El 80 % del desplazamiento del
+  1378 está a más de 20 Å del N.
+- En la amina (número par de electrones), kT 0.01 lo llevó a la escala de GPAW. En el pentágono
+  (impar, nivel semilleno en E_F) lo empeora.
+- Diagnósticos en curso, sin cambiar el modelo:
+  - descomposición por regiones (`helix480/scripts/l5_regiones.py`);
+  - niveles cerca de E_F en ± (`l5_niveles.py`).
