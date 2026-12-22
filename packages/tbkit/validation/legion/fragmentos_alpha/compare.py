@@ -1,9 +1,10 @@
-"""F3-2: tbkit frente a GPAW (dzp, tzp, fd) en los fragmentos, y dzp frente a fd.
+"""F3-2: tbkit frente a GPAW (dzp, fd, fd15; tzp si existe) en los fragmentos, y dzp frente a fd.
 
     python compare.py        # dentro de validation/legion/fragmentos_alpha
 Escribe compare.json: por fragmento y modo, dα/dQ (tensor completo, Å²/amu^½) de cada base y de
-tbkit (predicción guardada antes), y α en +s. El cociente dzp/fd mide el error de la base de la
-referencia que usa la hélice.
+tbkit (predicción guardada antes), y α en +s. fd frente a fd15 dice si la rejilla está convergida; si lo
+está, el cociente dzp/fd mide el error de la base de la referencia que usa la hélice. Quantum
+ESPRESSO (coroneno/qe) se compara aparte: coroneno/qe/qe_coroneno.py junta.
 """
 # --- Módulos ---------------------------------------------------------------------------
 import json

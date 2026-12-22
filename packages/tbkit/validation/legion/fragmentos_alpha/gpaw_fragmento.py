@@ -8,7 +8,11 @@ borde cero (sin celda periódica), así que el tensor completo está definido.
 Bases:
   dzp   LCAO dzp, la de la hélice (h 0.2 Å);
   fd    rejilla real (modo FD, h 0.18 Å): la base completa, sin el truncado de la LCAO;
-  tzp   LCAO tzp, solo si GPAW la tiene instalada (si no, se salta y se dice).
+  fd15  la misma rejilla FD con h 0.15 Å (≈1.7× puntos), resto idéntico: si α y dα/dQ no
+        cambian entre 0.18 y 0.15, FD es la referencia convergida y dzp − FD el error de base;
+  tzp   LCAO tzp, solo si GPAW la tiene instalada (si no, se salta y se dice). Fuera de la cola
+        de la fase 3 (22-dic): generada con los ajustes por defecto (energy shift 0.1 eV, sin d
+        extra, radios de la dzp) no toca la cola de los orbitales, que es el error de α.
 
     python gpaw_fragmento.py NOMBRE BASE      # dentro de validation/legion/fragmentos_alpha
 Escribe NOMBRE/gpaw_BASE.json (dipolos por modo, geometría y campo; reanudable por SCF).
@@ -28,7 +32,8 @@ COMUN = dict(xc="PBE", occupations=FermiDirac(0.01),
              convergence={"density": 1e-7, "eigenstates": 1e-10})
 BASES = {"dzp": dict(mode="lcao", basis="dzp", h=0.2),
          "tzp": dict(mode="lcao", basis="tzp", h=0.2),
-         "fd": dict(mode="fd", h=0.18)}
+         "fd": dict(mode="fd", h=0.18),
+         "fd15": dict(mode="fd", h=0.15)}
 DIRECCIONES = {"0": [1, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}
 
 
