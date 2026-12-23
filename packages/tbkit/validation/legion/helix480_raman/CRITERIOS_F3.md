@@ -120,3 +120,15 @@ Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo pa
 - Lectura: el exceso del 1378 está en la respuesta de la red de carbono a un modo que modula el
   par de niveles frontera casi degenerado del sistema impar. No es un error local del N. Falta
   confirmar con los autovalores de GPAW cerca de E_F en 1378 ± (pedidos a la Legión).
+
+**Cambio de protocolo (23-dic, 04:00 UTC), pedido por Luis, antes de que empiece F3-1.** No cambia
+ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW y el orden.
+- F3-1 pasa de la amina (1259 y 1388) al pentágono 1378: ±2s y campo 0.0025 V/Å. El veredicto de la
+  única prueba a ciegas depende de que el valor débil de GPAW en ese modo (A = 93) sea robusto. La
+  amina 1388 ya no está en disputa (inactiva en los dos códigos con kT 0.01) y la 1259 es fuerte: un
+  10 % de error de GPAW en ellas no cambia ningún veredicto. La regla de σ_campo y Δ_2s se aplica
+  igual, ahora al 1378.
+- Orden: F3-2 (hecho) y QE → F3-4 Ronda 3 → F3-1 reducido → freno. F3-3 (vacío 5 Å, amina 1259) queda
+  después del freno, solo con `F3_VACIO=1`: hace falta solo para publicar la referencia GPAW sola.
+- Para la Ronda 3 no hay barra de error propia: si sus veredictos caen dentro de σ_campo del 1378
+  escalado a su magnitud, se dirá.

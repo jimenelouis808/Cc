@@ -33,16 +33,6 @@ done
 echo "== F3-2b QE coroneno $(date '+%F %H:%M')"
 (cd fragmentos_alpha/coroneno/qe && PY=$PY bash run.sh) || echo "!! QE coroneno falló"
 
-# --- F3-1: barras de error de GPAW en L5 (~2-2.5 días) ---------------------------------------
-# Linealidad en el desplazamiento (±2s) en un modo activo (amina 1259) y en el inactivo (1388),
-# y en el campo (mitad, solo +s, 3 SCF).
-echo "== F3-1 barras de error $(date '+%F %H:%M')"
-(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1388 escala 2)
-(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1259 escala 2)
-(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1388 campo 0.0025)
-(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1259 campo 0.0025)
-(cd helix480_raman && $PY compare_f3.py) || true
-
 # --- F3-4: Ronda 3, prueba a ciegas (~3 días) -------------------------------------------------
 # Predicción de tbkit commiteada antes, con el SHA-256 de cada geometría:
 # helix480_raman/prediccion_ronda3.json. Comprobar el hash antes de lanzar.
@@ -61,10 +51,23 @@ print('hashes de la Ronda 3 comprobados')")
 (cd helix480_raman/pentagono_q029_034_030 && $RUN ../gpaw_alpha.py mode_1325)
 (cd helix480_raman && $PY compare.py) || true
 
-# --- F3-3: convergencia en el vacío, un modo activo (~1 día) ---------------------------------
-echo "== F3-3 vacío $(date '+%F %H:%M')"
-(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1259 vacio 5)
+# --- F3-1 (reducido, 23-dic): barras de error de GPAW en el pentágono 1378 (~1 día) ----------
+# Linealidad en el desplazamiento (±2s) y en el campo (mitad, solo +s, 3 SCF) del modo débil cuyo
+# valor de GPAW decide la única prueba a ciegas (A_GPAW 93 frente a tbkit ×20). La amina 1259
+# (fuerte, bien comportada) y la 1388 (inactiva en los dos códigos con kT 0.01) salieron: un 10 %
+# de error de GPAW en ellas no cambia ningún veredicto. Va después de la Ronda 3.
+echo "== F3-1 barras de error (pentágono 1378) $(date '+%F %H:%M')"
+(cd helix480_raman/pentagono_q029_034_030 && $RUN ../gpaw_alpha_f3.py mode_1378 escala 2)
+(cd helix480_raman/pentagono_q029_034_030 && $RUN ../gpaw_alpha_f3.py mode_1378 campo 0.0025)
 (cd helix480_raman && $PY compare_f3.py) || true
 
 # --- Freno: fin de la fase 3 ------------------------------------------------------------------
 echo "== FIN fase 3 $(date '+%F %H:%M'): cola detenida, esperar instrucciones"
+[ "${F3_VACIO:-0}" = 1 ] || exit 0
+
+# --- F3-3 (opcional, después del freno): convergencia en el vacío, un modo activo (~1 día) ---
+# Solo con F3_VACIO=1. El efecto de la caja es de pocos % frente a errores de tbkit de ×3 a ×20;
+# hace falta solo para publicar la referencia GPAW por sí sola.
+echo "== F3-3 vacío $(date '+%F %H:%M')"
+(cd helix480_raman/amina_a031_h037 && $RUN ../gpaw_alpha_f3.py mode_1259 vacio 5)
+(cd helix480_raman && $PY compare_f3.py) || true
