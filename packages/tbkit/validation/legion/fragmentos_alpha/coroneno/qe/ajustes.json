@@ -1,0 +1,37 @@
+{
+ "pseudos": {
+  "C": "C.pbe-n-kjpaw_psl.1.0.0.UPF",
+  "H": "H.pbe-rrkjus_psl.1.0.0.UPF"
+ },
+ "z_valencia": {
+  "C": 4.0,
+  "H": 1.0
+ },
+ "campo_V_A": 0.005,
+ "eamp_Ha_au": 9.723451905749333e-05,
+ "variantes": {
+  "e60": {
+   "ecutwfc": 60,
+   "ecutrho": 480,
+   "extra": 0.0,
+   "modos": null
+  },
+  "e80": {
+   "ecutwfc": 80,
+   "ecutrho": 640,
+   "extra": 0.0,
+   "modos": [
+    79
+   ]
+  },
+  "caja+8": {
+   "ecutwfc": 60,
+   "ecutrho": 480,
+   "extra": 8.0,
+   "modos": [
+    79
+   ]
+  }
+ },
+ "traslacion": "centro de relajado.extxyz al centro de la celda"
+}
