@@ -283,9 +283,9 @@ Delocalised modes that are weak in the pristine helix are omitted on both sides.
 - The SCC ground state is the only screening, and the explicit term Q_A E is added.
 - By the Maxwell relation, this equals ∂μ_j/∂x_{a,i}, at 4 SCC solutions per structure instead of 6
   per atom.
-- The component along the periodic axis would require the Berry phase and was not computed. The IR
-  spectra therefore correspond to light polarised perpendicular to the axis (|m| = 1 modes in the
-  pristine helix).
+- These charges give only light polarised perpendicular to the axis (|m| = 1 modes in the pristine
+  helix). The component along the axis was computed afterwards from the Berry phase (paragraph
+  "Axial component" below).
 
 **Intensities.**
 - They are obtained in km/mol after imposing the sum rule Σ_a Z*_a = 0. The residual of the pristine
@@ -306,6 +306,26 @@ Delocalised modes that are weak in the pristine helix are omitted on both sides.
   1.76 → 1.80, pentagon 2.42 → 2.29, pyridinic 1.42 → 1.47.
 - The km/mol intensities in the report are the box ones; open-boundary absolute values are ~0.55
   times those. Ratios and shapes do not change.
+
+**Axial component (`scripts/ir_axial.py`, `ir_axial_modos.py`, `ir_axial_resumen.py`, `ir_axial/`).**
+- μ_z of a periodic chain is not a sum of charges times positions: it follows from the Berry phase of
+  the occupied bands along the axis (`tbkit.infrared.axial_dipole`, nk = 4, kT 0.01 eV, open
+  boundaries), and ΔΦ between two geometries from `axial_dipole_difference` (no 2π jumps).
+- Z*_{a,iz} = ∂μ_z/∂x_{a,i} from ±0.005 Å displacements. Pristine: one atom per orbit of the C10
+  screw, rotated onto the rest; sum-rule residual 0.003 e.
+- Doped helices: own rows for atoms within 6 Å of any N; outside, the pristine rows. The x and y
+  columns are taken from the field Born charges of the whole doped helix (exact); only the z column
+  is embedded, with residuals of 0.13–0.29 e.
+- Check of the embedding error: for the 10 largest z peaks of each doped helix, dμ/dQ was recomputed
+  by displacing the whole helix along the mode (±0.005 Å on the atom that moves most). Peaks within
+  ±10 %: pyridinic 10/10, amine 9/10 (922.8 cm⁻¹ −20 %), graphitic 8/10 (1206.5 cm⁻¹ −36 %,
+  1252 cm⁻¹ −12 %), pentagon 4/10 (1206.6 cm⁻¹ −71 %, 1381.8 cm⁻¹ +47 %). In x and y the same
+  displacement agrees with the field charges to three digits.
+- The axial spectra use the exact z for those 10 peaks and the embedded z elsewhere
+  (`*_lineas_corregidas.csv`). In the pentagon (odd electron count, nearly degenerate frontier
+  pair) z peaks outside the checked ones are uncertain; only the exact ones are reported.
+- Total IR (km/mol, open boundaries), xy / z: pristine 1141 / 641, graphitic 1658 / 704, amine
+  1854 / 865, pyridinic 1631 / 920, pentagon 2456 / 942 (`ir_axial/RESUMEN.md`).
 
 ---
 

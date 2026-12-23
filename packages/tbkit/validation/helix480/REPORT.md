@@ -85,6 +85,15 @@ value in parentheses is scaled with the graphene G band (×0.9385, §11.4). Span
 - The strongest band is at 1792 (1682) cm⁻¹.
 - It is followed by 1542 (1447) at 0.40 and 1693 (1588) at 0.23.
 
+**IR along the axis** (Berry phase, `ir_axial/RESUMEN.md`; details in methods §7):
+- The strongest band is at 1384 (1299) cm⁻¹. It is followed by 1251 (1174), 1643 (1542),
+  852 (800) and 924 (867), all at ~0.40.
+- The axial component totals 641 km/mol, against 1141 in the plane (open boundaries).
+- Doped helices, xy / z (km/mol): graphitic 1658 / 704, amine 1854 / 865, pyridinic 1631 / 920,
+  pentagon 2456 / 942. The z peaks are the exact ones for the 10 largest of each. In the pentagon
+  the embedding fails on 6 of those 10 peaks (1206.6 cm⁻¹ comes out at 29 % of the exact value),
+  so only those 10 peaks are reliable.
+
 **Origin of the modes** (`dopados/origen_modos.json`, 2.33 eV laser):
 
 | Origin | Fraction of the Raman activity |

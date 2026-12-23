@@ -292,8 +292,9 @@ deslocalizados que son débiles en la pristine se omiten en ambos lados.
 - El SCC del estado base es el único apantallamiento, y se suma el término explícito Q_A E.
 - Por la relación de Maxwell, esto equivale a ∂μ_j/∂x_{a,i}, con 4 soluciones SCC por estructura en
   lugar de 6 por átomo.
-- La componente a lo largo del eje periódico requeriría la fase de Berry y no se calculó. El IR
-  corresponde, por tanto, a luz polarizada perpendicular al eje (modos con |m| = 1 en la pristine).
+- Estas cargas dan solo la luz polarizada perpendicular al eje (modos con |m| = 1 en la pristine).
+  La componente a lo largo del eje se calculó después con la fase de Berry (párrafo «Componente
+  axial» más abajo).
 
 **Intensidades.**
 - Se obtienen en km/mol después de imponer la regla de suma Σ_a Z*_a = 0. El residuo de la pristine
@@ -314,6 +315,26 @@ deslocalizados que son débiles en la pristine se omiten en ambos lados.
   amina 1.76 → 1.80, pentágono 2.42 → 2.29, piridínico 1.42 → 1.47.
 - Las intensidades en km/mol del reporte son las de la caja; los valores absolutos con bordes
   abiertos son ~0.55 veces esos. Los cocientes y las formas no cambian.
+
+**Componente axial (`scripts/ir_axial.py`, `ir_axial_modos.py`, `ir_axial_resumen.py`, `ir_axial/`).**
+- μ_z de una cadena periódica no es una suma de cargas por posiciones: se obtiene de la fase de Berry
+  de las bandas ocupadas a lo largo del eje (`tbkit.infrared.axial_dipole`, nk = 4, kT 0.01 eV,
+  bordes abiertos), y ΔΦ entre dos geometrías con `axial_dipole_difference` (sin saltos de 2π).
+- Z*_{a,iz} = ∂μ_z/∂x_{a,i} por desplazamientos de ±0.005 Å. Pristine: un átomo por órbita del
+  tornillo C10, girado al resto; residuo de la regla de suma 0.003 e.
+- Dopadas: filas propias para los átomos a menos de 6 Å de algún N; fuera, las de la pristine. Las
+  columnas x, y se toman de las cargas por campo de la hélice dopada entera (exactas); solo la
+  columna z es incrustada, con residuos de 0.13–0.29 e.
+- Control del error de la incrustación: en los 10 picos z mayores de cada dopada se recalculó dμ/dQ
+  desplazando la hélice entera a lo largo del modo (±0.005 Å en el átomo que más se mueve). Picos
+  dentro del ±10 %: piridínico 10/10, amina 9/10 (922.8 cm⁻¹ −20 %), grafítico 8/10 (1206.5 cm⁻¹
+  −36 %, 1252 cm⁻¹ −12 %), pentágono 4/10 (1206.6 cm⁻¹ −71 %, 1381.8 cm⁻¹ +47 %). En x, y el mismo
+  desplazamiento coincide con las cargas por campo a tres cifras.
+- Los espectros axiales usan la z exacta en esos 10 picos y la incrustada en el resto
+  (`*_lineas_corregidas.csv`). En el pentágono (número impar de electrones, par frontera casi
+  degenerado) los picos z fuera de los controlados son inciertos; se reportan solo los exactos.
+- IR total (km/mol, bordes abiertos), xy / z: pristine 1141 / 641, grafítico 1658 / 704, amina
+  1854 / 865, piridínico 1631 / 920, pentágono 2456 / 942 (`ir_axial/RESUMEN.md`).
 
 ---
 
