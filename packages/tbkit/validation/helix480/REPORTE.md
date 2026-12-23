@@ -85,6 +85,15 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
 - La banda más fuerte está en 1792 (1682) cm⁻¹.
 - Le siguen 1542 (1447) con 0.40 y 1693 (1588) con 0.23.
 
+**IR a lo largo del eje** (fase de Berry, `ir_axial/RESUMEN.md`; detalle en métodos §7):
+- La banda más fuerte está en 1384 (1299) cm⁻¹. Le siguen 1251 (1174), 1643 (1542), 852 (800) y
+  924 (867), todas con ~0.40.
+- La componente axial suma 641 km/mol, frente a 1141 en el plano (bordes abiertos).
+- Dopadas, xy / z (km/mol): grafítico 1658 / 704, amina 1854 / 865, piridínico 1631 / 920,
+  pentágono 2456 / 942. Los picos z son los exactos en los 10 mayores de cada una. En el pentágono
+  la incrustación falla en 6 de esos 10 picos (1206.6 cm⁻¹ queda en el 29 % del valor exacto), así
+  que solo esos 10 picos son fiables.
+
 **Origen de los modos** (`dopados/origen_modos.json`, láser de 2.33 eV):
 
 | Origen | Fracción de la actividad Raman |
