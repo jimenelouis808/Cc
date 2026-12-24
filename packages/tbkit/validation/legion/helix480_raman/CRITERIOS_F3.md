@@ -120,3 +120,46 @@ Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo pa
 - Lectura: el exceso del 1378 está en la respuesta de la red de carbono a un modo que modula el
   par de niveles frontera casi degenerado del sistema impar. No es un error local del N. Falta
   confirmar con los autovalores de GPAW cerca de E_F en 1378 ± (pedidos a la Legión).
+
+**Cambio de protocolo (23-dic, 04:00 UTC), pedido por Luis, antes de que empiece F3-1.** No cambia
+ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW y el orden.
+- F3-1 pasa de la amina (1259 y 1388) al pentágono 1378: ±2s y campo 0.0025 V/Å. El veredicto de la
+  única prueba a ciegas depende de que el valor débil de GPAW en ese modo (A = 93) sea robusto. La
+  amina 1388 ya no está en disputa (inactiva en los dos códigos con kT 0.01) y la 1259 es fuerte: un
+  10 % de error de GPAW en ellas no cambia ningún veredicto. La regla de σ_campo y Δ_2s se aplica
+  igual, ahora al 1378.
+- Orden: F3-2 (hecho) y QE → F3-4 Ronda 3 → F3-1 reducido → freno. F3-3 (vacío 5 Å, amina 1259) queda
+  después del freno, solo con `F3_VACIO=1`: hace falta solo para publicar la referencia GPAW sola.
+- Para la Ronda 3 no hay barra de error propia: si sus veredictos caen dentro de σ_campo del 1378
+  escalado a su magnitud, se dirá.
+
+**Niveles de GPAW frente a tbkit en el 1378 (24-dic, 01:00 UTC), sin cambiar el modelo.**
+- tbkit muestreaba kz = 0 y 1/2 (malla centrada en Γ) y GPAW kz = ±1/4. Con los k de GPAW
+  (`scripts/l5_kmp.py`, `l5_hilo/kmp/`), dα/dQ no cambia: 1378 +34.1/+21.4/+12.1 (antes
+  +34.1/+21.3/+12.1), 1252 +16.5/+22.8/−1.4 (antes igual). La malla k queda descartada.
+- Niveles en kz = 1/4 (ε − E_F, eV), +s / −s:
+
+  | banda | tbkit 1378 | GPAW 1378 | tbkit 1252 |
+  |---|---|---|---|
+  | 957 | −0.455 / −0.495 | −0.368 / −0.389 | −0.476 / −0.485 |
+  | 958 (semilleno) | 0 / 0 | 0 / 0 | 0 / 0 |
+  | 959 | +0.075 / +0.091 | +0.123 / +0.128 | +0.082 / +0.085 |
+  | 960 | +0.106 / +0.111 | +0.136 / +0.149 | +0.106 / +0.111 |
+
+- Lectura: el hueco 958→959 de tbkit es 0.6 veces el de GPAW y el 1378 lo mueve 0.016 eV (GPAW
+  0.005, el 1252 de tbkit 0.003). Un término |μ|²/ΔE cambia con Q como ΔΔE/ΔE²: 2.3 eV⁻¹ en tbkit
+  frente a 0.32 en GPAW (×7), antes de los elementos de matriz. Cuadra con el exceso del 1378 y con
+  que empeore al bajar kT. El exceso es de la estructura electrónica del modelo cerca de un nivel
+  semilleno, no de la malla ni de la incrustación.
+
+**Sesgo de la base dzp de la referencia en la hélice (24-dic), estimación sin cambiar criterios.**
+- Coroneno (`fragmentos_alpha/TABLA_CORONENO.md`): la dzp frente a FD convergida da −8 % en α del
+  plano y −36 % en α_zz; en dα/dQ, −3/−6 % en el plano y −66 % fuera del plano (respiración).
+- Hélice: las normales de los anillos dan ⟨n_z²⟩ = 0.52, así que cada componente xx/yy lleva
+  ~24 % de respuesta fuera del plano local. Orden de magnitud: la referencia GPAW-dzp infravalora
+  α del plano en ~15 % y dα/dQ en ~15 % (A en ~30 %), según el modo. Un solo fragmento: es una
+  estimación, no una corrección.
+- Signo: la referencia corregida sería mayor. En los modos de desarrollo, donde tbkit ya queda
+  bajo (α ~35 % bajo, A entre 0.21 y 0.43 veces en los 4 activos), tbkit quedaría aún más bajo
+  (α ~45 %). El fallo del criterio 2 en desarrollo es, si acaso, más grave de lo que dice la
+  tabla. Solo en el 1378 (tbkit ×20 alto) el sesgo va a favor de tbkit, y es despreciable ahí.

@@ -1,0 +1,20 @@
+{
+ "nota": "Energ\u00edas GPAW spin-paired (eV) de los .txt de L5, campo 0; 'free' incluye -TS (Fermi-Dirac 0.01 eV); 'extrapolated' a kT->0. Energ\u00edas relativas a \u00e1tomos de referencia (reference del .txt).",
+ "modo": 1378,
+ "p_0": {
+  "free": -4068.750168,
+  "extrapolated": -4068.743236,
+  "entropy_-TS": -0.013865,
+  "reference": -492687.960702,
+  "iteraciones": 43,
+  "E_F": -4.07204
+ },
+ "m_0": {
+  "free": -4069.568585,
+  "extrapolated": -4069.561653,
+  "entropy_-TS": -0.013864,
+  "reference": -492687.960702,
+  "iteraciones": 20,
+  "E_F": -4.07584
+ }
+}
