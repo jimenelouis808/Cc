@@ -38,10 +38,25 @@ El análisis se puede correr en cualquier momento: lista lo que falta y salta lo
 | `ref_{Na,K,Ca}_atomo` | 1 | referencia de E_b (átomo libre, caja de 14 Å) | Γ | minutos |
 | `ref_{Na,K,Ca}_metal` | 2 / 4 | referencia de inserción frente a depósito (red experimental) | 15³ | minutos |
 | `grafeno_4x4`, `grafeno_4x4_{Na,K,Ca}` | 32 / 33 | validación: M sobre el hueco, a comparar con la literatura PBE-D3 | 4×4×1 | < 1 h cada una |
-| `P_GC10`, `P_GC10_{M}_s1` | 48 / 49 | schwarzita P más densa (cavidades de 3.4 Å, cerradas al gas pero no a un ion) | 5³ | 1-2 h |
-| `P_GC11`, `P_GC11_{M}_s1` | 144 / 145 | P GC(1,1) | 3³ | horas |
-| `P_GC20`, `P_GC20_{M}_s{1,2}` | 192 / 193 | P GC(2,0): jaula grande y ventana de 3.4 Å | 3³ | horas |
-| `D_GC10`, `D_GC10_{M}_s{1,2}` | 224 / 225 | D GC(1,0), todo heptágonos: dos cavidades distintas | 3³ | horas (las más caras) |
+| `P_GC10`, `P_GC10_{M}_s1` | 48 / 49 | schwarzita P más densa (cavidades de 3.4 Å, cerradas al gas pero no a un ion) | 3³ | 2-4 h |
+| `P_GC11`, `P_GC11_{M}_s1` | 144 / 145 | P GC(1,1) | 2³ | horas |
+| `P_GC20`, `P_GC20_{M}_s{1,2}` | 192 / 193 | P GC(2,0): jaula grande y ventana de 3.4 Å | 2³ | horas |
+| `D_GC10`, `D_GC10_{M}_s{1,2}` | 224 / 225 | D GC(1,0), todo heptágonos: dos cavidades distintas | 2³ | horas (las más caras) |
+
+Los anfitriones usan la regla de 20 Å para k (3³ en P GC(1,0), 2³ en las demás), no la de 30 Å
+del resto: con 30 Å P GC(1,0) pedía 5³ con espín y GPAW se quedó sin memoria en el contenedor
+(15 GB). tbkit lee la misma malla de cada solicitud.
+
+`P_GC10_dist` es el anfitrión P GC(1,0) relajado desde el armazón que deja el Na: en DFT, al
+romper el Na la simetría, la energía de `P_GC10_Na_s1` bajó unos 2.7 eV con la topología intacta
+(todos los C con tres enlaces), y una traslación rígida de la celda dio la misma energía y fuerzas,
+así que la caída es física. `P_GC10` se había quedado en el punto simétrico; si `P_GC10_dist` baja
+también, es la referencia de las energías de inserción en esa celda
+(`../anfitrion_distorsionado.py` escribe la carpeta).
+
+`correr_todas.sh` corre por defecto solo referencias, grafeno y P GC(1,0) (fase 0). Las tres
+celdas grandes esperan a que la fase 1 diga si TB basta: `ORDER="P_GC11 P_GC20 D_GC10" bash
+correr_todas.sh` las corre.
 
 Orden recomendado: referencias y grafeno primero (si el grafeno no se parece a la literatura,
 no vale la pena seguir), después de la celda más pequeña a la más grande.

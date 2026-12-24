@@ -186,3 +186,44 @@ def periodic_gamma(positions: np.ndarray, cell: np.ndarray, u_atom: np.ndarray,
         grad[mask] -= (derivative / rm)[:, None] * r_vec[mask]
     gamma[np.diag_indices(n)] += u_atom           # on-site, L = 0
     return gamma, grad
+
+
+def wire_gamma(positions: np.ndarray, lattice: np.ndarray, u_atom: np.ndarray,
+               images: int = 300, rows=None) -> tuple[np.ndarray, np.ndarray]:
+    """γ of a wire whose two other directions are truly open, and ``∂γ_AB/∂R_A``.
+
+    Images only along the wire's lattice vector ``L`` (``|n| ≤ images``)::
+
+        γ_AB = γ_KO(R_AB) + Σ_{n≥1} [γ_KO(R_AB + nL) + γ_KO(R_AB - nL) - 2C/(n|L|)]
+
+    The subtracted line-charge tail is the same for every pair: a neutral structure never
+    feels it, what is left falls as n⁻³, and for a charged wire it fixes the (otherwise
+    logarithmically divergent) zero of the potential, as the neutralising background does in
+    :func:`periodic_gamma`. Unlike :func:`periodic_gamma` for a cell with vacuum around the
+    wire, no image wires stand beside it, so a field across the wire is screened by the wire
+    alone (``tbkit.dipoles.wire_kernel`` has the same sum for dipoles).
+
+    ``rows``: indices of A to compute (a core hole's row); default all. Returns γ (len(rows),
+    N) and its gradient (len(rows), N, 3).
+    """
+    positions = np.asarray(positions, dtype=float)
+    u_atom = np.asarray(u_atom, dtype=float)
+    lattice = np.asarray(lattice, dtype=float)
+    rows = np.arange(len(positions)) if rows is None else np.atleast_1d(rows)
+    ubar = 0.5 * (u_atom[rows, None] + u_atom[None, :])
+    a2 = (COULOMB / ubar) ** 2
+    vectors = positions[rows, None, :] - positions[None, :, :]
+    length = float(np.linalg.norm(lattice))
+    # Celda propia (n = 0): el γ de Klopman-Ohno de la molécula aislada.
+    base = np.sum(vectors ** 2, axis=-1) + a2
+    gamma = COULOMB * base ** -0.5
+    grad = -COULOMB * vectors * base[..., None] ** -1.5
+    # Imágenes a lo largo del eje, con la cola de línea de carga restada.
+    for n in range(1, images + 1):
+        for sign in (1.0, -1.0):
+            r = vectors - sign * n * lattice
+            base = np.sum(r ** 2, axis=-1) + a2
+            gamma += COULOMB * base ** -0.5
+            grad += -COULOMB * r * base[..., None] ** -1.5
+        gamma -= 2.0 * COULOMB / (n * length)
+    return gamma, grad

@@ -283,15 +283,49 @@ Delocalised modes that are weak in the pristine helix are omitted on both sides.
 - The SCC ground state is the only screening, and the explicit term Q_A E is added.
 - By the Maxwell relation, this equals ∂μ_j/∂x_{a,i}, at 4 SCC solutions per structure instead of 6
   per atom.
-- The component along the periodic axis would require the Berry phase and was not computed. The IR
-  spectra therefore correspond to light polarised perpendicular to the axis (|m| = 1 modes in the
-  pristine helix).
+- These charges give only light polarised perpendicular to the axis (|m| = 1 modes in the pristine
+  helix). The component along the axis was computed afterwards from the Berry phase (paragraph
+  "Axial component" below).
 
 **Intensities.**
 - They are obtained in km/mol after imposing the sum rule Σ_a Z*_a = 0. The residual of the pristine
   helix is 2.7 × 10⁻¹¹ e.
 - For the doped structures, Born charges are computed on the whole doped helix, without embedding,
   and projected onto the modes of the embedded Hessian.
+
+**Open boundaries (`scripts/ir_hilo.py`, `ir_hilo/`).**
+- The periodic SCC of the Born charges has the same supercell as α (§11.5): in a transverse field
+  each helix feels the induced dipoles of its images. They were repeated with
+  `born_by_field(wire=True)`, which uses the γ with images along the axis only
+  (`dipoles.wire_gamma`), same field, k and kT. In a pyridine stack Z* changes by 11 % between 3 and
+  12 Å of vacuum with the Ewald γ and not at all with the wire γ (tbkit test, forces checked against
+  finite differences of the energy).
+- Helix: absolute intensities drop to 0.52–0.57 times in all five structures; the shape does not
+  change (r ≥ 0.995 mode by mode, same peaks; degenerate pairs, which the 44.5 × 43.4 Å box split,
+  come out equal). Total IR doped/pristine, box → open boundaries: graphitic 1.72 → 1.68, amine
+  1.76 → 1.80, pentagon 2.42 → 2.29, pyridinic 1.42 → 1.47.
+- The km/mol intensities in the report are the box ones; open-boundary absolute values are ~0.55
+  times those. Ratios and shapes do not change.
+
+**Axial component (`scripts/ir_axial.py`, `ir_axial_modos.py`, `ir_axial_resumen.py`, `ir_axial/`).**
+- μ_z of a periodic chain is not a sum of charges times positions: it follows from the Berry phase of
+  the occupied bands along the axis (`tbkit.infrared.axial_dipole`, nk = 4, kT 0.01 eV, open
+  boundaries), and ΔΦ between two geometries from `axial_dipole_difference` (no 2π jumps).
+- Z*_{a,iz} = ∂μ_z/∂x_{a,i} from ±0.005 Å displacements. Pristine: one atom per orbit of the C10
+  screw, rotated onto the rest; sum-rule residual 0.003 e.
+- Doped helices: own rows for atoms within 6 Å of any N; outside, the pristine rows. The x and y
+  columns are taken from the field Born charges of the whole doped helix (exact); only the z column
+  is embedded, with residuals of 0.13–0.29 e.
+- Check of the embedding error: for the 10 largest z peaks of each doped helix, dμ/dQ was recomputed
+  by displacing the whole helix along the mode (±0.005 Å on the atom that moves most). Peaks within
+  ±10 %: pyridinic 10/10, amine 9/10 (922.8 cm⁻¹ −20 %), graphitic 8/10 (1206.5 cm⁻¹ −36 %,
+  1252 cm⁻¹ −12 %), pentagon 4/10 (1206.6 cm⁻¹ −71 %, 1381.8 cm⁻¹ +47 %). In x and y the same
+  displacement agrees with the field charges to three digits.
+- The axial spectra use the exact z for those 10 peaks and the embedded z elsewhere
+  (`*_lineas_corregidas.csv`). In the pentagon (odd electron count, nearly degenerate frontier
+  pair) z peaks outside the checked ones are uncertain; only the exact ones are reported.
+- Total IR (km/mol, open boundaries), xy / z: pristine 1141 / 641, graphitic 1658 / 704, amine
+  1854 / 865, pyridinic 1631 / 920, pentagon 2456 / 942 (`ir_axial/RESUMEN.md`).
 
 ---
 
@@ -305,6 +339,12 @@ Each computed mode was classified by where its weight w_i = |e_i|² (normalised 
   with `tbkit.sites.ring_atoms`, which requires the cycle to close in space and not across the
   periodic boundary.
 - **"delocalised":** everything else.
+
+**Threshold-free test** (`scripts/robustez_5_7.py`). Because the classification depends on the
+threshold, we also computed the weight of the activity on the atoms of each ring type,
+P_r = Σ_k S_k w_k(r) / Σ_k S_k, and its ratio to the atomic fraction of r. This was done for the
+helix and for the 204-atom coil, at the three lasers, and for thresholds of 1.15, 1.3 and 1.5
+(`dopados/robustez_5_7.json`).
 
 The mode-origin figure shows:
 - activity bars per mode, coloured by class;
@@ -383,6 +423,8 @@ Results (`../legion/helix480/compare.json` and `../legion/helix480_dopants/compa
 | g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
 | a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
 | p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
+| g017 | — | 0.010* | 1.72 | 0.90 / 0.76 |
+| q028_027_023 | — | 0.060* | 1.52 | 0.73 / 0.78 |
 
 \* Odd number of electrons (see Section 9).
 
@@ -402,9 +444,10 @@ For q029_034_030, the whole-helix f_max (3.23 eV/Å) lies far from the dopant; n
   | graphitic N | g027 vs g024 | +0.060 | +0.038 |
   | amine | a037_h031 vs a031_h037 | +0.017 | +0.085 |
   | pyridinic | p026_113 vs p037_038 | +2.61 | +1.01 |
-  | N in pentagon | q028_027_023 vs q029_034_030 | +0.99 | pending |
+  | graphitic N | g017 vs g024 | +0.077 | −0.014 |
+  | N in pentagon | q028_027_023 vs q029_034_030 | +0.99 | +0.97 |
 
-  The order holds in the three motifs checked. For graphitic N and the amine, the differences are
+  The order holds in all four motifs; the only inversion (g017 vs g024) is 14 meV, within the precision. N in pentagon has a strong site preference, reproduced quantitatively (0.99 vs 0.97 eV). For graphitic N and the amine, the differences are
   tens of meV with both methods. For the pyridinic motif the magnitude is not comparable: both sites
   were computed with the collapsed `xu_chn` divacancy, and the second also exceeds the force
   background (4.67 eV/Å).
@@ -522,13 +565,20 @@ break it):
 - Frequencies, spectra and data files are always given unscaled.
 - It is not applied to the N–H region (> 3000 cm⁻¹), whose error is different (Section 11.2).
 
-### 11.5 Calculations in progress (L4 and L5)
+### 11.5 ΔSCF XPS (L4, complete) and static Raman (L5, in progress)
 
 **L4: GPAW ΔSCF XPS** (`../legion/helix480_xps`).
 - Ten 1s holes, with full core-hole setups and no added charge (the setup already carries the +1).
 - LCAO dzp, PBE, h 0.2 Å, k (1, 1, 2), Fermi–Dirac 0.05 eV, on the same five structures. The
   pyridinic structure uses the corrected geometry of 11.3.
 - N 1s sites: g024 N24 (reference), amine N480, q029 N33 and pyridinic N31 and N40.
+- **N 1s result (complete).** GPAW shifts relative to g024 N24: amine −0.51, N in pentagon −0.22,
+  pyridinic N31 −2.52 and N40 −2.57 eV. Against tbkit: r = 0.95 and RMS 0.40 eV over 4 sites. The
+  pyridinic separation is confirmed; the order of amine and N in pentagon, which differ by 0.3 eV,
+  is inverted in tbkit.
+- **C 1s result (complete).** Relative to pristine C2: q029 C29 +1.99, amine C31 +1.03, pyridinic
+  C27 −0.38 and pristine C38 −0.75 eV. Against tbkit: r = 0.96 and RMS 0.66 eV; the sp³ C order
+  holds and tbkit compresses the scale (sp³ C shifts are 1.6–2.5 times larger in PBE).
 - C 1s sites: pristine C2 (reference) and C38, q029 C29 (sp³), amine C31 and pyridinic C27.
 
 **L5: GPAW finite-field static Raman** (`../legion/helix480_raman`).
@@ -540,6 +590,103 @@ break it):
 - It is compared with the tbkit static (ω = 0) ∂α/∂Q on the same modes and displacements. GPAW does
   not give the resonance, so this comparison validates the order of the activities, not the resonant
   intensities.
+- **First mode (amine, mode 1259, 1537 cm⁻¹).** The tbkit static ∂α/∂Q prepared for L5
+  (independent particles, no local fields) does not match GPAW: activity 0.30 of GPAW's and
+  opposite signs in yy and xy. The diagnosis (`scripts/l5_campo_tbkit.py`,
+  `l5_campo/amina_a031_h037_1259.json`) shows the cause is the missing screening:
+  - In-plane α: independent particles ~5900–6300 Å³; tbkit by finite field with self-consistent
+    charges 1258 Å³; GPAW 1139 Å³.
+  - The unscreened ∂α/∂Q is unstable: −730/−933/+362 at these geometries vs −3.8/+14.8/−5.4 with the
+    displacement of modes.json.
+  - Screened ∂α/∂Q (xx, yy, xy): −57/−57/−5 vs GPAW −19/−23/+6.5. The dominant components have the
+    right sign but are ~2.7 times larger; the activity, ~6.6 times.
+  - Consequence: the resonant Raman intensities (independent-particle periodic response, no local
+    fields) are not validated in the plane perpendicular to the axis. IR does not have this
+    problem: its Born charges come from finite field with self-consistent charges (§7).
+- **Second mode (graphitic N, mode 955, 1208 cm⁻¹).** Unscreened, tbkit gives ∂α/∂Q 50 times
+  GPAW's (−1206/−1120/+188 vs −24/−26/+3), with the helix nearly metallic (PBE gap 0.018 eV).
+  Screened: −57/−51/+0.2, and in-plane α 1265–1318 Å³ vs GPAW's 1147–1161 Å³. With both modes, the
+  screened tbkit ∂α/∂Q has GPAW's sign in the dominant components and a size 2.2–2.7 times larger
+  (activity 4.7–6.6 times). That the factor is similar in both modes suggests a scale error rather
+  than an order error; two modes are not enough to claim it.
+- **Third mode (N in pentagon, mode 1252, 1538 cm⁻¹): the sign test.** GPAW gives the opposite sign
+  to the other two modes (+23.5/+36.4/−3.9). Screened tbkit reproduces it (+32/+28/−4.7), with an
+  activity equal to GPAW's (ratio 0.97). Unscreened it gave +806/+1713/−236. **Round 1,
+  conclusion:** screened, tbkit gets the sign of the dominant components right in all 3 modes; the
+  size ranges from 1 to 2.7 times GPAW's (activity 1 to 6.6 times). The factor is not uniform, so a
+  single scale cannot be used. Blind predictions for Round 2 are in `l5_campo/`, fixed before GPAW
+  computes them.
+- **Round 2, first mode (amine, mode 1388, 1681 cm⁻¹; the strongest in tbkit's resonant Raman).**
+  The blind prediction fails: screened tbkit −86.5/−83.0/−13.9, GPAW −1.0/−1.3/+0.4 (unscreened,
+  −726/−927/+359). In the plane, PBE makes this mode almost inactive in the static limit and tbkit
+  does not. Since GPAW does not give the component along the axis (zz), it is unknown whether
+  tbkit's resonant activity for this mode comes from there. Reading: tbkit's screening (charges
+  only; intra-atomic dipoles are not screened in periodic systems) is not enough for in-plane
+  intensities.
+- **Round 2, second mode (graphitic N, mode 1252, 1540 cm⁻¹).** The blind prediction gets the sign
+  right: screened tbkit +52.0/+60.6/+7.8, GPAW +34.4/+35.1/+0.2 (unscreened, +983/+894/−125); size
+  1.5–1.7 times. It also reproduces the sign change from mode 955 of the same dopant (−57/−51 →
+  +52/+61; GPAW −24/−26 → +34/+35). Balance over the 5 modes with GPAW: right sign in 4, factor
+  1–2.7 in the active ones, and one mode (amine 1388) that tbkit makes active and PBE inactive.
+- **Open boundaries (`tbkit.dipoles.polarizability_wire`, `scripts/l5_hilo_tbkit.py`, `l5_hilo/`).**
+  The finite-field α of the previous points used the periodic SCC, whose Ewald γ treats the vacuum
+  around the helix as a supercell: in a transverse field each helix feels the induced dipoles of
+  its images, ~44 Å away (tinfoil boundary). It was repeated with each interaction summed only over
+  the images along the axis (`dipoles.wire_kernel`; the line-charge tail, the same for every pair,
+  is subtracted and no neutral change feels it), in two variants: charges only, and full (charges,
+  intra-atomic dipoles and extra polarisability, screened among themselves). The kernel is
+  converged in the images (300 vs 600: 10⁻⁶ relative); a molecule in a long cell gives its finite
+  α and the result does not depend on the vacuum (tbkit tests). k = 2 along the axis, kT 0.05 eV,
+  field 0.005 V/Å.
+  - In-plane α: 790–816 Å³ (charges) and 840–875 Å³ (full), vs 1258–1340 Å³ in the box and
+    1139–1205 Å³ from GPAW. The box inflated α by ~60 % and ∂α/∂Q by ~2.8 times, nearly the same in
+    every mode.
+  - ∂α/∂Q (xx/yy/xy, Å²/amu^½):
+
+  | Mode | tbkit, open boundaries (full) | tbkit, 3D box | GPAW |
+  |---|---|---|---|
+  | amine 1259 | −20.7/−20.0/−2.0 | −57/−57/−5 | −19.0/−23.1/+6.5 |
+  | amine 1388 | −32.1/−29.3/−5.1 | −86.5/−83.0/−13.9 | −1.0/−1.3/+0.4 |
+  | graphitic 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
+  | graphitic 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
+  | pentagon 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
+  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | pending |
+  - Intra-atomic dipoles and the extra polarisability change ∂α/∂Q by less than 2 %.
+  - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
+    boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
+    1252 0.58, pentagon 1252 0.35) with the right sign in all 4 active modes. Amine 1388 still fails
+    (−32/−29 vs −1.0/−1.3), so it is neither the box nor the screening. That mode does not move
+    the amine: its weight within 10 Å of N is 0.00 (participation ~76 atoms, 69 % on the opposite
+    side of the helix); it is a carbon-network mode. The cause is still unidentified. The
+    open-boundary blind prediction for pentagon 1378 is fixed in the table before GPAW computes it.
+  - The resonant Raman of Section 4 still uses the independent-particle periodic α; an
+    open-boundary resonant version does not exist in tbkit yet.
+- **Electronic smearing (`scripts/l5_kt_tbkit.py`, `l5_hilo/kt/`,
+  `l5_hilo/pruebas_amina_1388/`).** Everything above used kT 0.05 eV, the study's; GPAW uses 0.01.
+  tbkit's gaps of the doped helices are 0.34–0.41 eV, and in graphitic and pentagon N the N level
+  lies within 0.02 eV of E_F, so thermal occupation enters the response. With kT 0.01 (open
+  boundaries, charges):
+
+  | Mode | tbkit kT 0.01 | GPAW | A_tbkit/A_GPAW |
+  |---|---|---|---|
+  | amine 1259 | −9.4/−10.8/+2.7 | −19.0/−23.1/+6.5 | 0.22 |
+  | amine 1388 | −2.1/−2.1/+0.1 | −1.0/−1.3/+0.4 | inactive in both |
+  | graphitic 955 | −17.2/−15.7/−0.4 | −24.2/−25.5/+2.6 | 0.43 |
+  | graphitic 1252 | +15.6/+16.3/+1.1 | +34.4/+35.1/+0.2 | 0.21 |
+  | pentagon 1252 | +16.5/+22.8/−1.4 | +23.5/+36.4/−3.9 | 0.42 |
+
+  - The amine 1388 failure was the smearing: the same displacement on the pristine helix gives
+    −26/−27 with kT 0.05 and −2.1/−2.2 with 0.01. The k mesh plays no role (k = 4 equals k = 2:
+    flat bands along the axis).
+  - With kT 0.01 the sign is right in all 4 active modes, the inactive mode comes out inactive,
+    and the size is uniformly low (amplitude 0.45–0.65 times GPAW's), consistent with an in-plane
+    α ~35 % smaller (750 vs 1150 Å³): a scale defect of the minimal basis, not of order. It is not
+    rescaled (tbkit rule).
+  - IR with kT 0.01 (`ir_hilo/*_kt0.01.json`): the total changes by −1 % to +15 % and the shape is
+    kept (r 0.96–0.98). Smearing matters for the Raman response, hardly at all for IR.
+  - Phase-3 criteria and blind predictions fixed before GPAW:
+    `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentagon 1378 with kT 0.01:
+    +34.1/+21.3/+12.1; Round 3 in `prediccion_ronda3.json`).
 
 ---
 
@@ -554,7 +701,10 @@ break it):
 | N–H stretches | −1 % | 11.2 |
 | N₄V₂ divacancy | collapsed (N···N 1.97 Å vs 2.64 Å in PBE) | 11.3 |
 | Gap | +0.18 eV vs PBE (pristine) | 11.1 |
-| Absolute N 1s | uncalibrated; use only order and separation | 10 |
+| N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
+| C 1s | scale compressed 1.6–2.5× for sp³ C vs ΔSCF (RMS 0.66 eV) | 11.5 |
+| In-plane static α (open boundaries) | −26 % vs GPAW | 11.5 |
+| In-plane static ∂α/∂Q (open boundaries) | 0.35–1.0× GPAW, right sign in 4 of 4 active modes; amine 1388 active in tbkit, inactive in PBE | 11.5 |
 
 **Other approximations.**
 - **Fixed period:** without van der Waals, c is not optimised.

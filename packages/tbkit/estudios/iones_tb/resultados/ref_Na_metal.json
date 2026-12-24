@@ -1,0 +1,14 @@
+{
+ "carpeta": "ref_Na_metal",
+ "energia_eV": -8.838717557765495,
+ "atomos": 2,
+ "kpts": [
+  8,
+  8,
+  8
+ ],
+ "convergida": true,
+ "pasos": 0,
+ "segundos": 4.7,
+ "carga_metal": 1.7763568394002505e-15
+}

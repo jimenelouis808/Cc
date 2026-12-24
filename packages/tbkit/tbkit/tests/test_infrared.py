@@ -173,3 +173,38 @@ def test_born_by_field_refusals():
     with pytest.raises(ValueError, match="ejes abiertos"):
         self_consistent(System.build(_n_ribbon(), load_model("xu_chn")),
                         field=np.array([0.0, 0.0, 0.01]))
+
+
+def test_axial_born_charges_by_berry_phase(tmp_path):
+    """Born charges along a wire's axis (axial_dipole, Berry phase with the Mulliken position
+    operator): a molecule alone in a long cell has its finite Z*_iz, they obey the sum rule,
+    and wrapping an atom by a lattice vector (the dipole jumps by a quantum) changes nothing."""
+    from tbkit.infrared import axial_dipole, born_charges, born_rows, dipole_moment
+    from tbkit.scc import self_consistent
+
+    model = load_parameters("xu_chn")
+    wire = molecule("CH3CN")
+    wire.center(vacuum=8.0)
+    wire.cell[2, 2] = 30.0
+    wire.center(axis=2)
+    wire.pbc = (False, False, True)
+    finite = wire.copy()
+    finite.pbc = False
+    # The dipole itself, modulo 2L.
+    system = System.build(wire, model)
+    result = self_consistent(system, kT=0.01, tol=1e-11, kpts=np.zeros((1, 3)),
+                             weights=np.ones(1))
+    mu = axial_dipole(system, result.dq, nk=6)
+    mu_finite = dipole_moment(System.build(finite, model), kT=0.01)[2]
+    assert (mu - mu_finite + 30.0) % 60.0 - 30.0 == pytest.approx(0.0, abs=2e-3)
+    # Born charges along the axis.
+    z_wire = born_rows(wire, lambda: TBCalculator(model, kpts=(1, 1, 1), kT=0.01), tmp_path / "a",
+                       axial_nk=6)
+    z_finite = born_charges(finite, model, delta=0.005, kT=0.01)
+    assert np.abs(z_wire - z_finite).max() < 2e-3
+    assert np.abs(z_wire[:, :, 2].sum(axis=0)).max() < 1e-4
+    wrapped = wire.copy()
+    wrapped.positions[0, 2] += 30.0
+    z_wrapped = born_rows(wrapped, lambda: TBCalculator(model, kpts=(1, 1, 1), kT=0.01),
+                          tmp_path / "b", indices=[0, 1], axial_nk=6)
+    assert np.abs(z_wrapped - z_wire[:2]).max() < 1e-6

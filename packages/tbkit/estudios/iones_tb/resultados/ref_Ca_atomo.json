@@ -1,0 +1,14 @@
+{
+ "carpeta": "ref_Ca_atomo",
+ "energia_eV": -7.507131599199627,
+ "atomos": 1,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 0,
+ "segundos": 0.0,
+ "carga_metal": -0.0
+}

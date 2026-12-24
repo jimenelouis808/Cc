@@ -124,7 +124,13 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   Checks: NaCl Madelung constant, a molecule in a large box equals the finite
   result, forces against finite differences (h-BN). Summing the r⁻³ tail in
   real space oscillated by 10⁻² eV: do not go back to it. Vacuum directions
-  are a supercell. SCC linear-response α of crystals
+  of slabs (and of a molecule in a 3D box) are a supercell; a wire's are not: `scc.boundary`
+  sums its γ along the axis only (`ewald.wire_gamma`, line-charge tail subtracted), so ground
+  state, forces, phonons, Born charges, XPS holes and α of a wire never see image wires beside
+  it. A declared periodic axis no bond crosses with ≥ 5 Å of vacuum counts as open (the boxed
+  ribbon of `test_progress` must equal the ribbon). `atoms.info["scc_boundary"] = "supercell"`
+  restores the old Ewald box; results computed before dic-2026 used it (the helix's box Born
+  charges were 1.8× too large in IR intensity, same shape). SCC linear-response α of crystals
   (`optics.polarizability_periodic_screened`, q → 0, charge local fields through
   the Ewald γ without G = 0): a molecule in a box must give the finite α with its
   Lorentz field, α/(1 - 4πα/3V), and pristine h-BN exactly the unscreened α
@@ -207,6 +213,20 @@ docs/                 # GUIA_USUARIO, METODOS, VALIDACION (generated: never edit
   Two SCC solutions per open axis instead of six per atom; it equals `born_rows` to the
   displacements' own O(δ²) error (tested on pyridine and an N-doped ribbon). The SCC
   takes a field on a periodic system only across its periodic axes.
+- Wires (one periodic axis): a field across a wire with the periodic SCC's γ sees the induced
+  dipoles of the image wires of the supercell (tinfoil), not small for a wide wire in a few-nm
+  box. `dipoles.polarizability_wire` screens charges, intra-atomic and extra dipoles with
+  `dipoles.wire_kernel` (images along the axis only, the line-charge tail subtracted): a
+  molecule in a long cell must give its finite α and the result must not depend on the vacuum
+  (both tested). Static only; the resonant α of wires is still independent-particle.
+  Born charges by field follow the SCC's boundary (open for wires; `wire=False` forces the box;
+  cached force files are `force_wire_*` vs `force_*`, never mixed): Z* of a pyridine stack moved 11 % between 3 and 12 Å
+  of vacuum with the Ewald γ and not at all with the wire γ (tested, with its forces against
+  finite differences of the energy).
+- Smearing in responses of small-gap systems: kT enters ∂α/∂Q through thermal occupation. In
+  the 480-atom helix (tbkit gaps 0.34-0.55 eV, N levels within 0.02 eV of E_F) one mode went
+  from -32 (kT 0.05 eV) to -2.1 (kT 0.01) against GPAW's -1.0 (kT 0.01); IR moved ≤ 15 %. Compare
+  responses with a reference at the same kT, and check kT ≪ gap before trusting a Raman number.
 - IR uses the same position operator as α (charges + intra-atomic dipoles,
   λ = 1): do not switch the default to "charges only" to improve static
   dipoles without re-running the GPAW comparison. Born charges must sum to

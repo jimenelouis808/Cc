@@ -166,6 +166,96 @@ def ir_spectrum(result: IRResult, grid: Optional[np.ndarray] = None, fwhm: float
 # Wires and slabs: the dipole along the open (non-periodic) directions
 # --------------------------------------------------------------------------
 
+def axial_dipole(system: System, dq=None, nk: int = 12, U=None) -> float:
+    """Dipole per cell along a wire's periodic axis (e·Å), by the Berry phase of the
+    occupied bands (King-Smith and Vanderbilt), defined modulo ``2|L|`` (spin pairs).
+
+    The same position operator as everywhere else in tbkit: point orbitals on their atoms in
+    the Mulliken form, ``⟨μ|e^{-ibz}|ν⟩ ≈ ½ S_μν (e^{-ibz_μ} + e^{-ibz_ν})``, so the link
+    between neighbouring k of the string is ``C(k)† ½[D S(k+b) + S(k) D] C(k+b)`` with
+    ``D = diag(e^{-2πi s_μ/nk})`` (``s_μ`` the orbital's fractional coordinate along the axis,
+    as the atoms are placed), plus the intra-atomic s-p dipoles of the k-summed density when
+    the model has them, plus the valence charges ``Σ n0_A s_A`` of the ions. A molecule alone
+    in a long cell gives exactly its Mulliken dipole (tested).
+
+    ``dq``: the converged SCC Δq (electrons per model atom; :class:`tbkit.scc.SCCResult`), whose
+    shifts ``γ Δq`` enter H; None for a model without SCC. Occupations by filling at T = 0: the
+    lowest ``N/2`` bands at every k. A half-filled band (an odd electron count) is taken alone,
+    with weight ½, and must be separated from its neighbours along the whole string; anything
+    else partly filled refuses. Derivatives (Born charges) need differences, not values:
+    compare with :func:`axial_dipole_difference`."""
+    from scipy.linalg import eigh
+
+    from .dipoles import atomic_dipoles, dipole_matrices, has_dipoles
+    from .hubbard import _neutral
+    from .scc import gamma_matrix
+
+    pbc = np.asarray(system.atoms.get_pbc(), dtype=bool)
+    if pbc.sum() != 1:
+        raise ValueError("axial_dipole: hace falta exactamente un eje periódico (un hilo).")
+    axis = int(np.flatnonzero(pbc)[0])
+    cell = np.asarray(system.atoms.cell)
+    length = float(np.linalg.norm(cell[axis]))
+    reciprocal = np.linalg.inv(cell).T                    # filas: a*_i con a_i·a*_j = δ_ij
+    atoms_idx = system.basis.atoms
+    owner = np.array([atoms_idx.index(o.atom) for o in system.basis.orbitals])
+    s_atom = system.atoms.get_positions()[atoms_idx] @ reciprocal[axis]
+    s_orb = s_atom[owner]
+    shift = np.zeros(system.basis.size)
+    if dq is not None:
+        shift = (gamma_matrix(system, U) @ np.asarray(dq, dtype=float))[owner]
+    electrons = system.electrons
+    pairs, odd = divmod(round(electrons), 2)
+    if abs(electrons - round(electrons)) > 1e-9:
+        raise ValueError("axial_dipole: número de electrones fraccionario.")
+    # Cadena de k a lo largo del eje: H(k) y S(k) con los desplazamientos del SCC.
+    ks = [np.eye(3)[axis] * j / nk for j in range(nk)]
+    states, overlaps, density = [], [], np.zeros((system.basis.size,) * 2)
+    for k in ks:
+        h, s = system.hamiltonian(k, extra_onsite=shift)
+        s = np.eye(len(h)) if s is None else s
+        e, c = eigh(h, s)
+        if odd and (e[pairs] - e[pairs - 1] < 1e-4 or e[pairs + 1] - e[pairs] < 1e-4):
+            raise ValueError("axial_dipole: la banda semillena no está separada de sus vecinas.")
+        states.append(c)
+        overlaps.append(s)
+        occ = c[:, :pairs]
+        density = density + 2.0 * np.real(occ @ occ.conj().T) / nk
+        if odd:
+            density = density + np.real(np.outer(c[:, pairs], c[:, pairs].conj())) / nk
+    d = np.exp(-2j * np.pi * s_orb / nk)
+
+    def link(j, bands):
+        a, b = states[j][:, bands], states[(j + 1) % nk][:, bands]
+        s_next = overlaps[(j + 1) % nk]
+        # El último enlace cierra la cadena: k_nk = k_0 + G, con la misma matriz (convención I).
+        m = 0.5 * (d[:, None] * s_next + overlaps[j] * d[None, :])
+        return a.conj().T @ m @ b
+
+    phase_full = -np.angle(np.prod([np.linalg.det(link(j, slice(0, pairs)))
+                                    for j in range(nk)]))
+    phase = 2.0 * phase_full
+    if odd:
+        phase += -np.angle(np.prod([link(j, slice(pairs, pairs + 1))[0, 0]
+                                    for j in range(nk)]))
+    # Dipolo fraccionario: iones (valencia neutra) menos electrones (fase / 2π por espín).
+    n0 = _neutral(system)
+    ions = sum(n0[system.basis.of_atom(a).start:system.basis.of_atom(a).stop].sum() * s
+               for a, s in zip(atoms_idx, s_atom, strict=True))
+    mu = length * (ions - phase / (2 * np.pi))
+    if has_dipoles(system.model):
+        unit = cell[axis] / length
+        mu -= float(atomic_dipoles(system, density, dipole_matrices(system)).sum(axis=0) @ unit)
+    return float(mu)
+
+
+def axial_dipole_difference(a: float, b: float, length: float) -> float:
+    """``a - b`` for two :func:`axial_dipole` values, folded into ``(-|L|, |L|]`` (the Berry
+    phase fixes the dipole only modulo ``2|L|``): for the small differences of a derivative."""
+    diff = a - b
+    return float(diff - 2 * length * np.round(diff / (2 * length)))
+
+
 def open_dipole(atoms: Atoms, calc) -> np.ndarray:
     """μ (e·Å) along the non-periodic axes of a wire or slab, NaN along periodic ones.
 
@@ -194,12 +284,16 @@ def open_dipole(atoms: Atoms, calc) -> np.ndarray:
 
 
 def born_rows(atoms: Atoms, make_calc, folder, indices=None, delta: float = 0.005,
-              part: tuple = (0, 1)) -> np.ndarray | None:
+              part: tuple = (0, 1), axial_nk: Optional[int] = None) -> np.ndarray | None:
     """Born charges ``Z*[a, i, j] = ∂μ_j/∂x_{a,i}`` (e) of ``indices`` for a periodic
     or finite structure, j along the open axes (NaN along periodic ones), with the
     dipole of each ±δ displacement cached in ``folder`` (``z_A_C_S.npy``): resumable,
     and ``part=(r, n)`` shares the work as :func:`tbkit.modes.hessian_rows` does.
-    Returns (len(indices), 3, 3), or None from a part that stops early."""
+    Returns (len(indices), 3, 3), or None from a part that stops early.
+
+    ``axial_nk``: for a wire, also j along its axis, from the Berry-phase dipole of
+    :func:`axial_dipole` on a string of that many k (the IR of light polarised along the
+    wire); cached as ``zb_A_C_S.npy``, never mixed with the transverse-only files."""
     from pathlib import Path
 
     folder = Path(folder)
@@ -207,11 +301,16 @@ def born_rows(atoms: Atoms, make_calc, folder, indices=None, delta: float = 0.00
     indices = list(range(len(atoms))) if indices is None else [int(i) for i in indices]
     base = atoms.get_positions()
     calc = None                      # one per process: the SCC starts from the last charges
+    pbc = np.asarray(atoms.get_pbc(), dtype=bool)
+    axial = axial_nk is not None and pbc.sum() == 1
+    stem = "zb" if axial else "z"
+    axis = int(np.flatnonzero(pbc)[0]) if axial else None
+    length = float(np.linalg.norm(atoms.cell[axis])) if axial else None
     jobs = [(a, c, s) for a in indices for c in range(3) for s in (1, -1)]
     for k, (a, c, sign) in enumerate(jobs):
         if k % part[1] != part[0]:
             continue
-        path = folder / f"z_{a:04d}_{c}_{'p' if sign > 0 else 'm'}.npy"
+        path = folder / f"{stem}_{a:04d}_{c}_{'p' if sign > 0 else 'm'}.npy"
         if path.exists():
             continue
         probe = atoms.copy()
@@ -221,22 +320,40 @@ def born_rows(atoms: Atoms, make_calc, folder, indices=None, delta: float = 0.00
         calc = calc or make_calc()
         probe.calc = calc
         probe.get_potential_energy()
+        mu = open_dipole(probe, calc)
+        if axial:
+            # Dipolo a lo largo del eje por la fase de Berry de las bandas ocupadas.
+            mu[axis] = axial_dipole(calc.last_solution.system, calc._dq, nk=axial_nk)
         tmp = path.with_suffix(".tmp.npy")
-        np.save(tmp, np.concatenate([open_dipole(probe, calc), calc.results["charges"]]))
+        np.save(tmp, np.concatenate([mu, calc.results["charges"]]))
         tmp.replace(path)
     out = np.zeros((len(indices), 3, 3))
     for r, a in enumerate(indices):
         for c in range(3):
-            pair = [folder / f"z_{a:04d}_{c}_{t}.npy" for t in ("p", "m")]
+            pair = [folder / f"{stem}_{a:04d}_{c}_{t}.npy" for t in ("p", "m")]
             if not all(x.exists() for x in pair):
                 return None
-            out[r, c] = (np.load(pair[0])[:3] - np.load(pair[1])[:3]) / (2 * delta)
+            plus, minus = np.load(pair[0])[:3], np.load(pair[1])[:3]
+            out[r, c] = (plus - minus) / (2 * delta)
+            if axial:
+                out[r, c, axis] = axial_dipole_difference(plus[axis], minus[axis],
+                                                          length) / (2 * delta)
     return out
+
+
+def born_field_prefix(atoms: Atoms, model: TBModel, wire: Optional[bool] = None) -> str:
+    """Name stem of :func:`born_by_field`'s cached ±E force files for these atoms:
+    ``"force_wire"`` when the SCC sums γ with open sides (a wire, by default), else
+    ``"force"``. A cache made with the other boundary is never reused."""
+    from .scc import boundary
+
+    open_sides = boundary(System.build(atoms, model)) == "wire" if wire is None else bool(wire)
+    return "force_wire" if open_sides else "force"
 
 
 def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05,
                   field: float = 0.002, folder=None, U=None,
-                  tol: float = 1e-10) -> np.ndarray:
+                  tol: float = 1e-10, wire: Optional[bool] = None, images: int = 300) -> np.ndarray:
     """Born charges ``Z*[a, i, j] = ∂F_{a,i}/∂E_j`` from ±E along each open axis j: the
     same tensor as :func:`born_rows` (``∂μ_j/∂x_{a,i}``, by the Maxwell relation of the
     energy in a field) at the cost of 2 SCC solutions per open axis instead of 6 per atom.
@@ -252,7 +369,13 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     ``kmesh``: points per periodic axis (``tbkit.kpoints.mesh`` of the System, as the
     calculator uses). ``folder``: each ±E force set is saved there
     (``force_<axis>_<p|m>.npy``) and reused.
-    Returns (n_atoms, 3, 3); atoms outside the model's basis get zeros.
+
+    ``wire``: how γ is summed for a structure with one periodic axis. ``None`` (default)
+    follows the SCC (:func:`tbkit.scc.boundary`: open sides, unless the atoms ask for the
+    supercell); ``True`` forces the open-sided γ of :func:`tbkit.dipoles.wire_gamma`
+    (``images`` each way); ``False`` the Ewald supercell, whose image wires beside the wire
+    make Z* depend on the vacuum (11 % in a pyridine stack between 3 and 12 Å). With the open
+    sides the files are ``force_wire_<axis>_<p|m>.npy``.
     """
     from pathlib import Path
 
@@ -274,6 +397,21 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
     folder = Path(folder) if folder is not None else None
     if folder is not None:
         folder.mkdir(parents=True, exist_ok=True)
+    from .scc import boundary
+
+    gamma = gamma_gradient = None
+    open_sides = boundary(system) == "wire" if wire is None else bool(wire)
+    if open_sides and wire is not None:
+        from .dipoles import wire_gamma
+
+        gamma, gamma_gradient = wire_gamma(system, U, images)
+    elif not open_sides and boundary(system) == "wire":
+        from .ewald import periodic_gamma
+        from .scc import _u_atom
+
+        gamma, gamma_gradient = periodic_gamma(system.atoms.get_positions()[system.basis.atoms],
+                                               np.asarray(atoms.cell), _u_atom(system, U))
+    prefix = "force_wire" if open_sides else "force"
     born = np.full((len(atoms), 3, 3), np.nan)
     dq_start = None
     for axis in range(3):
@@ -287,7 +425,7 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
                              "periódicos: alinea el eje periódico con un eje cartesiano.")
         forces = []
         for sign, tag in ((1.0, "p"), (-1.0, "m")):
-            path = folder / f"force_{axis}_{tag}.npy" if folder is not None else None
+            path = folder / f"{prefix}_{axis}_{tag}.npy" if folder is not None else None
             if path is not None and path.exists():
                 forces.append(np.load(path))
                 continue
@@ -296,11 +434,11 @@ def born_by_field(atoms: Atoms, model: TBModel, kmesh: int = 4, kT: float = 0.05
                 np.einsum("am,x,xmn->mn", projector, e_field, d)
             result = self_consistent(system, U=U, kT=kT, tol=tol, field=e_field,
                                      kpts=kpts, weights=weights, initial_dq=dq_start,
-                                     onsite_matrix=onsite)
+                                     onsite_matrix=onsite, gamma=gamma)
             if not result.converged:
                 raise RuntimeError(f"SCC sin converger con E {'xyz'[axis]} {tag}.")
             dq_start = result.dq
-            _, f, _ = energy_and_forces(result)
+            _, f, _ = energy_and_forces(result, gamma_gradient=gamma_gradient)
             f = np.array(f)
             charges = -result.dq                       # net charge, + = electrons lost
             for index, atom in enumerate(model_atoms):

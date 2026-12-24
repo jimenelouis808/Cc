@@ -12,7 +12,7 @@ What each folder answers, and the energy that comes out of it:
 * ``ref_<M>_atomo``: the free atom (spin-polarised, 14 Å box). E_b = E(host+M) - E(host) -
   E(M atom) is the binding the adsorption literature quotes.
 * ``ref_<M>_metal``: the bulk metal at its experimental lattice constant (bcc Na, bcc K,
-  fcc Ca), dense k mesh. E(host+M) - E(host) - E(M metal) < 0 means M inserts rather than
+  fcc Ca), 30 Å k rule (hosts use 20 Å, see HOST_K_LENGTH). E(host+M) - E(host) - E(M metal) < 0 means M inserts rather than
   plating out as metal: the battery criterion.
 * ``grafeno_4x4`` and ``grafeno_4x4_<M>``: M over a hollow of a 4x4 sheet, the validation
   against the published PBE-D3 numbers before anything curved is trusted.
@@ -56,6 +56,10 @@ START_HEIGHT = 2.5          # Å sobre el hueco del grafeno; la relajación la a
 MIN_ROOM = 2.4              # Å: distancia mínima M-C para que una cavidad cuente
 WALL_START = 2.7            # Å: en cavidades grandes el metal arranca a esta distancia del C
 SITES_PER_HOST = 2
+# Anfitriones: k con la regla de 20 Å, no 30. Con 30 Å P GC(1,0) pedía 5³ con espín (250 puntos k
+# por espín) y GPAW se quedó sin memoria (15 GB, 18 min por evaluación de fuerzas). TB lee la misma
+# malla de cada solicitud, así que la comparación TB/DFT no cambia de criterio.
+HOST_K_LENGTH = 20.0
 
 # --- Anfitriones curvos: celdas pequeñas del catálogo (archivos, no import) --------------
 HOSTS = {
@@ -129,7 +133,7 @@ for symbol, (lattice, a) in METALS.items():
             "átomo libre: referencia de E_enlace")
     metal = bulk(symbol, lattice, a=a, cubic=True)
     metal.set_initial_magnetic_moments(np.zeros(len(metal)))
-    request(f"ref_{symbol}_metal", metal, SINGLE, {"kpts": kpts_for(metal, 60.0)},
+    request(f"ref_{symbol}_metal", metal, SINGLE, {"kpts": kpts_for(metal)},
             "metal en volumen a la red experimental: criterio de inserción frente a depósito")
 
 # --- Grupo 2: validación en grafeno 4x4 (M sobre el centro de un hexágono) ---------------
@@ -152,7 +156,7 @@ for host_name, path in HOSTS.items():
     host = read(path)
     host.info = {}
     host.pbc = (True, True, True)
-    kpts = kpts_for(host)
+    kpts = kpts_for(host, HOST_K_LENGTH)
     request(host_name, host, RELAX, {"kpts": kpts}, "anfitrión solo")
     for k, (point, room) in enumerate(cavity_sites(host), start=1):
         for symbol in METALS:

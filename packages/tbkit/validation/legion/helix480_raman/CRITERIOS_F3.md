@@ -1,0 +1,134 @@
+# L5, fase 3: criterios de éxito fijados antes de ver más resultados
+
+Escrito el 21-dic-2026, antes de la Ronda 3 de GPAW y del pentágono 1378 de la Ronda 2. Lo que
+aquí se fija no se cambia después de ver los números; si se cambia, se dice en el artículo con la
+fecha y el motivo.
+
+## Qué se valida y qué no
+
+- Se valida la **respuesta estática en el plano** perpendicular al eje, ∂α/∂Q (xx, yy, xy), de
+  tbkit frente a **PBE/LCAO-dzp** (GPAW), a lo largo de **vectores de modo de tbkit**.
+- No se valida: el espectro Raman (las frecuencias y los vectores son los de tbkit, no los de
+  PBE; en la geometría de tbkit PBE tiene fuerzas de 1.6–3 eV/Å cerca del dopante), la componente
+  a lo largo del eje (zz) ni la respuesta resonante (el experimento es a 1.96–2.54 eV; L5 es ω = 0).
+- PBE subestima el gap y sobreestima α: la referencia es "PBE/dzp", no la verdad. La parte de la
+  discrepancia que es de la base se mide en los fragmentos (F3-2: dzp frente a FD y tzp).
+
+## Ajustes de tbkit (fijados antes de la Ronda 3)
+
+- kT = 0.01 eV, el de GPAW. Con 0.05 eV (el del estudio), la amina 1388 daba −32/−29 frente a
+  GPAW −1.0/−1.3; con 0.01, −2.1/−2.1 (`l5_hilo/pruebas_amina_1388/`). Los gaps de tbkit de las
+  hélices dopadas son 0.34–0.41 eV y el N grafítico y el del pentágono tienen el nivel donor a
+  menos de 0.02 eV de E_F, así que el ensanchamiento entra en la respuesta. Las predicciones de
+  la Ronda 3 se dan con kT 0.01 (y, como referencia, 0.05).
+
+## Conjuntos
+
+- **Desarrollo** (vistos al decidir el modelo; se reportan aparte): Ronda 1 (amina 1259,
+  grafítico 955, pentágono 1252) y Ronda 2 (amina 1388, grafítico 1252). La versión de tbkit con
+  bordes abiertos se hizo después de ver estos resultados de GPAW. No se ajustó ningún parámetro.
+- **Prueba** (predicción de tbkit commiteada, con el SHA-256 de las geometrías, antes de que GPAW
+  calcule): pentágono 1378 de la Ronda 2 (bordes abiertos, commit feafc77) y los tres modos de la
+  Ronda 3 (`l5_hilo/kt/` y `prediccion_ronda3.json`). Modelo fijo: `xu_chn`,
+  `polarizability_wire` con cargas (los dipolos cambian ∂α/∂Q menos de un 2 %), bordes abiertos,
+  k = 2, kT = 0.01 eV, campo 0.005 V/Å. La del pentágono 1378 de commit feafc77 era con kT 0.05;
+  se añade la de kT 0.01 antes de que llegue GPAW, y se reportan las dos.
+
+## Barra de error de GPAW (F3-1)
+
+- Dos contribuciones, reportadas por separado (propuesta de la Legión): σ_campo = |Δ| entre el
+  campo de 0.005 y el de 0.0025 V/Å (error numérico de la respuesta, escalado a ∂α/∂Q), y
+  Δ_2s = la diferencia entre ±2s y ±s (error numérico del desplazamiento más la anarmonía real,
+  que no son ruido). Solo σ_campo decide la regla: un componente de GPAW con |∂α/∂Q| < 3σ_campo
+  cuenta como cero. Si Δ_2s es mayor que σ_campo, se reporta como anarmonía y no se usa para
+  anular componentes.
+- Si F3-3 (5 Å más de vacío) cambia ∂α/∂Q más que σ, ese cambio se suma a σ en cuadratura.
+
+## Criterios (sobre los modos de prueba, y por separado sobre los de desarrollo)
+
+Actividad en el plano: A = xx² + yy² + 2·xy² (de ∂α/∂Q). Un modo es activo si su A de GPAW es al
+menos 0.05 veces la mayor A de GPAW entre los modos del mismo conjunto.
+
+1. **Signo:** xx e yy con el signo de GPAW en al menos el 90 % de los modos activos (componentes
+   de GPAW indistinguibles de cero, por la regla de 3σ, no cuentan).
+2. **Tamaño:** |ln(A_tbkit/A_GPAW)| < ln 2 (factor 2 en actividad, la propuesta de la Legión) en
+   al menos dos tercios de los modos activos.
+3. **Sin bandas falsas:** ningún modo con A_tbkit > 0.3 veces la mayor A de tbkit y A_GPAW < 0.05
+   veces la mayor de GPAW.
+
+Con 6–9 modos no se dan r ni RMS globales: cada componente se reporta con log(tbkit/GPAW) y se
+cuentan los signos. Estado en desarrollo (bordes abiertos, completo), para que conste antes de
+la prueba: A_tbkit/A_GPAW = 0.85 (amina 1259), 0.61 (grafítico 955), 0.34 (grafítico 1252), 0.12
+(pentágono 1252); amina 1388 activa en tbkit e inactiva en GPAW. Criterio 1: se cumple (4 de 4).
+Criterio 2: falla (2 de 4). Criterio 3: falla (amina 1388). Es decir, hoy tbkit no pasa en
+desarrollo; la prueba dirá si eso se mantiene en modos no vistos.
+
+**Anexo (21-dic, 22:00 UTC, antes de cualquier GPAW de prueba).** Con kT 0.01 eV, el ajuste
+fijado arriba, los modos de desarrollo dan (∂α/∂Q xx/yy/xy; A_tbkit/A_GPAW):
+amina 1259 −9.4/−10.8/+2.7 (0.22); amina 1388 −2.1/−2.1/+0.1 (inactivo en los dos);
+grafítico 955 −17.2/−15.7/−0.4 (0.43); grafítico 1252 +15.6/+16.3/+1.1 (0.21);
+pentágono 1252 +16.5/+22.8/−1.4 (0.42). Criterio 1: se cumple (4 de 4). Criterio 2: falla
+(0 de 4; tbkit queda uniformemente bajo, A ×0.21–0.43, amplitud ×0.45–0.65). Criterio 3: se
+cumple. Predicciones de prueba commiteadas en d46d597: pentágono 1378 +34.1/+21.3/+12.1 y la
+Ronda 3 (`prediccion_ronda3.json`).
+
+**Anexo (22-dic, 07:00 UTC): pentágono 1378, primera prueba a ciegas.** GPAW (Legión,
+90a8a1b, 06:17 UTC, posterior a la predicción d46d597 de las 22:01 UTC): ∂α/∂Q xx/yy/xy =
++9.18/+3.04/−0.01, A = 93.5 (el 4.9 % del pentágono 1252, A = 1910). tbkit con kT 0.01, la
+predicción fijada: +34.1/+21.3/+12.1, A = 1909, A_tbkit/A_GPAW = 20.4 (ln 3.02). Las otras dos
+versiones, que no cuentan como prueba: kT 0.05, ×6.2; caja, ×50.
+- Criterio 1 (signo de xx e yy): se cumple. xy no entra en el criterio, pero tbkit da +12 frente
+  a 0 en GPAW.
+- Criterio 2 (factor 2 en A): falla.
+- Criterio 3 (bandas falsas): falla. Con todos los modos medidos hasta hoy, desarrollo y prueba
+  juntos, el 1378 queda por debajo de 0.05 veces la mayor A de GPAW y es la mayor A de tbkit. La
+  evaluación formal por conjunto se hace con la Ronda 3.
+- El modelo no cambia: la Ronda 3 se juzga con el modelo congelado.
+
+Lo que se sabía antes de este resultado y conviene dejar escrito, sin usarlo para ajustar nada:
+- El 1378 se eligió como «el más intenso» según tbkit (caja, kT 0.05). Elegir por el máximo de un
+  modelo sesga hacia sus sobreestimaciones.
+- Los tres modos «el más intenso» de amina, pentágono y piridínico están en 1681 cm⁻¹: son el
+  mismo modo de la red de carbono, apenas tocado por el dopante. El 80 % del desplazamiento del
+  1378 está a más de 20 Å del N.
+- En la amina (número par de electrones), kT 0.01 lo llevó a la escala de GPAW. En el pentágono
+  (impar, nivel semilleno en E_F) lo empeora.
+- Diagnósticos en curso, sin cambiar el modelo:
+  - descomposición por regiones (`helix480/scripts/l5_regiones.py`);
+  - niveles cerca de E_F en ± (`l5_niveles.py`).
+
+**Diagnósticos del 1378 (22-dic, 11:00 UTC), terminados, sin cambiar el modelo.**
+- Niveles (`l5_hilo/niveles/`): el pentágono tiene 1917 electrones. La banda 958 está semillena en
+  E_F y la 959, vacía, queda a +0.075 eV (+s) y +0.091 eV (−s). El modo modula ese hueco un 20 %.
+  Ambos niveles llevan ~5 % de peso en N (red de carbono). La amina (par) no tiene niveles a
+  ±0.15 eV de E_F.
+- Regiones (`l5_hilo/regiones/`, cáscaras por distancia al N; solo se mueve una región, ±δ). La
+  suma de las regiones reproduce el modo completo (1378: xx 34.5 frente a 34.1; 1252: 16.5 frente
+  a 16.5), así que la respuesta es aditiva y no hay cancelación entre regiones que tbkit pierda.
+
+  | Cáscara (Å) | 1378: peso | 1378: xx/yy/xy | 1252: peso | 1252: xx/yy/xy |
+  |---|---|---|---|---|
+  | 0–8 | 0.04 | +0.3/+0.2/+1.0 | 0.39 | +8.6/+11.2/−2.2 |
+  | 8–20 | 0.16 | +10.4/+0.6/−2.5 | 0.41 | +0.6/+0.8/−2.3 |
+  | 20–28 | 0.79 | +23.5/+20.6/+13.5 | 0.20 | +7.3/+10.8/+3.1 |
+  | ≥ 28 | 0.01 | +0.3/+0.0/+0.3 | 0.00 | −0.1/−0.0/−0.1 |
+
+  La respuesta del 1378 viene de la red de carbono lejana (20–28 Å: 69 % de xx, 97 % de yy), no
+  del entorno del N. Por unidad de desplazamiento, esa cáscara responde igual en los dos modos
+  (xx/peso ≈ 30 en el 1378 y 37 en el 1252). El 1252, que tbkit reproduce, recibe la mitad de su
+  respuesta del entorno del N.
+- Lectura: el exceso del 1378 está en la respuesta de la red de carbono a un modo que modula el
+  par de niveles frontera casi degenerado del sistema impar. No es un error local del N. Falta
+  confirmar con los autovalores de GPAW cerca de E_F en 1378 ± (pedidos a la Legión).
+
+**Cambio de protocolo (23-dic, 04:00 UTC), pedido por Luis, antes de que empiece F3-1.** No cambia
+ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW y el orden.
+- F3-1 pasa de la amina (1259 y 1388) al pentágono 1378: ±2s y campo 0.0025 V/Å. El veredicto de la
+  única prueba a ciegas depende de que el valor débil de GPAW en ese modo (A = 93) sea robusto. La
+  amina 1388 ya no está en disputa (inactiva en los dos códigos con kT 0.01) y la 1259 es fuerte: un
+  10 % de error de GPAW en ellas no cambia ningún veredicto. La regla de σ_campo y Δ_2s se aplica
+  igual, ahora al 1378.
+- Orden: F3-2 (hecho) y QE → F3-4 Ronda 3 → F3-1 reducido → freno. F3-3 (vacío 5 Å, amina 1259) queda
+  después del freno, solo con `F3_VACIO=1`: hace falta solo para publicar la referencia GPAW sola.
+- Para la Ronda 3 no hay barra de error propia: si sus veredictos caen dentro de σ_campo del 1378
+  escalado a su magnitud, se dirá.

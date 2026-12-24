@@ -294,7 +294,8 @@ def task_relax(task, request, results):
     # Geometría final y un punto simple sobre ella (energía, niveles) en final.json.
     final = folder / "final.extxyz"
     if _rank() == 0:
-        write(final, atoms)
+        # parallel=False: ASE difunde el resultado por MPI y el resto de rangos no espera esa difusión.
+        write(final, atoms, parallel=False)
     _barrier()
     out = evaluate(atoms, request["codigo"], request["ajustes"], task["id"] + "_final")
     out.update(estructura=str(final.relative_to(HERE)), convergida=converged,

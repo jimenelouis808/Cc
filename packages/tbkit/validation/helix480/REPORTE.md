@@ -1,11 +1,12 @@
 # Reporte de resultados — hélice armchair de 480 átomos dopada con N
 
-**Estado:** 11 de diciembre de 2026.
+**Estado:** 14 de diciembre de 2026.
 - Completo con tbkit.
 - Validación con DFT:
-  - L1 y L3 (geometrías y gaps): completas;
+  - L1 y L3 (geometrías, gaps y energías de los 9 sitios): completas;
   - fragmentos y calibración con el grafeno: completos;
-  - L4 (XPS por ΔSCF) y L5 (Raman estático): en curso en la Legion.
+  - L4 (XPS por ΔSCF): completo (5 N 1s y 5 C 1s);
+  - L5 (Raman estático): pendiente, después de L4.
 
 Los métodos están en `METODOS.md`; las secciones se citan aquí como §. Las frecuencias son las del
 modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9385, §11.4).
@@ -18,9 +19,14 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
    - Gap de 0.55 eV con tbkit y de 0.37 eV con PBE.
    - Su Raman resonante depende fuertemente del láser: la banda dominante cambia de
      1539 (1445) cm⁻¹ a 1.96 eV, a 1499 (1407) cm⁻¹ a 2.33 eV y a 1792 (1682) cm⁻¹ a 2.54 eV.
-2. **Los pentágonos y los heptágonos producen el espectro.** A 2.33 eV, el 36 % de la actividad
-   Raman sale de modos concentrados en los pentágonos, que solo tienen el 21 % de los átomos. Otro
-   34 % sale de los heptágonos, con el 29 % de los átomos.
+2. **Los pentágonos pesan algo más de lo que les toca en el Raman; los heptágonos, menos.**
+   - Sin umbral, la actividad sobre los átomos de pentágono es 1.07–1.16 veces su fracción de
+     átomos, y sobre los de heptágono, 0.68–0.93 veces. Lo mismo sale en la coil de 204 átomos
+     (1.08–1.18 y 0.80–0.91).
+   - Los modos con peso en los pentágonos llevan entre un tercio y la mitad de la actividad en las
+     dos espirales.
+   - El espectro, sin embargo, no lo «producen» los anillos 5/7: es un espectro de toda la red, con
+     los modos de los pentágonos algo favorecidos (§1, prueba de robustez).
 3. **El N no crea bandas Raman fuertes nuevas: redistribuye la intensidad.**
    - Las posiciones de los picos cambian menos de 2 cm⁻¹.
    - Lo que cambia son las intensidades relativas.
@@ -30,8 +36,12 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
    - La intensidad IR total crece entre 1.4 y 2.4 veces respecto a la pristine.
    - Cada motivo tiene bandas propias: el N grafítico, un grupo en 1734–1780 cm⁻¹; la amina, el
      N–H en 3298 cm⁻¹ y la tijera NH₂; el N en pentágono, un modo local en 1682 cm⁻¹.
-5. **En XPS, el orden de los N 1s es piridínico < N en pentágono < amina ≲ grafítico.** El
-   piridínico está unos 2.2 eV por debajo del grafítico.
+5. **XPS de N 1s, validado con GPAW ΔSCF (L4).**
+   - El piridínico está 2.5 eV por debajo del grafítico en PBE (2.2 eV en tbkit). Con el ancla de la
+     literatura cae en 398.5–398.6 eV, donde se asigna experimentalmente.
+   - La amina y el N en pentágono quedan a menos de 0.6 eV del grafítico en los dos métodos, pero su
+     orden entre ellos se invierte: PBE da amina −0.51 y N en pentágono −0.22 eV.
+   - Error de tbkit frente a GPAW: RMS 0.40 eV, mejor que el ~1.2 eV esperado sin calibrar.
 6. **El piridínico es un límite del modelo.** `xu_chn` colapsa su divacancia y PBE la reabre
    (§11.3). Sus espectros vibracionales se muestran marcados (†) y no se interpretan.
 
@@ -75,19 +85,50 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
 - La banda más fuerte está en 1792 (1682) cm⁻¹.
 - Le siguen 1542 (1447) con 0.40 y 1693 (1588) con 0.23.
 
+**IR a lo largo del eje** (fase de Berry, `ir_axial/RESUMEN.md`; detalle en métodos §7):
+- La banda más fuerte está en 1384 (1299) cm⁻¹. Le siguen 1251 (1174), 1643 (1542), 852 (800) y
+  924 (867), todas con ~0.40.
+- La componente axial suma 641 km/mol, frente a 1141 en el plano (bordes abiertos).
+- Dopadas, xy / z (km/mol): grafítico 1658 / 704, amina 1854 / 865, piridínico 1631 / 920,
+  pentágono 2456 / 942. Los picos z son los exactos en los 10 mayores de cada una. En el pentágono
+  la incrustación falla en 6 de esos 10 picos (1206.6 cm⁻¹ queda en el 29 % del valor exacto), así
+  que solo esos 10 picos son fiables.
+
 **Origen de los modos** (`dopados/origen_modos.json`, láser de 2.33 eV):
 
 | Origen | Fracción de la actividad Raman |
 |---|---|
-| Pentágonos | 0.36 |
-| Heptágonos | 0.34 |
+| Modos de pentágonos | 0.36 |
+| Modos de heptágonos | 0.34 |
 | Repartido | 0.30 |
 
-Los anillos no hexagonales concentran la actividad, sobre todo los pentágonos: 100 de los 480
-átomos (21 %) y el 36 % de la actividad. Los heptágonos tienen 140 átomos (29 %) y el 34 %. Los
-modos de esos anillos se clasifican así cuando su peso en ellos supera 1.3 veces la fracción de
-átomos (§8). La lectura es que la mayor parte del Raman sale de los defectos topológicos y no de
-los brazos hexagonales.
+Un modo se llama «de pentágonos» cuando su peso en ellos supera 1.3 veces su fracción de átomos
+(100 de 480, el 21 %; heptágonos, 140, el 29 %). Esa clasificación por umbral exagera el papel de
+los anillos: un modo «de pentágonos» puede tener todavía la mayor parte de su peso en los
+hexágonos.
+
+**Prueba de robustez** (`dopados/robustez_5_7.json`, `scripts/robustez_5_7.py`). Se midió el peso
+de la actividad directamente sobre los átomos de cada anillo, sin umbral, y se repitió todo en la
+coil de 204 átomos:
+
+| Espiral | Láser | Peso de la actividad / fracción de átomos: pentágonos | heptágonos | hexágonos |
+|---|---|---|---|---|
+| hélice 480 | 1.96 eV | 1.16 | 0.68 | 1.12 |
+| hélice 480 | 2.33 eV | 1.08 | 0.93 | 1.01 |
+| hélice 480 | 2.54 eV | 1.07 | 0.90 | 1.03 |
+| coil 204 | 1.96 eV | 1.08 | 0.91 | 1.05 |
+| coil 204 | 2.33 eV | 1.18 | 0.80 | 1.11 |
+| coil 204 | 2.54 eV | 1.09 | 0.89 | 1.06 |
+
+- **Lo robusto:** en las dos espirales y con los tres láseres, los pentágonos están ligeramente
+  sobrerrepresentados (+7 a +18 %) y los heptágonos infrarrepresentados (−7 a −32 %).
+- **Lo que no se sostiene:** que el Raman «salga de los defectos topológicos». El peso de la
+  actividad sigue de cerca la distribución de átomos.
+- **Con umbral:** la fracción de actividad en modos «de pentágonos» se mantiene entre 0.33 y 0.53
+  para umbrales de 1.15 a 1.5 en las dos espirales. En modos «de heptágonos» cae con el umbral
+  (hasta 0.07 en la coil).
+- **Conclusión:** los modos con peso en los pentágonos son un componente constante e importante del
+  espectro, pero no un dominio de los anillos 5/7.
 
 ![Origen de los modos a 2.33 eV](figuras/origen_modos_2.33eV.png)
 
@@ -103,14 +144,17 @@ motivo (§4).
 | N grafítico | g024 | g027: +0.060 / +0.038 |
 | Amina | a031_h037 | a037_h031: +0.017 / +0.085 |
 | Piridínico† | p037_038 | p026_113: +2.61 / +1.01 |
-| N en pentágono | q029_034_030 | q028_027_023: +0.99 / PBE pendiente |
+| N en pentágono | q029_034_030 | q028_027_023: +0.99 / +0.97 |
+
+Tercer sitio grafítico, g017: +0.077 eV en tbkit y −0.014 eV en PBE.
 
 **Lectura.**
-- **Orden:** PBE confirma el orden de tbkit en los tres motivos ya calculados.
+- **Orden:** PBE confirma el orden de tbkit en los cuatro motivos. La única inversión es g017
+  frente a g024, por 14 meV, dentro de la precisión de los dos métodos.
 - **Grafítico y amina:** los sitios están a decenas de meV entre sí en los dos métodos. No hay un
   sitio claramente preferido dentro de la hélice; el N se repartiría entre varios.
-- **N en pentágono:** el mejor sitio queda 1 eV por debajo del siguiente en tbkit, una preferencia
-  fuerte, a confirmar con PBE.
+- **N en pentágono:** el mejor sitio queda 1 eV por debajo del siguiente, con casi el mismo valor
+  en tbkit (0.99) y en PBE (0.97). Es una preferencia fuerte y confirmada.
 - **Pirrólico N–H:** no es estable en el modelo. La vacancia se cierra y el N queda
   tetracoordinado, así que se sustituyó por el N en pentágono sin H.
 
@@ -173,9 +217,9 @@ motivo (§4).
 | N en pentágono | 1504 (1412) | 44 % |
 
 **Lectura.**
-- La fracción de actividad de los anillos no hexagonales se mantiene en todos los dopados (~30 % en
-  los pentágonos).
-- El N no tapa la firma de los defectos topológicos: se suma a ella.
+- La fracción de actividad en modos «de pentágonos» se mantiene en todos los dopados (~0.26–0.30 a
+  2.33 eV, frente a 0.36 en la pristine). Parte de ella pasa a los modos locales del dopante.
+- El N no borra la contribución de la red con 5/7: se suma a ella.
 
 ---
 
@@ -193,37 +237,69 @@ motivo (§4).
 - Para la amina, el factor del grafeno no se aplica a sus modos N–H (§11.4). Sus errores medidos
   frente a PBE son de −1 % en los estiramientos (3298 → ~3335 cm⁻¹) y de −10 % en la tijera
   (1459 → ~1612 cm⁻¹ en PBE).
+- Intensidades calculadas en la caja 3D. Con bordes abiertos (métodos §7) bajan a ~0.55 veces en
+  todas las estructuras, sin cambiar la forma (r ≥ 0.995); los cocientes de la tabla pasan a 1.68,
+  1.80, 2.29 y 1.47.
 
 ---
 
-## 6. XPS (tbkit, sin calibrar)
+## 6. XPS: tbkit y GPAW ΔSCF (L4)
 
-![XPS de tbkit](figuras/xps_tbkit.png)
+![XPS](figuras/xps_tbkit.png)
 
 La figura lleva un eje superior de energía de enlace anclado en N grafítico = 401.1 eV y en C sp²
 medio = 284.5 eV (literatura; §10 de los métodos). Es una constante por panel: el orden y la
-separación siguen siendo del modelo, y cada valor absoluto lleva el error de ~1 eV del método sin
-calibrar.
+separación siguen siendo los calculados. Los rombos negros son GPAW ΔSCF sobre las mismas
+geometrías, con la misma referencia (`../legion/helix480_xps/compare.json`).
 
 **N 1s** (respecto al N grafítico; entre paréntesis, en el eje anclado):
 
-| Sitio | Desplazamiento (eV) |
-|---|---|
-| Amina, N480 | −0.16 (400.9) |
-| N en pentágono, N33 | −0.70 (400.4) |
-| Piridínico, N31 (geometría corregida) | −2.24 (398.9) |
-| Piridínico, N40 (geometría corregida) | −2.11 (399.0) |
+| Sitio | tbkit (eV) | GPAW ΔSCF (eV) | tbkit − GPAW |
+|---|---|---|---|
+| N grafítico, N24 | 0 (401.1) | 0 (401.1) | — |
+| Amina, N480 | −0.16 (400.9) | −0.51 (400.6) | +0.35 |
+| N en pentágono, N33 | −0.70 (400.4) | −0.22 (400.9) | −0.48 |
+| Piridínico, N31 (geometría corregida) | −2.24 (398.9) | −2.52 (398.6) | +0.28 |
+| Piridínico, N40 (geometría corregida) | −2.11 (399.0) | −2.57 (398.5) | +0.46 |
 
-El orden reproduce la secuencia habitual de asignación (piridínico a menor energía de enlace y
-grafítico a mayor). La separación amina–grafítico es pequeña en el modelo. L4 dirá si PBE la
-amplía.
+**Lectura.**
+- **Separación grande, confirmada:** el piridínico queda 2.5 eV por debajo del grafítico en PBE.
+  Con el ancla cae en 398.5–398.6 eV, el valor con que se asigna el N piridínico en los
+  espectros. No se ajustó nada para llegar ahí.
+- **Separaciones pequeñas, no resueltas por tbkit:** la amina y el N en pentágono están los dos a
+  menos de 0.6 eV del grafítico, pero tbkit invierte su orden. PBE pone la amina más abajo
+  (−0.51 eV), más cerca de los ~400 eV que se le suelen asignar.
+- **Error de tbkit:** RMS 0.40 eV y r = 0.95 en 4 sitios, mejor que el ~1.2 eV medido en otros
+  conjuntos sin calibrar. Conclusión práctica: tbkit separa bien los N 1s que difieren en más de
+  ~1 eV (piridínico frente al resto), no los que difieren en décimas.
 
-**C 1s:**
-- **Pristine:** los 480 C se reparten en 0.5 eV (de −0.33 a +0.17 eV), por la curvatura y los
-  anillos 5/7.
-- **C unidos al N grafítico:** +0.19 a +0.28 eV.
-- **C sp³:** C31 de la amina +0.63 eV y C29 del N en pentágono +0.80 eV. Son los desplazamientos
-  más grandes, la firma de la rehibridación.
+**C 1s** (respecto a la pristine; GPAW toma como referencia C2, que difiere de la media de tbkit
+en 0.005 eV):
+
+| Sitio | tbkit (eV) | GPAW ΔSCF (eV) | En el eje anclado, GPAW (eV) |
+|---|---|---|---|
+| N en pentágono, C29 (sp³, unido al N) | +0.80 | +1.99 | 286.5 |
+| Amina, C31 (sp³, unido al NH₂) | +0.63 | +1.03 | 285.5 |
+| Pristine, C2 (referencia) | 0 | 0 | 284.5 |
+| Piridínico, C27 (unido a N) | −0.44 | −0.38 | 284.1 |
+| Pristine, C38 | −0.33 | −0.75 | 283.8 |
+
+**Lectura.**
+- **Orden:** se mantiene para los C sp³ y la referencia. Solo se invierten C27 y C38, los dos por
+  debajo de la referencia.
+- **tbkit comprime la escala del C 1s:** los desplazamientos de los C sp³ son 1.6–2.5 veces más
+  grandes en PBE (r = 0.96, RMS 0.66 eV en 4 sitios).
+- **Predicción:** el C sp³ unido al N en pentágono da una componente a ~286.5 eV, 2 eV por encima
+  del C sp², y el de la amina otra a ~285.5 eV. Es la región que en los espectros se asigna a C–N y
+  C sp³.
+- **Pristine:** los C de la red curva se reparten más en PBE que en tbkit (C38 −0.75 frente a
+  −0.33 eV). El ancho del C 1s de la hélice sin dopar sería mayor que el que da el modelo.
+- **Por qué C38:** es un C de pentágono con fuerte piramidalización (13.8°, frente a 9.0° de C2,
+  que está entre tres hexágonos). En tbkit, el desplazamiento de los 48 sitios de la pristine sigue
+  a la piramidalización (r = −0.91), y los C de pentágono quedan en promedio 0.29 eV por debajo. Es
+  física de la curvatura, no un artefacto. C2 sirve como referencia: en tbkit cae a 0.005 eV de la
+  media de los 480 C. Predicción: los C de pentágono dan un hombro del C 1s hacia energías bajas
+  (~283.8–284.2 eV).
 
 ---
 
@@ -234,25 +310,43 @@ amplía.
 | Gaps PBE frente a tbkit (L1, L3) | tbkit +0.1–0.3 eV; mismo orden salvo amina/N en pentágono | gaps cualitativos |
 | Fuerzas PBE en las geometrías de tbkit (L3) | fondo uniforme de 0.78 eV/Å por la red 0.8 % corta; grafítico, amina y N en pentágono no lo superan | geometrías aceptables |
 | Fuerzas PBE en el piridínico (L3) | 7.9 eV/Å (p037_038) y 4.7 eV/Å (p026_113) | geometría colapsada |
+| ΔE dentro de cada motivo (L3, 9 sitios) | mismo orden en los 4 motivos; N en pentágono 0.99 frente a 0.97 eV | cribado de tbkit confirmado |
+| N 1s, GPAW ΔSCF (L4) | RMS 0.40 eV, r = 0.95; piridínico −2.5 eV confirmado; amina y N en pentágono invertidos | XPS fiable para diferencias > 1 eV |
+| C 1s, GPAW ΔSCF (L4) | r = 0.96, RMS 0.66 eV; orden de los C sp³ correcto; escala comprimida (PBE 1.6–2.5×) | C 1s cualitativo; usar los valores de GPAW |
+| Reparto 5/7 de la actividad Raman (hélice y coil 204) | pentágonos ×1.07–1.18, heptágonos ×0.68–0.93 | sin dominio 5/7; pentágonos algo favorecidos |
 | Fragmento de la amina | C–N −0.05 Å; N–H −1 %; tijera −10 % | errores declarados |
 | Fragmento piridínico | PBE reabre la divacancia: N···N de 1.97 a 2.64 Å | piridínico marcado †; XPS recalculado |
 | G del grafeno | tbkit 1686, PBE 1607, experimento 1582 cm⁻¹ | factor 0.9385 en el eje secundario |
 | Factor PBE/tbkit, grafeno frente a coil | 0.951–0.954 frente a 0.950 | el factor se transfiere a la red 5/7 |
+| ∂α/∂Q estático, bordes abiertos (L5, 5 modos) | 0.35–1.0× GPAW, signo correcto en los 4 activos; amina 1388 falla | con kT 0.01: signo correcto, tamaño ×0.45–0.65, sin bandas falsas; resonante sin validar |
+| IR con bordes abiertos | absolutas ×0.52–0.57; forma r ≥ 0.995; cocientes dopado/pristine ±0.13 | conclusiones del IR intactas |
 
 ---
 
 ## 8. Lo que falta y dónde entra
 
-- **L4, XPS por ΔSCF con GPAW** (estimado para el 14 de diciembre). Validará el orden y la
-  separación de los N 1s y C 1s de la sección 6. Es la prueba más directa del modelo para XPS. Si el
-  orden se mantiene, la tabla de la sección 6 pasa a llevar los valores de GPAW al lado.
-- **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~17 de diciembre). Tres modos: el local más intenso
-  de la amina, del N grafítico y del N en pentágono. Validará el orden de las actividades Raman que
-  sostiene la sección 4. El piridínico no se calcula (§11.5).
-- **L3, q028_027_023.** Su ΔE en PBE confirmará si la preferencia de 1 eV del N en pentágono es
-  real.
-
-Cuando lleguen, se actualizan las secciones 2, 4, 6 y 7 de este reporte y la §11 de los métodos.
+- **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~18 de diciembre). Primer modo (amina) hecho: el
+  Raman de tbkit en el plano perpendicular al eje no coincide con GPAW porque la respuesta
+  periódica no tiene campos locales. Con apantallamiento por cargas autoconsistentes, el α estático
+  cae a 10 % de GPAW y el signo de ∂α/∂Q se corrige, pero su tamaño sigue ~2.7 veces grande
+  (§11.5). **Las intensidades Raman de la sección 4 quedan sin validar**; las frecuencias, el
+  origen de los modos y el IR no dependen de esto. El N grafítico da lo mismo: sin apantallar,
+  50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. El N
+  en pentágono, cuyo modo cambia de signo en GPAW, también sale con el signo correcto y la misma
+  actividad (0.97). Ronda 1: signo correcto en los 3 modos, tamaño 1–2.7 veces; la Ronda 2 (modos
+  más intensos) está en marcha. Su primer modo (amina, 1681 cm⁻¹, el más intenso de tbkit) falla
+  la predicción a ciegas: tbkit apantallado −86/−83 frente a −1.0/−1.3 de GPAW; el segundo (N
+  grafítico, 1540 cm⁻¹) acierta el signo con tamaño 1.5–1.7 veces. **Las intensidades
+  Raman de tbkit no son fiables ni siquiera con apantallamiento**; el artículo debería usar el
+  Raman solo por frecuencias y asignación de modos.
+  **Bordes abiertos (métodos §11.5).** Todo lo anterior se calculó en la caja 3D, cuya supercelda
+  inflaba ∂α/∂Q ~2.8 veces. Con bordes abiertos, el tamaño queda en 0.35–1.0 veces el de GPAW con
+  el signo correcto en los 4 modos activos; la amina 1388 seguía fallando con kT 0.05 eV. **Con kT 0.01 eV (el de GPAW)
+  el fallo desaparece** (−2.1/−2.1 frente a −1.0/−1.3): era el ensanchamiento electrónico, no el
+  modelo. Con kT 0.01, signo correcto en los 4 modos activos y tamaño uniformemente bajo (amplitud
+  0.45–0.65 veces GPAW, como el α en el plano, ~35 % bajo). El IR casi no cambia con kT (≤ 15 %). El Raman estático de tbkit con bordes abiertos es semicuantitativo; el
+  resonante de la sección 4 sigue sin campos locales y sin validar.
+Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
 
 ---
 

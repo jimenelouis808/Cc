@@ -292,14 +292,49 @@ deslocalizados que son débiles en la pristine se omiten en ambos lados.
 - El SCC del estado base es el único apantallamiento, y se suma el término explícito Q_A E.
 - Por la relación de Maxwell, esto equivale a ∂μ_j/∂x_{a,i}, con 4 soluciones SCC por estructura en
   lugar de 6 por átomo.
-- La componente a lo largo del eje periódico requeriría la fase de Berry y no se calculó. El IR
-  corresponde, por tanto, a luz polarizada perpendicular al eje (modos con |m| = 1 en la pristine).
+- Estas cargas dan solo la luz polarizada perpendicular al eje (modos con |m| = 1 en la pristine).
+  La componente a lo largo del eje se calculó después con la fase de Berry (párrafo «Componente
+  axial» más abajo).
 
 **Intensidades.**
 - Se obtienen en km/mol después de imponer la regla de suma Σ_a Z*_a = 0. El residuo de la pristine
   es 2.7 × 10⁻¹¹ e.
 - En las estructuras dopadas, las cargas de Born se calculan sobre la hélice dopada entera, sin
   incrustar, y se proyectan sobre los modos de la hessiana incrustada.
+
+**Bordes abiertos (`scripts/ir_hilo.py`, `ir_hilo/`).**
+- El SCC periódico de las cargas de Born tiene la misma supercelda que el α (§11.5): en un campo
+  transversal, cada hélice siente los dipolos inducidos de sus imágenes. Se repitieron con
+  `born_by_field(wire=True)`, que usa el γ con imágenes solo a lo largo del eje
+  (`dipoles.wire_gamma`), mismo campo, k y kT. En una pila de piridinas, Z* cambia un 11 % entre 3 y
+  12 Å de vacío con el γ de Ewald y nada con el del hilo (test de tbkit, fuerzas comprobadas contra
+  diferencias finitas de la energía).
+- Hélice: las intensidades absolutas bajan a 0.52–0.57 veces en las cinco estructuras; la forma no
+  cambia (r ≥ 0.995 modo a modo, mismos picos; los pares degenerados, que la caja de 44.5 × 43.4 Å
+  separaba, salen iguales). IR total dopado/pristine, caja → bordes abiertos: grafítico 1.72 → 1.68,
+  amina 1.76 → 1.80, pentágono 2.42 → 2.29, piridínico 1.42 → 1.47.
+- Las intensidades en km/mol del reporte son las de la caja; los valores absolutos con bordes
+  abiertos son ~0.55 veces esos. Los cocientes y las formas no cambian.
+
+**Componente axial (`scripts/ir_axial.py`, `ir_axial_modos.py`, `ir_axial_resumen.py`, `ir_axial/`).**
+- μ_z de una cadena periódica no es una suma de cargas por posiciones: se obtiene de la fase de Berry
+  de las bandas ocupadas a lo largo del eje (`tbkit.infrared.axial_dipole`, nk = 4, kT 0.01 eV,
+  bordes abiertos), y ΔΦ entre dos geometrías con `axial_dipole_difference` (sin saltos de 2π).
+- Z*_{a,iz} = ∂μ_z/∂x_{a,i} por desplazamientos de ±0.005 Å. Pristine: un átomo por órbita del
+  tornillo C10, girado al resto; residuo de la regla de suma 0.003 e.
+- Dopadas: filas propias para los átomos a menos de 6 Å de algún N; fuera, las de la pristine. Las
+  columnas x, y se toman de las cargas por campo de la hélice dopada entera (exactas); solo la
+  columna z es incrustada, con residuos de 0.13–0.29 e.
+- Control del error de la incrustación: en los 10 picos z mayores de cada dopada se recalculó dμ/dQ
+  desplazando la hélice entera a lo largo del modo (±0.005 Å en el átomo que más se mueve). Picos
+  dentro del ±10 %: piridínico 10/10, amina 9/10 (922.8 cm⁻¹ −20 %), grafítico 8/10 (1206.5 cm⁻¹
+  −36 %, 1252 cm⁻¹ −12 %), pentágono 4/10 (1206.6 cm⁻¹ −71 %, 1381.8 cm⁻¹ +47 %). En x, y el mismo
+  desplazamiento coincide con las cargas por campo a tres cifras.
+- Los espectros axiales usan la z exacta en esos 10 picos y la incrustada en el resto
+  (`*_lineas_corregidas.csv`). En el pentágono (número impar de electrones, par frontera casi
+  degenerado) los picos z fuera de los controlados son inciertos; se reportan solo los exactos.
+- IR total (km/mol, bordes abiertos), xy / z: pristine 1141 / 641, grafítico 1658 / 704, amina
+  1854 / 865, piridínico 1631 / 920, pentágono 2456 / 942 (`ir_axial/RESUMEN.md`).
 
 ---
 
@@ -313,6 +348,12 @@ Cada modo calculado se clasificó por dónde está su peso w_i = |e_i|² (vector
   con `tbkit.sites.ring_atoms`, que exige que el ciclo se cierre en el espacio y no a través de la
   frontera periódica.
 - **«repartido»:** el resto.
+
+**Prueba sin umbral** (`scripts/robustez_5_7.py`). Como la clasificación depende del umbral, se
+calculó también el peso de la actividad sobre los átomos de cada tipo de anillo,
+P_r = Σ_k S_k w_k(r) / Σ_k S_k, y su cociente con la fracción de átomos de r. Se hizo para la
+hélice y para la coil de 204 átomos, con los tres láseres, y para umbrales de 1.15, 1.3 y 1.5
+(`dopados/robustez_5_7.json`).
 
 La figura de origen muestra:
 - barras de actividad por modo, coloreadas por clase;
@@ -394,6 +435,8 @@ Resultados (`../legion/helix480/compare.json` y `../legion/helix480_dopants/comp
 | g027 | — | 0.065* | 1.63 | 0.90 / 0.76 |
 | a037_h031 | — | 0.296 | 1.75 | 0.93 / 0.76 |
 | p026_113 | — | 0.314 | 4.67 | 1.62 / 0.76 |
+| g017 | — | 0.010* | 1.72 | 0.90 / 0.76 |
+| q028_027_023 | — | 0.060* | 1.52 | 0.73 / 0.78 |
 
 \* Número impar de electrones (ver sección 9).
 
@@ -413,9 +456,10 @@ En q029_034_030, la f_max de toda la hélice (3.23 eV/Å) está lejos del dopant
   | N grafítico | g027 frente a g024 | +0.060 | +0.038 |
   | amina | a037_h031 frente a a031_h037 | +0.017 | +0.085 |
   | piridínico | p026_113 frente a p037_038 | +2.61 | +1.01 |
-  | N en pentágono | q028_027_023 frente a q029_034_030 | +0.99 | pendiente |
+  | N grafítico | g017 frente a g024 | +0.077 | −0.014 |
+  | N en pentágono | q028_027_023 frente a q029_034_030 | +0.99 | +0.97 |
 
-  El orden se mantiene en los tres motivos comprobados. En el grafítico y la amina, las diferencias
+  El orden se mantiene en los cuatro motivos; la única inversión (g017 frente a g024) es de 14 meV, dentro de la precisión. El N en pentágono tiene una preferencia de sitio fuerte y cuantitativamente reproducida (0.99 frente a 0.97 eV). En el grafítico y la amina, las diferencias
   son de decenas de meV en ambos métodos. En el piridínico, la magnitud no es comparable: los dos
   sitios se calcularon con la divacancia colapsada de `xu_chn`, y el segundo también supera el fondo
   de fuerzas (4.67 eV/Å).
@@ -536,7 +580,7 @@ la rompen):
 - Las frecuencias, los espectros y los archivos de datos se dan siempre sin escalar.
 - No se aplica a la región N–H (> 3000 cm⁻¹), cuyo error es distinto (sección 11.2).
 
-### 11.5 Cálculos en curso (L4 y L5)
+### 11.5 XPS ΔSCF (L4, completo) y Raman estático (L5, en curso)
 
 **L4: XPS por ΔSCF con GPAW** (`../legion/helix480_xps`).
 - Diez huecos 1s, con setups de hueco completo y sin carga añadida (el setup ya lleva el +1).
@@ -544,6 +588,14 @@ la rompen):
   piridínico usa la geometría corregida de 11.3.
 - Sitios N 1s: g024 N24 (referencia), amina N480, q029 N33 y piridínico N31 y N40.
 - Sitios C 1s: pristine C2 (referencia) y C38, q029 C29 (sp³), amina C31 y piridínico C27.
+- **Resultado N 1s (completo).** Desplazamientos GPAW respecto a g024 N24: amina −0.51, N en
+  pentágono −0.22, piridínico N31 −2.52 y N40 −2.57 eV. Frente a tbkit: r = 0.95 y RMS 0.40 eV en
+  4 sitios. La separación del piridínico se confirma; el orden entre amina y N en pentágono, que
+  difieren en 0.3 eV, se invierte en tbkit.
+- **Resultado C 1s (completo).** Respecto a pristine C2: q029 C29 +1.99, amina C31 +1.03,
+  piridínico C27 −0.38 y pristine C38 −0.75 eV. Frente a tbkit: r = 0.96 y RMS 0.66 eV; el orden de
+  los C sp³ se mantiene y tbkit comprime la escala (los C sp³ salen 1.6–2.5 veces más desplazados en
+  PBE).
 
 **L5: Raman estático por campo finito con GPAW** (`../legion/helix480_raman`).
 - Hasta tres modos por dopante: el local más intenso, el más intenso en total y un control débil.
@@ -554,6 +606,105 @@ la rompen):
 - Se compara con el ∂α/∂Q estático (ω = 0) de tbkit en los mismos modos y desplazamientos. GPAW no
   da la resonancia, de modo que esta comparación valida el orden de las actividades, no las
   intensidades resonantes.
+- **Primer modo (amina, modo 1259, 1537 cm⁻¹).** El ∂α/∂Q estático de tbkit que se había preparado
+  (partículas independientes, sin campos locales) no coincide con GPAW: actividad 0.30 de la de
+  GPAW y signos opuestos en yy y xy. El diagnóstico (`scripts/l5_campo_tbkit.py`,
+  `l5_campo/amina_a031_h037_1259.json`) muestra que la causa es la falta de apantallamiento:
+  - α en el plano: partículas independientes ~5900–6300 Å³; tbkit por campo finito con cargas
+    autoconsistentes 1258 Å³; GPAW 1139 Å³.
+  - ∂α/∂Q sin apantallar es inestable: −730/−933/+362 en estas geometrías frente a −3.8/+14.8/−5.4
+    con el desplazamiento de modes.json.
+  - ∂α/∂Q apantallado (xx, yy, xy): −57/−57/−5 frente a GPAW −19/−23/+6.5. Los componentes
+    dominantes tienen el signo correcto, pero son ~2.7 veces más grandes; la actividad, ~6.6 veces.
+  - Consecuencia: las intensidades del Raman resonante (respuesta periódica de partículas
+    independientes, sin campos locales) no están validadas en el plano perpendicular al eje. El IR
+    no tiene este problema: sus cargas de Born se calculan por campo finito con cargas
+    autoconsistentes (§7).
+- **Segundo modo (N grafítico, modo 955, 1208 cm⁻¹).** Sin apantallar, tbkit da ∂α/∂Q 50 veces el
+  de GPAW (−1206/−1120/+188 frente a −24/−26/+3), con la hélice casi metálica (gap PBE 0.018 eV).
+  Apantallado: −57/−51/+0.2, y α en el plano 1265–1318 Å³ frente a 1147–1161 Å³ de GPAW. Con los
+  dos modos, el ∂α/∂Q apantallado de tbkit tiene el signo de GPAW en los componentes dominantes y
+  un tamaño 2.2–2.7 veces mayor (actividad 4.7–6.6 veces). Que el factor sea parecido en los dos
+  modos sugiere un error de escala más que de orden; con dos modos no se puede afirmar.
+- **Tercer modo (N en pentágono, modo 1252, 1538 cm⁻¹): la prueba del signo.** GPAW da el signo
+  contrario a los otros dos modos (+23.5/+36.4/−3.9). tbkit apantallado lo reproduce (+32/+28/−4.7),
+  con una actividad igual a la de GPAW (cociente 0.97). Sin apantallar daba +806/+1713/−236.
+  **Ronda 1, conclusión:** apantallado, tbkit acierta el signo de los componentes dominantes en los
+  3 modos; el tamaño va de 1 a 2.7 veces el de GPAW (actividad de 1 a 6.6 veces). El factor no es
+  uniforme, así que no se puede usar una sola escala. Predicciones a ciegas de la Ronda 2 en
+  `l5_campo/`, fijadas antes de que GPAW las calcule.
+- **Ronda 2, primer modo (amina, modo 1388, 1681 cm⁻¹; el más intenso del Raman resonante de
+  tbkit).** La predicción a ciegas falla: tbkit apantallado −86.5/−83.0/−13.9, GPAW −1.0/−1.3/+0.4
+  (sin apantallar, −726/−927/+359). En el plano, PBE da este modo casi inactivo en el límite
+  estático y tbkit no. Como GPAW no da la componente a lo largo del eje (zz), no se sabe si la
+  actividad resonante de tbkit de este modo viene de ahí. Lectura: el apantallamiento de tbkit
+  (solo cargas; los dipolos intraatómicos no se apantallan en sistemas periódicos) no basta para
+  las intensidades en el plano.
+- **Ronda 2, segundo modo (N grafítico, modo 1252, 1540 cm⁻¹).** La predicción a ciegas acierta
+  el signo: tbkit apantallado +52.0/+60.6/+7.8, GPAW +34.4/+35.1/+0.2 (sin apantallar,
+  +983/+894/−125); tamaño 1.5–1.7 veces. Reproduce además el cambio de signo respecto al modo 955
+  del mismo dopante (−57/−51 → +52/+61; GPAW −24/−26 → +34/+35). Balance de los 5 modos con GPAW:
+  signo correcto en 4, factor 1–2.7 en los activos, y un modo (amina 1388) que tbkit da activo y
+  PBE inactivo.
+- **Bordes abiertos (`tbkit.dipoles.polarizability_wire`, `scripts/l5_hilo_tbkit.py`, `l5_hilo/`).**
+  El α por campo finito de los puntos anteriores usaba el SCC periódico, cuyo γ de Ewald trata el
+  vacío alrededor de la hélice como una supercelda: en un campo transversal, cada hélice siente los
+  dipolos inducidos de sus imágenes, a ~44 Å (contorno tinfoil). Se repitió sumando cada interacción
+  solo sobre las imágenes a lo largo del eje (`dipoles.wire_kernel`; la cola de línea de carga,
+  igual para todo par, se resta y no la siente ningún cambio neutro), en dos variantes: solo cargas,
+  y completa (cargas, dipolos intraatómicos y polarizabilidad extra, apantallados entre sí). Kernel
+  convergido en las imágenes (300 frente a 600: 10⁻⁶ relativo); una molécula en una celda larga da su
+  α finito y el resultado no depende del vacío (tests de tbkit). k = 2 a lo largo del eje, kT 0.05 eV,
+  campo 0.005 V/Å.
+  - α en el plano: 790–816 Å³ (cargas) y 840–875 Å³ (completa), frente a 1258–1340 Å³ en la caja y
+    1139–1205 Å³ de GPAW. La caja inflaba α ~60 % y ∂α/∂Q ~2.8 veces, casi igual en todos los modos.
+  - ∂α/∂Q (xx/yy/xy, Å²/amu^½):
+
+  | Modo | tbkit, bordes abiertos (completo) | tbkit, caja 3D | GPAW |
+  |---|---|---|---|
+  | amina 1259 | −20.7/−20.0/−2.0 | −57/−57/−5 | −19.0/−23.1/+6.5 |
+  | amina 1388 | −32.1/−29.3/−5.1 | −86.5/−83.0/−13.9 | −1.0/−1.3/+0.4 |
+  | grafítico 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
+  | grafítico 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
+  | pentágono 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
+  | pentágono 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | pendiente |
+  - Los dipolos intraatómicos y la polarizabilidad extra cambian ∂α/∂Q menos de un 2 %.
+  - **Conclusión.** El exceso de 1–2.7 veces de las rondas anteriores era la supercelda. Con bordes
+    abiertos, el tamaño es 0.35–1.0 veces el de GPAW (amina 1259 0.97, grafítico 955 0.78,
+    grafítico 1252 0.58, pentágono 1252 0.35) con el signo correcto en los 4 modos activos. La amina
+    1388 sigue fallando (−32/−29 frente a −1.0/−1.3), así que no es la caja ni el apantallamiento.
+    Ese modo no mueve la amina: su peso a menos de 10 Å del N es 0.00 (participación ~76 átomos, 69 %
+    en el lado opuesto de la hélice); es un modo de la red de carbono. La causa sigue sin
+    identificar. La predicción a ciegas del pentágono 1378 con bordes abiertos
+    queda fijada en la tabla antes de que GPAW la calcule.
+  - El Raman resonante de la sección 4 sigue usando la α periódica de partículas independientes;
+    la versión resonante con bordes abiertos no existe aún en tbkit.
+- **Ensanchamiento electrónico (`scripts/l5_kt_tbkit.py`, `l5_hilo/kt/`,
+  `l5_hilo/pruebas_amina_1388/`).** Todo lo anterior usaba kT 0.05 eV, el del estudio; GPAW usa
+  0.01. Los gaps de tbkit de las hélices dopadas son 0.34–0.41 eV, y en el grafítico y el
+  pentágono el nivel del N está a menos de 0.02 eV de E_F, así que la ocupación térmica entra en
+  la respuesta. Con kT 0.01 (bordes abiertos, cargas):
+
+  | Modo | tbkit kT 0.01 | GPAW | A_tbkit/A_GPAW |
+  |---|---|---|---|
+  | amina 1259 | −9.4/−10.8/+2.7 | −19.0/−23.1/+6.5 | 0.22 |
+  | amina 1388 | −2.1/−2.1/+0.1 | −1.0/−1.3/+0.4 | inactivo en los dos |
+  | grafítico 955 | −17.2/−15.7/−0.4 | −24.2/−25.5/+2.6 | 0.43 |
+  | grafítico 1252 | +15.6/+16.3/+1.1 | +34.4/+35.1/+0.2 | 0.21 |
+  | pentágono 1252 | +16.5/+22.8/−1.4 | +23.5/+36.4/−3.9 | 0.42 |
+
+  - El fallo de la amina 1388 era el ensanchamiento: el mismo desplazamiento sobre la pristine da
+    −26/−27 con kT 0.05 y −2.1/−2.2 con 0.01. La malla de k no influye (k = 4 igual que k = 2:
+    bandas planas a lo largo del eje).
+  - Con kT 0.01, el signo es correcto en los 4 modos activos, el modo inactivo sale inactivo, y el
+    tamaño queda uniformemente bajo (amplitud 0.45–0.65 veces la de GPAW), coherente con un α
+    en el plano ~35 % menor (750 frente a 1150 Å³): un defecto de escala de la base mínima, no de
+    orden. No se reescala (regla de tbkit).
+  - IR con kT 0.01 (`ir_hilo/*_kt0.01.json`): el total cambia −1 % a +15 % y la forma se conserva
+    (r 0.96–0.98). El ensanchamiento pesa en la respuesta Raman, casi nada en el IR.
+  - Criterios de la fase 3 y predicciones a ciegas fijadas antes de GPAW:
+    `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentágono 1378 con kT 0.01:
+    +34.1/+21.3/+12.1; Ronda 3 en `prediccion_ronda3.json`).
 
 ---
 
@@ -568,7 +719,10 @@ la rompen):
 | Estiramientos N–H | −1 % | 11.2 |
 | Divacancia N₄V₂ | colapsada (N···N 1.97 Å frente a 2.64 Å en PBE) | 11.3 |
 | Gap | +0.18 eV frente a PBE (pristine) | 11.1 |
-| N 1s absoluto | sin calibrar; usar solo el orden y la separación | 10 |
+| N 1s | RMS 0.40 eV frente a ΔSCF; separaciones < 0.5 eV no resueltas | 11.5 |
+| C 1s | escala comprimida 1.6–2.5× en los C sp³ frente a ΔSCF (RMS 0.66 eV) | 11.5 |
+| α estático en el plano (bordes abiertos) | −26 % frente a GPAW | 11.5 |
+| ∂α/∂Q estático en el plano (bordes abiertos) | 0.35–1.0× GPAW, signo correcto en 4 de 4 modos activos; amina 1388 activo en tbkit, inactivo en PBE | 11.5 |
 
 **Otras aproximaciones.**
 - **Período fijo:** sin van der Waals, c no se optimiza.

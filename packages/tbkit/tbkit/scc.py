@@ -63,32 +63,75 @@ def _u_atom(system: System, U=None) -> np.ndarray:
     return u_atom
 
 
-#: The last periodic γ and its gradient, keyed by positions, cell and U: the SCC loop and
-#: the forces of the same geometry both need it, and it is the costliest piece of a periodic
-#: SCC step. One entry, so it never grows.
+#: The last periodic γ and its gradient, keyed by positions, cell, U and boundary: the SCC
+#: loop and the forces of the same geometry both need it, and it is the costliest piece of a
+#: periodic SCC step. One entry, so it never grows.
 _GAMMA_CACHE: dict = {}
+
+#: Images each way along a wire's axis in its open-sided γ (converged: 300 and 600 differ by
+#: ~10⁻⁶ relative in the 480-atom helix's response).
+WIRE_IMAGES = 300
+
+
+def boundary(system: System) -> str:
+    """How the SCC sums γ: ``"finite"``; ``"wire"`` (one periodic axis: images along it only,
+    :func:`tbkit.ewald.wire_gamma`, the sides truly open); ``"supercell"`` (Ewald over every
+    periodic axis, :func:`tbkit.ewald.periodic_gamma`; slabs and crystals). A wire takes the
+    supercell only when asked, ``atoms.info["scc_boundary"] = "supercell"``: with it a field
+    across the wire sees the induced dipoles of the image wires beside it."""
+    pbc = np.asarray(system.atoms.get_pbc(), dtype=bool)
+    if not pbc.any():
+        return "finite"
+    choice = system.atoms.info.get("scc_boundary", "open")
+    if choice not in ("open", "supercell"):
+        raise ValueError(f"scc_boundary «{choice}»: 'open' o 'supercell'.")
+    return "wire" if choice == "open" and _wire_axis_index(system) is not None else "supercell"
+
+
+def _wire_axis_index(system: System):
+    """The lattice axis of a wire, or None: exactly one periodic axis that is a lattice. A
+    declared periodic axis no bond crosses and with ``VACUUM_GAP`` or more of empty slab is
+    vacuum, not a lattice (a tube in a box written with pbc on all three axes, as
+    :func:`tbkit.structure_io.auto_periodicity` reads it)."""
+    from .structure_io import VACUUM_GAP, vacuum_gaps
+
+    pbc = np.asarray(system.atoms.get_pbc(), dtype=bool)
+    lattice = pbc.copy()
+    if pbc.sum() > 1:
+        crossed = system.k_axes
+        gaps = vacuum_gaps(system.atoms)
+        for axis in np.flatnonzero(pbc):
+            if not crossed[axis] and gaps[axis] is not None and gaps[axis] >= VACUUM_GAP:
+                lattice[axis] = False
+    return int(np.flatnonzero(lattice)[0]) if lattice.sum() == 1 else None
 
 
 def _periodic_gamma(system: System, U=None):
-    from .ewald import periodic_gamma
+    from .ewald import periodic_gamma, wire_gamma
 
     cell = np.asarray(system.atoms.get_cell())
-    if abs(np.linalg.det(cell)) < 1e-6:
-        raise ValueError("SCC periódico necesita una celda con volumen (las direcciones no "
-                         "periódicas, con vacío suficiente).")
+    kind = boundary(system)
     positions = system.atoms.get_positions()[system.basis.atoms]
     u_atom = _u_atom(system, U)
-    key = (positions.tobytes(), cell.tobytes(), u_atom.tobytes())
+    if kind == "supercell" and abs(np.linalg.det(cell)) < 1e-6:
+        raise ValueError("SCC periódico necesita una celda con volumen (las direcciones no "
+                         "periódicas, con vacío suficiente).")
+    key = (positions.tobytes(), cell.tobytes(), u_atom.tobytes(), kind)
     if _GAMMA_CACHE.get("key") != key:
         _GAMMA_CACHE.clear()
-        _GAMMA_CACHE.update(key=key, value=periodic_gamma(positions, cell, u_atom))
+        if kind == "wire":
+            axis = _wire_axis_index(system)
+            value = wire_gamma(positions, cell[axis], u_atom, WIRE_IMAGES)
+        else:
+            value = periodic_gamma(positions, cell, u_atom)
+        _GAMMA_CACHE.update(key=key, value=value)
     gamma, grad = _GAMMA_CACHE["value"]
     return gamma.copy(), grad
 
 
 def gamma_matrix(system: System, U=None) -> np.ndarray:
-    """γ between the atoms of the model (Klopman-Ohno), eV; summed over images
-    (Ewald) for a periodic system."""
+    """γ between the atoms of the model (Klopman-Ohno), eV; summed over images for a
+    periodic system, as :func:`boundary` says (a wire along its axis only, else Ewald)."""
     if system.periodic:
         return _periodic_gamma(system, U)[0]
     atoms = system.basis.atoms
@@ -124,7 +167,8 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
                     initial_dq: Optional[np.ndarray] = None, kpts=None,
                     weights=None, on_iteration=None,
                     onsite_matrix: Optional[np.ndarray] = None,
-                    external_potential: Optional[np.ndarray] = None) -> SCCResult:
+                    external_potential: Optional[np.ndarray] = None,
+                    gamma: Optional[np.ndarray] = None) -> SCCResult:
     """Solve with self-consistent Mulliken charges.
 
     Parameters
@@ -155,6 +199,10 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
         A fixed potential energy per electron on each model atom (eV, in the order of
         ``system.basis.atoms``), added to the SCC shift like ``field``'s and kept in the
         energy as ``Σ V_A q_A`` (a core hole in :mod:`tbkit.xps`).
+    gamma
+        The γ matrix to use instead of :func:`gamma_matrix` (a wire's open-sided γ,
+        :func:`tbkit.dipoles.wire_gamma`); its forces then need the matching gradient
+        (:func:`energy_and_forces`'s ``gamma_gradient``).
 
     A periodic system takes a ``field`` only across its periodic axes (a wire's or a
     slab's open directions): along a lattice vector ``E·r`` is not periodic.
@@ -173,7 +221,7 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
             kpts, weights = mesh(system)
     else:
         kpts, weights = None, None
-    gamma = gamma_matrix(system, U)
+    gamma = gamma_matrix(system, U) if gamma is None else np.asarray(gamma, dtype=float)
     atoms = system.basis.atoms
     n0 = _neutral(system)
     owner = np.array([atoms.index(o.atom) for o in system.basis.orbitals])
@@ -218,7 +266,8 @@ def self_consistent(system: System, U=None, charge: float = 0.0, kT: float = 0.0
                      shift_in[owner])
 
 
-def energy_and_forces(result: SCCResult, need_forces: bool = True):
+def energy_and_forces(result: SCCResult, need_forces: bool = True,
+                      gamma_gradient: Optional[np.ndarray] = None):
     """Free energy and forces of a converged SCC solution (DFTB2-like).
 
     ``E = Tr[ρ H0] + ½ Δq γ Δq - T S + E_rep`` and
@@ -226,7 +275,8 @@ def energy_and_forces(result: SCCResult, need_forces: bool = True):
         ∂E/∂R = Tr[ρ ∂H0] - Tr[(W - ½ ρ∘(V_μ + V_ν)) ∂S] + ½ Σ Δq_A Δq_B ∂γ_AB + ∂E_rep
 
     with W built from the eigenvalues of the full (shifted) Hamiltonian;
-    the ½ ρ∘(V+V) term accounts for the shift riding on S.
+    the ½ ρ∘(V+V) term accounts for the shift riding on S. ``gamma_gradient``
+    (N, N, 3), ``∂γ_AB/∂R_A``, goes with a γ passed to :func:`self_consistent`.
     """
     from .forces import band_forces, entropy_term
 
@@ -251,8 +301,9 @@ def energy_and_forces(result: SCCResult, need_forces: bool = True):
     forces = band_forces(solution, energy_weighted=weighted) + f_rep
     # Second-order term: γ depends on the distances between model atoms.
     atoms = system.basis.atoms
-    if system.periodic:
-        _, dgamma_periodic = _periodic_gamma(system)
+    if system.periodic or gamma_gradient is not None:
+        dgamma_periodic = _periodic_gamma(system)[1] if gamma_gradient is None \
+            else gamma_gradient
         gradient = np.einsum("a,b,abx->ax", result.dq, result.dq, dgamma_periodic)
         for index, atom in enumerate(atoms):
             forces[atom] -= gradient[index]

@@ -1,0 +1,371 @@
+{
+ "tolerancia_z": 0.1,
+ "casos": {
+  "pristine": {
+   "etiqueta": "Pristine",
+   "ir_xy_km_mol": 1141.3,
+   "residuo_regla_suma_e": 0.003,
+   "ir_z_km_mol": 641.4
+  },
+  "grafitico_g024": {
+   "etiqueta": "N grafítico",
+   "ir_xy_km_mol": 1657.5,
+   "residuo_regla_suma_e": 0.289,
+   "ir_z_km_mol": 704.4,
+   "ir_z_incrustada_km_mol": 700.0,
+   "control_z": [
+    {
+     "modo": 1129,
+     "cm1": 1384.0,
+     "z_exacta": 49.62,
+     "z_incrustada": 51.69,
+     "desviacion": 0.042,
+     "xy": 1.09
+    },
+    {
+     "modo": 1128,
+     "cm1": 1383.7,
+     "z_exacta": 36.0,
+     "z_incrustada": 37.15,
+     "desviacion": 0.032,
+     "xy": 1.45
+    },
+    {
+     "modo": 727,
+     "cm1": 851.8,
+     "z_exacta": 36.13,
+     "z_incrustada": 36.21,
+     "desviacion": 0.002,
+     "xy": 0.14
+    },
+    {
+     "modo": 789,
+     "cm1": 924.0,
+     "z_exacta": 28.72,
+     "z_incrustada": 31.3,
+     "desviacion": 0.09,
+     "xy": 0.16
+    },
+    {
+     "modo": 177,
+     "cm1": 357.4,
+     "z_exacta": 23.37,
+     "z_incrustada": 23.83,
+     "desviacion": 0.019,
+     "xy": 0.36
+    },
+    {
+     "modo": 991,
+     "cm1": 1252.0,
+     "z_exacta": 16.94,
+     "z_incrustada": 14.98,
+     "desviacion": -0.116,
+     "xy": 2.63
+    },
+    {
+     "modo": 1218,
+     "cm1": 1500.6,
+     "z_exacta": 14.23,
+     "z_incrustada": 14.62,
+     "desviacion": 0.027,
+     "xy": 0.19
+    },
+    {
+     "modo": 1340,
+     "cm1": 1641.8,
+     "z_exacta": 14.46,
+     "z_incrustada": 14.52,
+     "desviacion": 0.004,
+     "xy": 0.04
+    },
+    {
+     "modo": 952,
+     "cm1": 1206.5,
+     "z_exacta": 21.91,
+     "z_incrustada": 14.01,
+     "desviacion": -0.36,
+     "xy": 2.42
+    },
+    {
+     "modo": 1383,
+     "cm1": 1692.2,
+     "z_exacta": 14.4,
+     "z_incrustada": 13.12,
+     "desviacion": -0.088,
+     "xy": 9.22
+    }
+   ],
+   "picos_dentro": 8
+  },
+  "amina_a031_h037": {
+   "etiqueta": "Amina",
+   "ir_xy_km_mol": 1853.5,
+   "residuo_regla_suma_e": 0.131,
+   "ir_z_km_mol": 865.0,
+   "ir_z_incrustada_km_mol": 858.1,
+   "control_z": [
+    {
+     "modo": 1137,
+     "cm1": 1383.9,
+     "z_exacta": 85.2,
+     "z_incrustada": 83.43,
+     "desviacion": -0.021,
+     "xy": 0.47
+    },
+    {
+     "modo": 1450,
+     "cm1": 3298.4,
+     "z_exacta": 40.78,
+     "z_incrustada": 40.74,
+     "desviacion": -0.001,
+     "xy": 47.48
+    },
+    {
+     "modo": 45,
+     "cm1": 135.5,
+     "z_exacta": 37.5,
+     "z_incrustada": 37.39,
+     "desviacion": -0.003,
+     "xy": 22.03
+    },
+    {
+     "modo": 730,
+     "cm1": 851.6,
+     "z_exacta": 36.01,
+     "z_incrustada": 36.26,
+     "desviacion": 0.007,
+     "xy": 0.13
+    },
+    {
+     "modo": 792,
+     "cm1": 922.8,
+     "z_exacta": 39.46,
+     "z_incrustada": 31.45,
+     "desviacion": -0.203,
+     "xy": 1.04
+    },
+    {
+     "modo": 1228,
+     "cm1": 1500.6,
+     "z_exacta": 25.44,
+     "z_incrustada": 26.93,
+     "desviacion": 0.059,
+     "xy": 0.1
+    },
+    {
+     "modo": 181,
+     "cm1": 358.1,
+     "z_exacta": 26.27,
+     "z_incrustada": 25.9,
+     "desviacion": -0.014,
+     "xy": 0.02
+    },
+    {
+     "modo": 1196,
+     "cm1": 1458.6,
+     "z_exacta": 22.27,
+     "z_incrustada": 22.62,
+     "desviacion": 0.016,
+     "xy": 53.79
+    },
+    {
+     "modo": 1451,
+     "cm1": 3369.7,
+     "z_exacta": 21.31,
+     "z_incrustada": 21.23,
+     "desviacion": -0.004,
+     "xy": 6.11
+    },
+    {
+     "modo": 1357,
+     "cm1": 1643.9,
+     "z_exacta": 19.69,
+     "z_incrustada": 21.0,
+     "desviacion": 0.067,
+     "xy": 0.22
+    }
+   ],
+   "picos_dentro": 9
+  },
+  "piridinico_p037_038": {
+   "etiqueta": "Piridínico (4N)",
+   "ir_xy_km_mol": 1631.0,
+   "residuo_regla_suma_e": 0.223,
+   "ir_z_km_mol": 920.0,
+   "ir_z_incrustada_km_mol": 924.2,
+   "control_z": [
+    {
+     "modo": 1125,
+     "cm1": 1383.9,
+     "z_exacta": 75.53,
+     "z_incrustada": 75.72,
+     "desviacion": 0.002,
+     "xy": 0.69
+    },
+    {
+     "modo": 724,
+     "cm1": 851.6,
+     "z_exacta": 27.4,
+     "z_incrustada": 27.42,
+     "desviacion": 0.001,
+     "xy": 0.07
+    },
+    {
+     "modo": 988,
+     "cm1": 1251.8,
+     "z_exacta": 23.78,
+     "z_incrustada": 23.66,
+     "desviacion": -0.005,
+     "xy": 0.79
+    },
+    {
+     "modo": 1347,
+     "cm1": 1643.7,
+     "z_exacta": 19.66,
+     "z_incrustada": 21.58,
+     "desviacion": 0.098,
+     "xy": 0.36
+    },
+    {
+     "modo": 789,
+     "cm1": 924.0,
+     "z_exacta": 20.63,
+     "z_incrustada": 20.24,
+     "desviacion": -0.019,
+     "xy": 1.2
+    },
+    {
+     "modo": 1420,
+     "cm1": 1802.1,
+     "z_exacta": 19.42,
+     "z_incrustada": 19.75,
+     "desviacion": 0.017,
+     "xy": 1.65
+    },
+    {
+     "modo": 1218,
+     "cm1": 1500.6,
+     "z_exacta": 18.04,
+     "z_incrustada": 18.16,
+     "desviacion": 0.006,
+     "xy": 0.41
+    },
+    {
+     "modo": 1337,
+     "cm1": 1641.7,
+     "z_exacta": 17.22,
+     "z_incrustada": 17.59,
+     "desviacion": 0.022,
+     "xy": 0.0
+    },
+    {
+     "modo": 1121,
+     "cm1": 1378.7,
+     "z_exacta": 16.42,
+     "z_incrustada": 17.17,
+     "desviacion": 0.046,
+     "xy": 0.26
+    },
+    {
+     "modo": 949,
+     "cm1": 1206.6,
+     "z_exacta": 13.4,
+     "z_incrustada": 14.46,
+     "desviacion": 0.079,
+     "xy": 11.0
+    }
+   ],
+   "picos_dentro": 10
+  },
+  "pentagono_q029_034_030": {
+   "etiqueta": "N en pentágono",
+   "ir_xy_km_mol": 2455.6,
+   "residuo_regla_suma_e": 0.191,
+   "ir_z_km_mol": 941.9,
+   "ir_z_incrustada_km_mol": 899.6,
+   "control_z": [
+    {
+     "modo": 1130,
+     "cm1": 1383.9,
+     "z_exacta": 70.58,
+     "z_incrustada": 74.46,
+     "desviacion": 0.055,
+     "xy": 0.17
+    },
+    {
+     "modo": 991,
+     "cm1": 1250.9,
+     "z_exacta": 55.01,
+     "z_incrustada": 45.63,
+     "desviacion": -0.17,
+     "xy": 1.91
+    },
+    {
+     "modo": 725,
+     "cm1": 851.6,
+     "z_exacta": 34.95,
+     "z_incrustada": 34.35,
+     "desviacion": -0.017,
+     "xy": 0.14
+    },
+    {
+     "modo": 788,
+     "cm1": 924.0,
+     "z_exacta": 31.49,
+     "z_incrustada": 33.21,
+     "desviacion": 0.054,
+     "xy": 0.18
+    },
+    {
+     "modo": 1128,
+     "cm1": 1381.8,
+     "z_exacta": 9.9,
+     "z_incrustada": 14.51,
+     "desviacion": 0.465,
+     "xy": 0.1
+    },
+    {
+     "modo": 1197,
+     "cm1": 1469.6,
+     "z_exacta": 13.36,
+     "z_incrustada": 13.72,
+     "desviacion": 0.027,
+     "xy": 0.18
+    },
+    {
+     "modo": 1348,
+     "cm1": 1643.7,
+     "z_exacta": 18.03,
+     "z_incrustada": 13.61,
+     "desviacion": -0.245,
+     "xy": 0.01
+    },
+    {
+     "modo": 1381,
+     "cm1": 1692.2,
+     "z_exacta": 15.05,
+     "z_incrustada": 13.08,
+     "desviacion": -0.131,
+     "xy": 7.56
+    },
+    {
+     "modo": 954,
+     "cm1": 1206.6,
+     "z_exacta": 43.93,
+     "z_incrustada": 12.61,
+     "desviacion": -0.713,
+     "xy": 9.27
+    },
+    {
+     "modo": 1292,
+     "cm1": 1567.3,
+     "z_exacta": 17.02,
+     "z_incrustada": 11.91,
+     "desviacion": -0.3,
+     "xy": 0.04
+    }
+   ],
+   "picos_dentro": 4
+  }
+ }
+}

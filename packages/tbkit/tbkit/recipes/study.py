@@ -333,8 +333,11 @@ class Study:
 
     def born_ready(self, key: str) -> bool:
         if self.config["ir"].get("born") == "campo":
+            from ..infrared import born_field_prefix
+
             atoms = self.relaxed(key)
-            return all((self.folder(key) / "born_campo" / f"force_{a}_{t}.npy").exists()
+            stem = born_field_prefix(atoms, self.born_model())
+            return all((self.folder(key) / "born_campo" / f"{stem}_{a}_{t}.npy").exists()
                        for a in range(3) if not atoms.pbc[a] for t in ("p", "m"))
         keys = [key] + ([self.systems[key]["sobre"]] if self.systems[key].get("sobre") else [])
         for k in keys:
