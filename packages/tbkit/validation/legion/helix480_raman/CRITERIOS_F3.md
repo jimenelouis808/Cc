@@ -151,3 +151,15 @@ ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW
   frente a 0.32 en GPAW (×7), antes de los elementos de matriz. Cuadra con el exceso del 1378 y con
   que empeore al bajar kT. El exceso es de la estructura electrónica del modelo cerca de un nivel
   semilleno, no de la malla ni de la incrustación.
+
+**Sesgo de la base dzp de la referencia en la hélice (24-dic), estimación sin cambiar criterios.**
+- Coroneno (`fragmentos_alpha/TABLA_CORONENO.md`): la dzp frente a FD convergida da −8 % en α del
+  plano y −36 % en α_zz; en dα/dQ, −3/−6 % en el plano y −66 % fuera del plano (respiración).
+- Hélice: las normales de los anillos dan ⟨n_z²⟩ = 0.52, así que cada componente xx/yy lleva
+  ~24 % de respuesta fuera del plano local. Orden de magnitud: la referencia GPAW-dzp infravalora
+  α del plano en ~15 % y dα/dQ en ~15 % (A en ~30 %), según el modo. Un solo fragmento: es una
+  estimación, no una corrección.
+- Signo: la referencia corregida sería mayor. En los modos de desarrollo, donde tbkit ya queda
+  bajo (α ~35 % bajo, A entre 0.21 y 0.43 veces en los 4 activos), tbkit quedaría aún más bajo
+  (α ~45 %). El fallo del criterio 2 en desarrollo es, si acaso, más grave de lo que dice la
+  tabla. Solo en el 1378 (tbkit ×20 alto) el sesgo va a favor de tbkit, y es despreciable ahí.
