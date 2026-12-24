@@ -190,6 +190,44 @@ def l5_modes():
     return out
 
 
+# --- L5: ∂α/∂Q estático de GPAW frente a cada versión de tbkit, modo a modo ----------------
+# Versiones de tbkit en el orden en que se probaron (helix480/l5_campo, l5_hilo, l5_hilo/kt):
+# partículas independientes y SCC en caja 3D, bordes abiertos (kT 0.05) y bordes abiertos
+# con kT 0.01, el ajuste congelado de CRITERIOS_F3.md. GPAW sale de compare.json.
+def l5_results():
+    h = VAL / "helix480"
+    rows = json.loads((VAL / "legion/helix480_raman/compare.json").read_text())["rows"]
+    gpaw = {(r["dopant"], r["mode"]): r["gpaw_dalpha_dQ"] for r in rows}
+
+    def comp(f, key):
+        if not f.exists():
+            return None
+        d = json.loads(f.read_text()).get(key)
+        return {k: round(v, 3) for k, v in d.items()} if d else None
+
+    out = []
+    for dop, modes in l5_modes().items():
+        if dop.startswith("piridinico"):
+            continue                       # fuera de L5: geometría colapsada
+        for m in modes:
+            stem = f"{dop}_{m['mode']:04d}"
+            g = gpaw.get((dop, m["mode"]))
+            # Prueba: predicción fijada antes de GPAW (1378 y los controles de la Ronda 3).
+            test = m["mode"] == 1378 or "control" in m["kind"]
+            out.append({"dop": dop, "mode": m["mode"], "freq": m["freq"], "kind": m["kind"],
+                        "set": "prueba" if test else "desarrollo",
+                        "gpaw": {k: round(v, 3) for k, v in g.items()} if g else None,
+                        "tb": {"ip": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_ip"),
+                               "caja": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_scc"),
+                               "abiertos": comp(h / "l5_hilo" / f"{stem}.json", "dalpha_dQ_completo"),
+                               "kt01": comp(h / "l5_hilo/kt" / f"{stem}_kt0.01.json", "dalpha_dQ")}})
+            # La amina 1388 con kT 0.01 se calculó aparte, en la prueba que encontró el fallo.
+            if out[-1]["tb"]["kt01"] is None and stem == "amina_a031_h037_1388":
+                out[-1]["tb"]["kt01"] = comp(h / "l5_hilo/pruebas_amina_1388/amina_kt01.json",
+                                             "amina_kt01_dalpha_dQ")
+    return out
+
+
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
 def alphas():
     out = {}
@@ -231,7 +269,7 @@ def dscf_energies():
 # --- Escritura -------------------------------------------------------------------------
 if __name__ == "__main__":
     data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(), "vib": vibrations(),
-            "dscf": dscf_energies(),
+            "dscf": dscf_energies(), "l5r": l5_results(),
             "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
     # Pega los datos dentro de la página, sustituyendo los anteriores.
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
