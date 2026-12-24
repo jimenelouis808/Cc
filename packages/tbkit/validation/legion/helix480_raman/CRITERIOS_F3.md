@@ -132,3 +132,22 @@ ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW
   después del freno, solo con `F3_VACIO=1`: hace falta solo para publicar la referencia GPAW sola.
 - Para la Ronda 3 no hay barra de error propia: si sus veredictos caen dentro de σ_campo del 1378
   escalado a su magnitud, se dirá.
+
+**Niveles de GPAW frente a tbkit en el 1378 (24-dic, 01:00 UTC), sin cambiar el modelo.**
+- tbkit muestreaba kz = 0 y 1/2 (malla centrada en Γ) y GPAW kz = ±1/4. Con los k de GPAW
+  (`scripts/l5_kmp.py`, `l5_hilo/kmp/`), dα/dQ no cambia: 1378 +34.1/+21.4/+12.1 (antes
+  +34.1/+21.3/+12.1), 1252 +16.5/+22.8/−1.4 (antes igual). La malla k queda descartada.
+- Niveles en kz = 1/4 (ε − E_F, eV), +s / −s:
+
+  | banda | tbkit 1378 | GPAW 1378 | tbkit 1252 |
+  |---|---|---|---|
+  | 957 | −0.455 / −0.495 | −0.368 / −0.389 | −0.476 / −0.485 |
+  | 958 (semilleno) | 0 / 0 | 0 / 0 | 0 / 0 |
+  | 959 | +0.075 / +0.091 | +0.123 / +0.128 | +0.082 / +0.085 |
+  | 960 | +0.106 / +0.111 | +0.136 / +0.149 | +0.106 / +0.111 |
+
+- Lectura: el hueco 958→959 de tbkit es 0.6 veces el de GPAW y el 1378 lo mueve 0.016 eV (GPAW
+  0.005, el 1252 de tbkit 0.003). Un término |μ|²/ΔE cambia con Q como ΔΔE/ΔE²: 2.3 eV⁻¹ en tbkit
+  frente a 0.32 en GPAW (×7), antes de los elementos de matriz. Cuadra con el exceso del 1378 y con
+  que empeore al bajar kT. El exceso es de la estructura electrónica del modelo cerca de un nivel
+  semilleno, no de la malla ni de la incrustación.
