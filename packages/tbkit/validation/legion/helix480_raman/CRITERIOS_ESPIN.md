@@ -14,8 +14,13 @@ resultado. El modelo de tbkit no se toca en ningún caso.
 
 1. Momento total M de p_0 y m_0. Si |M| < 0.1 μB, el SCF volvió al estado sin espín: el
    resultado spin-paired queda como referencia y no hay nada más que decidir.
-2. Energía: E(espín) − E(spin-paired) en p_0 (la del spin-paired, de `mode_1378_p_0.txt`). Si el
-   estado con espín no es más bajo, no es el fundamental y no sustituye a la referencia.
+2. Energía: E(espín) − E(spin-paired) en p_0 y en m_0, con la energía extrapolada a kT → 0 de
+   los dos (`energia_eV` del JSON de espín frente a «extrapolated» de
+   `pentagono_q029_034_030/energia_1378_spinpaired.json`: p_0 −4068.743236, m_0 −4069.561653 eV,
+   misma referencia atómica). La energía libre no sirve aquí: el spin-paired lleva −TS = −2kT·ln2
+   = −13.9 meV del nivel semilleno, que el estado con espín pierde. El estado con espín cuenta
+   como más bajo si lo es en más de 1 meV en las dos geometrías; si no, no es el fundamental y no
+   sustituye a la referencia. La energía libre se reporta aparte.
 3. Separación del SOMO: ε(958↑) frente a ε(958↓) respecto de E_F, y el hueco al primer nivel
    vacío de cada espín. Se reporta, no decide.
 

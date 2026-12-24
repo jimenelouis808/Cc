@@ -57,7 +57,8 @@ def anillo_de_n(atoms):
 def resultado(atoms):
     calc = atoms.calc
     fila = {"dipolo": [float(x) for x in calc.get_dipole_moment()],
-            "energia_eV": float(atoms.get_potential_energy()),
+            "energia_eV": float(atoms.get_potential_energy()),  # extrapolada a kT → 0
+            "energia_libre_eV": float(atoms.get_potential_energy(force_consistent=True)),
             "momento_total": float(calc.get_magnetic_moment()),
             "E_F": float(np.ravel(calc.get_fermi_level())[0])}
     for s, nombre in ((0, "arriba"), (1, "abajo")):
