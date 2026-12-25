@@ -40,11 +40,11 @@ Sin macla no queda ningún modo a cero en el tercio central. El gap próximo a D
 
 ## Lo que puede matarla
 
-1. **Longitud.** De 6000 a 9000 celdas la separación baja unas 7 veces: decaimiento de unas 800 celdas, 200 nm. Harían falta brazos de cerca
-   de 1 micra. Afecta igual a la propuesta de Ma et al. Salida: bandas planas (superred N/B o cinta Janus). Para 10 nm con gap de 1 meV,
-   hbar·v de unos 0.1 eV·A.
-2. **Prioridad.** El par en una pared donde se invierte el espín-órbita efectivo ya se conoce en cadenas de Shiba (arXiv:1308.6108).
-   Lo que no se ha encontrado publicado es obtenerlo con el escalón 2H o la macla.
+1. **Acoplamiento.** La longitud del Majorana va como v/w^2 (ver "Longitud"). Con w = 20 meV es de 57 a 500 nm; con 100 meV, de 4 a 28 nm
+   en los casos con gap mayor de 0.1 Delta. Las 800 celdas de `zgnr_macla.py` eran un efecto del SC de 3 filas.
+2. **Prioridad.** El par en una inversión del espín-órbita ya está publicado: Ojanen, PRB 87, 100506 (arXiv:1210.3990, solo leído el resumen), en cables Rashba,
+   y Pöyhönen et al. (arXiv:1308.6108), en cadenas helicoidales. Lo que no se ha encontrado es obtenerlo con el escalón 2H o la macla,
+   ni el control del escalón doble.
 3. **Protección.** Los dos modos comparten sitio y dependen de una simetría; no equivalen a Majoranas separados.
 4. **Contacto.** La cinta debe seguir el escalón (unos 6 A) sin romper el acoplamiento.
 
@@ -57,3 +57,36 @@ Sin macla no queda ningún modo a cero en el tercio central. El gap próximo a D
 - 2202.00460: superconductividad inducida en nanografeno sobre Ag/Nb(110), sin señal magnética a 4.7 K. Salen redes irregulares, no cintas.
 - 2406.05608: Janus (4,2) y (5,2), un solo borde magnético, banda en el nivel de Fermi sobre Au(111), rendimiento bajo.
 - 2511.22713: grafeno con Rashba 0.5 t y Delta 0.2 t, valores irreales; útil su Pfaffiano con desorden (H5).
+
+## Longitud (`longitud.py`, `cinta_finita.py`): SC infinito, Delta = 1 meV, parámetros de SC de Ma et al. (no NbSe2 real)
+
+xi = v/D0, con D0 el apareamiento inducido a energía cero. Control: con lambda = 0 todas dan gap nulo.
+d es la profundidad del nivel de Fermi bajo el tope de la banda de valencia.
+
+| Cinta | w = 20 meV | w = 60 meV | w = 100 meV |
+|---|---|---|---|
+| ZGNR F=.12, d=0.10 | 244 nm (gap 0.411) | 27 nm (gap 0.640) | 10 nm (gap 0.656) |
+| ZGNR F=.12, d=0.20 | 501 nm (gap 0.316) | 56 nm (gap 0.555) | 20 nm (gap 0.588) |
+| N/B m=4 V=1, d=0.10 | 265 nm (gap 0.382) | 29 nm (gap 0.601) | 11 nm (gap 0.625) |
+| N/B m=4 V=1, d=0.20 | 506 nm (gap 0.312) | 55 nm (gap 0.566) | 20 nm (gap 0.571) |
+| Janus (4,2), d=0.10 | 100 nm (gap 0.465) | 11 nm (gap 0.711) | 4 nm (gap 0.748) |
+| Janus (4,2), d=0.20 | 57 nm (gap 0.472) | 12 nm (gap 0.450) | 28 nm (gap 0.180) |
+| Janus (5,2), d=0.10 | 118 nm (gap 0.480) | 13 nm (gap 0.778) | 6 nm (gap 0.752) |
+| Janus (5,2), d=0.20 | 70 nm (gap 0.484) | 8 nm (gap 0.691) | 174 nm (gap 0.027) |
+
+- El codopaje N/B probado (m=4, V=1 eV) quita el campo externo pero no acorta el Majorana: la velocidad es la misma.
+- La Janus lo acorta porque su banda es más lenta. Con w alto y d = 0.2 eV pierde el gap: ese punto no sirve.
+- Cintas finitas, w = 100 meV, d = 0.1 eV: el nivel más bajo de la Janus uniforme baja de 0.68 a 0.003 Delta entre 15 y 44 nm (cota superior).
+  Con macla, el par central queda en 0.6 a 1.2 Delta como cota; con el factor gap/D0 (1/34) serían unos 0.04 Delta. No se ve aún que tienda a cero,
+  y los términos cruzados de la macla son aproximados.
+
+## Segunda tanda de artículos
+
+- 1603.05207: ARPES con espín en 2H-NbSe2; el signo se alterna por capa y la señal es sobre todo de la capa superior. La polarización se anula en
+  Gamma-M, lo que apoya la regla de dirección del cable.
+- 1308.6108: dos modos protegidos por simetría quiral en la pared; pico de conductancia de 4e2/h (un Majorana solo da 2e2/h). Un campo débil fuera
+  del plano no los separa, igual que aquí la inclinación del espín.
+- Cheng y Sun, PRB 99, 184507: unión Ising/semimetal/Ising. Corriente triplete máxima con el imán en el plano y nula fuera de él. Los dos
+  superconductores tienen la misma orientación: no tratan la opuesta.
+- 2303.03784: lo mismo con interfaces magnéticas; tampoco invierte la orientación.
+- 1908.11625: usa un acoplamiento supuesto de 120 Delta = 60 meV con InSb/NbSe2. Los parámetros de NbSe2 están en He et al., Commun. Phys. 1, 40 (2018).
