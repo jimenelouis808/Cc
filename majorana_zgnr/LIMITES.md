@@ -60,6 +60,23 @@ se recalculó con ella (`fase_con_banda_dft.py`; Γ = 5, t = 20):
 - Giro 0°: 40 meV fase -1, gap 0.23; 100 meV fase +1, gap 0.53. La pareja no cambia.
 - Giro 4°: hay que mover los tramos a 140/220 meV (gaps 0.30 y 0.40). La pareja 130/170 depende de este detalle.
 
+### Contacto Janus-NbSe2 (DFT, `dft/contacto/`; 155 átomos, 3.5 Å, cinta a 23.4°, sin espín-órbita)
+
+| | Resultado |
+|---|---|
+| Momento de la celda (2 periodos) | 0.91 μB; la cinta sola, 2.00; la cinta sola con un electrón menos, 1.00 |
+| Carga que cede la cinta | 1.2 electrones por celda (Mulliken) |
+| Espines en el nivel de Fermi | uno; el otro no tiene estados entre -0.64 y +0.31 eV |
+| Nivel de Fermi | unos 210 meV bajo el tope de la banda útil |
+| Acoplamiento en el nivel de Fermi | de 32 a 37 meV según la forma del salto (en grafeno el método da 25 a 28; publicado, ~20) |
+
+El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
+
+- **Giro 4°, 120/200 meV:** fases -1 y +1 en las 16 combinaciones, con gaps de 0.12 a 0.17 y de 0.33 a 0.41. El tramo de
+  200 es casi el nivel que deja el contacto. Frontera (t = 34, Γ = 10, 221 nm): 0.000 y 0.014; siguiente, 0.20.
+- **Giro 0°, 40/100 meV:** deja de servir con t mayor de 30, salvo Γ = 20 y con gaps pequeños.
+- La pareja se mueve con el giro: 100/180 a 3° y 160/220 a 5° (t = 34, Γ = 10).
+
 ### Prueba experimental que sale de aquí
 
 Girar el campo dentro del plano, de paralelo a perpendicular a la cinta, debe separar los dos niveles de la frontera sin
@@ -83,8 +100,7 @@ tocar los de los extremos, y al volver deben juntarse. Un nivel trivial no tiene
 1. **Acoplamiento real cinta-NbSe2 (lo más importante).** El margen está entre 10 y 30 meV y se usa 20, que es de grafeno.
    DFT de la Janus sobre NbSe2: carga transferida, altura, magnetismo y desdoblamiento de bandas. Son cientos de átomos:
    necesita el clúster. Descarta: t de 40 meV o más, o pérdida del imán.
-   En marcha con una celda de 155 átomos (`dft/contacto/`, cinta a 23.4°). El método, probado en grafeno a 3.5 Å, da de
-   25 a 28 meV frente a los ~20 publicados a 3.57 Å. El dato de la Janus está pendiente.
+   Primer resultado abajo, a una sola altura. Falta: altura de equilibrio, giro real de 4° y espín-órbita.
 2. **Γ real.** Buscar o medir el recorrido libre de la monocapa de NbSe2. Descarta: Γ menor de unos 2 meV.
 3. **Δ autoconsistente.** El imán de la cinta puede debilitar el Δ de debajo.
 4. **Fluctuaciones del imán.** El campo medio da un imán fijo. Falta su temperatura y el campo necesario para orientarlo.
