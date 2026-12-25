@@ -1,24 +1,59 @@
-# Idea candidata: Majoranas de esquina en un cable semimetálico doblado sobre un superconductor Ising
+# Idea candidata: un cable recto que cruza un escalón de 2H-NbSe2
 
-**Principio.** El espín-órbita Ising de una capa tipo NbSe2 cambia de signo cada 60 grados. El apareamiento tipo p inducido en un cable
-de un solo espín hereda ese signo. Un giro de 60 grados invierte el signo (unión pi, sin campo ni flujo); uno de 120 no.
+Sustituye a la versión anterior (doblar el cable), que queda como caso particular. Resultado nuevo **en modelo**; novedad por confirmar.
 
-**Prueba de concepto** (`doblez*.py`; cadena de un orbital, red triangular, Delta = 0.3 t exagerado, no es un material):
+**Principio.** El apareamiento tipo p de un cable de un solo espín hereda el signo del espín-órbita Ising de la capa que toca.
+En 2H-NbSe2 las capas contiguas están giradas 180 grados y ese signo se alterna (Bawden 2016, arXiv:1603.05207). Un cable recto que
+cruza un escalón de una capa, o una macla de 60 grados, pasa de +p a -p: unión pi sin campo, sin flujo y sin doblar el cable.
 
-| Caso (brazos de 80 sitios) | Modos con E < 0.001 Delta | Siguiente nivel |
+**Control experimental.** Un escalón de dos capas no cambia el signo: no debería dar el par. Un estado trivial de escalón saldría en ambos.
+(Deducción por simetría; el escalón doble no se ha calculado.)
+
+## Modelo mínimo (`reglas.py`, `rashba_macla.py`; Delta = 0.3 t, no es un material; parche R=10)
+
+| Caso | Modos a cero en el centro | Gap/Delta |
 |---|---|---|
-| recta | 2 (extremos) | 0.36 Delta |
-| giro 120 | 2 (extremos) | 0.29 Delta |
-| giro 60 | 4 (2 extremos + 2 en la esquina) | 0.37 Delta |
+| recta (control) | 0 | 0.31 |
+| macla | 2 | 0.32 |
+| escalón, salto entre capas 0 a 0.5 t | 2 | 0.29 a 0.32 |
+| escalón, enlace del cable al 10 % | 2 | 0.32 |
+| codo 60 / codo 120 | 2 / 0 | 0.32 / 0.26 |
+| T de 60 / Y de 120 | 1 / 3 | 0.25 / 0.32 |
 
-- Desorden de sitio de hasta 0.3 t (3 realizaciones, brazos de 100): los 4 modos siguen a cero.
-- Inclinar el espín hasta 30 grados fuera del plano, o girarlo en el plano en un brazo: siguen a cero.
-- Rashba separa el par de la esquina: 0.0026 Delta con 0.03 t y 0.0085 Delta con 0.1 t. Posible mando eléctrico; también es el riesgo.
-- El par de la esquina depende de una simetría; no tiene la protección topológica completa de los extremos.
+- Regla: brazo que sale a 0, 120 o 240 cuenta +1; a 60, 180 o 300, -1. Mínimo protegido = |suma|. La estrella de 6 brazos
+  (mínimo 0) conserva unos 4 modos por debajo de 0.02 Delta: la regla da un mínimo, no el número exacto.
+- Cable a 30 grados de la red: sin gap inducido distinguible del caso sin Ising. Una T de 90 grados tendría un brazo así.
+- El par sigue por debajo de 0.0016 Delta con desorden 0.3 t e inclinación de 15 grados a la vez (3 realizaciones).
+- Rashba de hasta 0.2 t (lambda = 0.3 t) lo separa menos de 0.015 Delta. La dependencia con la dirección del espín no converge con R.
+- El gap oscila entre 0.19 y 0.36 Delta según R (7 a 18); con R=6 los resultados no valen.
 
-**Lo que puede matarla**
-1. Prioridad: arXiv:1308.5664 discute Majoranas en esquinas de 60 y 120 grados en bordes de MoS2; arXiv:1912.03279, cables curvos. Sin leer.
-2. En grafeno, un giro de 60 grados cambia la subred del borde exterior, y con ella el espín del borde; uno de 120 la conserva.
-   Hay que calcular la esquina real.
-3. Gap: con w ~ 20 meV puede ser muy pequeño (ver `RESULTADOS_H1.md`).
-4. No se ha encontrado síntesis de cintas zigzag con dobleces de 60 grados.
+## Cinta de grafeno (`zgnr_macla.py`; modelo de Ma et al., Delta = 1 meV, SC de 3 filas, macla por giro del cristal)
+
+| mu, w (eV) | Celdas | Par en la macla, E/Delta | Siguiente nivel |
+|---|---|---|---|
+| -0.05, 0.1 | 6000 | 0.011, 0.013 | 1.18 |
+| -0.05, 0.1 | 9000 | 0.0015, 0.0022 | 1.08 |
+| -0.05, 0.02 | 9000 | 0.0017, 0.0017 | 1.08 |
+| -0.15, 0.1 | 9000 | 0.013, 0.033 | 0.38 |
+
+Sin macla no queda ningún modo a cero en el tercio central. El gap próximo a Delta sale con solo 3 filas de SC: no convergido.
+
+## Lo que puede matarla
+
+1. **Longitud.** De 6000 a 9000 celdas la separación baja unas 7 veces: decaimiento de unas 800 celdas, 200 nm. Harían falta brazos de cerca
+   de 1 micra. Afecta igual a la propuesta de Ma et al. Salida: bandas planas (superred N/B o cinta Janus). Para 10 nm con gap de 1 meV,
+   hbar·v de unos 0.1 eV·A.
+2. **Prioridad.** El par en una pared donde se invierte el espín-órbita efectivo ya se conoce en cadenas de Shiba (arXiv:1308.6108).
+   Lo que no se ha encontrado publicado es obtenerlo con el escalón 2H o la macla.
+3. **Protección.** Los dos modos comparten sitio y dependen de una simetría; no equivalen a Majoranas separados.
+4. **Contacto.** La cinta debe seguir el escalón (unos 6 A) sin romper el acoplamiento.
+
+## Qué aportan los artículos leídos
+
+- 1308.5664: Majorana en esquinas de 120 grados de MoS2 por alternar borde Mo (topológico) y S (trivial); no usa el cambio de signo.
+- 1605.01847: propone uniones en T sobre SC Ising sin discutir la dirección cristalina.
+- 1912.03279: cable curvo Rashba con simetría temporal; transición 0-pi por curvatura. Otro mecanismo.
+- 2603.27214: CrBr2 (aislante) sobre NbSe2 es trivial; J << 0.1 meV. Recomiendan imanes metálicos. Bordes limpios sin estados en el gap.
+- 2202.00460: superconductividad inducida en nanografeno sobre Ag/Nb(110), sin señal magnética a 4.7 K. Salen redes irregulares, no cintas.
+- 2406.05608: Janus (4,2) y (5,2), un solo borde magnético, banda en el nivel de Fermi sobre Au(111), rendimiento bajo.
+- 2511.22713: grafeno con Rashba 0.5 t y Delta 0.2 t, valores irreales; útil su Pfaffiano con desorden (H5).
