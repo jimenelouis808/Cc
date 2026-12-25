@@ -82,8 +82,8 @@ de Fermi (hueco del otro, de -0.65 a +0.28 eV).
 | 3.5 Å | 0.91 μB | 32 a 37 | 0.12 a 0.17 y 0.33 a 0.41 |
 | 3.7 Å | 1.01 μB | 22 a 27 | 0.14 a 0.15 y 0.32 a 0.39; con 140/200, 0.18 a 0.30 y lo mismo |
 
-Equilibrio de la Janus con PBE-D3: 3.33 Å sin corregir el error de base. La corrección (`contrapeso.py`) está en marcha; decide
-si el dispositivo cae en la zona buena.
+Equilibrio con PBE-D3 (`equilibrio.py`): grafeno, 3.42 Å sin corregir el error de base y 3.47 corregido (publicado, 3.57);
+Janus, 3.33 sin corregir. La corrección de la Janus está en marcha.
 
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
