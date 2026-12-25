@@ -70,11 +70,16 @@ se recalculó con ella (`fase_con_banda_dft.py`; Γ = 5, t = 20):
 | Nivel de Fermi | unos 210 meV bajo el tope de la banda útil |
 | Acoplamiento en el nivel de Fermi | de 32 a 37 meV según la forma del salto (en grafeno el método da 25 a 28; publicado, ~20) |
 
+Calibración con la altura (grafeno): t cae un factor e cada 0.56 Å. A 3.3, 3.5 y 3.7 Å da 35, 25 y 17 meV (forma 0.45);
+a la distancia publicada, 3.57 Å, de 22 a 25 según la forma, frente a ~20. El equilibrio con PBE-D3 sale a 3.42 Å, sin
+corregir el error de base, que acorta la distancia. Entre 3.42 y 3.57 Å la Janus tendría de 28 a 43 meV, si decae igual.
+
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
 - **Giro 4°, 120/200 meV:** fases -1 y +1 en las 16 combinaciones, con gaps de 0.12 a 0.17 y de 0.33 a 0.41. El tramo de
   200 es casi el nivel que deja el contacto. Frontera (t = 34, Γ = 10, 221 nm): 0.000 y 0.014; siguiente, 0.20.
 - **Giro 0°, 40/100 meV:** deja de servir con t mayor de 30, salvo Γ = 20 y con gaps pequeños.
+- Con t de 42 y 46 la pareja 120/200 sigue; el gap menor baja a 0.13 y 0.08.
 - La pareja se mueve con el giro: 100/180 a 3° y 160/220 a 5° (t = 34, Γ = 10).
 
 ### Prueba experimental que sale de aquí

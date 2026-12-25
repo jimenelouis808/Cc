@@ -20,8 +20,8 @@ en dos la base de la celda conjunta no vale: los orbitales del Nb imitan los del
 metal. En el grafeno era una copia del punto de Dirac a +0.28 eV, que no está en ninguno de los 13 momentos del NbSe2
 solo (`nbse2_solo.py`). El campo `salto` de `resultados/contacto/grafeno_3.50.json` es de ese método y no debe usarse.
 
-**Calibración a 3.5 Å.** El único estado del metal cercano al nivel de Fermi (−0.21 eV; modelo −0.23) da 28 meV, y el
-modelo con t = 20 da 23. Según la forma del salto, t sale entre 24 y 28 meV, frente a los ~20 publicados a 3.57 Å.
+**Calibración.** El único estado del metal cercano al nivel de Fermi está a −0.21 eV (modelo, −0.23). A 3.57 Å, la
+distancia publicada, t sale entre 22 y 25 meV según la forma del salto, frente a ~20.
 
 **Memoria.** La Janus llega a unos 12 GB con 2 procesos (`NP=2`, 2 hilos). Con 4 se pasa de 16 GB.
 
