@@ -65,10 +65,18 @@ se recalculó con ella (`fase_con_banda_dft.py`; Γ = 5, t = 20):
 Girar el campo dentro del plano, de paralelo a perpendicular a la cinta, debe separar los dos niveles de la frontera sin
 tocar los de los extremos, y al volver deben juntarse. Un nivel trivial no tiene por qué hacerlo.
 
-## En marcha
+### Cintas dopadas (zigzag de 3 filas, un dopante de cada tipo cada 4 celdas)
 
-- **DFT de las cintas dopadas** con N y con N/B (`dft/`). Deciden qué energía de sitio usar para N y B, y si el par N/B apaga
-  el imán como dice el modelo.
+| | DFT | Modelo con los parámetros N/B de tbkit |
+|---|---|---|
+| Solo N: momento por celda | 1.00 μB (60 meV más estable que sin imán) | 1.00 μB |
+| Solo N: ancho de la banda útil | 0.60 eV | 0.46 eV |
+| Solo N: hueco hasta la banda del otro espín | 0.06 eV | 0.23 eV |
+| N/B: momento de cada borde | 0: el cálculo parte con imán y lo pierde | 0 |
+
+- El modelo acierta en lo esencial: el N solo conserva el imán y el par N/B lo apaga. No hace falta cambiar la energía de sitio.
+- Los guiones de codopaje con ±1 eV puestos a mano daban una cinta magnética. El DFT no lo confirma a esta concentración: sus
+  resultados no sirven aquí. Con menos dopante no se ha calculado en DFT (el modelo recupera imán en los bordes).
 
 ## Pendiente, por orden
 

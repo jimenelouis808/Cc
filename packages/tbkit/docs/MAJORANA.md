@@ -59,8 +59,8 @@ su explicación.
   de tramos desaparecen.
 - El acoplamiento (20 meV) es de grafeno extendido sobre NbSe2, no de una cinta. Alcance y Vπ/Vσ
   son supuestos: usa «¿Depende de lo supuesto?».
-- La energía de sitio de N y B es la de Hückel de libro. Con ella, un par N/B cada 4 celdas apaga el
-  magnetismo; solo N lo conserva.
+- La energía de sitio de N y B es la de Hückel de libro. Un par N/B cada 4 celdas apaga el
+  magnetismo y solo N lo conserva; el DFT da lo mismo (`majorana_zgnr/LIMITES.md`).
 - Δ y nivel de Fermi de MoS2 y WS2 son supuestos.
 - No hay transferencia de carga, relajación, onda de densidad de carga ni magnetismo recalculado
   sobre el metal.
