@@ -61,6 +61,8 @@ tbkit = "tbkit.cli:main"
 # Console script, like carbonforge-gui: on Windows a gui-script hides the
 # message that says PySide6 is missing.
 tbkit-gui = "tbkit.gui:main"
+# Majoranas in carbon wires on Ising superconductors: a guided window of its own.
+tbkit-majorana = "tbkit.majorana.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["tbkit*"]
@@ -69,7 +71,7 @@ exclude = ["tests*"]
 [tool.setuptools.package-data]
 # Parameter sets are data with their sources, not code: without this line a
 # real install would have none.
-tbkit = ["parameters/*.json", "parameters/references/*.json", "recipes/data/*.extxyz",
+tbkit = ["parameters/*.json", "parameters/references/*.json", "parameters/majorana/*.json", "recipes/data/*.extxyz",
          "report_template.html"]
 
 [tool.pytest.ini_options]

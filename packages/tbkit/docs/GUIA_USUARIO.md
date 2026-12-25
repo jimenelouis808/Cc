@@ -13,6 +13,7 @@ uv pip install 'tbkit[plot]'                     # + matplotlib (figuras de `tbk
 ```
 
 En Linux, la ventana necesita libEGL, libxkbcommon y las libxcb-* del sistema.
+Majoranas en cintas sobre superconductores (`tbkit-majorana`): [`MAJORANA.md`](MAJORANA.md).
 GPAW no es dependencia: solo lo usan las recetas que generan referencias (ver §6).
 
 ## 2. Elegir el modelo

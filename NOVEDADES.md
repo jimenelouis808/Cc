@@ -1183,6 +1183,18 @@ pero ya no es una medida de la D3.
 
 ---
 
+## tbkit · Majoranas en cintas (`tbkit-majorana`)
+
+`uv run tbkit-majorana` abre una ventana guiada para probar cintas de carbono
+sobre superconductores Ising: magnetismo, apareamiento inducido, mapa y
+frontera entre dos tramos. Admite estructuras de `nanocarbon_lab`. Uso, ecuaciones y
+límites en `packages/tbkit/docs/MAJORANA.md`.
+
+**La trampa.** El acoplamiento cinta-metal es de grafeno, no de una cinta, y
+un nivel a cero no demuestra un Majorana.
+
+---
+
 ## tbkit · la ventana (`tbkit-gui`)
 
 `uv run tbkit-gui molecula.xyz` abre todo tbkit en una ventana: estructura y
