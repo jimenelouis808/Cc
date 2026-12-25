@@ -1,0 +1,16 @@
+#!/bin/bash
+# DFT del contacto carbono-NbSe2 en la Legion. Reanudable: relanzar con el mismo comando.
+#   GPAW=~/gpaw-env/bin NP=4 nohup bash correr_todas.sh > todas.log 2>&1 &
+set -e
+cd "$(dirname "$0")"
+[ -n "$GPAW" ] && export PATH="$GPAW:$PATH"
+export OMP_NUM_THREADS=1
+R="mpiexec -n ${NP:-4} gpaw python contacto_gpaw.py"
+# --- Si hay otro GPAW corriendo en la máquina, se espera a que acabe ---
+while ps -eo args | grep -v grep | grep -q "gpaw python"; do sleep 300; done
+# --- Primero la calibración con grafeno, después la cinta; una altura por cálculo ---
+$R grafeno 3.5
+$R janus 3.5
+$R grafeno 3.3 3.7
+$R janus 3.3 3.7
+echo "== fin $(date '+%F %H:%M')"
