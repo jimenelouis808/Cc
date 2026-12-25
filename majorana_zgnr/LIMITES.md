@@ -76,6 +76,15 @@ corregir el error de base, que acorta la distancia. La Janus decae igual:
 de 45 a 52 meV a 3.3 Å y de 32 a 37 a 3.5 Å. A 3.3 Å conserva el imán (0.77 μB por celda) y un solo espín en el nivel
 de Fermi (hueco del otro, de -0.65 a +0.28 eV).
 
+| Altura | Momento por celda | t (meV) | Gaps de la pareja 120/200 a 4° |
+|---|---|---|---|
+| 3.3 Å | 0.77 μB | 45 a 52 | 0.02 a 0.16 y 0.19 a 0.36 |
+| 3.5 Å | 0.91 μB | 32 a 37 | 0.12 a 0.17 y 0.33 a 0.41 |
+| 3.7 Å | 1.01 μB | 22 a 27 | 0.14 a 0.15 y 0.32 a 0.39; con 140/200, 0.18 a 0.30 y lo mismo |
+
+Equilibrio de la Janus con PBE-D3: 3.33 Å sin corregir el error de base. La corrección (`contrapeso.py`) está en marcha; decide
+si el dispositivo cae en la zona buena.
+
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
 - **Giro 4°, 120/200 meV:** fases -1 y +1 en las 16 combinaciones, con gaps de 0.12 a 0.17 y de 0.33 a 0.41. El tramo de
