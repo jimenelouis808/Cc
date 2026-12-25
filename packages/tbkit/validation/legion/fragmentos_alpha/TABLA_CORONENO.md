@@ -24,4 +24,5 @@ Generado por `tabla_coroneno.py`; no editar a mano. Campo 0.005 V/Å. α de GPAW
 | QE 60 Ry | 57.1 | 18.8 | -2.01 | -1.94 | -0.51 | 0.87 |
 | tbkit (α de equilibrio) | 64.6 | 18.6 | -2.20 | -2.20 | -0.28 | 0.97 |
 
-Solo hay dos tamaños de caja en QE: no se extrapola en 1/L. La caja +8 Å mueve α un 4 % y dα/dQ(G) un 6-10 %, hacia FD.
+La caja +8 Å mueve α un 4 % y dα/dQ(G) un 6-10 %, hacia FD.
+Solo hay dos tamaños de caja en QE: no se extrapola todavía.
