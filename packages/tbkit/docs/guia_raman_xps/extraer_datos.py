@@ -215,7 +215,7 @@ def l5_results():
             # Prueba: predicción fijada antes de GPAW (1378 y los controles de la Ronda 3).
             test = m["mode"] == 1378 or "control" in m["kind"]
             # Avance de GPAW en un modo sin resultado: cuántos de sus seis SCF ya convergieron.
-            mf = VAL / "legion/helix480_raman" / dop / f"mode_{m['mode']}.json"
+            mf = VAL / "legion/helix480_raman" / dop / f"mode_{m['mode']:04d}.json"
             scf = len(json.loads(mf.read_text())) if mf.exists() else 0
             out.append({"dop": dop, "mode": m["mode"], "freq": m["freq"], "kind": m["kind"], "scf": scf,
                         "set": "prueba" if test else "desarrollo",
