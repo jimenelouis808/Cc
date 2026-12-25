@@ -42,7 +42,7 @@ Sin macla no queda ningún modo a cero en el tercio central. El gap próximo a D
 
 1. **Acoplamiento.** La longitud del Majorana va como v/w^2 (ver "Longitud"). Con w = 20 meV es de 57 a 500 nm; con 100 meV, de 4 a 28 nm
    en los casos con gap mayor de 0.1 Delta. Las 800 celdas de `zgnr_macla.py` eran un efecto del SC de 3 filas.
-2. **Prioridad.** El par en una inversión del espín-órbita ya está publicado: Ojanen, PRB 87, 100506 (arXiv:1210.3990, solo leído el resumen), en cables Rashba,
+2. **Prioridad.** El par en una inversión del espín-órbita ya está publicado: Ojanen, PRB 87, 100506 (arXiv:1210.3990), en cables Rashba,
    y Pöyhönen et al. (arXiv:1308.6108), en cadenas helicoidales. Lo que no se ha encontrado es obtenerlo con el escalón 2H o la macla,
    ni el control del escalón doble.
 3. **Protección.** Los dos modos comparten sitio y dependen de una simetría; no equivalen a Majoranas separados.
@@ -90,3 +90,45 @@ d es la profundidad del nivel de Fermi bajo el tope de la banda de valencia.
   superconductores tienen la misma orientación: no tratan la opuesta.
 - 2303.03784: lo mismo con interfaces magnéticas; tampoco invierte la orientación.
 - 1908.11625: usa un acoplamiento supuesto de 120 Delta = 60 meV con InSb/NbSe2. Los parámetros de NbSe2 están en He et al., Commun. Phys. 1, 40 (2018).
+
+## NbSe2 real (`nbse2.py`): cambia el resultado
+
+NbSe2 de tres orbitales con su red (3.44 A) y su espín-órbita (arXiv:1906.01922, tabla II), Delta = 0.5 meV, autoenergía de segundo orden
+proyectada en la banda de la cinta. |t| = 20 meV en el punto K del grafeno (Gani). La forma del salto C-Nb es un SUPUESTO: tres variantes.
+Falta: Se explícito, onda de densidad de carga, relajación, transferencia de carga y desorden.
+
+Controles: bandas periódicas y con simetría C3 (1e-15); autoenergía frente a una tira real de 750 Nb, 0.04 % en la parte anómala;
+sin espín-órbita y a 30 grados el apareamiento se anula; a 60 grados cambia de signo.
+
+| Cinta, giro 0, t = 20 meV | xi (nm), d = 0.1 | gap/Delta | xi (nm), d = 0.2 | gap/Delta |
+|---|---|---|---|---|
+| ZGNR F=.12 | 335 a 471 | 0.15 a 0.18 | 479 a 653 | 0.16 a 0.18 |
+| N/B m=4 V=1 | 230 a 478 | 0.14 a 0.16 | 425 a 695 | 0.14 a 0.16 |
+| Janus (4,2) | 15 a 21 | 0.52 a 0.54 | 170 a 334 | 0.03 a 0.07 |
+| Janus (5,2) | 26 a 35 | 0.39 a 0.42 | 245 a 867 | 0 a 0.06 |
+
+- El apareamiento es fuerte cuando kF de la cinta cae donde un espín del NbSe2 tiene más puntos de Fermi que el otro (en Janus, 0.95 a 1.00 1/A: 4 y 2).
+- La ventana es estrecha: unos 60 meV en nivel de Fermi y menos de 5 grados en orientación (a 5 grados la Janus (4,2) pasa de 17 a 616 nm).
+
+## Idea nueva: la pared sin escalón (`puerta.py`)
+
+El apareamiento inducido cambia de signo con el nivel de Fermi, sobre NbSe2 plano y uniforme. Janus (4,2), giro 0:
+
+| d (meV) | 20 | 40 | 50 | 60 | 80 | 100 | 120 |
+|---|---|---|---|---|---|---|---|
+| D0 (meV) | -1.6 | -3.3 | -10.9 | +2.1 | +3.6 | +6.5 | +5.3 |
+
+- El signo de estos puntos es el mismo en las tres formas del salto. También cambia en la Janus a 1 grado y en la ZGNR a 3 y 25 grados; no en la ZGNR a 0.
+- Dos tramos de la misma cinta con niveles a ambos lados de 55 meV tendrían número de enrollamiento opuesto y un par de Majoranas entre ellos.
+- Cadena de prueba de un espín (no es la cinta): dos modos en la pared por debajo de 1e-11 Delta con rampas de 1 a 60 sitios y desorden; ninguno sin cambio de signo.
+- El desnivel puede venir de una puerta o de dopar un tramo con N o B (no calculado).
+- Falta: la cinta completa con la pared, el desorden, y saber si una puerta actúa sobre una cinta pegada a un metal.
+- Mecanismo próximo: Ojanen (1210.3990) invierte el signo del Rashba con puertas. Aquí no cambia el espín-órbita, sino el punto de Fermi que lo muestrea.
+
+## Tercera tanda de artículos
+
+- 1210.3990: tres fases (+1, 0, -1); el par es degenerado a fase 0; supercorriente máxima cerca de fase cero; resiste asimetría y campo moderados.
+- 1412.0151: xi = Z v/Delta_top con Z = 1/(1+Gamma/Delta); justifica Majoranas mucho más cortos que la coherencia del superconductor.
+- He et al. (2018): tabla de parámetros solo en el suplemento; se usa la de 1906.01922. NbSe2 con campo en el plano por encima del límite de Pauli
+  tiene nodos en Gamma-M: conviene una cinta que no necesite campo.
+- Idzuchi et al. (2021): NbSe2/Cr2Ge2Te6/NbSe2; fases medidas de 59 y 259 grados en un SQUID. Es el tipo de medida que haría falta.
