@@ -46,17 +46,16 @@ def modelo(atoms, k, estado, posiciones, altura, alcance, vpi, giro):
     return float(np.sqrt(total / (area * sc.area)))
 
 
-def banda_metalica(E):
-    """Los estados de la banda del nivel de Fermi: sin huecos de más de 0.25 eV en medio."""
+def banda_metalica(E, celdas):
+    """Los estados de la banda del nivel de Fermi: uno por Nb, los más altos bajo 1.4 eV.
+
+    Por encima hay un hueco de unos 1.8 eV en cada momento, así que contar desde ahí es exacto.
+    """
     E = np.asarray(E)
-    orden = np.sort(E)
-    i = np.searchsorted(orden, 0)
-    a = b = min(i, len(orden) - 1)
-    while a > 0 and orden[a] - orden[a - 1] < 0.25:
-        a -= 1
-    while b < len(orden) - 1 and orden[b + 1] - orden[b] < 0.25:
-        b += 1
-    return (E >= orden[a]) & (E <= orden[b])
+    elegidos = np.zeros(len(E), bool)
+    debajo = np.where(E < 1.4)[0]
+    elegidos[debajo[np.argsort(E[debajo])[-celdas:]]] = True
+    return elegidos
 
 
 def grafeno_modelo(atoms, altura, alcance, vpi):
@@ -75,10 +74,14 @@ def grafeno_modelo(atoms, altura, alcance, vpi):
 GIRO = {"grafeno": -np.arctan2(np.sqrt(3) / 2, 3.5), "janus": -np.arctan2(np.sqrt(3), 4.0)}
 FORMAS = ((0.45, 0), (0.9, 0), (0.45, -0.5))
 
-for archivo in sorted((AQUI / "salida").glob("*.json")):
+for archivo in sorted((AQUI / "salida").glob("[gj]*_?.??.json")):
     d = json.loads(archivo.read_text())
-    if d["sistema"] == "prueba":
+    # El salto que vale es el de fragmentos.py (estados del metal aislado).
+    fragmentos = archivo.with_name(f"fragmentos_{archivo.name}")
+    if not fragmentos.exists():
+        print(f"\n{archivo.stem}: falta fragmentos.py {d['sistema']}")
         continue
+    d["salto"] = json.loads(fragmentos.read_text())
     atoms = read(AQUI / "geometrias" / f"{d['sistema']}.extxyz")
     s = np.array(atoms.get_chemical_symbols())
     carbono = s == "C"
@@ -86,7 +89,7 @@ for archivo in sorted((AQUI / "salida").glob("*.json")):
           f"{d['momento_carbono']:+.2f} μB, electrones que gana "
           f"{d['electrones_carbono'] - d['electrones_carbono_neutro']:+.2f} (Mulliken)")
     for x in d["salto"]:
-        m = banda_metalica(x["E_metal"])
+        m = banda_metalica(x["E_metal"], (s == "Nb").sum())
         W = np.sqrt(np.array(x["V2"])[m].sum())
         print(f"  espín {x['espin']} k {np.round(x['k'][:2], 2)} E {x['E']:+.2f} eV  "
               f"W = {1e3 * W:.1f} meV ({m.sum()} estados del metal, "
@@ -94,5 +97,7 @@ for archivo in sorted((AQUI / "salida").glob("*.json")):
     if d["sistema"] == "grafeno":
         for al, vp in FORMAS:
             W = grafeno_modelo(atoms, d["altura"], al, vp)
+            dft = np.mean([np.array(x["V2"])[banda_metalica(x["E_metal"], (s == "Nb").sum())].sum()
+                           for x in d["salto"]]) ** 0.5
             print(f"  modelo con t = 20 meV, alcance {al}, Vπ/Vσ {vp}: W = {1e3 * W[0]:.1f} y "
-                  f"{1e3 * W[1]:.1f} meV")
+                  f"{1e3 * W[1]:.1f} meV -> t del DFT = {20 * dft / np.mean(W):.1f} meV")

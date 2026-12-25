@@ -15,6 +15,16 @@ uv run python majorana_zgnr/dft/contacto/analiza.py                        # al 
 
 Los resultados son `salida/*.json` (pequeños). `git add -f` los sube; los `.gpw`, no.
 
+**Método del salto.** El que vale es el de `fragmentos.py`, con los estados del NbSe2 aislado. El campo `salto` de
+`salida/grafeno_*.json` y `janus_*.json` se conserva pero **no debe usarse**: al partir la base en dos aparecen estados
+falsos del metal, porque los orbitales del Nb imitan los del carbono. En el grafeno era una copia del punto de Dirac a
++0.28 eV, que no está en ninguno de los 13 momentos del NbSe2 solo (`nbse2_solo.py`).
+
+**Calibración a 3.5 Å.** El único estado del metal cercano al nivel de Fermi (−0.21 eV; modelo −0.23) da 28 meV, y el
+modelo con t = 20 da 23. Según la forma del salto, t sale entre 24 y 28 meV, frente a los ~20 publicados a 3.57 Å.
+
+**Memoria.** La Janus ocupa unos 10 GB; con otro análisis a la vez se quedó sin los 16 GB de la nube.
+
 **Límites.** Sin espín-órbita. El NbSe2 va comprimido un 1.0 % (grafeno) y un 1.7 % (cinta). Átomos sin relajar: se
 mueve el carbono en bloque a tres alturas. Los orbitales `dzp` se cortan a cierta distancia y pueden quedarse cortos en el
 salto; la calibración con grafeno lo mide. La cinta va a 23.4°, no al giro del dispositivo.
