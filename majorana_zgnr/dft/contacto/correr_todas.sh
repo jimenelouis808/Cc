@@ -14,7 +14,8 @@ $R janus 3.5
 $R grafeno 3.3 3.7
 $R janus 3.3 3.7
 # --- El salto, con los estados del NbSe2 aislado ---
-F="mpiexec -n ${NP:-4} gpaw python fragmentos.py"
-$F grafeno
-$F janus
+for s in grafeno janus; do
+    mpiexec -n ${NP:-4} gpaw python fragmentos.py $s metal
+    OMP_NUM_THREADS=${NP:-4} python fragmentos.py $s
+done
 echo "== fin $(date '+%F %H:%M')"

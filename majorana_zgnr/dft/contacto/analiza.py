@@ -81,13 +81,13 @@ for archivo in sorted((AQUI / "salida").glob("[gj]*_?.??.json")):
     if not fragmentos.exists():
         print(f"\n{archivo.stem}: falta fragmentos.py {d['sistema']}")
         continue
-    d["salto"] = json.loads(fragmentos.read_text())
+    d.update(json.loads(fragmentos.read_text()))
     atoms = read(AQUI / "geometrias" / f"{d['sistema']}.extxyz")
     s = np.array(atoms.get_chemical_symbols())
     carbono = s == "C"
     print(f"\n{archivo.stem}: E = {d['energia']:.3f} eV, momento del carbono "
           f"{d['momento_carbono']:+.2f} μB, electrones que gana "
-          f"{d['electrones_carbono'] - d['electrones_carbono_neutro']:+.2f} (Mulliken)")
+          f"{d['carga']:+.2f} (Mulliken)")
     for x in d["salto"]:
         m = banda_metalica(x["E_metal"], (s == "Nb").sum())
         W = np.sqrt(np.array(x["V2"])[m].sum())

@@ -1,4 +1,5 @@
-"""DFT del contacto carbono-NbSe2: altura, imán, carga y salto entre los dos.
+"""DFT del contacto carbono-NbSe2: energía e imán a cada altura. El salto y la carga los saca
+fragmentos.py de las densidades que se guardan aquí.
 
     mpiexec -n 4 gpaw python contacto_gpaw.py SISTEMA ALTURA [ALTURA...]
 
@@ -15,8 +16,6 @@ import numpy as np
 from ase.io import read
 from ase.parallel import parprint, world
 from gpaw import GPAW, FermiDirac
-from gpaw.lcao.tools import get_lcao_hamiltonian
-from scipy.linalg import eigh
 
 AQUI = Path(__file__).parent
 SALIDA = AQUI / "salida"
@@ -38,60 +37,9 @@ def orbitales(calc, atomos):
 
 
 def completa(m):
-    """Matriz hermítica entera a partir del triángulo inferior, que es el que GPAW garantiza."""
+    """Matriz hermítica entera a partir del triángulo inferior."""
     baja = np.tril(m, -1)
     return baja + baja.conj().T + np.diag(np.diag(m).real)
-
-
-def salto(calc, atoms, sistema, spin_n):
-    """Elementos |V|² entre los estados π útiles del carbono y los estados del metal.
-
-    H y S en orbitales localizados se parten en carbono (C, H) y metal (Nb, Se). En cada parte
-    se diagonaliza su bloque; V = <carbono| H - E S |metal> con E la energía del estado del
-    carbono, que es el salto correcto cuando las dos bases se solapan.
-    """
-    simbolos = np.array(atoms.get_chemical_symbols())
-    # --- Puntos k: el K del grafeno (plegado) o varios a lo largo de la cinta ---
-    if sistema != "janus":
-        ks = [[2 / 3, 1 / 3, 0], [1 / 3, 2 / 3, 0]]
-    else:
-        ks = [[x, 0, 0] for x in np.linspace(0, 0.5, 6)]
-    fijo = calc.fixed_density(kpts=ks, symmetry="off", txt=None)
-    H, S = get_lcao_hamiltonian(fijo)
-    salida = []
-    if world.rank == 0:
-        fermi = fijo.get_fermi_level()
-        c = orbitales(fijo, np.where((simbolos == "C") | (simbolos == "H"))[0])
-        m = orbitales(fijo, np.where((simbolos == "Nb") | (simbolos == "Se"))[0])
-        for s in range(spin_n):
-            for q, k in enumerate(ks):
-                h, o = completa(H[s, q]), completa(S[q])
-                ec, vc = eigh(h[np.ix_(c, c)], o[np.ix_(c, c)])
-                em, vm = eigh(h[np.ix_(m, m)], o[np.ix_(m, m)])
-                cerca = np.where(abs(ec - fermi) < 1.2)[0]
-                metal = np.where(abs(em - fermi) < 2.5)[0]
-                for i in cerca:
-                    v = vc[:, i].conj() @ (h[np.ix_(c, m)] - ec[i] * o[np.ix_(c, m)]) @ vm[:, metal]
-                    salida.append({"espin": s, "k": k, "E": float(ec[i] - fermi),
-                                   "E_metal": (em[metal] - fermi).tolist(),
-                                   "V2": (abs(v) ** 2).tolist()})
-    return salida
-
-
-def mulliken(calc, atomos):
-    """Electrones de valencia en ``atomos`` (Mulliken): Σ_k,s peso · Tr(ρ S)."""
-    H, S = get_lcao_hamiltonian(calc)
-    pesos, fermi = calc.get_k_point_weights(), calc.get_fermi_level()
-    total = 0.0
-    if world.rank == 0:
-        i = orbitales(calc, atomos)
-        for s in range(len(H)):
-            for q in range(H.shape[1]):
-                h, o = completa(H[s, q]), completa(S[q])
-                e, v = eigh(h, o)
-                f = 2 / len(H) / (np.exp(np.clip((e - fermi) / 0.02, -500, 500)) + 1)
-                total += pesos[q] * float((f * (v[i].conj() * (o @ v)[i]).real.sum(0)).sum())
-    return world.sum_scalar(total)
 
 
 def calcula(sistema, altura):
@@ -118,16 +66,11 @@ def calcula(sistema, altura):
                                  txt=str(destino.with_suffix(".txt")))
         energia = atoms.get_potential_energy()
         calc.write(str(guardado))
-    # --- Carga: potencial y carga por orbitales (Mulliken) del carbono ---
-    suma = mulliken(calc, np.where(carbono)[0])
     momentos = calc.get_magnetic_moments() if con_iman else np.zeros(len(atoms))
     datos = {"sistema": sistema, "altura": altura, "energia": energia,
-             "fermi": calc.get_fermi_level(), "electrones_carbono": suma,
-             "electrones_carbono_neutro": float(4 * (s == "C").sum() + (s == "H").sum()),
+             "fermi": calc.get_fermi_level(),
              "momento": float(calc.get_magnetic_moment()) if con_iman else 0.0,
              "momento_carbono": float(momentos[carbono].sum()), "momentos": momentos.tolist()}
-    # --- El salto ---
-    datos["salto"] = salto(calc, atoms, sistema, 2 if con_iman else 1)
     if world.rank == 0:
         destino.write_text(json.dumps(datos))
     parprint(destino.name, f"E={energia:.3f} eV  m(carbono)={datos['momento_carbono']:.2f} μB")
