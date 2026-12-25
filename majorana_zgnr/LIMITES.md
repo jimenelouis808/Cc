@@ -83,6 +83,8 @@ tocar los de los extremos, y al volver deben juntarse. Un nivel trivial no tiene
 1. **Acoplamiento real cinta-NbSe2 (lo más importante).** El margen está entre 10 y 30 meV y se usa 20, que es de grafeno.
    DFT de la Janus sobre NbSe2: carga transferida, altura, magnetismo y desdoblamiento de bandas. Son cientos de átomos:
    necesita el clúster. Descarta: t de 40 meV o más, o pérdida del imán.
+   En marcha con una celda de 155 átomos (`dft/contacto/`, cinta a 23.4°). El método, probado en grafeno a 3.5 Å, da de
+   25 a 28 meV frente a los ~20 publicados a 3.57 Å. El dato de la Janus está pendiente.
 2. **Γ real.** Buscar o medir el recorrido libre de la monocapa de NbSe2. Descarta: Γ menor de unos 2 meV.
 3. **Δ autoconsistente.** El imán de la cinta puede debilitar el Δ de debajo.
 4. **Fluctuaciones del imán.** El campo medio da un imán fijo. Falta su temperatura y el campo necesario para orientarlo.

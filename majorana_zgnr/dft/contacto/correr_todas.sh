@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 [ -n "$GPAW" ] && export PATH="$GPAW:$PATH"
 export OMP_NUM_THREADS=1
-R="mpiexec -n ${NP:-4} gpaw python contacto_gpaw.py"
+R="mpiexec -n ${NP:-4} gpaw python contacto_gpaw.py"   # con 16 GB, la Janus solo cabe con NP=2
 # --- Si hay otro GPAW corriendo en la máquina, se espera a que acabe ---
 while ps -eo args | grep -v grep | grep -q "gpaw python"; do sleep 300; done
 # --- Primero la calibración con grafeno, después la cinta; una altura por cálculo ---

@@ -23,7 +23,7 @@ solo (`nbse2_solo.py`). El campo `salto` de `resultados/contacto/grafeno_3.50.js
 **Calibración a 3.5 Å.** El único estado del metal cercano al nivel de Fermi (−0.21 eV; modelo −0.23) da 28 meV, y el
 modelo con t = 20 da 23. Según la forma del salto, t sale entre 24 y 28 meV, frente a los ~20 publicados a 3.57 Å.
 
-**Memoria.** La Janus llega a unos 12 GB; con otro análisis a la vez se quedó sin los 16 GB de la nube.
+**Memoria.** La Janus llega a unos 12 GB con 2 procesos (`NP=2`, 2 hilos). Con 4 se pasa de 16 GB.
 
 **Límites.** Sin espín-órbita. El NbSe2 va comprimido un 1.0 % (grafeno) y un 1.7 % (cinta). Átomos sin relajar: se
 mueve el carbono en bloque a tres alturas. Los orbitales `dzp` se cortan a cierta distancia y pueden quedarse cortos en el
