@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import csv
 import json
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -17,16 +18,18 @@ import numpy as np
 from .. import __version__
 from ..progress import Progress
 from ..record import git_commit
-from . import wall, wire
+from . import nambu, wall, wire
 from .proximity import inducido
 from .superconductor import Salto, Superconductor
 
 CASO = {
     "cinta": {"tipo": "janus", "filas": 4, "celdas": 1, "dopado": "", "archivo": "",
               "t": 2.88, "U": 2.88, "campo": 0.0},
-    "superconductor": {"clave": "NbSe2", "delta_meV": 0.5, "mu": None, "soc": None},
+    "superconductor": {"clave": "NbSe2", "delta_meV": 0.5, "mu": None, "soc": None,
+                       "gamma_meV": 5.0},
     "salto": {"t_meV": 20.0, "alcance": 0.45, "vpi": 0.0},
-    "punto": {"d_meV": 100.0, "giro": 0.0},
+    "punto": {"d_meV": 100.0, "giro": 0.0, "angulo": 0.0, "azimut": 0.0,
+              "rashba_meV": 0.0},
     "mapa": {"d_min": 20.0, "d_max": 260.0, "d_n": 25, "giro_min": 0.0, "giro_max": 10.0,
              "giro_n": 6},
     "pared": {"d1_meV": 40.0, "d2_meV": 100.0, "celdas": 400, "rampa_nm": 5.0,
@@ -78,6 +81,22 @@ def salto(caso: dict, **cambios) -> Salto:
     return Salto(sc, **{**caso["salto"], **cambios})
 
 
+def completo(w: wire.Cinta, caso: dict, giro=None, celdas: int = 400, ny: int = 901,
+             **cambios) -> nambu.Completo:
+    """La cinta con todos sus orbitales sobre el superconductor. Lo lento de cada cálculo."""
+    cambios = dict(cambios)
+    gamma = cambios.pop("gamma_meV", caso["superconductor"]["gamma_meV"])
+    f = nambu.completo(w, salto(caso, **cambios), caso["punto"]["giro"] if giro is None
+                       else giro, celdas, gamma=1e-3 * gamma, ny=ny)
+    return _iman(f, caso)
+
+
+def _iman(f: nambu.Completo, caso: dict) -> nambu.Completo:
+    """Dirección del imán y Rashba del caso: no obligan a repetir lo lento."""
+    p = caso["punto"]
+    return replace(f, azimut=p["azimut"], rashba=1e-3 * p["rashba_meV"])
+
+
 # --------------------------------------------------------------------------
 # Cálculos
 # --------------------------------------------------------------------------
@@ -102,17 +121,24 @@ def superficie_fermi(caso: dict, n: int = 161) -> dict:
 
 
 def punto(w: wire.Cinta, caso: dict, d_meV: float | None = None, giro: float | None = None,
-          **cambios) -> dict:
-    """Apareamiento inducido, gap y longitud en un nivel de Fermi y un giro."""
+          f: nambu.Completo | None = None, **cambios) -> dict:
+    """Apareamiento inducido, fase, gap y longitud en un nivel de Fermi y un giro.
+
+    ``f`` evita repetir lo lento si ya se tiene el modelo completo de esas condiciones."""
     d = caso["punto"]["d_meV"] if d_meV is None else d_meV
     g = caso["punto"]["giro"] if giro is None else giro
-    sa = salto(caso, **cambios)
-    canales = [inducido(w, p, sa, g) for p in w.fermi(1e-3 * d)]
+    gamma = cambios.get("gamma_meV", caso["superconductor"]["gamma_meV"])
+    sa = salto(caso, **{k: v for k, v in cambios.items() if k != "gamma_meV"})
+    canales = [inducido(w, p, sa, g, 1e-3 * gamma) for p in w.fermi(1e-3 * d)]
     out = {"d_meV": d, "giro": g, "canales": len(canales), "delta_meV": 1e3 * sa.sc.delta}
     if len(canales) == 1:
+        # La escala, de la versión rápida; la fase y el gap, del modelo con todas las bandas.
         r = canales[0]
-        out.update(D0_meV=1e3 * r.D0, gap=r.gap / sa.sc.delta, xi_nm=r.xi, Z=r.Z, kx=r.kx,
-                   signo=r.enrollamiento, velocidad=r.velocidad)
+        f = f or completo(w, caso, g, 320, 801, **cambios)
+        fase, salto_fase = f.enrollamiento(1e-3 * d)
+        out.update(D0_meV=1e3 * abs(r.D0), xi_nm=r.xi, Z=r.Z, kx=r.kx, velocidad=r.velocidad,
+                   signo=fase, fiable=salto_fase < 2, gap=f.gap(1e-3 * d, caso["punto"]["angulo"]),
+                   rompe=bool(caso["punto"]["angulo"] or f.rashba))
     out["lectura"] = lectura_punto(out)
     return out
 
@@ -127,43 +153,63 @@ def lectura_punto(r: dict) -> str:
                 "de un espín. Prueba otro nivel, un campo transversal, dopado solo con N o una "
                 "cinta Janus.")
     if r["gap"] < 1e-3:
-        return ("Sin apareamiento apreciable: los dos espines del superconductor se cancelan (giro "
-                "de 30°, espín-órbita nulo o un cambio de signo).")
+        return ("Sin gap apreciable: los dos espines del superconductor se cancelan (giro de 30°, "
+                "espín-órbita nulo o un cambio de fase) o el imán está demasiado inclinado.")
     calidad = ("bueno" if r["gap"] > 0.3 else "modesto" if r["gap"] > 0.1 else "débil")
-    return (f"Un canal de un solo espín. Apareamiento inducido {r['D0_meV']:+.2f} meV (signo "
-            f"{r['signo']:+d}). Gap {calidad}: {r['gap']:.2f} Δ = {r['gap'] * r['delta_meV']:.2f} "
+    return (f"Un canal de un solo espín. Apareamiento inducido {r['D0_meV']:.2f} meV. Fase "
+            f"{r['signo']:+d}{'' if r['fiable'] else ' (dudosa: cerca de un cambio de fase)'}. Gap {calidad}: {r['gap']:.2f} Δ = {r['gap'] * r['delta_meV']:.2f} "
             f"meV. Longitud de los Majoranas: {r['xi_nm']:.0f} nm. Para separarlos hace falta un "
-            f"tramo de varias veces esa longitud.")
+            f"tramo de varias veces esa longitud."
+            + (" Con el imán inclinado o con Rashba la fase deja de ser exacta."
+               if r["rompe"] else ""))
 
 
 def sensibilidad(w: wire.Cinta, caso: dict) -> list[dict]:
-    """El mismo punto con otras formas del salto, que es lo que el modelo supone."""
+    """El mismo punto cambiando lo que el modelo supone: forma del salto, acoplamiento e
+    impurezas del metal."""
     a, v = caso["salto"]["alcance"], caso["salto"]["vpi"]
-    formas = [("la elegida", a, v), ("Vπ/Vσ = -0.5", a, -0.5), ("alcance × 2", 2 * a, v),
-              ("alcance × 2 y Vπ/Vσ = -0.5", 2 * a, -0.5)]
-    return [{"forma": nombre, **punto(w, caso, alcance=al, vpi=vp)} for nombre, al, vp in formas]
+    t, g = caso["salto"]["t_meV"], caso["superconductor"]["gamma_meV"]
+    formas = {"la elegida": {}, "Vπ/Vσ = -0.5": {"vpi": -0.5}, "alcance × 2": {"alcance": 2 * a},
+              "acoplamiento × 0.5": {"t_meV": 0.5 * t}, "acoplamiento × 1.5": {"t_meV": 1.5 * t},
+              "impurezas × 4": {"gamma_meV": 4 * g}}
+    if v == -0.5:
+        formas["Vπ/Vσ = 0"] = formas.pop("Vπ/Vσ = -0.5") | {"vpi": 0.0}
+    base, out = completo(w, caso, None, 320, 801), []
+    for nombre, cambios in formas.items():
+        f = None
+        if not set(cambios) - {"t_meV"}:           # la autoenergía crece con el cuadrado del salto
+            q = (cambios.get("t_meV", t) / t) ** 2
+            f = replace(base, A=q * base.A, B=q * base.B)
+        out.append({"forma": nombre, **punto(w, caso, f=f, **cambios)})
+    return out
 
 
 def mapa(w: wire.Cinta, caso: dict) -> dict:
-    """D0 (con signo de enrollamiento), gap y longitud frente a nivel de Fermi y giro."""
+    """D0 (con el signo de la fase), gap y longitud frente a nivel de Fermi y giro.
+
+    Siempre con el imán en el plano y sin Rashba, que es donde la fase es exacta. La fase y el
+    gap salen del modelo con todas las bandas; los tamaños D0 y ξ, del rápido.
+    """
     m, sa = caso["mapa"], salto(caso)
     ds = np.linspace(m["d_min"], m["d_max"], int(m["d_n"]))
     giros = np.linspace(m["giro_min"], m["giro_max"], int(m["giro_n"]))
     D0, gap, xi = (np.full((len(giros), len(ds)), np.nan) for _ in range(3))
-    with Progress(D0.size, "mapa") as barra:
-        for j, d in enumerate(ds):
-            f = w.fermi(1e-3 * d)
-            for i, g in enumerate(giros):
-                if len(f) == 1:                    # los huecos del mapa: no hay un solo canal
-                    r = inducido(w, f[0], sa, g)
-                    D0[i, j] = 1e3 * abs(r.D0) * r.enrollamiento
-                    gap[i, j], xi[i, j] = r.gap / sa.sc.delta, r.xi
+    fermi = [w.fermi(1e-3 * d) for d in ds]
+    gamma = 1e-3 * caso["superconductor"]["gamma_meV"]
+    for i, g in enumerate(giros):
+        f = replace(completo(w, caso, g, 320, 801), rashba=0.0)     # sirve para todos los niveles de este giro
+        with Progress(len(ds), f"mapa, giro {i + 1} de {len(giros)}") as barra:
+            for j, d in enumerate(ds):
+                if len(fermi[j]) == 1:             # los huecos del mapa: no hay un solo canal
+                    r = inducido(w, fermi[j][0], sa, g, gamma)
+                    D0[i, j] = 1e3 * abs(r.D0) * f.enrollamiento(1e-3 * d)[0]
+                    gap[i, j], xi[i, j] = f.gap(1e-3 * d), r.xi
                 barra.step()
     return {"d_meV": ds, "giro": giros, "D0_meV": D0, "gap": gap, "xi_nm": xi}
 
 
 def parejas(m: dict, gap_minimo: float = 0.15) -> list[dict]:
-    """Dos niveles de Fermi con signo opuesto y buen gap a un mismo giro: los tramos de una
+    """Dos niveles de Fermi con fase opuesta y buen gap a un mismo giro: los tramos de una
     pared. Ordenadas por el peor de sus dos gaps."""
     out = []
     for i, g in enumerate(m["giro"]):
@@ -181,17 +227,17 @@ def parejas(m: dict, gap_minimo: float = 0.15) -> list[dict]:
     return sorted(out, key=lambda r: -min(r["gap1"], r["gap2"]))
 
 
-def banda_pared(w: wire.Cinta, caso: dict) -> wall.BandaEfectiva:
+def banda_pared(w: wire.Cinta, caso: dict) -> nambu.Completo:
     """La parte lenta de la pared: solo depende de la cinta, el metal, el salto y el giro."""
-    return wall.banda_efectiva(w, salto(caso), caso["punto"]["giro"],
-                               max(400, int(caso["pared"]["celdas"])))
+    return completo(w, caso, celdas=2 * max(200, int(caso["pared"]["celdas"])))
 
 
-def pared(banda: wall.BandaEfectiva, caso: dict) -> wall.Pared:
+def pared(banda: nambu.Completo, caso: dict) -> wall.Pared:
     """La cinta finita con sus dos tramos."""
     p = caso["pared"]
-    return wall.pared(banda, 1e-3 * p["d1_meV"], 1e-3 * p["d2_meV"], int(p["celdas"]),
-                      p["rampa_nm"], 1e-3 * p["desorden_meV"], int(p["semilla"]))
+    return wall.pared(_iman(banda, caso), 1e-3 * p["d1_meV"], 1e-3 * p["d2_meV"], int(p["celdas"]),
+                      p["rampa_nm"], 1e-3 * p["desorden_meV"], int(p["semilla"]),
+                      angulo=caso["punto"]["angulo"])
 
 
 # --------------------------------------------------------------------------

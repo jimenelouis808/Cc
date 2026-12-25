@@ -26,8 +26,9 @@ def _pasiva(xy, simbolos, largo) -> Atoms:
     xy, simbolos = np.asarray(xy, float), list(simbolos)
     hidrogenos = []
     for r in xy:
-        d = xy - r
-        d[:, 0] -= largo * np.round(d[:, 0] / largo)            # imagen periódica más próxima
+        # Con las imágenes de las celdas vecinas: en una celda corta, un mismo átomo es vecino
+        # por los dos lados.
+        d = np.vstack([xy - r + [n * largo, 0] for n in (-1, 0, 1)])
         v = d[(np.hypot(*d.T) > 0.1) & (np.hypot(*d.T) < 1.75)]
         if len(v) == 2:                                         # dos vecinos: falta uno
             fuera = -v.sum(0) / np.linalg.norm(v.sum(0))

@@ -133,20 +133,8 @@ El apareamiento inducido cambia de signo con el nivel de Fermi, sobre NbSe2 plan
   tiene nodos en Gamma-M: conviene una cinta que no necesite campo.
 - Idzuchi et al. (2021): NbSe2/Cr2Ge2Te6/NbSe2; fases medidas de 59 y 259 grados en un SQUID. Es el tipo de medida que haría falta.
 
-## Simulación de la frontera (`tbkit-majorana`, página 5)
+## Simulación de la frontera (`tbkit-majorana`)
 
-Janus (4,2) sobre NbSe2, giro 0°, tramos a 40 y 100 meV, transición de 5 nm. Energías en Δ.
-
-| Caso | Modos cerca de cero | Siguiente nivel | En la frontera |
-|---|---|---|---|
-| 442 nm | 0.014 y 0.019 | 0.28 | 2 Majoranas |
-| 442 nm, desorden 20 meV | 0.011 y 0.018 | 0.23 | 2 |
-| 295 nm | 0.015 y 0.037 | 0.30 | 1.9 |
-| Control: 100 y 100 meV | uno, solo en los extremos | 0.53–0.56 | 0 |
-| Control: 80 y 120 meV (mismo signo) | — | — | 0 |
-| Control: sin espín-órbita | ninguno | sin gap | — |
-
-La frontera se comporta como se esperaba en este modelo. Dos avisos:
-
-- El residuo (0.01–0.04 Δ) baja despacio con la longitud, no de forma exponencial.
-- La cadena tiene una sola banda y la rampa es ideal. Falta la cinta atómica completa.
+La primera versión usaba una banda y solo el apareamiento. Le faltaba la parte normal de la autoenergía, que desplaza la
+cinta y puede cambiar la fase. Todo lo de abajo usa todos los orbitales y espines (`tbkit.majorana.nambu`).
+Límites, cómo se amplían y qué falta: [`../LIMITES.md`](../LIMITES.md).

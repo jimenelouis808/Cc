@@ -317,6 +317,7 @@ class PaginaSuper(Pagina):
         self.soc = QCheckBox("incluirlo")
         self.soc.setChecked(True)
         self.campo("Espín-órbita", "superconductor", "soc", self.soc)
+        self.campo("Impurezas Γ (meV)", "superconductor", "gamma_meV", numero(0, 200, 1, 1))
         self.campo("Acoplamiento (meV)", "salto", "t_meV", numero(0.5, 200, 1, 1))
         self.campo("Alcance (Å)", "salto", "alcance", numero(0.2, 2))
         self.campo("Vπ / Vσ", "salto", "vpi", numero(-2, 2))
@@ -368,15 +369,18 @@ class PaginaPunto(Pagina):
     def construye(self):
         self.campo("Nivel de Fermi (meV)", "punto", "d_meV", numero(1, 2000, 1, 5))
         self.campo("Giro (°)", "punto", "giro", numero(-180, 180, 1, 1))
+        self.campo("Imán fuera del plano (°)", "punto", "angulo", numero(0, 90, 1, 1))
+        self.campo("Dirección en el plano (°)", "punto", "azimut", numero(0, 360, 1, 5))
+        self.campo("Rashba (meV)", "punto", "rashba_meV", numero(0, 100, 2, 0.5))
         self.boton("Calcular el punto", self.calcula, True)
         self.boton("¿Depende de lo supuesto?", self.sensibilidad)
         self.tabla = QTableWidget(0, 6)
-        self.tabla.setHorizontalHeaderLabels(["Forma del salto", "Canales", "D0 (meV)", "Signo",
+        self.tabla.setHorizontalHeaderLabels(["Qué se cambia", "Canales", "D0 (meV)", "Fase",
                                               "Gap / Δ", "Longitud (nm)"])
         self.tabla.setEditTriggers(QTableWidget.NoEditTriggers)
         self.tabla.verticalHeader().setVisible(False)
         self.tabla.horizontalHeader().setStretchLastSection(True)
-        self.tabla.setMaximumHeight(190)
+        self.tabla.setMaximumHeight(230)
         self.derecha.addWidget(self.tabla)
         self.lectura.setStyleSheet("QLabel { padding: 6px; font-size: 14px; }")
 
@@ -404,16 +408,16 @@ class PaginaPunto(Pagina):
             self.lectura.setText(filas[0]["lectura"])
             return
         gaps, signos = [r["gap"] for r in validas], {r["signo"] for r in validas}
-        texto = f"Con cuatro formas del salto, el gap va de {min(gaps):.2f} a {max(gaps):.2f} Δ. "
-        self.lectura.setText(texto + ("El signo no cambia." if len(signos) == 1 else
-                                      "El signo CAMBIA: aquí no se puede predecir."))
+        texto = f"Con {len(validas)} variantes, el gap va de {min(gaps):.2f} a {max(gaps):.2f} Δ. "
+        self.lectura.setText(texto + ("La fase no cambia." if len(signos) == 1 else
+                                      "La fase CAMBIA: aquí no se puede predecir."))
 
     def rellena(self, filas):
         self.tabla.setRowCount(len(filas))
         for i, r in enumerate(filas):
             hay = "gap" in r
             textos = [r["forma"], str(r["canales"])] + (
-                [f"{r['D0_meV']:+.2f}", f"{r['signo']:+d}", f"{r['gap']:.2f}", f"{r['xi_nm']:.0f}"]
+                [f"{r['D0_meV']:.2f}", f"{r['signo']:+d}", f"{r['gap']:.2f}", f"{r['xi_nm']:.0f}"]
                 if hay else ["—"] * 4)
             for j, t in enumerate(textos):
                 self.tabla.setItem(i, j, QTableWidgetItem(t))
@@ -480,10 +484,10 @@ class PaginaMapa(Pagina):
                                 norm=SymLogNorm(0.1 * tope, vmin=-tope, vmax=tope))
         azul = LinearSegmentedColormap.from_list("gap", ["#efefef", "#84b9f3", "#0e3d7e"])
         dos = abajo.pcolormesh(x, y, m["gap"], cmap=azul, vmin=0, vmax=1)
-        fig.colorbar(uno, ax=arriba, label="D0 con signo (meV)", ticks=[-tope, 0, tope],
+        fig.colorbar(uno, ax=arriba, label="D0 (meV), signo = fase", ticks=[-tope, 0, tope],
                      format="%.1f")
         fig.colorbar(dos, ax=abajo, label="gap / Δ")
-        arriba.set(ylabel="Giro (°)", title="Signo y tamaño del apareamiento")
+        arriba.set(ylabel="Giro (°)", title="Fase topológica y tamaño del apareamiento")
         abajo.set(ylabel="Giro (°)", xlabel="Nivel de Fermi bajo el tope (meV)",
                   title="Gap inducido")
         self.grafica.dibuja()
@@ -492,7 +496,7 @@ class PaginaMapa(Pagina):
             self.lectura.setText(f"Mejor pareja: tramos a {p['d1_meV']:.0f} y {p['d2_meV']:.0f} meV "
                                  f"con giro {p['giro']:.1f}°. Compruébala en la página 5.")
         else:
-            self.lectura.setText("No hay dos niveles con signo opuesto y gap mayor que 0.15 Δ en este "
+            self.lectura.setText("No hay dos niveles con fase opuesta y gap mayor que 0.15 Δ en este "
                                  "intervalo. Amplíalo o prueba otra cinta.")
 
     def clic(self, evento):
@@ -531,7 +535,7 @@ class PaginaPared(Pagina):
         self.campo("Desorden (meV)", "pared", "desorden_meV", numero(0, 1000, 1, 5))
         self.campo("Semilla", "pared", "semilla", numero(0, 9999, 0))
         self.boton("Simular la pared", self.calcula, True)
-        nota = QLabel("El giro es el de la página 3.")
+        nota = QLabel("El giro, el imán y el Rashba son los de la página 3.")
         nota.setWordWrap(True)
         self.columna.addWidget(nota)
         self.grafica = Grafica()
@@ -548,7 +552,7 @@ class PaginaPared(Pagina):
         def con_w(w):
             c = caso
             clave = json.dumps([c["cinta"], c["superconductor"], c["salto"], c["punto"]["giro"],
-                                max(400, c["pared"]["celdas"])])
+                                max(200, c["pared"]["celdas"])])
             if self.v.banda is not None and self.v.banda[0] == clave:
                 con_banda(self.v.banda[1])
                 return
@@ -556,7 +560,7 @@ class PaginaPared(Pagina):
             def listo(b):
                 self.v.banda = (clave, b)
                 con_banda(b)
-            self.v.corre("Apareamiento en toda la banda", tasks.banda_pared, w, caso,
+            self.v.corre("Superconductor en toda la zona", tasks.banda_pared, w, caso,
                          al_final=listo)
         self.v.con_cinta(con_w)
 

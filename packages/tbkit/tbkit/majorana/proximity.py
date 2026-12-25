@@ -4,6 +4,10 @@ El electrón de la cinta visita el superconductor y vuelve. Se conserva el momen
 del cable (salvo vectores de la red de la cinta) y se integra sobre el transversal, así que
 las dos redes pueden ser inconmensurables y el cristal, estar girado.
 
+Es la versión rápida: una sola banda y solo el apareamiento. Da la escala (D0, longitud), pero
+no la fase: la parte normal que falta desplaza la cinta y puede cambiar el signo. La fase y el
+gap salen de ``nambu``.
+
 Con el espín de la cinta en el plano, los dos espines del superconductor aportan
 apareamiento de signo contrario: sin espín-órbita se cancelan. Lo que queda, D0, es la
 diferencia entre lo que la cinta "ve" de cada espín.
@@ -46,13 +50,14 @@ class Inducido:
 
 
 def autoenergia(cinta: Cinta, K: float, vector, salto: Salto, giro: float = 0.0,
-                omegas=(0.0,), ny: int = 2401, corte: float = 3.4):
+                omegas=(0.0,), ny: int = 2401, corte: float = 3.4, gamma: float = 0.0):
     """(anómala, masa) proyectadas en un estado de la cinta, para cada energía de ``omegas``.
 
     ``giro`` en grados entre el cable y la fila de átomos metálicos. ``corte`` (1/Å): más
     allá el salto es despreciable. Entre dos puntos de la malla transversal la banda del
     superconductor se toma lineal y la integral se hace exacta: por eso basta una malla
-    gruesa aunque Δ sea de décimas de meV.
+    gruesa aunque Δ sea de décimas de meV. ``gamma`` = ħ/2τ (eV): impurezas no magnéticas
+    del superconductor (ver ``nambu.matrices``).
     """
     sc, delta = salto.sc, salto.sc.delta
     omegas = np.asarray(omegas, float)
@@ -60,7 +65,8 @@ def autoenergia(cinta: Cinta, K: float, vector, salto: Salto, giro: float = 0.0,
         raise ValueError("Las energías deben quedar dentro del gap del superconductor.")
     ky = np.linspace(-corte, corte, ny)
     c, s = np.cos(np.radians(giro)), np.sin(np.radians(giro))
-    ancho = np.sqrt(delta ** 2 - omegas ** 2)
+    raiz = np.sqrt(delta ** 2 - omegas ** 2)
+    ancho, sucio = raiz + gamma, 1 + gamma / raiz      # ω y Δ crecen por el factor «sucio»
     anomala, masa = np.zeros(len(omegas)), np.zeros(len(omegas))
     nmax = int(np.ceil((corte * cinta.largo + np.pi) / (2 * np.pi)))
     for n in range(-nmax, nmax + 1):
@@ -88,20 +94,20 @@ def autoenergia(cinta: Cinta, K: float, vector, salto: Salto, giro: float = 0.0,
                 e0 = e[:-1]
                 tramo = (np.arctan((e0 + de) / g) - np.arctan(e0 / g)) / (de * g)
                 suma = (medio * tramo).sum()
-                anomala[i] += 0.5 * espin * delta * suma
-                masa[i] += 0.5 * suma
+                anomala[i] += 0.5 * espin * delta * sucio[i] * suma
+                masa[i] += 0.5 * sucio[i] * suma
     factor = (ky[1] - ky[0]) / (2 * np.pi * cinta.largo * sc.area)
     return anomala * factor, masa * factor
 
 
-def inducido(cinta: Cinta, punto, salto: Salto, giro: float = 0.0) -> Inducido:
+def inducido(cinta: Cinta, punto, salto: Salto, giro: float = 0.0, gamma: float = 0.0) -> Inducido:
     """D0, gap y longitud en un punto de Fermi.
 
     El gap es la energía E que cumple E (1 + masa(E)) = |anómala(E)|.
     """
     delta = salto.sc.delta
     w = delta * np.array([0, .02, .05, .1, .15, .2, .3, .4, .5, .6, .7, .8, .9, .97])
-    an, masa = autoenergia(cinta, punto.K, punto.vector, salto, giro, w)
+    an, masa = autoenergia(cinta, punto.K, punto.vector, salto, giro, w, gamma=gamma)
     y = w * (1 + masa) - np.abs(an)
     cruces = np.where((y[:-1] < 0) & (y[1:] >= 0))[0]
     if len(cruces):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import os
 import time
 
@@ -10,7 +11,7 @@ import numpy as np
 import pytest
 from ase.io import write
 
-from tbkit.majorana import ayuda, cli, tasks, wall, wire
+from tbkit.majorana import ayuda, cli, nambu, tasks, wall, wire
 from tbkit.majorana.proximity import autoenergia, inducido
 from tbkit.majorana.superconductor import Salto, Superconductor, disponibles
 
@@ -58,6 +59,10 @@ class TestCinta:
         assert janus.convergido
         assert janus.momentos.sum() == pytest.approx(1.0, abs=1e-3)
         assert len(janus.fermi(0.1)) == 1
+
+    @pytest.mark.parametrize("celdas", [1, 2, 4])
+    def test_hidrogenos_solo_en_los_bordes(self, celdas):
+        assert wire.zigzag(4, celdas).get_chemical_symbols().count("H") == 2 * celdas
 
     def test_zigzag_sin_campo_tiene_dos_canales(self):
         w = wire.resuelve(wire.zigzag(3))
@@ -125,11 +130,94 @@ class TestProximidad:
         assert r.gap / nbse2.delta == pytest.approx(gap, abs=0.005)
 
 
-def _banda(signo_cambia: bool, n: int = 400) -> wall.BandaEfectiva:
+@pytest.fixture(scope="module")
+def modelo(janus):
+    """La Janus sobre NbSe2 con todas las bandas, giro 0°."""
+    return tasks.completo(janus, tasks.completa(), celdas=800, ny=601)
+
+
+class TestNambu:
+    def test_metal_explicito(self, janus):
+        """Integrar el metal da lo mismo que ponerlo entero, estado a estado, y quitarlo."""
+        sc = Superconductor.cargar("NbSe2", delta_meV=40)      # Δ grande: malla gruesa
+        sa, K, n = Salto(sc), 0.97, len(janus.x)
+        A, B = nambu.matrices(janus, K, sa)
+        ky = np.linspace(-3.4, 3.4, 341)
+        peso = (ky[1] - ky[0]) / (2 * np.pi * janus.largo * sc.area)
+        S = np.zeros((2, 2 * n, 2 * n), complex)
+        for m in range(-5, 6):
+            kx = (K + 2 * np.pi * m) / janus.largo
+            if abs(kx) > 3.4:
+                continue
+            fase = np.exp(-1j * (kx * janus.x + np.outer(ky, janus.y)))
+            t = sa.momento(kx + 0 * ky, ky)[:, :, None] * fase[:, None, :] * np.sqrt(peso)
+            for i, s in enumerate((1, -1)):
+                h, par = sc.h(kx + 0 * ky, ky, s), s * sc.delta * np.eye(3)
+                for a, b in zip(h, t, strict=True):
+                    cero = np.zeros_like(b)
+                    T = np.block([[b, cero], [cero, -b]])     # el hueco salta con signo menos
+                    S[i] -= T.conj().T @ np.linalg.solve(np.block([[a, par], [par, -a]]), T)
+        for i, s in enumerate((1, -1)):
+            esperado = np.block([[A[i], s * B[i]], [s * B[i], -A[i]]])
+            assert np.abs(S[i] - esperado).max() < 0.005 * np.abs(esperado).max()
+
+    def test_proyectado_es_la_version_rapida(self, janus, nbse2):
+        p = janus.fermi(0.1)[0]
+        for gamma in (0.0, 5e-3):
+            _, B = nambu.matrices(janus, p.K, Salto(nbse2), gamma=gamma)
+            D0 = (p.vector.conj() @ (B[0] - B[1]) @ p.vector).real / 2
+            assert inducido(janus, p, Salto(nbse2), 0, gamma).D0 == pytest.approx(D0, rel=1e-3)
+
+    def test_fase_y_gap(self, modelo):
+        """La fase cambia entre 40 y 100 meV; la cadena uniforme tiene el gap de la zona."""
+        assert modelo.enrollamiento(0.04)[0] == -1 and modelo.enrollamiento(0.10)[0] == 1
+        assert modelo.gap(0.10) == pytest.approx(0.52, abs=0.02)
+        q = wall.pared(modelo, 0.1, 0.1, 400)
+        assert q.niveles[0] < 1e-3                                  # los de los extremos
+        assert q.niveles[1] == pytest.approx(modelo.gap(0.10), abs=0.03)
+
+    def test_la_metrica_y_la_base_no_cambian_el_gap(self, modelo):
+        """Con ángulo minúsculo se usa la matriz entera en vez de Q: mismo gap."""
+        assert modelo.gap(0.1, 1e-6) == pytest.approx(modelo.gap(0.1), abs=1e-4)
+
+    def test_atomo_a_atomo(self, janus):
+        """La cinta con todos sus átomos y desorden en cada uno también atrapa el par."""
+        f = tasks.completo(janus, tasks.completa(), celdas=240, ny=601)
+        r = nambu.finita(f, wall.perfil(0.04, 0.10, 160, janus.largo), 14, 0.05, niveles=3)
+        centro = np.abs(r.x) < r.x[-1] / 3
+        assert r.niveles[1] < 0.1 and r.niveles[2] > 0.2
+        assert 2 * r.densidad[:2, centro].sum() == pytest.approx(2, abs=0.6)
+
+    def test_simetria_de_huecos(self, janus):
+        """Con ángulo, azimut y Rashba a la vez, H(K) = -C H(-K)* C."""
+        f = tasks.completo(janus, tasks.completa(), celdas=8, ny=401)
+        X, Y, _, W = dataclasses.replace(f, rashba=5e-3, azimut=33.0).bloques(0.1, 20.0)
+        H = np.block([[X + W, Y], [Y, -X + W]])
+        cambia = np.array([[0, 1], [1, 0]])
+        C = np.kron(cambia, np.kron(cambia, np.eye(len(janus.x))))
+        assert np.abs(H + C @ H[::-1].conj() @ C).max() < 1e-12
+
+    def test_rashba_solo_molesta_con_el_iman_cruzado(self, modelo):
+        def segundo(azimut, rashba):
+            f = dataclasses.replace(modelo, azimut=azimut, rashba=rashba)
+            return wall.pared(f, 0.04, 0.10, 300).niveles[1]
+        base = segundo(0, 0)
+        assert segundo(0, 5e-3) == pytest.approx(base, abs=2e-3)
+        assert segundo(90, 5e-3) > base + 0.05
+
+    def test_iman_inclinado(self, modelo):
+        """Fuera del plano no hay simetría quiral: el par de la frontera se separa de cero."""
+        plano, inclinado = (wall.pared(modelo, 0.04, 0.10, 400, angulo=a) for a in (0, 10))
+        assert inclinado.niveles[0] < 0.01                          # el par de los extremos queda
+        assert inclinado.niveles[1] > 3 * plano.niveles[1]
+
+
+def _cadena(signo_cambia: bool, n: int = 800) -> nambu.BandaNambu:
     """Cadena de un espín con solución conocida: D(K) cambia de signo en K = π/2, o no."""
-    K = (np.arange(n) + 0.5) * np.pi / n
-    D = 1e-1 * (np.sin(2 * K) if signo_cambia else np.sin(K))
-    return wall.BandaEfectiva(K, 2 * np.cos(K) - 2, D, np.ones(n), 10.0, 0.1)
+    K = (np.arange(n) + 0.5) * 2 * np.pi / n
+    x, y = 2 * np.cos(K) - 2, 1e-1 * (np.sin(2 * K) if signo_cambia else np.sin(K))
+    H = np.array([[x, y], [y, -x]]).transpose(2, 0, 1) + 0j
+    return nambu.BandaNambu(K, H, np.tile(np.eye(2) + 0j, (n, 1, 1)), 0.0, 10.0, 0.1)
 
 
 class TestPared:
@@ -137,23 +225,23 @@ class TestPared:
     def test_par_en_la_frontera_solo_si_cambia_el_signo(self, desorden):
         # ξ ≈ 20 celdas y 200 entre modos: el solape que queda es del orden de exp(-10).
         for cambia, en_pared, modos in ((True, 2, 2), (False, 0, 1)):
-            q = wall.pared(_banda(cambia), 1.0, 3.0, 400, 5, desorden)
+            q = wall.pared(_cadena(cambia), 1.0, 3.0, 400, 5, desorden)
             assert q.modos() == modos and q.niveles[modos - 1] < 1e-3
             assert q.en_pared == pytest.approx(en_pared, abs=0.05)
 
     def test_sin_apareamiento_no_hay_modos(self):
-        b = _banda(True)
-        b.D[:] = 0
+        b = _cadena(True)
+        b.H[:, 0, 1] = b.H[:, 1, 0] = 0
         q = wall.pared(b, 1.0, 3.0, 400)
         assert q.modos() == 0 and "No hay modos" in q.lectura()
 
-    def test_janus_con_dos_tramos(self, janus):
-        """El caso de la portada: par en la frontera con 40/100 meV, ninguno con 100/100."""
-        caso = tasks.completa()
-        b = tasks.banda_pared(janus, caso)
-        assert tasks.pared(b, caso).en_pared == pytest.approx(2, abs=0.3)
-        caso["pared"]["d1_meV"] = 100.0
-        assert tasks.pared(b, caso).en_pared < 0.1
+    def test_janus_con_dos_tramos(self, modelo):
+        """El caso de la portada: par en la frontera con 40/100 meV, ninguno con 100/100, y el
+        residuo cae al alargar la cinta."""
+        corta, larga = (wall.pared(modelo, 0.04, 0.10, n) for n in (200, 400))
+        assert larga.en_pared == pytest.approx(2, abs=0.3)
+        assert larga.niveles[1] < corta.niveles[1]
+        assert wall.pared(modelo, 0.10, 0.10, 400).en_pared < 0.1
 
 
 class TestCasos:
@@ -170,8 +258,15 @@ class TestCasos:
         assert (par["d1_meV"], par["d2_meV"]) == (40, 100)
         assert len(tasks.mapa_csv(tmp_path / "m.csv", m).read_text().splitlines()) == 3
 
+    def test_sensibilidad_escala_el_acoplamiento(self, janus):
+        """El atajo (Σ crece con t²) da lo mismo que recalcular con otro acoplamiento."""
+        caso = tasks.completa()
+        a = tasks.completo(janus, caso, celdas=8, ny=401)
+        b = tasks.completo(janus, caso, celdas=8, ny=401, t_meV=10.0)
+        assert np.allclose(a.A, 4 * b.A) and np.allclose(a.B, 4 * b.B)
+
     def test_sin_ventana(self, tmp_path, capsys):
-        caso = tasks.guarda(tmp_path / "c.json", tasks.completa())
+        caso = tasks.guarda(tmp_path / "c.json", tasks.completa({"pared": {"celdas": 260}}))
         assert cli.main([str(caso), "--sin-ventana", "--sin-mapa", "-o",
                          str(tmp_path / "r.json")]) == 0
         assert (tmp_path / "r.json").exists() and "frontera" in capsys.readouterr().out
@@ -202,7 +297,7 @@ def ventana():
     v.errores = []
     v.error = lambda texto, _traza="": v.errores.append(texto)
 
-    def espera(segundos=100):
+    def espera(segundos=300):
         fin = time.time() + segundos
         while (v.runner.running or v.runner.queue) and time.time() < fin:
             app.processEvents()
@@ -232,7 +327,8 @@ class TestVentana:
         assert ventana.caso == caso
 
     def test_recorrido(self, ventana):
-        ventana.pone_caso({"mapa": {"d_min": 40, "d_max": 100, "d_n": 2, "giro_n": 1}})
+        ventana.pone_caso({"mapa": {"d_min": 40, "d_max": 100, "d_n": 2, "giro_n": 1},
+                           "pared": {"celdas": 260}})
         ventana.paginas["3 · Punto"].calcula()
         ventana.espera()
         ventana.paginas["4 · Mapa"].calcula()
