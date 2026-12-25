@@ -18,6 +18,8 @@ Variantes (convergencia pedida por la Legión):
   e80       ecutwfc 80 / 640 Ry, modo 79: convergencia en el corte;
   caja+8    e60 con 8 Å más en cada eje (33 × 33 × 24 Å), modo 79: control de la caja
             (imágenes periódicas: lo que GPAW, con borde cero, no tiene).
+  caja+16   e60 con 16 Å más (41 × 41 × 32 Å), modo 79: tercer tamaño, para extrapolar α y
+            dα/dQ en 1/L (añadido el 24-dic, tras ver que +8 Å movía dα/dQ un 6-10 %).
 
     python qe_coroneno.py preparar   # escribe las carpetas de cada SCF y runs.txt
     python qe_coroneno.py dipolo DIR # tras pw.x y pp.x en DIR: DIR/dipolo.json, borra el cubo
@@ -47,6 +49,7 @@ VARIANTES = {
     "e60": dict(ecutwfc=60, ecutrho=480, extra=0.0, modos=None),
     "e80": dict(ecutwfc=80, ecutrho=640, extra=0.0, modos=[79]),
     "caja+8": dict(ecutwfc=60, ecutrho=480, extra=8.0, modos=[79]),
+    "caja+16": dict(ecutwfc=60, ecutrho=480, extra=16.0, modos=[79]),
 }
 EDIR = {"x": 1, "y": 2, "z": 3}
 COMP = {"xx": (0, 0), "yy": (1, 1), "zz": (2, 2), "xy": (0, 1), "xz": (0, 2), "yz": (1, 2)}
