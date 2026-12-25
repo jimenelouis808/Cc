@@ -72,7 +72,7 @@ se recalculó con ella (`fase_con_banda_dft.py`; Γ = 5, t = 20):
 
 Calibración con la altura (grafeno): t cae un factor e cada 0.56 Å. A 3.3, 3.5 y 3.7 Å da 35, 25 y 17 meV (forma 0.45);
 a la distancia publicada, 3.57 Å, de 22 a 25 según la forma, frente a ~20. El equilibrio con PBE-D3 sale a 3.42 Å, sin
-corregir el error de base, que acorta la distancia. La Janus decae igual:
+corregir el error de base, que acorta la distancia (corregido, más abajo). La Janus decae igual:
 de 45 a 52 meV a 3.3 Å y de 32 a 37 a 3.5 Å. A 3.3 Å conserva el imán (0.77 μB por celda) y un solo espín en el nivel
 de Fermi (hueco del otro, de -0.65 a +0.28 eV).
 
@@ -83,13 +83,17 @@ de Fermi (hueco del otro, de -0.65 a +0.28 eV).
 | 3.7 Å | 1.01 μB | 22 a 27 | 0.14 a 0.15 y 0.32 a 0.39; con 140/200, 0.18 a 0.30 y lo mismo |
 
 Equilibrio con PBE-D3 (`equilibrio.py`): grafeno, 3.42 Å sin corregir el error de base y 3.47 corregido (publicado, 3.57);
-Janus, 3.33 sin corregir. La corrección de la Janus está en marcha.
+Janus, 3.33 sin corregir y **3.41 corregido**, con unión de 71 meV por C. El mínimo es plano: 3.3 y 3.5 Å difieren en
+0.2 meV por C. A 3.41 Å, interpolando, t queda de 37 a 43 meV. Si a la Janus le faltaran los mismos 0.10 Å que al grafeno,
+estaría a 3.51 Å, con t de 32 a 36.
 
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
 - **Giro 4°, 120/200 meV:** fases -1 y +1 en las 16 combinaciones, con gaps de 0.12 a 0.17 y de 0.33 a 0.41. El tramo de
   200 es casi el nivel que deja el contacto. Frontera (t = 34, Γ = 10, 221 nm): 0.000 y 0.014; siguiente, 0.20.
 - **Giro 0°, 40/100 meV:** deja de servir con t mayor de 30, salvo Γ = 20 y con gaps pequeños.
+- **A la distancia corregida** (t = 38 con forma 0.9 y t = 43 con forma 0.45/-0.5; Γ = 5, 10 y 20): 120/200 a 4° conserva
+  las fases -1 y +1 en los seis casos, con gaps de 0.12 a 0.16 y de 0.33 a 0.42.
 - Con t de 42 y 46 la pareja 120/200 sigue; el gap menor baja a 0.13 y 0.08.
 - La pareja se mueve con el giro: 100/180 a 3° y 160/220 a 5° (t = 34, Γ = 10).
 
@@ -116,7 +120,7 @@ tocar los de los extremos, y al volver deben juntarse. Un nivel trivial no tiene
 1. **Acoplamiento real cinta-NbSe2 (lo más importante).** El margen está entre 10 y 30 meV y se usa 20, que es de grafeno.
    DFT de la Janus sobre NbSe2: carga transferida, altura, magnetismo y desdoblamiento de bandas. Son cientos de átomos:
    necesita el clúster. Descarta: t de 40 meV o más, o pérdida del imán.
-   Primer resultado abajo, a una sola altura. Falta: altura de equilibrio, giro real de 4° y espín-órbita.
+   Resultado arriba, a tres alturas y con la distancia de equilibrio. Falta: giro real de 4°, relajación y espín-órbita.
 2. **Γ real.** Buscar o medir el recorrido libre de la monocapa de NbSe2. Descarta: Γ menor de unos 2 meV.
 3. **Δ autoconsistente.** El imán de la cinta puede debilitar el Δ de debajo.
 4. **Fluctuaciones del imán.** El campo medio da un imán fijo. Falta su temperatura y el campo necesario para orientarlo.
