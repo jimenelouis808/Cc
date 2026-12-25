@@ -72,7 +72,9 @@ se recalculó con ella (`fase_con_banda_dft.py`; Γ = 5, t = 20):
 
 Calibración con la altura (grafeno): t cae un factor e cada 0.56 Å. A 3.3, 3.5 y 3.7 Å da 35, 25 y 17 meV (forma 0.45);
 a la distancia publicada, 3.57 Å, de 22 a 25 según la forma, frente a ~20. El equilibrio con PBE-D3 sale a 3.42 Å, sin
-corregir el error de base, que acorta la distancia. Entre 3.42 y 3.57 Å la Janus tendría de 28 a 43 meV, si decae igual.
+corregir el error de base, que acorta la distancia. La Janus decae igual:
+de 45 a 52 meV a 3.3 Å y de 32 a 37 a 3.5 Å. A 3.3 Å conserva el imán (0.77 μB por celda) y un solo espín en el nivel
+de Fermi (hueco del otro, de -0.65 a +0.28 eV).
 
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
