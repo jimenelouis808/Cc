@@ -28,3 +28,6 @@ distancia publicada, t sale entre 22 y 25 meV según la forma del salto, frente 
 **Límites.** Sin espín-órbita. El NbSe2 va comprimido un 1.0 % (grafeno) y un 1.7 % (cinta). Átomos sin relajar: se
 mueve el carbono en bloque a tres alturas. Los orbitales `dzp` se cortan a cierta distancia y pueden quedarse cortos en el
 salto; la calibración con grafeno lo mide. La cinta va a 23.4°, no al giro del dispositivo.
+
+**Validación y metal corregido.** `valida_gani.py` (curva publicada del gap frente al giro), `nbse2_bandas.py` (bandas del
+NbSe2, unos 2 min), `ajusta_nbse2.py` (reajuste del modelo) y `frontera_con_contacto.py` (cinta finita con dos tramos).

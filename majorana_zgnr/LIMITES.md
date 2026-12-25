@@ -89,6 +89,8 @@ estaría a 3.51 Å, con t de 32 a 36.
 
 El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 a 20 (`resultados/contacto/fases.txt`):
 
+(Con el metal sin corregir; ver el apartado siguiente.)
+
 - **Giro 4°, 120/200 meV:** fases -1 y +1 en las 16 combinaciones, con gaps de 0.12 a 0.17 y de 0.33 a 0.41. El tramo de
   200 es casi el nivel que deja el contacto. Frontera (t = 34, Γ = 10, 221 nm): 0.000 y 0.014; siguiente, 0.20.
 - **Giro 0°, 40/100 meV:** deja de servir con t mayor de 30, salvo Γ = 20 y con gaps pequeños.
@@ -96,6 +98,35 @@ El contacto cambia los tramos. Con la banda del DFT, t de 26 a 38 meV y Γ de 5 
   las fases -1 y +1 en los seis casos, con gaps de 0.12 a 0.16 y de 0.33 a 0.42.
 - Con t de 42 y 46 la pareja 120/200 sigue; el gap menor baja a 0.13 y 0.08.
 - La pareja se mueve con el giro: 100/180 a 3° y 160/220 a 5° (t = 34, Γ = 10).
+
+### El metal corregido y la validación contra Gani (sustituye a la pareja 120/200)
+
+**Validación.** `valida_gani.py` reproduce la curva publicada del gap inducido en grafeno/NbSe2 frente al giro (Gani et al.,
+Fig. 13), en meV con Δ = 0.5 y t = 20:
+
+| | 0° | 4° | pico | 30° |
+|---|---|---|---|---|
+| Publicado (los de 4° y 30°, leídos de la figura) | 0.05 | ~0.025 | 0.087 a 23° | ~0.02 |
+| Sus ecuaciones, en nuestro código | 0.044 | 0.023 | 0.091 a 22° | 0.016 |
+| Nuestro metal con parámetros publicados | 0.094 | 0.106 | no hay pico a 23° | 0.235 |
+| Nuestro metal reajustado al DFT (dos variantes) | 0.08 | 0.08 a 0.10 | 0.22 a 0.23 a 23° | 0.07 a 0.09 |
+
+**Qué fallaba.** En el momento donde se acopla el grafeno, los parámetros de arXiv:1906.01922 dan la mitad del desdoblamiento de
+espín del DFT (0.048 frente a 0.096 eV) y la banda queda hasta 0.09 eV baja a 30°. `ajusta_nbse2.py` lo reajusta: `NbSe2-DFT` (error 12 meV,
+orbitales casi intactos) y `NbSe2-DFT-b` (5 meV, orbitales algo cambiados). La banda de Gani es una aproximación junto a K y Γ:
+a 4° queda 0.09 eV por debajo del DFT. Por eso no se espera igualar sus gaps, y los nuestros siguen siendo de 1.5 a 6 veces mayores según el giro.
+
+**Efecto en el dispositivo (giro 4°).** La fase depende mucho del nivel del metal: ±60 meV rompen la pareja 120/200. Con el metal
+corregido, 120/200 falla en 3 de 16 casos; **140/240 meV** tiene fases -1/+1 en los 16 (t de 32 a 43, Γ de 5 a 20, tres formas
+del salto, metal ±20 meV, dos variantes; `fases_metal_corregido.txt`). Su gap menor va de 0.03 a 0.22: el mínimo sale al mover el metal ±20 meV.
+
+| Frontera, 221 nm, t = 37, Γ = 10 | Dos niveles más bajos | Siguiente |
+|---|---|---|
+| 140/240, `NbSe2-DFT` | 0.0000 y 0.0037 (mitad en el centro, mitad en los extremos) | 0.18 |
+| 140/240, `NbSe2-DFT-b` | 0.0002 y 0.0018 (igual) | 0.20 |
+| Control 240/240, las dos | un solo nivel a cero, en los extremos | 0.41 y 0.26 |
+
+Falta: recalcular con este metal las tablas anteriores (siguen con el publicado) y la calibración de t.
 
 ### Prueba experimental que sale de aquí
 
