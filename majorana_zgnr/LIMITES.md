@@ -151,10 +151,26 @@ el codo 4°/7° tiene fases opuestas en 200 y en 220 meV en 8 de 10 casos; en lo
 (`fases_codo_robustez.txt`). El tramo de 7° es el débil: gap de 0.03 a 0.24.
 
 SUPUESTOS del codo: el carbono no se deforma, la distancia al metal no cambia y el nivel de contacto vale también a 4°.
-**Nivel de contacto a 7.6° (DFT, `nivel_contacto.py`):** 215 meV, frente a 206 a 23.4° (3.50 Å, celdas con deformación parecida, sin relajar y sin
-espín-órbita). El giro lo mueve 9 meV: el tramo de 7° deja de ser un supuesto, a esa distancia. Con 215 meV el codo 4°/7.6° conserva fases +1/-1 en
-las dos variantes; nivel 2 hasta 0.037 y nivel 3 desde 0.079 (peor caso, ±20 meV de desorden). Falta el lado de 4° (celdas de 5.8° y 4.7°, en cálculo).
-Con espines en el plano y sin Rashba; el par no está protegido si el imán se sale del plano.
+**Nivel de contacto a 7.6° (DFT, `nivel_contacto.py`; sin relajar y sin espín-órbita):**
+
+| Altura | 23.4° | 7.6° |
+|---|---|---|
+| 3.30 Å | 205 meV | 194 meV |
+| 3.50 Å | 206 meV | 215 meV |
+| 3.41 Å (equilibrio a 23.4°, interpolado) | 206 meV | 206 meV |
+
+El giro no mueve el nivel en la distancia de equilibrio, pero a 7.6° sí depende de la altura: unos 10 meV por 0.1 Å. Por eso el tramo -1 debe
+aguantar de 194 a 215 meV. A 7.6° no lo hace: con 194 una variante del metal pasa a +1.
+
+**Giro recomendado: 6.8° (`giro_optimo.py`, `giro_optimo.txt`).** Mantiene la fase -1 de 185 a 220 meV en las dos variantes (gap de 0.07 a 0.17 entre 195 y 215).
+Codo 4°/6.8° (t = 33, Γ = 6, hasta ±20 meV de desorden, `codo_nivel.txt`):
+
+| Nivel de contacto | Nivel 1 | Nivel 2 | Nivel 3 |
+|---|---|---|---|
+| 194 meV | hasta 0.016 | hasta 0.038 | desde 0.099 |
+| 215 meV | hasta 0.006 | hasta 0.033 | desde 0.112 |
+
+Falta el nivel en el lado de 4° (celdas de 5.8° y 4.7°, en cálculo) y repetir 6.8° con otros t y formas del salto.
 
 **Γ, con datos medidos.** arXiv:2511.08466 (leído) cita para la monocapa entre hBN un recorrido libre de unos 15 nm en transporte
 (sus refs. 40, 41 y 45), y en la tabla S3 una resistencia de 240 Ω por cuadro y Tc = 3.5 K (Khestanova et al., Nano Lett. 18, 2623). Con ħv = 1.67 eV·Å
