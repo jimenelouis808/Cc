@@ -8,6 +8,10 @@
   fila de Nb. No es el giro del dispositivo (0°), que pediría cientos de átomos: sirve para
   medir el salto carbono-metal, que luego se usa a cualquier giro.
 
+- janus7, janus6 y janus5: tres, cuatro y cinco celdas de la cinta a 7.6°, 5.8° y 4.7°, los giros
+  del codo. Dicen si el nivel que deja el contacto cambia con el giro. De 216 a unos 330 átomos;
+  janus7 lleva casi la misma deformación que ``janus`` (-2.0 % frente a -1.7 %).
+
 El NbSe2 absorbe toda la diferencia de tamaño; el carbono conserva la suya.
 """
 
@@ -83,10 +87,13 @@ if __name__ == "__main__":
     cinta = Atoms(d["simbolos"], d["posiciones"], cell=[d["largo"], 0, 0], pbc=[True, 0, 0])
     cinta.positions -= cinta.positions.min(0) * [0, 1, 1]
     cinta.arrays["m0"] = np.array(d["momentos"])
-    cinta = cinta.repeat((2, 1, 1))
-    metal, e = nbse2((3, 2), (-4, 7), 2 * d["largo"])
-    j = junta(metal, cinta, (0, 3))
-    write(destino / "janus.extxyz", j)
-    ancho = metal.cell[1, 1]
-    print("janus", len(j), f"NbSe2 estirado {100 * (e - 1):+.1f} %, separación entre cintas "
-          f"{ancho - np.ptp(cinta.positions[:, 1]):.1f} Å", metal.cell[1])
+    for nombre, n, v1, v2 in (
+            ("janus", 2, (3, 2), (-4, 7)), ("janus7", 3, (6, 1), (-2, 6)),
+            ("janus6", 4, (8, 1), (-2, 6)), ("janus5", 5, (10, 1), (2, 6))):
+        larga = cinta.repeat((n, 1, 1))
+        metal, e = nbse2(v1, v2, n * d["largo"])
+        j = junta(metal, larga, (0, 3))
+        write(destino / f"{nombre}.extxyz", j)
+        ancho = metal.cell[1, 1]
+        print(nombre, len(j), f"NbSe2 estirado {100 * (e - 1):+.1f} %, separación entre cintas "
+              f"{ancho - np.ptp(larga.positions[:, 1]):.1f} Å", metal.cell[1])

@@ -29,5 +29,9 @@ for metal in ("NbSe2", "NbSe2-DFT", "NbSe2-DFT-b"):
     v, w = np.concatenate(v2), np.concatenate(peso)
     media = (v * w).sum() / w.sum()
     estados = w.sum() / (0.01 * np.sqrt(np.pi)) / n ** 2
+    # --- Otra vía: la resistencia de la capa, σ = (e²/ħ)·N·ħv·recorrido/2 ---
+    por_area = estados / sc.area
+    rec = 2 / 240 / 2.434e-4 / (por_area * media) / 10
+    print(f"{metal}: 240 Ω por cuadro -> {rec:.1f} nm, Γ {1e3 * media / (20 * rec):.1f} meV")
     print(f"{metal}: ħv media {media:.2f} eV·Å, {estados:.1f} estados/eV por celda; "
           + ", ".join(f"{x} nm -> Γ {1e3 * media / (20 * float(x)):.1f} meV" for x in sys.argv[1:]))

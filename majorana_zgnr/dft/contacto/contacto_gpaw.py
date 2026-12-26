@@ -3,7 +3,7 @@ fragmentos.py de las densidades que se guardan aquí.
 
     mpiexec -n 4 gpaw python contacto_gpaw.py SISTEMA ALTURA [ALTURA...]
 
-SISTEMA es ``grafeno`` o ``janus``; ALTURA, la distancia en Å entre el carbono y el plano de Se.
+SISTEMA es una celda de ``geometrias/`` (grafeno, janus, janus7...); ALTURA, la distancia en Å entre el carbono y el plano de Se.
 Reanudable: cada altura es un cálculo aparte y se salta si ya tiene resultado.
 """
 
@@ -26,7 +26,8 @@ METODO = dict(mode="lcao", basis=os.environ.get("BASE", "dzp"), xc="PBE", h=0.2,
               occupations=FermiDirac(0.02), convergence={"density": 1e-4}, maxiter=300,
               mixer={"backend": "pulay", "beta": 0.03, "nmaxold": 7, "weight": 50.0})
 # --- Puntos k: la misma densidad, unos 0.03 1/Å, en las dos celdas ---
-MALLA = {"prueba": (4, 4, 1), "grafeno": (3, 3, 1), "janus": (3, 2, 1)}
+MALLA = {"prueba": (4, 4, 1), "grafeno": (3, 3, 1), "janus": (3, 2, 1), "janus7": (2, 2, 1),
+         "janus6": (2, 2, 1), "janus5": (2, 2, 1)}
 
 
 def orbitales(calc, atomos):

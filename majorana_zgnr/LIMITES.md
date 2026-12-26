@@ -153,9 +153,19 @@ el codo 4°/7° tiene fases opuestas en 200 y en 220 meV en 8 de 10 casos; en lo
 SUPUESTOS del codo: el carbono no se deforma, la distancia al metal no cambia y el nivel de 210 meV (calculado a 23.4°) vale a 4° y a 7°.
 Con espines en el plano y sin Rashba; el par no está protegido si el imán se sale del plano.
 
-**Γ.** Un resumen de búsqueda atribuye a arXiv:2511.08466 un recorrido libre de unos 15 nm en la monocapa de NbSe2 entre hBN. SIN
-VERIFICAR: no se ha podido abrir el artículo. Con la velocidad del modelo (ħv = 1.7 eV·Å) equivale a Γ = 6 meV (`gamma_real.py`), dentro del
-rango supuesto.
+**Γ, con datos medidos.** arXiv:2511.08466 (leído) cita para la monocapa entre hBN un recorrido libre de unos 15 nm en transporte
+(sus refs. 40, 41 y 45), y en la tabla S3 una resistencia de 240 Ω por cuadro y Tc = 3.5 K (Khestanova et al., Nano Lett. 18, 2623). Con ħv = 1.67 eV·Å
+y 2.7 estados/eV por celda (`gamma_real.py`):
+
+| Vía | Recorrido | Γ | Codo 4°/7° (nivel 2 / nivel 3, hasta ±20 meV de desorden) |
+|---|---|---|---|
+| Transporte citado | 15 nm | 6 meV | hasta 0.017 / desde 0.099 |
+| Resistencia de 240 Ω | 8 nm | 11 meV | hasta 0.018 / desde 0.089 |
+| Prueba | 3 nm | 30 meV | hasta 0.048 / desde 0.079: el par ya no se separa bien |
+| Microondas del mismo artículo | ~0.6 nm | ~140 meV | no hay par; una variante pierde la fase opuesta |
+
+La vía de microondas sale de tomar su ec. 26 con ξ0 = 8 nm y Lk/Lk,limpio = 14.95. Contradice al transporte y los autores lo atribuyen a
+superficie, varias bandas o confinamiento. Si fuera el Γ real, el dispositivo no funcionaría: hace falta NbSe2 entre hBN, limpio.
 
 **Novedad.** En dos búsquedas no aparece un codo de pocos grados sobre un superconductor Ising ni la fase que vuelve al barrer la puerta. No
 prueba que no exista. Antecedentes a citar: Ma et al. (transiciones con puerta en esta clase de cinta) y Ojanen (inversión del espín-órbita).
