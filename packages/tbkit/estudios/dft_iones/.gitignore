@@ -1,5 +1,9 @@
 # Registros de texto de GPAW, trayectorias y estado de la ejecución: grandes y regenerables
-*/tareas/
+*/tareas/*
+!*/tareas/relax/
+*/tareas/relax/*
+# La geometría final de cada relajación sí va en git: resultado.json la cita por ruta
+!*/tareas/relax/final.extxyz
 */tareas.log
 */progreso.json
 correr_*.log
