@@ -1,0 +1,40 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "Dtb_GC10_Na_se",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-12-26 08:19",
+  "motivo": "Na en la cavidad estrecha, desde el mínimo TB 3ob (E_ins TB -0.85 eV)"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.05,
+  "espin": true,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj",
+  "kpts": [
+   1,
+   1,
+   1
+  ]
+ },
+ "tareas": [
+  {
+   "id": "relax",
+   "tipo": "relajar",
+   "fmax": 0.05,
+   "pasos": 300
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}

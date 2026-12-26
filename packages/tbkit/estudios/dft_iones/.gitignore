@@ -2,4 +2,4 @@
 */tareas/
 */tareas.log
 */progreso.json
-correr_todas.log
+correr_*.log
