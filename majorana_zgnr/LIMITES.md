@@ -170,7 +170,9 @@ Codo 4°/6.8° (t = 33, Γ = 6, hasta ±20 meV de desorden, `codo_nivel.txt`):
 | 194 meV | hasta 0.016 | hasta 0.038 | desde 0.099 |
 | 215 meV | hasta 0.006 | hasta 0.033 | desde 0.112 |
 
-Falta el nivel en el lado de 4° (celdas de 5.8° y 4.7°, en cálculo) y repetir 6.8° con otros t y formas del salto.
+Falta el nivel en el lado de 4° (celdas de 5.8° y 4.7°, en cálculo). Con otros t (29, 38), formas del salto y nivel del metal (±20 meV), 6.8° da -1 en
+200 y 220 meV en 8 de 10 casos (`fases_giro_6.8_robustez.txt`). Fallan los dos de `NbSe2-DFT` con el metal desplazado ±20 meV, en uno de los
+dos niveles cada uno: los mismos que a 7°. El nivel de las bandas del NbSe2 es, por tanto, la incertidumbre que más pesa.
 
 **Γ, con datos medidos.** arXiv:2511.08466 (leído) cita para la monocapa entre hBN un recorrido libre de unos 15 nm en transporte
 (sus refs. 40, 41 y 45), y en la tabla S3 una resistencia de 240 Ω por cuadro y Tc = 3.5 K (Khestanova et al., Nano Lett. 18, 2623). Con ħv = 1.67 eV·Å

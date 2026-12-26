@@ -33,5 +33,5 @@ for nombre, valor in (("t_meV", t), ("gamma_meV", gamma), ("alcance", alcance), 
 f = tasks.completo(cinta, caso, giro, 600, 701)
 niveles = np.arange(20, 341, 20)
 r = [(f.enrollamiento(x / 1e3)[0], f.gap(x / 1e3)) for x in niveles]
-print(f"t {t:.0f} Γ {gamma:.0f} giro {giro:.0f}° forma {alcance}/{vpi} {sc['clave']} {sc['mu'] or 0:+g}: "
+print(f"t {t:.0f} Γ {gamma:.0f} giro {giro:g}° forma {alcance}/{vpi} {sc['clave']} {sc['mu'] or 0:+g}: "
       + " ".join(f"{x}:{a:+d}·{g:.2f}" for x, (a, g) in zip(niveles, r, strict=True)))
