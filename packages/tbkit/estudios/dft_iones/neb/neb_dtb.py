@@ -1,0 +1,140 @@
+"""Barrera de difusión del Na entre dos sitios de la diamond GC(1,0) con NEB en DFT (GPAW, Γ).
+
+    mpiexec --allow-run-as-root --oversubscribe -n 3 gpaw python neb_dtb.py s1 s2
+
+Extremos: las geometrías finales de las relajaciones DFT ``Dtb_GC10_Na_<sitio>`` (mismos
+ajustes que su ``solicitud.json``: PBE+D3(BJ), LCAO dzp, h 0.2 Å, Fermi-Dirac 0.05 eV, espín,
+Γ). Imágenes intermedias por IDPP con imagen mínima, NEB con imagen trepadora (climbing image)
+y FIRE hasta fmax 0.1 eV/Å.
+
+Memoria: un GPAW de 225 átomos en Γ ocupa ~2 GB en serie y tres en un solo proceso no caben,
+así que cada imagen intermedia vive en su propio rango MPI (GPAW en serie, ``communicator``) y
+conserva sus funciones de onda entre pasos: N rangos = N imágenes. Se usa el GPAW antiguo
+(``gpaw.calculator.GPAW``) porque es el que acepta un comunicador por imagen; los extremos se
+recalculan con él para que la barrera no mezcle dos implementaciones.
+
+Reanudable: la trayectoria ``<a>-<b>/neb.traj`` guarda cada paso y un relanzamiento sigue desde
+las últimas imágenes; las energías de los extremos se guardan en ``extremos.json``. Al terminar
+escribe ``<a>-<b>/resultado.json`` (energías de las imágenes, barrera en los dos sentidos).
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from ase.io import read, write
+from ase.io.trajectory import Trajectory
+from ase.mep import NEB
+from ase.optimize import FIRE
+from ase.parallel import parprint, world
+
+HERE = Path(__file__).resolve().parent
+DFT = HERE.parent
+
+# --- Opciones: sitios de los extremos, número de imágenes intermedias y criterio ------------
+parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+parser.add_argument("inicio", help="sitio de partida (s1, s2, se)")
+parser.add_argument("fin", help="sitio de llegada")
+parser.add_argument("--fmax", type=float, default=0.1, help="criterio de fuerza NEB (eV/Å)")
+parser.add_argument("--pasos", type=int, default=200, help="pasos máximos de FIRE")
+args = parser.parse_args()
+NIMAGES = world.size                     # una imagen intermedia por rango
+WORK = HERE / f"{args.inicio}-{args.fin}"
+WORK.mkdir(exist_ok=True)
+SETTINGS = json.loads((DFT / f"Dtb_GC10_Na_{args.inicio}" / "solicitud.json")
+                      .read_text(encoding="utf-8"))["ajustes"]
+
+
+# --- Comunicadores de un rango: crearlos es colectivo, así que todos los rangos crean todos -
+SOLO = [world.new_communicator(np.array([i])) for i in range(world.size)]
+
+
+# --- Calculador: los ajustes de la solicitud DFT, GPAW en el rango dado, más D3(BJ) --------
+def calculator(rank, label):
+    from ase.calculators.mixing import SumCalculator
+    from dftd3.ase import DFTD3
+    from gpaw import FermiDirac
+    from gpaw.calculator import GPAW
+    dft = GPAW(mode="lcao", basis=SETTINGS["base"], xc=SETTINGS["xc"], h=SETTINGS["h"],
+               kpts=tuple(SETTINGS["kpts"]), occupations=FermiDirac(SETTINGS["ensanchamiento_ev"]),
+               spinpol=SETTINGS["espin"], charge=SETTINGS["carga"], symmetry="off",
+               communicator=SOLO[rank], txt=str(WORK / f"{label}.txt"))
+    return SumCalculator([dft, DFTD3(method=SETTINGS["xc"], damping="d3bj")])
+
+
+# --- Extremos: geometrías finales DFT; momento inicial 1 en el Na como en las relajaciones --
+def endpoint(site):
+    atoms = read(DFT / f"Dtb_GC10_Na_{site}" / "tareas" / "relax" / "final.extxyz")
+    magmoms = np.zeros(len(atoms))
+    magmoms[-1] = 1.0
+    atoms.set_initial_magnetic_moments(magmoms)
+    return atoms
+
+
+first, last = endpoint(args.inicio), endpoint(args.fin)
+
+# --- Energías de los extremos con el mismo GPAW (en paralelo: un extremo por rango) --------
+cache = WORK / "extremos.json"
+if cache.exists():
+    ends = json.loads(cache.read_text(encoding="utf-8"))
+else:
+    ends = {}
+    for i, (name, atoms) in enumerate(((args.inicio, first), (args.fin, last))):
+        rank = i % world.size
+        if world.rank == rank:
+            single = atoms.copy()
+            single.calc = calculator(rank, f"extremo_{name}")
+            ends[name] = single.get_potential_energy()
+            del single                    # libera la memoria antes de crear la imagen
+
+    gathered = {}
+    for i, name in enumerate((args.inicio, args.fin)):
+        value = np.array([ends.get(name, 0.0)])
+        world.broadcast(value, i % world.size)
+        gathered[name] = float(value[0])
+    ends = gathered
+    if world.rank == 0:
+        cache.write_text(json.dumps(ends, indent=1), encoding="utf-8")
+    world.barrier()
+parprint("extremos (eV):", ends, flush=True)
+
+# --- Imágenes: desde la trayectoria si existe (reanudar), si no por IDPP con imagen mínima --
+traj_path = WORK / "neb.traj"
+nframes = len(Trajectory(str(traj_path))) if traj_path.exists() else 0
+if nframes >= NIMAGES + 2:
+    frames = read(str(traj_path), index=f"-{NIMAGES + 2}:")
+    images = [first] + [frame.copy() for frame in frames[1:-1]] + [last]
+    parprint(f"reanudando desde {traj_path.name} ({nframes} cuadros)", flush=True)
+else:
+    images = [first] + [first.copy() for _ in range(NIMAGES)] + [last]
+    NEB(images).interpolate("idpp", mic=True)
+for image in images[1:-1]:
+    image.set_initial_magnetic_moments(first.get_initial_magnetic_moments())
+
+# --- Calculadores: la imagen intermedia i vive en el rango i ---------------------------------
+for i, image in enumerate(images[1:-1]):
+    if world.rank == i:
+        image.calc = calculator(i, f"imagen_{i + 1}")
+
+# --- NEB con imagen trepadora y FIRE; cada paso se añade a la trayectoria ------------------
+neb = NEB(images, climb=True, parallel=True, allow_shared_calculator=False)
+optimizer = FIRE(neb, trajectory=str(traj_path), append_trajectory=nframes > 0,
+                 logfile=str(WORK / "neb.log") if world.rank == 0 else None)
+converged = optimizer.run(fmax=args.fmax, steps=args.pasos)
+
+# --- Resultado: energías relativas al inicio, barrera en los dos sentidos -------------------
+energies = [ends[args.inicio]] + [float(e) for e in neb.energies[1:-1]] + [ends[args.fin]]
+relative = [e - energies[0] for e in energies]
+na = [image.positions[-1].tolist() for image in images]
+result = {"inicio": args.inicio, "fin": args.fin, "imagenes_intermedias": NIMAGES,
+          "fmax": args.fmax, "convergido": bool(converged), "pasos": optimizer.nsteps,
+          "energias_eV": energies, "relativas_eV": relative,
+          "barrera_ida_eV": max(relative), "barrera_vuelta_eV": max(relative) - relative[-1],
+          "posiciones_Na": na, "ajustes": SETTINGS}
+if world.rank == 0:
+    (WORK / "resultado.json").write_text(json.dumps(result, indent=1, ensure_ascii=False),
+                                         encoding="utf-8")
+    write(str(WORK / "camino_final.extxyz"), images, parallel=False)
+parprint(json.dumps({k: result[k] for k in ("relativas_eV", "barrera_ida_eV",
+                                            "barrera_vuelta_eV", "convergido")}), flush=True)
+raise SystemExit(0 if converged else 1)

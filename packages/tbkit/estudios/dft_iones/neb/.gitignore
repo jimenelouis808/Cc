@@ -1,0 +1,3 @@
+# Registros de GPAW y trayectorias de cada paso: grandes y regenerables
+*/*.txt
+*/neb.traj
