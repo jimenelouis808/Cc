@@ -33,5 +33,11 @@ ellos es de 1.4 Å: el Na tendría que atravesar un anillo).
 | trayecto | barrera de ida (eV) | de vuelta (eV) | notas |
 |---|---|---|---|
 | s1 → s2 | 0.34 | 0.02 | 3 imágenes, fmax 0.1 eV/Å; s2 apenas es mínimo |
-| s2 → s1′ (equivalente por simetría) | en curso | | cierra el canal de largo alcance |
+| s2 → s1′ (equivalente por simetría, `neb/s1b.extxyz`) | 0.02 | 0.34 | E(s1′) = E(s1) a 10⁻⁹ eV: la simetría se comprueba sola |
 | s2 → se | — | — | descartado: la recta cruza la pared (energías +17 a +23 eV) |
+
+**Difusión de largo alcance en el laberinto de s1/s2:** s1 → s2 → s1′ sube como mucho 0.34 eV
+sobre s1 (los dos estados de transición, 0.343 y 0.337 eV, rodean un s2 que es casi una meseta).
+Con un prefactor típico de 10¹³ s⁻¹ y saltos s1 → s1′ de ~5.5 Å, D ≈ (a²ν/6)·exp(−E_a/kT) da del
+orden de 10⁻⁸ cm²/s a 300 K: una estimación de orden de magnitud (3 imágenes, fmax 0.1 eV/Å, Γ, sin
+prefactor calculado), comparable o mejor que lo que se mide en carbones duros.
