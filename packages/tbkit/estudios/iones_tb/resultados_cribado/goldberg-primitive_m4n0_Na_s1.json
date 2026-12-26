@@ -1,0 +1,17 @@
+{
+ "nombre": "goldberg-primitive_m4n0_Na_s1",
+ "energia_eV": -35829.40604873364,
+ "atomos": 769,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 43,
+ "segundos": 29582.5,
+ "carga_Na": 0.7575968908523807,
+ "NaC_min_A": 2.693364883098123,
+ "hueco_A": 11.63512886817764,
+ "E_ins_eV": 0.09477521097098851
+}

@@ -1,0 +1,15 @@
+{
+ "carpeta": "P_GC11_K_s1",
+ "energia_eV": -6700.963699175357,
+ "atomos": 145,
+ "kpts": [
+  2,
+  2,
+  2
+ ],
+ "convergida": true,
+ "pasos": 91,
+ "segundos": 27170.8,
+ "carga_metal": 0.8147723469283827,
+ "MC_min_A": 2.9822654608293995
+}

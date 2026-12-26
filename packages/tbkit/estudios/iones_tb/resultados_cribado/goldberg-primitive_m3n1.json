@@ -1,0 +1,13 @@
+{
+ "nombre": "goldberg-primitive_m3n1",
+ "energia_eV": -29103.68469797635,
+ "atomos": 624,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 23,
+ "segundos": 18714.5
+}

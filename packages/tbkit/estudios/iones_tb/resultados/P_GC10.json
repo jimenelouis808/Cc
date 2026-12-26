@@ -1,0 +1,14 @@
+{
+ "carpeta": "P_GC10",
+ "energia_eV": -2206.371310655231,
+ "atomos": 48,
+ "kpts": [
+  3,
+  3,
+  3
+ ],
+ "convergida": true,
+ "pasos": 5,
+ "segundos": 795.6,
+ "carga_metal": null
+}

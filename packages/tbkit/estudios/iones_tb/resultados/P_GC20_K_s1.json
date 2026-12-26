@@ -1,0 +1,15 @@
+{
+ "carpeta": "P_GC20_K_s1",
+ "energia_eV": -8921.533126638516,
+ "atomos": 193,
+ "kpts": [
+  2,
+  2,
+  2
+ ],
+ "convergida": true,
+ "pasos": 34,
+ "segundos": 7029.8,
+ "carga_metal": 1.0004591893139614,
+ "MC_min_A": 2.8203687775651574
+}

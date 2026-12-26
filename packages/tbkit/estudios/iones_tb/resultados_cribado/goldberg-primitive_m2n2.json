@@ -1,0 +1,13 @@
+{
+ "nombre": "goldberg-primitive_m2n2",
+ "energia_eV": -26859.35966194495,
+ "atomos": 576,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 16,
+ "segundos": 8241.5
+}

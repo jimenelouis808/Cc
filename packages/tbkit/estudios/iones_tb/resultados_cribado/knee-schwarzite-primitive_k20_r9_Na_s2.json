@@ -1,0 +1,17 @@
+{
+ "nombre": "knee-schwarzite-primitive_k20_r9_Na_s2",
+ "energia_eV": -45131.04814116682,
+ "atomos": 969,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 29,
+ "segundos": 8461.0,
+ "carga_Na": 0.7072659339826642,
+ "NaC_min_A": 2.6533615363916394,
+ "hueco_A": 10.95603913453497,
+ "E_ins_eV": 0.12779547639322608
+}

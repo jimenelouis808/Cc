@@ -1,0 +1,15 @@
+{
+ "carpeta": "D_GC10_K_s2",
+ "energia_eV": -10352.862645855055,
+ "atomos": 225,
+ "kpts": [
+  2,
+  2,
+  2
+ ],
+ "convergida": true,
+ "pasos": 13,
+ "segundos": 2562.4,
+ "carga_metal": 1.4063597742416525,
+ "MC_min_A": 2.7149572131862554
+}

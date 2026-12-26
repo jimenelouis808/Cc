@@ -1,0 +1,17 @@
+{
+ "nombre": "super-cubic_m1n0_f6_r1_w4_Na_s1",
+ "energia_eV": -31833.970697397963,
+ "atomos": 685,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 59,
+ "segundos": 47227.8,
+ "carga_Na": 0.7223797208625466,
+ "NaC_min_A": 2.641918057281832,
+ "hueco_A": 10.82104445977339,
+ "E_ins_eV": 0.03675673814316305
+}

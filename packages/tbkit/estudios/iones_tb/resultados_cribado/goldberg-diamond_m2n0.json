@@ -1,0 +1,13 @@
+{
+ "nombre": "goldberg-diamond_m2n0",
+ "energia_eV": -41637.38412304729,
+ "atomos": 896,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 29,
+ "segundos": 47953.2
+}

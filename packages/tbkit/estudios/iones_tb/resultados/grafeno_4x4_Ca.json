@@ -1,0 +1,15 @@
+{
+ "carpeta": "grafeno_4x4_Ca",
+ "energia_eV": -1503.7290383734917,
+ "atomos": 33,
+ "kpts": [
+  4,
+  4,
+  1
+ ],
+ "convergida": true,
+ "pasos": 18,
+ "segundos": 403.1,
+ "carga_metal": 0.09183686252823153,
+ "MC_min_A": 4.023155376452913
+}

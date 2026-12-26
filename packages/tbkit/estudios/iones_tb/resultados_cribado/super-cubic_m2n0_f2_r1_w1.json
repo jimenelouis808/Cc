@@ -1,0 +1,13 @@
+{
+ "nombre": "super-cubic_m2n0_f2_r1_w1",
+ "energia_eV": -21577.310002065708,
+ "atomos": 464,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 35,
+ "segundos": 25731.7
+}

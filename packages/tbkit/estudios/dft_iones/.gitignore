@@ -1,10 +1,5 @@
-# Registros de texto de GPAW y de la ejecución: grandes y regenerables
-*/tareas/*.txt
-*/tareas.log
-correr_todas.log
-# temporal mientras corre correr_todas.sh; se quita al terminar
+# Registros de texto de GPAW, trayectorias y estado de la ejecución: grandes y regenerables
 */tareas/
-*/resultado.json
-*/final.extxyz
-correr_todas.log
+*/tareas.log
 */progreso.json
+correr_todas.log

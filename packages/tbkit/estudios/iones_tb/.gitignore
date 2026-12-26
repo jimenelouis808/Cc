@@ -1,7 +1,7 @@
 skf_3ob/
 __pycache__/
-# temporal mientras corre tb_iones.py; se quita al terminar
-resultados/
+# Trayectorias, estado de BFGS y registros: grandes y regenerables
+*.traj
+*_bfgs.json
 tb_iones.log
 marcos/
-resultados_cribado/
