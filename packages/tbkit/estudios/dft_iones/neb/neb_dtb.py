@@ -102,6 +102,13 @@ else:
     world.barrier()
 parprint("extremos (eV):", ends, flush=True)
 
+# --- Los extremos llevan su energía guardada y fuerza cero (son mínimos relajados): el NEB
+# de ASE les pide fuerzas en cada paso y no deben recalcularse.
+from ase.calculators.singlepoint import SinglePointCalculator  # noqa: E402
+
+for atoms, name in ((first, args.inicio), (last, args.fin)):
+    atoms.calc = SinglePointCalculator(atoms, energy=ends[name], forces=np.zeros((len(atoms), 3)))
+
 # --- Imágenes: desde la trayectoria si existe (reanudar), si no por IDPP con imagen mínima --
 traj_path = WORK / "neb.traj"
 nframes = len(Trajectory(str(traj_path))) if traj_path.exists() else 0
