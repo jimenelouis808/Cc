@@ -116,8 +116,29 @@ for i, image in enumerate(images[1:-1]):
     if world.rank == i:
         image.calc = calculator(i, f"imagen_{i + 1}")
 
+# --- NEB paralelo: el de ASE difunde el diccionario de resultados de cada imagen con un
+# Bcast de buffers, que el MPI de GPAW rechaza (TypeError); aquí se difunden energía y fuerzas
+# (arreglos) y cada rango arma el diccionario con ellas.
+class ImageNEB(NEB):
+    def _evaluate_images_mpi(self, energies, forces, results):
+        mine = self.world.rank * (self.nimages - 2) // self.world.size + 1
+        try:
+            forces[mine - 1] = self.images[mine].get_forces()
+            energies[mine] = self.images[mine].get_potential_energy()
+        except Exception:
+            self.world.sum_scalar(1.0)        # que los demás rangos también fallen
+            raise
+        if self.world.sum_scalar(0.0):
+            raise RuntimeError("NEB paralelo: falló otra imagen")
+        for i in range(1, self.nimages - 1):
+            root = (i - 1) * self.world.size // (self.nimages - 2)
+            self.world.broadcast(energies[i:i + 1], root)
+            self.world.broadcast(forces[i - 1], root)
+            results[i] = {"energy": float(energies[i]), "forces": forces[i - 1].copy()}
+
+
 # --- NEB con imagen trepadora y FIRE; cada paso se añade a la trayectoria ------------------
-neb = NEB(images, climb=True, parallel=True, allow_shared_calculator=False)
+neb = ImageNEB(images, climb=True, parallel=True, allow_shared_calculator=False)
 optimizer = FIRE(neb, trajectory=str(traj_path), append_trajectory=nframes > 0,
                  logfile=str(WORK / "neb.log") if world.rank == 0 else None)
 converged = optimizer.run(fmax=args.fmax, steps=args.pasos)
