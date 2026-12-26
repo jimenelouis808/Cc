@@ -37,6 +37,9 @@ parser.add_argument("inicio", help="sitio de partida (s1, s2, se)")
 parser.add_argument("fin", help="sitio de llegada")
 parser.add_argument("--fmax", type=float, default=0.1, help="criterio de fuerza NEB (eV/Å)")
 parser.add_argument("--pasos", type=int, default=200, help="pasos máximos de FIRE")
+parser.add_argument("--fin-archivo", default=None,
+                    help="extxyz del extremo final en vez de la relajación DFT de 'fin' (p. ej. "
+                         "s1b.extxyz, un sitio equivalente por simetría de s1_equivalente.py)")
 args = parser.parse_args()
 NIMAGES = world.size                     # una imagen intermedia por rango
 WORK = HERE / f"{args.inicio}-{args.fin}"
@@ -63,15 +66,15 @@ def calculator(rank, label):
 
 
 # --- Extremos: geometrías finales DFT; momento inicial 1 en el Na como en las relajaciones --
-def endpoint(site):
-    atoms = read(DFT / f"Dtb_GC10_Na_{site}" / "tareas" / "relax" / "final.extxyz")
+def endpoint(site, path=None):
+    atoms = read(path or DFT / f"Dtb_GC10_Na_{site}" / "tareas" / "relax" / "final.extxyz")
     magmoms = np.zeros(len(atoms))
     magmoms[-1] = 1.0
     atoms.set_initial_magnetic_moments(magmoms)
     return atoms
 
 
-first, last = endpoint(args.inicio), endpoint(args.fin)
+first, last = endpoint(args.inicio), endpoint(args.fin, args.fin_archivo and HERE / args.fin_archivo)
 
 # --- Energías de los extremos con el mismo GPAW (en paralelo: un extremo por rango) --------
 cache = WORK / "extremos.json"
