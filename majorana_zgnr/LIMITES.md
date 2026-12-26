@@ -128,6 +128,38 @@ del salto, metal ±20 meV, dos variantes; `fases_metal_corregido.txt`). Su gap m
 
 Falta: recalcular con este metal las tablas anteriores (siguen con el publicado) y la calibración de t.
 
+### Dos formas de hacer la frontera (metal corregido; t = 33 a 37, Γ = 6 a 10)
+
+Con el metal corregido el acoplamiento a 3.41 Å baja a 29 a 38 meV (antes, 37 a 43), según la forma del salto y la variante.
+
+**Una sola puerta (`barrido_puerta.py`).** La mitad derecha queda al nivel del contacto (210 meV, fase +1) y la izquierda se barre. A 4° la fase pasa
+a -1 entre unos 90 y 150 meV (`NbSe2-DFT`) o 100 y 170 (`-b`), y vuelve. El segundo nivel cae a cero solo ahí: en 130 y 140 meV,
+los 12 sorteos con ±10 y ±20 meV por celda dan el par en la frontera (nivel 2 por debajo de 0.013; nivel 3 por encima de 0.119).
+Pega: subir 70 meV una cinta pegada a un metal pide unos 0.7 V/nm en hBN (estimación electrostática simple; cerca de su ruptura).
+
+**Un codo, sin puerta (`fase_con_giro.py`, `codo.py`). La más prometedora.** El nivel donde cambia la fase sube unos 25 meV por grado de giro
+entre 4° y 7°, en las dos variantes. Al nivel del contacto, 2° y 4° dan fase +1 y 7° da -1.
+
+| 221 nm, 210 meV | Fases y gaps | Nivel 1 | Nivel 2 | Nivel 3 |
+|---|---|---|---|---|
+| Codo 4°/7° | +1 (0.30 / 0.18), -1 (0.11 / 0.12) | hasta 0.007 | hasta 0.017 | desde 0.099 |
+| Codo 2°/7° | +1 (0.29 / 0.33), -1 (0.11 / 0.12) | hasta 0.008 | hasta 0.013 | desde 0.101 |
+| Controles 4°/4° y 7°/7° | iguales a los dos lados | hasta 0.001 | desde 0.072 | - |
+
+(Dos variantes del metal y desorden de 0, ±10 y ±20 meV por celda.) Al variar t (29 a 38), la forma del salto y el nivel del metal (±20 meV),
+el codo 4°/7° tiene fases opuestas en 200 y en 220 meV en 8 de 10 casos; en los otros dos, solo en uno de los dos niveles
+(`fases_codo_robustez.txt`). El tramo de 7° es el débil: gap de 0.03 a 0.24.
+
+SUPUESTOS del codo: el carbono no se deforma, la distancia al metal no cambia y el nivel de 210 meV (calculado a 23.4°) vale a 4° y a 7°.
+Con espines en el plano y sin Rashba; el par no está protegido si el imán se sale del plano.
+
+**Γ.** Un resumen de búsqueda atribuye a arXiv:2511.08466 un recorrido libre de unos 15 nm en la monocapa de NbSe2 entre hBN. SIN
+VERIFICAR: no se ha podido abrir el artículo. Con la velocidad del modelo (ħv = 1.7 eV·Å) equivale a Γ = 6 meV (`gamma_real.py`), dentro del
+rango supuesto.
+
+**Novedad.** En dos búsquedas no aparece un codo de pocos grados sobre un superconductor Ising ni la fase que vuelve al barrer la puerta. No
+prueba que no exista. Antecedentes a citar: Ma et al. (transiciones con puerta en esta clase de cinta) y Ojanen (inversión del espín-órbita).
+
 ### Prueba experimental que sale de aquí
 
 Girar el campo dentro del plano, de paralelo a perpendicular a la cinta, debe separar los dos niveles de la frontera sin

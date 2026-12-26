@@ -9,6 +9,7 @@ proporcional al acoplamiento, así que t = 20 meV · W(DFT) / W(modelo).
 """
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,9 +21,13 @@ AQUI = Path(__file__).parent
 MEDIO_ESPESOR = 1.67
 
 
+#: Con qué NbSe2 se compara. METAL=NbSe2-DFT en el entorno usa el reajustado.
+METAL = os.environ.get("METAL", "NbSe2")
+
+
 def modelo(atoms, k, estado, posiciones, altura, alcance, vpi, giro):
     """W (eV) con el salto del modelo para un estado del carbono, en la misma supercelda."""
-    sc = Superconductor.cargar("NbSe2")
+    sc = Superconductor.cargar(METAL)
     sc.height = altura + MEDIO_ESPESOR
     sa = Salto(sc, 20.0, alcance, vpi)
     celda = atoms.cell[:2, :2]

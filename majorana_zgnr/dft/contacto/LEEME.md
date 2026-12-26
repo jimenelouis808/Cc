@@ -31,3 +31,6 @@ salto; la calibración con grafeno lo mide. La cinta va a 23.4°, no al giro del
 
 **Validación y metal corregido.** `valida_gani.py` (curva publicada del gap frente al giro), `nbse2_bandas.py` (bandas del
 NbSe2, unos 2 min), `ajusta_nbse2.py` (reajuste del modelo) y `frontera_con_contacto.py` (cinta finita con dos tramos).
+
+**Dispositivo.** `barrido_puerta.py` (una puerta), `fase_con_giro.py` y `codo.py` (sin puerta), `figura_barrido.py`, `figura_giro.py` y
+`gamma_real.py` (del recorrido libre a Γ). `METAL=NbSe2-DFT` hace que `acoplamiento_cinta.py` calibre con el metal corregido.

@@ -1,0 +1,32 @@
+NbSe2-DFT t 33 Γ 6 nivel 210 giros 4°/7° (221 nm) fases ['+1·0.30', '-1·0.11']
+  ± 0 meV: nivel 1 hasta 0.0001, nivel 2 de 0.0074 a 0.0074, nivel 3 desde 0.152; en la frontera, niveles 1+2: 1.83 mitades
+  ±10 meV: nivel 1 hasta 0.0007, nivel 2 de 0.0039 a 0.0097, nivel 3 desde 0.128; en la frontera, niveles 1+2: 1.83 mitades
+  ±20 meV: nivel 1 hasta 0.0009, nivel 2 de 0.0018 a 0.0108, nivel 3 desde 0.099; en la frontera, niveles 1+2: 1.82 mitades
+NbSe2-DFT-b t 33 Γ 6 nivel 210 giros 4°/7° (221 nm) fases ['+1·0.18', '-1·0.12']
+  ± 0 meV: nivel 1 hasta 0.0027, nivel 2 de 0.0099 a 0.0099, nivel 3 desde 0.165; en la frontera, niveles 1+2: 1.82 mitades
+  ±10 meV: nivel 1 hasta 0.0072, nivel 2 de 0.0079 a 0.0131, nivel 3 desde 0.143; en la frontera, niveles 1+2: 1.81 mitades
+  ±20 meV: nivel 1 hasta 0.0065, nivel 2 de 0.0070 a 0.0172, nivel 3 desde 0.118; en la frontera, niveles 1+2: 1.77 mitades
+NbSe2-DFT t 33 Γ 6 nivel 210 giros 2°/7° (221 nm) fases ['+1·0.29', '-1·0.11']
+  ± 0 meV: nivel 1 hasta 0.0023, nivel 2 de 0.0081 a 0.0081, nivel 3 desde 0.152; en la frontera, niveles 1+2: 1.81 mitades
+  ±10 meV: nivel 1 hasta 0.0052, nivel 2 de 0.0047 a 0.0104, nivel 3 desde 0.129; en la frontera, niveles 1+2: 1.80 mitades
+  ±20 meV: nivel 1 hasta 0.0080, nivel 2 de 0.0043 a 0.0120, nivel 3 desde 0.101; en la frontera, niveles 1+2: 1.78 mitades
+NbSe2-DFT-b t 33 Γ 6 nivel 210 giros 2°/7° (221 nm) fases ['+1·0.33', '-1·0.12']
+  ± 0 meV: nivel 1 hasta 0.0003, nivel 2 de 0.0085 a 0.0085, nivel 3 desde 0.169; en la frontera, niveles 1+2: 1.86 mitades
+  ±10 meV: nivel 1 hasta 0.0004, nivel 2 de 0.0067 a 0.0119, nivel 3 desde 0.146; en la frontera, niveles 1+2: 1.85 mitades
+  ±20 meV: nivel 1 hasta 0.0004, nivel 2 de 0.0050 a 0.0125, nivel 3 desde 0.121; en la frontera, niveles 1+2: 1.82 mitades
+NbSe2-DFT-b t 33 Γ 6 nivel 210 giros 4°/4° (221 nm) fases ['+1·0.18', '+1·0.18']
+  ± 0 meV: nivel 1 hasta 0.0002, nivel 2 de 0.1925 a 0.1925, nivel 3 desde 0.199; en la frontera, niveles 1+2: 1.09 mitades
+  ±10 meV: nivel 1 hasta 0.0004, nivel 2 de 0.1700 a 0.1886, nivel 3 desde 0.193; en la frontera, niveles 1+2: 1.14 mitades
+  ±20 meV: nivel 1 hasta 0.0005, nivel 2 de 0.1329 a 0.1786, nivel 3 desde 0.175; en la frontera, niveles 1+2: 1.11 mitades
+NbSe2-DFT t 33 Γ 6 nivel 210 giros 4°/4° (221 nm) fases ['+1·0.30', '+1·0.30']
+  ± 0 meV: nivel 1 hasta 0.0000, nivel 2 de 0.3116 a 0.3116, nivel 3 desde 0.313; en la frontera, niveles 1+2: 1.16 mitades
+  ±10 meV: nivel 1 hasta 0.0000, nivel 2 de 0.2811 a 0.3027, nivel 3 desde 0.291; en la frontera, niveles 1+2: 1.22 mitades
+  ±20 meV: nivel 1 hasta 0.0000, nivel 2 de 0.2346 a 0.2828, nivel 3 desde 0.253; en la frontera, niveles 1+2: 1.14 mitades
+NbSe2-DFT t 33 Γ 6 nivel 210 giros 7°/7° (221 nm) fases ['-1·0.11', '-1·0.11']
+  ± 0 meV: nivel 1 hasta 0.0003, nivel 2 de 0.1226 a 0.1226, nivel 3 desde 0.129; en la frontera, niveles 1+2: 1.08 mitades
+  ±10 meV: nivel 1 hasta 0.0006, nivel 2 de 0.0987 a 0.1210, nivel 3 desde 0.120; en la frontera, niveles 1+2: 1.19 mitades
+  ±20 meV: nivel 1 hasta 0.0007, nivel 2 de 0.0719 a 0.1038, nivel 3 desde 0.100; en la frontera, niveles 1+2: 1.28 mitades
+NbSe2-DFT-b t 33 Γ 6 nivel 210 giros 7°/7° (221 nm) fases ['-1·0.12', '-1·0.12']
+  ± 0 meV: nivel 1 hasta 0.0001, nivel 2 de 0.1358 a 0.1358, nivel 3 desde 0.140; en la frontera, niveles 1+2: 1.10 mitades
+  ±10 meV: nivel 1 hasta 0.0007, nivel 2 de 0.1175 a 0.1328, nivel 3 desde 0.132; en la frontera, niveles 1+2: 1.11 mitades
+  ±20 meV: nivel 1 hasta 0.0010, nivel 2 de 0.0939 a 0.1177, nivel 3 desde 0.114; en la frontera, niveles 1+2: 1.02 mitades
