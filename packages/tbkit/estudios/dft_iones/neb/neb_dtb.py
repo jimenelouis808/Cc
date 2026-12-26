@@ -37,7 +37,8 @@ parser.add_argument("inicio", help="sitio de partida (s1, s2, se)")
 parser.add_argument("fin", help="sitio de llegada")
 parser.add_argument("--fmax", type=float, default=0.1, help="criterio de fuerza NEB (eV/Å)")
 parser.add_argument("--pasos", type=int, default=200, help="pasos máximos de FIRE")
-parser.add_argument("--fin-archivo", default=None,
+# Posicional y no opción: `gpaw python` se queda con las opciones que siguen al script.
+parser.add_argument("fin_archivo", nargs="?", default=None,
                     help="extxyz del extremo final en vez de la relajación DFT de 'fin' (p. ej. "
                          "s1b.extxyz, un sitio equivalente por simetría de s1_equivalente.py)")
 args = parser.parse_args()
