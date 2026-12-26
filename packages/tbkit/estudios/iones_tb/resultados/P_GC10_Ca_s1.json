@@ -1,0 +1,15 @@
+{
+ "carpeta": "P_GC10_Ca_s1",
+ "energia_eV": -2220.189179100508,
+ "atomos": 49,
+ "kpts": [
+  3,
+  3,
+  3
+ ],
+ "convergida": true,
+ "pasos": 47,
+ "segundos": 7780.0,
+ "carga_metal": 1.3858535664263734,
+ "MC_min_A": 2.9313856909128218
+}

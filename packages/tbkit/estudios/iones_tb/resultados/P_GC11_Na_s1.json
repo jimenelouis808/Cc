@@ -1,0 +1,15 @@
+{
+ "carpeta": "P_GC11_Na_s1",
+ "energia_eV": -6698.056721416053,
+ "atomos": 145,
+ "kpts": [
+  2,
+  2,
+  2
+ ],
+ "convergida": true,
+ "pasos": 33,
+ "segundos": 8968.3,
+ "carga_metal": 0.7393723777292329,
+ "MC_min_A": 2.697792653813928
+}

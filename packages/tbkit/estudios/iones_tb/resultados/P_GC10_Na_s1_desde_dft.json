@@ -1,0 +1,15 @@
+{
+ "carpeta": "P_GC10_Na_s1_desde_dft",
+ "energia_eV": -2215.9227913660543,
+ "atomos": 49,
+ "kpts": [
+  3,
+  3,
+  3
+ ],
+ "convergida": true,
+ "pasos": 10,
+ "segundos": 2033.5,
+ "carga_metal": 0.3347589432824061,
+ "MC_min_A": 2.9699335966376563
+}

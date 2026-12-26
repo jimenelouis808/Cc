@@ -1,0 +1,17 @@
+{
+ "nombre": "goldberg-diamond_m2n0_Na_se",
+ "energia_eV": -41641.404161082646,
+ "atomos": 897,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 21,
+ "segundos": 37477.2,
+ "carga_Na": 0.7228961668449556,
+ "NaC_min_A": 2.6239923475427074,
+ "hueco_A": 4.053705175504194,
+ "E_ins_eV": 0.3993207435264825
+}

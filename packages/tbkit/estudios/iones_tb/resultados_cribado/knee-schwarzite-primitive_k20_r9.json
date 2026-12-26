@@ -1,0 +1,13 @@
+{
+ "nombre": "knee-schwarzite-primitive_k20_r9",
+ "energia_eV": -45126.75657786433,
+ "atomos": 968,
+ "kpts": [
+  1,
+  1,
+  1
+ ],
+ "convergida": true,
+ "pasos": 41,
+ "segundos": 79537.4
+}
