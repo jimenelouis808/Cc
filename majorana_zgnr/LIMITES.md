@@ -150,7 +150,10 @@ entre 4° y 7°, en las dos variantes. Al nivel del contacto, 2° y 4° dan fase
 el codo 4°/7° tiene fases opuestas en 200 y en 220 meV en 8 de 10 casos; en los otros dos, solo en uno de los dos niveles
 (`fases_codo_robustez.txt`). El tramo de 7° es el débil: gap de 0.03 a 0.24.
 
-SUPUESTOS del codo: el carbono no se deforma, la distancia al metal no cambia y el nivel de 210 meV (calculado a 23.4°) vale a 4° y a 7°.
+SUPUESTOS del codo: el carbono no se deforma, la distancia al metal no cambia y el nivel de contacto vale también a 4°.
+**Nivel de contacto a 7.6° (DFT, `nivel_contacto.py`):** 215 meV, frente a 206 a 23.4° (3.50 Å, celdas con deformación parecida, sin relajar y sin
+espín-órbita). El giro lo mueve 9 meV: el tramo de 7° deja de ser un supuesto, a esa distancia. Con 215 meV el codo 4°/7.6° conserva fases +1/-1 en
+las dos variantes; nivel 2 hasta 0.037 y nivel 3 desde 0.079 (peor caso, ±20 meV de desorden). Falta el lado de 4° (celdas de 5.8° y 4.7°, en cálculo).
 Con espines en el plano y sin Rashba; el par no está protegido si el imán se sale del plano.
 
 **Γ, con datos medidos.** arXiv:2511.08466 (leído) cita para la monocapa entre hBN un recorrido libre de unos 15 nm en transporte
