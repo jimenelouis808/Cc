@@ -163,3 +163,31 @@ ningún criterio ni el modelo; cambia qué modo recibe la barra de error de GPAW
   bajo (α ~35 % bajo, A entre 0.21 y 0.43 veces en los 4 activos), tbkit quedaría aún más bajo
   (α ~45 %). El fallo del criterio 2 en desarrollo es, si acaso, más grave de lo que dice la
   tabla. Solo en el 1378 (tbkit ×20 alto) el sesgo va a favor de tbkit, y es despreciable ahí.
+
+**Ronda 3, prueba a ciegas (27-dic), frente a la predicción de d46d597.** Recalculado aquí desde
+los dipolos de la Legión (11cabf6). dα/dQ xx/yy/xy en Å²/amu^½; A = xx² + yy² + 2·xy².
+
+| modo | GPAW | tbkit | A GPAW | A tbkit | tbkit/GPAW |
+|---|---|---|---|---|---|
+| amina 1143 | +0.11/+1.10/−0.14 | +0.25/+0.00/−0.19 | 1.3 | 0.13 | 0.10 |
+| grafítico 0976 | +1.82/+2.22/+1.96 | +3.78/+3.26/+1.63 | 15.9 | 30.2 | 1.9 |
+| pentágono 1325 | −2.16/+5.23/−1.63 | −0.88/−3.28/−0.99 | 37.3 | 13.5 | 0.36 |
+
+- Criterio 3 (sin bandas falsas): se cumple en los tres; los tres son débiles en GPAW (A entre
+  el 0.1 y el 2 % de los modos activos) y tbkit no infla ninguno. En todo el conjunto de prueba
+  (1378 + Ronda 3): 1 banda falsa de 4 (el 1378).
+- Signo: grafítico 0976, los tres correctos. Pentágono 1325: yy, el componente dominante, con
+  signo cambiado (−3.28 frente a +5.23). Amina 1143: A ~1, dentro del ruido que medirá F3-1.
+- Tamaño: el grafítico entra en el factor 2 (1.9) y el pentágono 1325 no (0.36).
+- Defecto de diseño, declarado: los modos de la Ronda 3 se eligieron como «débiles (control)» y el
+  1378 salió débil en GPAW. El conjunto de prueba no tiene ningún modo activo en GPAW, así que los
+  criterios 1 y 2 no se han evaluado a ciegas. La prueba a ciegas solo dice algo del criterio 3 y
+  de los signos en modos débiles.
+- Recuento de electrones: amina 1928 (par), grafítico 1921 (impar), pentágono 1917 (impar). El
+  grafítico, también con número impar, pasa en signos y tamaño; los dos fallos son del pentágono.
+  No basta con «impar»: lo que distingue al pentágono es el hueco 958→959 (0.075 eV en tbkit
+  frente a 0.123 en GPAW, sección de niveles). Niveles de tbkit (kT 0.01, `l5_hilo/niveles/`):
+  en el grafítico 0976 el semilleno (960) es el único nivel a ±0.15 eV de E_F en ±s; en el
+  pentágono 1325 el 959 está a +0.084/+0.083 eV y el 960 a +0.11, como en el 1378. Los fallos
+  caen en el sistema con un nivel vacío a menos de 0.1 eV del semilleno; el grafítico, impar
+  pero con el semilleno aislado, pasa.
