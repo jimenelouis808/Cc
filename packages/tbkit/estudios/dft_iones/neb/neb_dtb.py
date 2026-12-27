@@ -40,7 +40,7 @@ parser.add_argument("--pasos", type=int, default=200, help="pasos máximos de FI
 # Posicional y no opción: `gpaw python` se queda con las opciones que siguen al script.
 parser.add_argument("fin_archivo", nargs="?", default=None,
                     help="extxyz del extremo final en vez de la relajación DFT de 'fin' (p. ej. "
-                         "s1b.extxyz, un sitio equivalente por simetría de s1_equivalente.py)")
+                         "s1b.extxyz, un sitio equivalente por simetría de sitio_equivalente.py)")
 args = parser.parse_args()
 NIMAGES = world.size                     # una imagen intermedia por rango
 WORK = HERE / f"{args.inicio}-{args.fin}"
