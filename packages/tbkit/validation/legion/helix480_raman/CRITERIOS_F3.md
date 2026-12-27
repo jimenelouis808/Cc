@@ -186,5 +186,8 @@ los dipolos de la Legión (11cabf6). dα/dQ xx/yy/xy en Å²/amu^½; A = xx² + 
 - Recuento de electrones: amina 1928 (par), grafítico 1921 (impar), pentágono 1917 (impar). El
   grafítico, también con número impar, pasa en signos y tamaño; los dos fallos son del pentágono.
   No basta con «impar»: lo que distingue al pentágono es el hueco 958→959 (0.075 eV en tbkit
-  frente a 0.123 en GPAW, sección de niveles). Niveles del grafítico 0976 y del pentágono 1325 en
-  tbkit: en curso (`l5_hilo/niveles/`).
+  frente a 0.123 en GPAW, sección de niveles). Niveles de tbkit (kT 0.01, `l5_hilo/niveles/`):
+  en el grafítico 0976 el semilleno (960) es el único nivel a ±0.15 eV de E_F en ±s; en el
+  pentágono 1325 el 959 está a +0.084/+0.083 eV y el 960 a +0.11, como en el 1378. Los fallos
+  caen en el sistema con un nivel vacío a menos de 0.1 eV del semilleno; el grafítico, impar
+  pero con el semilleno aislado, pasa.
