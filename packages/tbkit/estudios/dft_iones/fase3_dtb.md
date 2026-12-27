@@ -18,4 +18,26 @@ La corrección de malla es la de tbkit 3ob a geometría TB fija (`../iones_tb/k_
 - TB acierta el signo y la magnitud (errores de +0.18 a −0.21 eV), no el orden de los sitios.
 - El Na apenas deforma el anfitrión (desplazamiento máximo de un C 0.08 Å, rms 0.01 Å): no hace
   falta la referencia de anfitrión distorsionado.
-- Barreras de difusión: NEB en DFT (Γ) en `neb/` (s1→s2, luego s2→se), en curso.
+
+## Difusión (NEB en DFT, Γ, `neb/`)
+
+Volumen libre del anfitrión (distancia de cada punto al C más cercano, `neb/` sin script: análisis
+puntual): la superficie de carbono separa dos laberintos que no se comunican (el cuello entre
+ellos es de 1.4 Å: el Na tendría que atravesar un anillo).
+
+- **Laberinto de s1/s2:** un canal de holgura casi uniforme (2.6–2.8 Å). Llega a la imagen
+  periódica de s1 con un cuello de 2.6 Å, y cada s2 está rodeado de sitios equivalentes a s1 a
+  2.72–2.83 Å: el canal es s1 → s2 → s1′ → …
+- **Laberinto de se:** aparte, con un cuello de 2.07 Å hacia su imagen periódica (más estrecho).
+
+| trayecto | barrera de ida (eV) | de vuelta (eV) | notas |
+|---|---|---|---|
+| s1 → s2 | 0.34 | 0.02 | 3 imágenes, fmax 0.1 eV/Å; s2 apenas es mínimo |
+| s2 → s1′ (equivalente por simetría, `neb/s1b.extxyz`) | 0.02 | 0.34 | E(s1′) = E(s1) a 10⁻⁹ eV: la simetría se comprueba sola |
+| s2 → se | — | — | descartado: la recta cruza la pared (energías +17 a +23 eV) |
+
+**Difusión de largo alcance en el laberinto de s1/s2:** s1 → s2 → s1′ sube como mucho 0.34 eV
+sobre s1 (los dos estados de transición, 0.343 y 0.337 eV, rodean un s2 que es casi una meseta).
+Con un prefactor típico de 10¹³ s⁻¹ y saltos s1 → s1′ de ~5.5 Å, D ≈ (a²ν/6)·exp(−E_a/kT) da del
+orden de 10⁻⁸ cm²/s a 300 K: una estimación de orden de magnitud (3 imágenes, fmax 0.1 eV/Å, Γ, sin
+prefactor calculado), comparable o mejor que lo que se mide en carbones duros.

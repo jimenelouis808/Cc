@@ -1,3 +1,5 @@
 # Registros de GPAW y trayectorias de cada paso: grandes y regenerables
 */*.txt
 */neb.traj
+# Registro de FIRE: cambia en cada paso; se sube con git add -f al terminar el trayecto
+*/neb.log
