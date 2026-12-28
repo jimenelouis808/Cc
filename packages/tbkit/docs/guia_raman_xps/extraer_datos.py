@@ -205,20 +205,25 @@ def l5_results():
         d = json.loads(f.read_text()).get(key)
         return {k: round(v, 3) for k, v in d.items()} if d else None
 
+    p4 = VAL / "legion/helix480_raman/prediccion_ronda4.json"
+    r4 = json.loads(p4.read_text())["modos"] if p4.exists() else {}
     out = []
     for dop, modes in l5_modes().items():
-        if dop.startswith("piridinico"):
-            continue                       # fuera de L5: geometría colapsada
         for m in modes:
+            # El piridínico salió de L5 (geometría colapsada) y volvió en la Ronda 4 como prueba a
+            # ciegas: entran solo los modos con predicción commiteada en prediccion_ronda4.json.
+            if dop.startswith("piridinico") and f"{dop}/mode_{m['mode']:04d}" not in r4:
+                continue
             stem = f"{dop}_{m['mode']:04d}"
             g = gpaw.get((dop, m["mode"]))
             # Prueba: predicción fijada antes de GPAW (1378 y los controles de la Ronda 3).
-            test = m["mode"] == 1378 or "control" in m["kind"]
+            test = m["mode"] == 1378 or "control" in m["kind"] or dop.startswith("piridinico")
+            ronda = 4 if dop.startswith("piridinico") else 3 if "control" in m["kind"] else 2 if test else 0
             # Avance de GPAW en un modo sin resultado: cuántos de sus seis SCF ya convergieron.
             mf = VAL / "legion/helix480_raman" / dop / f"mode_{m['mode']:04d}.json"
             scf = len(json.loads(mf.read_text())) if mf.exists() else 0
             out.append({"dop": dop, "mode": m["mode"], "freq": m["freq"], "kind": m["kind"], "scf": scf,
-                        "set": "prueba" if test else "desarrollo",
+                        "set": "prueba" if test else "desarrollo", "ronda": ronda,
                         "gpaw": {k: round(v, 3) for k, v in g.items()} if g else None,
                         "tb": {"ip": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_ip"),
                                "caja": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_scc"),
@@ -230,6 +235,19 @@ def l5_results():
                                              "amina_kt01_dalpha_dQ")
     return out
 
+
+# --- F3-1: barra de error de GPAW (variantes de paso y de campo) y cuántos SCF lleva cada una ---
+def f3_progress():
+    base = VAL / "legion/helix480_raman"
+    out = []
+    for f in sorted(base.glob("*/mode_*_*.json")):
+        d = json.loads(f.read_text())
+        if "variante" in d:
+            v = d["variante"]
+            out.append({"name": f"{f.parent.name}/{f.stem}",
+                        "variante": v.get("tipo") if isinstance(v, dict) else v,
+                        "scf": sum(1 for k in d if k[:2] in ("p_", "m_"))})
+    return out
 
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
 def alphas():
@@ -272,7 +290,7 @@ def dscf_energies():
 # --- Escritura -------------------------------------------------------------------------
 if __name__ == "__main__":
     data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(), "vib": vibrations(),
-            "dscf": dscf_energies(), "l5r": l5_results(),
+            "dscf": dscf_energies(), "l5r": l5_results(), "f3": f3_progress(),
             "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
     # Pega los datos dentro de la página, sustituyendo los anteriores.
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
