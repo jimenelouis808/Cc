@@ -1,11 +1,17 @@
 #!/bin/bash
 # QE del coroneno con 16 Å más de vacío (variante caja+16, modo 79 = G): tercer tamaño de caja
 # para extrapolar α y dα/dQ en 1/L frente a GPAW FD. 12 SCF, ~1.5-2 h cada uno (~1 día).
-# Aprobado por Luis el 24-dic. Se lanza después de "== FIN espín", nunca a la vez que GPAW.
+# Aprobado por Luis el 24-dic. Se lanza después de "== FIN ronda4", nunca a la vez que GPAW.
 # Reanudable (run.sh salta los SCF con dipolo.json). Misma guarda de memoria que cola_espin.sh.
 #   PY=~/gpaw-env/bin/python nohup bash cola_caja16.sh > caja16.log 2>&1 &
 set -e
 cd "$(dirname "$0")"
+# --- Retirada (28-dic, decisión de Luis: la Legión solo para lo imprescindible) ------------------
+# Esta cola no se corre; queda como registro. Para correrla algún día: RETIRADA_OK=1.
+if [ "${RETIRADA_OK:-0}" != 1 ]; then
+  echo "== RETIRADA $(basename "$0") $(date '+%F %H:%M'): no se corre (CRITERIOS_F3.md, 28-dic)"
+  exit 0
+fi
 export PY=${PY:-python} NP=${NP:-2}
 LIMITE_GB=${LIMITE_GB:-26}
 MEMLOG=$PWD/caja16_memoria.log

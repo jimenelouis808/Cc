@@ -191,3 +191,36 @@ los dipolos de la Legión (11cabf6). dα/dQ xx/yy/xy en Å²/amu^½; A = xx² + 
   pentágono 1325 el 959 está a +0.084/+0.083 eV y el 960 a +0.11, como en el 1378. Los fallos
   caen en el sistema con un nivel vacío a menos de 0.1 eV del semilleno; el grafítico, impar
   pero con el semilleno aislado, pasa.
+
+**Ronda 4: prueba a ciegas de los criterios 1 y 2 (diseño fijado el 28-dic, antes de la predicción
+de tbkit con kT 0.01 y antes de cualquier GPAW).** Aprobada por Luis.
+- Sistema: el piridínico (p037_038, 4N, 1916 electrones, número par), que GPAW nunca ha calculado.
+  Sus modos de L5 se eligieron en diciembre por la actividad resonante de tbkit (`modes.json`):
+  1219 «local intenso», 1376 «el más intenso» y 0992 «local débil (control)». Las geometrías ±s
+  son las de entonces; no se eligen de nuevo.
+- Entran 1219 y 1376 (los dos activos según tbkit). El 0992 entra solo si su A estática de tbkit
+  con kT 0.01 es al menos 0.05 veces la mayor de los tres (regla del criterio 1, aplicada a tbkit);
+  si no, queda fuera (ya hay cuatro modos débiles en la prueba).
+- Predicción: `scripts/l5_kt_tbkit.py` (bordes abiertos, cargas, kT 0.01, k = 2), escrita en
+  `prediccion_ronda4.json` con el SHA-256 de cada geometría y commiteada antes de lanzar GPAW.
+- Se aplican los criterios 1-3 tal como están, sobre el conjunto de prueba completo (1378, Ronda
+  3, Ronda 4), y por separado sobre la Ronda 4. Si ningún modo de la Ronda 4 sale activo en GPAW,
+  los criterios 1 y 2 siguen sin evaluarse a ciegas, y así se dirá.
+
+**Uso de la Legión limitado a lo imprescindible (28-dic, decisión de Luis).**
+- Siguen: F3-1 del pentágono 1378 (casi terminado) y el SCF con espín del 1378 (`cola_espin.sh`).
+  Sin el segundo, la referencia del pentágono no es el estado fundamental de un radical.
+- No se corren: la Ronda 4 (`cola_ronda4.sh`) y la caja +16 Å de QE (`cola_caja16.sh`). Los
+  guiones y la predicción de la Ronda 4 (`prediccion_ronda4.json`, con hash) quedan en el
+  repositorio como registro; si se corren algún día, la predicción sigue valiendo.
+- Consecuencia que se declara: los criterios 1 y 2 no se evalúan a ciegas. El veredicto sobre
+  ellos es el del conjunto de desarrollo, donde el criterio 2 falla (A de tbkit entre 0.21 y 0.43
+  veces la de GPAW), y una prueba a ciegas no lo podría revertir. QE frente a GPAW queda como
+  tendencia (+8 Å de vacío lleva a QE de 0.82 a 0.89 de FD en el G), sin extrapolar.
+- Además, el diseño de la Ronda 4 tenía un defecto que señaló la Legión y que no se había visto:
+  las geometrías del piridínico (sin cambios desde 7beaa49) son las de xu_chn, con la divacancia
+  colapsada (N33–N40 1.97 Å; PBE la reabre a 2.64 Å, `LEEME.md`). No son un mínimo de PBE y un
+  acierto ahí no diría nada del piridínico real. Si alguna vez se retoma una Ronda 4, debe usar
+  modos activos de tbkit en geometrías físicas (amina y/o grafítico, fuera del desarrollo y de la
+  prueba), con predicción y hash antes. `cola_ronda4.sh` y `cola_caja16.sh` salen sin calcular
+  salvo con `RETIRADA_OK=1`.
