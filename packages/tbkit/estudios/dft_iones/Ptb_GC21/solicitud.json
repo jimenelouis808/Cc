@@ -1,0 +1,38 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "Ptb_GC21",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-12-28 07:48",
+  "motivo": "anfitrión solo, punto simple en el mínimo TB 3ob"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.05,
+  "espin": true,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj",
+  "kpts": [
+   1,
+   1,
+   1
+  ]
+ },
+ "tareas": [
+  {
+   "id": "punto",
+   "tipo": "punto_simple"
+  }
+ ],
+ "recursos": {
+  "mpi": 2,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}
