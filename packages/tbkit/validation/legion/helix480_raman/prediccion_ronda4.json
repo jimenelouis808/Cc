@@ -1,0 +1,49 @@
+{
+ "modelo": "xu_chn",
+ "metodo": "tbkit.dipoles.polarizability_wire, cargas, bordes abiertos (los dipolos cambian d\u03b1/dQ < 2 %)",
+ "ajustes": {
+  "kz": 2,
+  "kT_eV": 0.01,
+  "campo_V_A": 0.005
+ },
+ "codigo_tbkit_commit": "5bd9cd09b2539e2418ba5d94e675b25becb34538",
+ "criterios": "CRITERIOS_F3.md",
+ "modos": {
+  "piridinico_p037_038/mode_1219": {
+   "dopante": "piridinico_p037_038",
+   "modo": 1219,
+   "dalpha_dQ": {
+    "xx": -8.430529181590458,
+    "yy": -9.559047706073073,
+    "xy": 1.3354256047215056
+   },
+   "alpha_p": {
+    "xx": 749.5114792026865,
+    "yy": 748.7012167572708,
+    "xy": -3.4906564359181265
+   },
+   "sha256": {
+    "p": "d3ed01845cd70613a487b39feee1449a0d0a8b6d5a73777d2ecbc2bee09985ad",
+    "m": "32e8fc46c8a7ccf652de568cf3fe4c6feb25e29ea699ea83beedd6e68895db9f"
+   }
+  },
+  "piridinico_p037_038/mode_1376": {
+   "dopante": "piridinico_p037_038",
+   "modo": 1376,
+   "dalpha_dQ": {
+    "xx": -2.033909100473287,
+    "yy": -2.0881697780175146,
+    "xy": 0.1300249231494966
+   },
+   "alpha_p": {
+    "xx": 750.3615236424388,
+    "yy": 749.6965197935177,
+    "xy": -3.6287678830879178
+   },
+   "sha256": {
+    "p": "a6e6d1603c18ad837fbac586653d932dc692f334cd3b5432f865044cd508068d",
+    "m": "141845f286d8b060dd9a0de246fc5aad3e72f331ba25e11b44d509426e2851b3"
+   }
+  }
+ }
+}
