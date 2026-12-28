@@ -15,6 +15,8 @@ E_b frente al átomo libre; E_ins frente al metal en volumen (< 0: se inserta en
 | P_GC10_Na_s1 | Na | -5.00 | -3.72 | 3.02 | convergida |
 | P_GC10_Na_s1_marco | Na | -2.36 | -1.08 | 1.35 | convergida |
 | P_GC10_dist | dist | nan | nan | 1.34 | convergida |
+| Ptb_GC21_Na_s1 | Na | -1.26 | 0.02 | 2.70 | convergida |
+| Ptb_GC21_Na_s2 | Na | -1.93 | -0.65 | 2.62 | convergida |
 | grafeno_4x4_Ca | Ca | -0.82 | 1.41 | 2.73 | convergida |
 | grafeno_4x4_K | K | -0.86 | 0.16 | 3.10 | convergida |
 | grafeno_4x4_K_marco | K | -0.00 | 1.02 | 1.42 | convergida |
