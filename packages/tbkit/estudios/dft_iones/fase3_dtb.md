@@ -45,5 +45,5 @@ prefactor calculado), comparable o mejor que lo que se mide en carbones duros.
 
 **Laberinto de se:** cerrado para el Na en la práctica. Salir de se hacia su imagen exige pasar por
 la ventana de 2.07 Å, y eso cuesta 2.63 eV: unas 8 veces la barrera del canal de s1/s2. Con
-exp(−2.63/kT) a 300 K el salto no ocurre (≈10⁻⁴⁴ s⁻¹ con 10¹³ s⁻¹ de prefactor), así que un Na
+exp(−2.63/kT) a 300 K el salto no ocurre (≈10⁻³¹ s⁻¹ con 10¹³ s⁻¹ de prefactor), así que un Na
 que llegue a se queda atrapado. La difusión útil del anfitrión va toda por el laberinto de s1/s2.
