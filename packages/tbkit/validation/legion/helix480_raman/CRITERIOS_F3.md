@@ -217,3 +217,10 @@ de tbkit con kT 0.01 y antes de cualquier GPAW).** Aprobada por Luis.
   ellos es el del conjunto de desarrollo, donde el criterio 2 falla (A de tbkit entre 0.21 y 0.43
   veces la de GPAW), y una prueba a ciegas no lo podría revertir. QE frente a GPAW queda como
   tendencia (+8 Å de vacío lleva a QE de 0.82 a 0.89 de FD en el G), sin extrapolar.
+- Además, el diseño de la Ronda 4 tenía un defecto que señaló la Legión y que no se había visto:
+  las geometrías del piridínico (sin cambios desde 7beaa49) son las de xu_chn, con la divacancia
+  colapsada (N33–N40 1.97 Å; PBE la reabre a 2.64 Å, `LEEME.md`). No son un mínimo de PBE y un
+  acierto ahí no diría nada del piridínico real. Si alguna vez se retoma una Ronda 4, debe usar
+  modos activos de tbkit en geometrías físicas (amina y/o grafítico, fuera del desarrollo y de la
+  prueba), con predicción y hash antes. `cola_ronda4.sh` y `cola_caja16.sh` salen sin calcular
+  salvo con `RETIRADA_OK=1`.
