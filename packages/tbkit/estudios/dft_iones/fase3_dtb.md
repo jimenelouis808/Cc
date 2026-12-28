@@ -47,3 +47,34 @@ prefactor calculado), comparable o mejor que lo que se mide en carbones duros.
 la ventana de 2.07 Å, y eso cuesta 2.63 eV: unas 8 veces la barrera del canal de s1/s2. Con
 exp(−2.63/kT) a 300 K el salto no ocurre (≈10⁻³¹ s⁻¹ con 10¹³ s⁻¹ de prefactor), así que un Na
 que llegue a se queda atrapado. La difusión útil del anfitrión va toda por el laberinto de s1/s2.
+
+## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
+
+El cribado TB deja a la mayoría del catálogo con E_ins > 0. Para ver si esa frontera es de fiar se
+eligió el anfitrión más pequeño que el cribado parte en dos: goldberg-primitive m2n1, con s2
+favorable y s1 desfavorable en TB. Carpetas `Ptb_GC21*` (`../iones_corte_tb.py`): **puntos
+simples** de DFT en los mínimos TB, mismos ajustes que arriba (Γ). Una relajación de 337 átomos
+serían ~10 h por carpeta; en D GC(1,0) el punto simple en el mínimo TB dio E_ins entre +0.05 y
++0.13 eV por encima de la relajada, con el mismo orden de sitios (primer y último paso de
+`Dtb_GC10*/tareas/relax/relax.traj`). La columna «relajación» de `tabla_iones.md` no aplica aquí.
+
+| sitio | E_ins DFT, punto simple (eV) | E_ins TB (eV) | DFT − TB (eV) | Na–C mín (Å) |
+|---|---|---|---|---|
+| s2 | **−0.65** | −0.42 | −0.23 | 2.62 |
+| s1 | +0.02 | +0.16 | −0.14 | 2.70 |
+
+- **Diferencia entre sitios:** E(s2) − E(s1) = −0.66 eV en DFT y −0.58 eV en TB. El orden se
+  mantiene.
+- **Signos:** DFT reproduce el de TB en los dos sitios. s2 inserta Na con holgura. s1 queda en
+  el borde: relajar lo bajaría unos 0.05–0.13 eV, hasta ≈ −0.1 eV, así que está en ≈ 0 dentro
+  del error.
+- **Sesgo de TB:** aquí TB liga de menos, 0.14–0.23 eV. En D GC(1,0) ligaba de menos en s1 y se
+  (+0.18 a +0.24 frente a la DFT corregida) y de más en s2 (−0.12).
+- **Uso del cribado:** sirve para ordenar el catálogo y para separar lo claramente favorable de
+  lo claramente desfavorable. La frontera tiene una incertidumbre de ±0.25 eV: un anfitrión con
+  E_ins TB entre 0 y +0.25 eV puede insertar Na en DFT, y conviene confirmarlo antes de
+  descartarlo.
+- **Malla k:** falta su corrección. En D GC(1,0) bajaba E_ins 0.05–0.09 eV, y en esta celda de
+  19 Å debería ser menor.
+- **Cálculo:** el anfitrión solo se quedó sin memoria con 2 procesos MPI (15 GB en el contenedor)
+  y se hizo con 1 proceso (36 min). Los sitios con Na sí cupieron con 2 (unos 24 min cada uno).

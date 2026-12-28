@@ -6,6 +6,12 @@
 #   PY=~/gpaw-env/bin/python nohup bash cola_caja16.sh > caja16.log 2>&1 &
 set -e
 cd "$(dirname "$0")"
+# --- Retirada (28-dic, decisión de Luis: la Legión solo para lo imprescindible) ------------------
+# Esta cola no se corre; queda como registro. Para correrla algún día: RETIRADA_OK=1.
+if [ "${RETIRADA_OK:-0}" != 1 ]; then
+  echo "== RETIRADA $(basename "$0") $(date '+%F %H:%M'): no se corre (CRITERIOS_F3.md, 28-dic)"
+  exit 0
+fi
 export PY=${PY:-python} NP=${NP:-2}
 LIMITE_GB=${LIMITE_GB:-26}
 MEMLOG=$PWD/caja16_memoria.log

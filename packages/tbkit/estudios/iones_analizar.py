@@ -62,7 +62,8 @@ for symbol in METALS:
 # --- Tabla: un renglón por anfitrión, metal y sitio ----------------------------------------
 rows = []
 hosts = sorted({p.name.split("_")[0] + "_" + p.name.split("_")[1]
-                for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith("ref_")})
+                for p in ROOT.iterdir() if (p / "solicitud.json").exists()
+                and not p.name.startswith("ref_")})
 for host in hosts:
     host_result = final(host)
     if host_result is None:
