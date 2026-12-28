@@ -210,9 +210,10 @@ def l5_results():
     out = []
     for dop, modes in l5_modes().items():
         for m in modes:
-            # El piridínico salió de L5 (geometría colapsada) y volvió en la Ronda 4 como prueba a
-            # ciegas: entran solo los modos con predicción commiteada en prediccion_ronda4.json.
-            if dop.startswith("piridinico") and f"{dop}/mode_{m['mode']:04d}" not in r4:
+            # El piridínico salió de L5 (geometría colapsada). La Ronda 4 lo iba a recuperar, pero se
+            # retiró el 28-dic sin calcular (CRITERIOS_F3.md): entra solo si GPAW llega a darlo.
+            if dop.startswith("piridinico") and (f"{dop}/mode_{m['mode']:04d}" not in r4
+                                                 or (dop, m["mode"]) not in gpaw):
                 continue
             stem = f"{dop}_{m['mode']:04d}"
             g = gpaw.get((dop, m["mode"]))
@@ -239,14 +240,20 @@ def l5_results():
 # --- F3-1: barra de error de GPAW (variantes de paso y de campo) y cuántos SCF lleva cada una ---
 def f3_progress():
     base = VAL / "legion/helix480_raman"
+    res = json.loads((base / "f3_compare.json").read_text()) if (base / "f3_compare.json").exists() else {}
     out = []
     for f in sorted(base.glob("*/mode_*_*.json")):
         d = json.loads(f.read_text())
         if "variante" in d:
             v = d["variante"]
-            out.append({"name": f"{f.parent.name}/{f.stem}",
-                        "variante": v.get("tipo") if isinstance(v, dict) else v,
-                        "scf": sum(1 for k in d if k[:2] in ("p_", "m_"))})
+            tipo = v.get("tipo") if isinstance(v, dict) else v
+            r = res.get(f"{f.parent.name}/{f.stem}", {})
+            # La variante de campo se calcula solo en +s (3 SCF); la de paso, en ±2s (6 SCF).
+            out.append({"name": f"{f.parent.name}/{f.stem}", "variante": tipo,
+                        "scf": sum(1 for k in d if k[:2] in ("p_", "m_")),
+                        "total": 3 if tipo == "campo" else 6,
+                        "dadq": {k: round(x, 2) for k, x in r["dalpha_dQ"].items()} if "dalpha_dQ" in r else None,
+                        "base": {k: round(x, 2) for k, x in r["dalpha_dQ_base"].items()} if "dalpha_dQ_base" in r else None})
     return out
 
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
