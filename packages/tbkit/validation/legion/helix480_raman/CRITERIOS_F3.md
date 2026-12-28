@@ -206,3 +206,14 @@ de tbkit con kT 0.01 y antes de cualquier GPAW).** Aprobada por Luis.
 - Se aplican los criterios 1-3 tal como están, sobre el conjunto de prueba completo (1378, Ronda
   3, Ronda 4), y por separado sobre la Ronda 4. Si ningún modo de la Ronda 4 sale activo en GPAW,
   los criterios 1 y 2 siguen sin evaluarse a ciegas, y así se dirá.
+
+**Uso de la Legión limitado a lo imprescindible (28-dic, decisión de Luis).**
+- Siguen: F3-1 del pentágono 1378 (casi terminado) y el SCF con espín del 1378 (`cola_espin.sh`).
+  Sin el segundo, la referencia del pentágono no es el estado fundamental de un radical.
+- No se corren: la Ronda 4 (`cola_ronda4.sh`) y la caja +16 Å de QE (`cola_caja16.sh`). Los
+  guiones y la predicción de la Ronda 4 (`prediccion_ronda4.json`, con hash) quedan en el
+  repositorio como registro; si se corren algún día, la predicción sigue valiendo.
+- Consecuencia que se declara: los criterios 1 y 2 no se evalúan a ciegas. El veredicto sobre
+  ellos es el del conjunto de desarrollo, donde el criterio 2 falla (A de tbkit entre 0.21 y 0.43
+  veces la de GPAW), y una prueba a ciegas no lo podría revertir. QE frente a GPAW queda como
+  tendencia (+8 Å de vacío lleva a QE de 0.82 a 0.89 de FD en el G), sin extrapolar.
