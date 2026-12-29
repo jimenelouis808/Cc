@@ -2,6 +2,10 @@
 
     /home/user/Cc/.venv/bin/python sitio_equivalente.py s1 s2 s1b.extxyz   # canal s1 → s2 → s1b
     /home/user/Cc/.venv/bin/python sitio_equivalente.py se se seb.extxyz   # salto se → se′
+    /home/user/Cc/.venv/bin/python sitio_equivalente.py K_s1 s2 K_s1b.extxyz   # K: s1 → s1′ por s2
+
+Un sitio sin metal delante (``s1``) es el del Na; con él (``K_s1``) es la relajación
+``Dtb_GC10_K_s1``. El metal es el último átomo.
 
 Toma el sitio ``SITIO`` (relajación ``Dtb_GC10_Na_<SITIO>``), le aplica las operaciones de simetría
 cúbicas del anfitrión y se queda con la copia más cercana al Na de ``JUNTO_A`` que no sea el propio
@@ -33,10 +37,15 @@ def relaxed(name):
     return read(DFT / name / "tareas" / "relax" / "final.extxyz")
 
 
+# --- Carpeta DFT de un sitio: «s1» es el Na en s1; «K_s1», el K en s1 -----------------------
+def site_folder(site):
+    return "Dtb_GC10_" + (site if "_" in site else f"Na_{site}")
+
+
 # --- Estructuras DFT relajadas: anfitrión, Na en el sitio y Na en el inicio del NEB ---------
 host = relaxed("Dtb_GC10")
-site = relaxed(f"Dtb_GC10_Na_{args.sitio}")
-start = relaxed(f"Dtb_GC10_Na_{args.junto_a}")
+site = relaxed(site_folder(args.sitio))
+start = relaxed(site_folder(args.junto_a))
 frac = host.get_scaled_positions() % 1
 tree = cKDTree(frac, boxsize=1.0)
 
