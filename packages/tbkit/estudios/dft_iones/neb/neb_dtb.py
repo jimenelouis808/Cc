@@ -1,6 +1,10 @@
 """Barrera de difusión del Na entre dos sitios de la diamond GC(1,0) con NEB en DFT (GPAW, Γ).
 
     mpiexec --allow-run-as-root --oversubscribe -n 3 gpaw python neb_dtb.py s1 s2
+    mpiexec --allow-run-as-root --oversubscribe -n 3 gpaw python neb_dtb.py K_s1 K_s2
+
+Un sitio sin metal delante (``s1``) es el del Na; con él (``K_s1``) es la relajación
+``Dtb_GC10_K_s1``. El metal es el último átomo de cada estructura.
 
 Extremos: las geometrías finales de las relajaciones DFT ``Dtb_GC10_Na_<sitio>`` (mismos
 ajustes que su ``solicitud.json``: PBE+D3(BJ), LCAO dzp, h 0.2 Å, Fermi-Dirac 0.05 eV, espín,
@@ -33,7 +37,7 @@ DFT = HERE.parent
 
 # --- Opciones: sitios de los extremos, número de imágenes intermedias y criterio ------------
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-parser.add_argument("inicio", help="sitio de partida (s1, s2, se)")
+parser.add_argument("inicio", help="sitio de partida (s1, s2, se; K_s1 para otro metal)")
 parser.add_argument("fin", help="sitio de llegada")
 parser.add_argument("--fmax", type=float, default=0.1, help="criterio de fuerza NEB (eV/Å)")
 parser.add_argument("--pasos", type=int, default=200, help="pasos máximos de FIRE")
@@ -45,7 +49,14 @@ args = parser.parse_args()
 NIMAGES = world.size                     # una imagen intermedia por rango
 WORK = HERE / f"{args.inicio}-{args.fin}"
 WORK.mkdir(exist_ok=True)
-SETTINGS = json.loads((DFT / f"Dtb_GC10_Na_{args.inicio}" / "solicitud.json")
+
+
+# --- Carpeta DFT de un sitio: «s1» es el Na en s1; «K_s1», el K en s1 -----------------------
+def folder(site):
+    return DFT / ("Dtb_GC10_" + (site if "_" in site else f"Na_{site}"))
+
+
+SETTINGS = json.loads((folder(args.inicio) / "solicitud.json")
                       .read_text(encoding="utf-8"))["ajustes"]
 
 
@@ -68,7 +79,7 @@ def calculator(rank, label):
 
 # --- Extremos: geometrías finales DFT; momento inicial 1 en el Na como en las relajaciones --
 def endpoint(site, path=None):
-    atoms = read(path or DFT / f"Dtb_GC10_Na_{site}" / "tareas" / "relax" / "final.extxyz")
+    atoms = read(path or folder(site) / "tareas" / "relax" / "final.extxyz")
     magmoms = np.zeros(len(atoms))
     magmoms[-1] = 1.0
     atoms.set_initial_magnetic_moments(magmoms)
@@ -157,12 +168,13 @@ converged = optimizer.run(fmax=args.fmax, steps=args.pasos)
 # --- Resultado: energías relativas al inicio, barrera en los dos sentidos -------------------
 energies = [ends[args.inicio]] + [float(e) for e in neb.energies[1:-1]] + [ends[args.fin]]
 relative = [e - energies[0] for e in energies]
+metal = images[0].get_chemical_symbols()[-1]
 na = [image.positions[-1].tolist() for image in images]
 result = {"inicio": args.inicio, "fin": args.fin, "imagenes_intermedias": NIMAGES,
           "fmax": args.fmax, "convergido": bool(converged), "pasos": optimizer.nsteps,
           "energias_eV": energies, "relativas_eV": relative,
           "barrera_ida_eV": max(relative), "barrera_vuelta_eV": max(relative) - relative[-1],
-          "posiciones_Na": na, "ajustes": SETTINGS}
+          f"posiciones_{metal}": na, "ajustes": SETTINGS}
 if world.rank == 0:
     (WORK / "resultado.json").write_text(json.dumps(result, indent=1, ensure_ascii=False),
                                          encoding="utf-8")
