@@ -17,6 +17,7 @@ y autovalores ↑/↓ con ocupación de las bandas 940-979 en el k irreducible, 
 """
 # --- Módulos ---------------------------------------------------------------------------
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -54,27 +55,38 @@ def anillo_de_n(atoms):
 
 
 # --- Lo que se guarda de cada SCF -----------------------------------------------------------
+# Primero atoms.get_potential_energy(): es lo que lanza el SCF y hace que ASE vea el cambio de
+# posiciones en −s. Pedir antes calc.get_dipole_moment() sin átomos falló en el arranque (calc.atoms
+# es None, 28-dic) y en −s podría devolver lo guardado de +s sin recalcular.
 def resultado(atoms):
     calc = atoms.calc
-    fila = {"dipolo": [float(x) for x in calc.get_dipole_moment()],
-            "energia_eV": float(atoms.get_potential_energy()),  # extrapolada a kT → 0
+    energia = float(atoms.get_potential_energy())          # extrapolada a kT → 0
+    fila = {"energia_eV": energia,
             "energia_libre_eV": float(atoms.get_potential_energy(force_consistent=True)),
-            "momento_total": float(calc.get_magnetic_moment()),
+            "dipolo": [float(x) for x in calc.get_dipole_moment(atoms)],
+            "momento_total": float(calc.get_magnetic_moment(atoms)),
             "E_F": float(np.ravel(calc.get_fermi_level())[0])}
     for s, nombre in ((0, "arriba"), (1, "abajo")):
         e = calc.get_eigenvalues(kpt=0, spin=s)
         f = calc.get_occupation_numbers(kpt=0, spin=s)
-        fila[nombre] = [[b, float(e[b]), float(f[b])] for b in BANDAS]
+        fila[nombre] = [[b, float(e[b]), float(f[b])] for b in BANDAS if b < len(e)]
     return fila
 
 
 # --- Un modo: para cada campo, +s desde cero y −s desde la densidad de +s -------------------
 def run(mode):
-    out = Path(f"{mode}_espin.json")
+    # Prueba corta (MAXITER_PRUEBA=N): convergencia floja y N iteraciones como máximo, a un JSON
+    # aparte (_espin_prueba.json); solo comprueba que el guion llega a escribir. Nunca se mezcla.
+    prueba = int(os.environ.get("MAXITER_PRUEBA", "0"))
+    ajustes = dict(SETTINGS)
+    if prueba:
+        ajustes.update(maxiter=prueba, convergence={"density": 1e3, "eigenstates": 1e3,
+                                                     "energy": 1e3})
+    out = Path(f"{mode}_espin{'_prueba' if prueba else ''}.json")
     data = json.loads(out.read_text()) if out.exists() else {}
-    for tag in ("0", "x", "y"):
+    for tag in (("0",) if prueba else ("0", "x", "y")):
         atoms = None
-        for geom in ("p", "m"):
+        for geom in (("p",) if prueba else ("p", "m")):
             key = f"{geom}_{tag}"
             if key in data:
                 continue
@@ -87,13 +99,18 @@ def run(mode):
                 magmoms[anillo] = MOMENTO_INICIAL / len(anillo)
                 atoms.set_initial_magnetic_moments(magmoms)
                 data.setdefault("anillo_momento_inicial", anillo)
-                atoms.calc = GPAW(txt=f"{mode}_espin_{key}.txt", external=field_of(tag),
-                                  spinpol=True, **SETTINGS)
+                atoms.calc = GPAW(txt=f"{out.stem}_{key}.txt", external=field_of(tag),
+                                  spinpol=True, **ajustes)
             else:
                 # Mismo calculador y campo, átomos movidos: parte de la densidad anterior.
-                atoms.calc.set(txt=f"{mode}_espin_{key}.txt")
+                atoms.calc.set(txt=f"{out.stem}_{key}.txt")
                 atoms.set_positions(new.positions)
             data[key] = resultado(atoms)
+            # −s debe ser un cálculo nuevo: su dipolo no puede ser idéntico al de +s.
+            if geom == "m" and f"p_{tag}" in data and data[key]["dipolo"] == data[f"p_{tag}"]["dipolo"]:
+                raise RuntimeError(f"{key}: dipolo idéntico al de p_{tag} (¿no recalculó?)")
+            if prueba:
+                data[key]["prueba_maxiter"] = prueba
             out.write_text(json.dumps(data))
             print(mode, key, data[key]["dipolo"], "M =", data[key]["momento_total"], flush=True)
 
