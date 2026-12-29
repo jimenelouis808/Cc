@@ -205,6 +205,9 @@ def l5_results():
         d = json.loads(f.read_text()).get(key)
         return {k: round(v, 3) for k, v in d.items()} if d else None
 
+    # Modos cuya A de GPAW no está bien definida (CRITERIOS_F3.md, F3-1 del 29-dic: α(Q) no armónica,
+    # la derivada depende del paso): se muestran, pero no entran en los criterios.
+    no_concluyente = {("pentagono_q029_034_030", 1378)}
     p4 = VAL / "legion/helix480_raman/prediccion_ronda4.json"
     r4 = json.loads(p4.read_text())["modos"] if p4.exists() else {}
     out = []
@@ -225,6 +228,7 @@ def l5_results():
             scf = len(json.loads(mf.read_text())) if mf.exists() else 0
             out.append({"dop": dop, "mode": m["mode"], "freq": m["freq"], "kind": m["kind"], "scf": scf,
                         "set": "prueba" if test else "desarrollo", "ronda": ronda,
+                        "nc": (dop, m["mode"]) in no_concluyente,
                         "gpaw": {k: round(v, 3) for k, v in g.items()} if g else None,
                         "tb": {"ip": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_ip"),
                                "caja": comp(h / "l5_campo" / f"{stem}.json", "dalpha_dQ_scc"),
