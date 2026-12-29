@@ -253,7 +253,11 @@ def f3_progress():
                         "scf": sum(1 for k in d if k[:2] in ("p_", "m_")),
                         "total": 3 if tipo == "campo" else 6,
                         "dadq": {k: round(x, 2) for k, x in r["dalpha_dQ"].items()} if "dalpha_dQ" in r else None,
-                        "base": {k: round(x, 2) for k, x in r["dalpha_dQ_base"].items()} if "dalpha_dQ_base" in r else None})
+                        "base": {k: round(x, 2) for k, x in r["dalpha_dQ_base"].items()} if "dalpha_dQ_base" in r else None,
+                        # Variante de campo: α en +s con los dos campos (aún sin escalar a ∂α/∂Q).
+                        "dalpha_p": {k: round(r["alpha_p"][k] - r["alpha_p_base"][k], 3) for k in r["alpha_p"]}
+                        if "alpha_p" in r and "alpha_p_base" in r else None,
+                        "alpha_base": {k: round(x, 1) for k, x in r["alpha_p_base"].items()} if "alpha_p_base" in r else None})
     return out
 
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
