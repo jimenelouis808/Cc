@@ -50,6 +50,14 @@ JOBS = {
                        "Na en la cavidad 2, desde el mínimo TB 3ob (E_ins TB -1.04 eV)"),
     "Dtb_GC10_Na_se": (TB / "resultados_cribado" / "goldberg-diamond_m1n0_Na_se.extxyz",
                        "Na en la cavidad estrecha, desde el mínimo TB 3ob (E_ins TB -0.85 eV)"),
+    # K en los dos sitios del canal ancho (2.6-2.8 Å de holgura): el ion más grande, donde la
+    # curvatura puede frenar la difusión; luego NEB s1 -> s2 como el del Na (neb/).
+    # En TB el K de s1 resbala hasta s2 (los dos mínimos K quedan a 0.2 Å, en s2): s1 arranca
+    # del Na de s1 ya relajado en DFT, cambiando Na por K, para ver si s1 es mínimo del K.
+    "Dtb_GC10_K_s1": (OUT / "Dtb_GC10_Na_s1" / "tareas" / "relax" / "final.extxyz",
+                      "K en la cavidad 1, desde el Na de s1 relajado en DFT (Na -> K)"),
+    "Dtb_GC10_K_s2": (TB / "resultados" / "D_GC10_K_s2.extxyz",
+                      "K en la cavidad 2, desde el mínimo TB 3ob"),
 }
 
 # --- Ajustes, tareas y recursos copiados de la solicitud de la fase 0 -----------------------
@@ -65,10 +73,14 @@ for name, (source, why) in JOBS.items():
         print(f"{name}: ya existe, se deja como está")
         continue
     atoms = read(source)
+    # El metal es el último átomo: se pone el del nombre de la carpeta (Na -> K si hace falta).
+    parts = name.split("_")
+    if len(parts) > 3:
+        atoms.symbols[-1] = parts[2]
     magmoms = np.where(np.array(atoms.get_chemical_symbols()) == "C", 0.0, 1.0)
     atoms.set_initial_magnetic_moments(magmoms)
     atoms.calc = None
     write_request(folder, atoms, [dict(t) for t in tasks], code="gpaw", settings=settings,
                   resources=resources, name=name, why=why)
     shutil.copy(TEMPLATE / "run_dft.py", folder / "run_dft.py")
-    print(f"{name}: {len(atoms)} átomos desde {source.relative_to(TB.parent)}")
+    print(f"{name}: {len(atoms)} átomos ({atoms.get_chemical_symbols()[-1]}) desde {source.name}")
