@@ -244,5 +244,8 @@ dipolos de la Legión (63e263f). s = 0.183 amu^½·Å.
   modo) sigue siendo un hecho aparte. Las diferencias finitas de todo el pentágono (1252, 1325,
   1378) quedan bajo sospecha por el mismo grupo de niveles; el grafítico (semilleno aislado) y la
   amina (capa cerrada) no tienen ese grupo cerca de E_F.
-- tbkit en ±2s y ±s/2 del 1378 (`scripts/l5_escala_tbkit.py`, `l5_hilo/escala/`): en curso, para
-  comparar la curva α(Q) de los dos códigos y no solo una derivada.
+- tbkit a lo largo del mismo modo (`scripts/l5_escala_tbkit.py`, `l5_hilo/escala/`, kT 0.01,
+  bordes abiertos): α xx en −2s … +2s = 773.9, 778.0, 780.5 (−s/2), 786.7 (+s/2), 790.4, 798.8;
+  lineal. dα/dQ con ±s/2, ±s, ±2s: +34.0/+21.1/+11.9, +34.1/+21.3/+12.1, +34.0/+22.0/+12.6
+  (A 1884, 1905, 1956). tbkit no reproduce la no linealidad de GPAW: su α(Q) es casi una recta
+  con la pendiente que GPAW solo alcanza en +s → +2s. Con ±2s, A tbkit/GPAW = 0.40; con ±s, 20.
