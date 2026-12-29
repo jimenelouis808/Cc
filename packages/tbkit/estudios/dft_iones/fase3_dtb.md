@@ -48,6 +48,29 @@ la ventana de 2.07 Å, y eso cuesta 2.63 eV: unas 8 veces la barrera del canal d
 exp(−2.63/kT) a 300 K el salto no ocurre (≈10⁻³¹ s⁻¹ con 10¹³ s⁻¹ de prefactor), así que un Na
 que llegue a se queda atrapado. La difusión útil del anfitrión va toda por el laberinto de s1/s2.
 
+## K en diamond GC(1,0) (mismos ajustes, Γ)
+
+- **s1 es mínimo para el K:** relajación DFT convergida en 7 pasos (`Dtb_GC10_K_s1`, partiendo
+  del Na de s1 relajado en DFT con el Na cambiado por K: en TB el K de s1 resbala a s2).
+  E_ins = −1.10 eV (Na −1.15), K–C mín 2.94 Å (corrección k sin aplicar; la del Na fue pequeña).
+- **s2 no es mínimo para el K:** la relajación desde el mínimo TB (`Dtb_GC10_K_s2`, parada a los
+  12 pasos con |F|máx 0.65 eV/Å, se deja sin terminar a propósito) llevaba el K por la diagonal
+  de 8.14 a 8.37 Å con la energía aún bajando, más de 1 eV por encima de s1. Para el K, s2 es el
+  punto de paso entre s1 y s1′, no un sitio.
+- **NEB s1 → s1′ por s2** (`neb/K_s1-K_s1b/`, 3 imágenes, 8 pasos, fmax 0.1 eV/Å; s1′ por
+  simetría, `neb/K_s1b.extxyz`): energías relativas 0, 0.50, **1.27**, 0.50, 0 eV. El estado de
+  transición es s2 (K en (8.07, 8.07, 8.07) Å, a 2.79 Å del C más cercano: el canal de 2.6–2.8 Å
+  de holgura le queda justo al K).
+
+| ion | E_ins s1 (eV) | barrera s1 → s1′ (eV) | saltos a 300 K (10¹³ s⁻¹) | D a 300 K (cm²/s) |
+|---|---|---|---|---|
+| Na | −1.15 | 0.34 | ~10⁷ s⁻¹ | ~10⁻⁸ |
+| K | −1.10 | 1.27 | ~5·10⁻⁹ s⁻¹ (uno cada ~6 años) | ~10⁻²⁴ |
+
+El K se inserta casi igual de bien que el Na, pero en este anfitrión no se mueve: con 1.27 eV de
+barrera queda fijo en el sitio donde entra. Diamond GC(1,0) sirve para Na y no para K (misma
+estimación de orden de magnitud que para el Na: 3 imágenes, Γ, sin prefactor calculado).
+
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 
 El cribado TB deja a la mayoría del catálogo con E_ins > 0. Para ver si esa frontera es de fiar se
