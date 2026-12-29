@@ -224,3 +224,25 @@ de tbkit con kT 0.01 y antes de cualquier GPAW).** Aprobada por Luis.
   modos activos de tbkit en geometrías físicas (amina y/o grafítico, fuera del desarrollo y de la
   prueba), con predicción y hash antes. `cola_ronda4.sh` y `cola_caja16.sh` salen sin calcular
   salvo con `RETIRADA_OK=1`.
+
+**F3-1, pentágono 1378 (29-dic): lineal en el campo, muy no lineal en Q.** Recalculado aquí desde los
+dipolos de la Legión (63e263f). s = 0.183 amu^½·Å.
+- Campo 0.0025 frente a 0.005, α(+s): xx 1180.02 frente a 1179.13, yy 1200.90 frente a 1200.45
+  (≤ 0.08 %). σ_campo es despreciable.
+- α en el plano (Å³) en −2s, −s, +s, +2s: xx 1175.2, 1175.8, 1179.1, 1218.4; yy 1199.2, 1199.3,
+  1200.5, 1174.5. Plano del lado −s, salto entre +s y +2s. dα/dQ con ±2s: +58.97/−33.72/+12.63
+  (A = 4933), frente a +9.18/+3.04/−0.01 con ±s (A = 93).
+- Según la Legión: ocupaciones iguales en los cuatro puntos (958 con f = 1, sin espín) y energía
+  cuadrática (residuos ±2 meV) con un término lineal grande (la geometría de tbkit no es un mínimo
+  PBE en este modo). Lo que cambia es el grupo vacío 959-961, que se comprime en +2s (+0.110/
+  +0.117/+0.131 eV). Con denominadores de ~0.1 eV, α(Q) no es armónica y la derivada por
+  diferencias finitas depende del paso. La amplitud de punto cero del modo es ~0.10 amu^½·Å: ±s
+  está en el borde, ±2s fuera.
+- Veredicto: la A de GPAW del 1378 no está bien definida a estos pasos. El criterio 3 en el 1378
+  no se puede evaluar: el «×20, banda falsa» pasa a no concluyente (con ±2s tbkit quedaría en
+  ×0.39). El fallo de tbkit en los niveles (959 a 0.075 frente a 0.123 eV, ×3 más sensible al
+  modo) sigue siendo un hecho aparte. Las diferencias finitas de todo el pentágono (1252, 1325,
+  1378) quedan bajo sospecha por el mismo grupo de niveles; el grafítico (semilleno aislado) y la
+  amina (capa cerrada) no tienen ese grupo cerca de E_F.
+- tbkit en ±2s y ±s/2 del 1378 (`scripts/l5_escala_tbkit.py`, `l5_hilo/escala/`): en curso, para
+  comparar la curva α(Q) de los dos códigos y no solo una derivada.
