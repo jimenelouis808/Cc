@@ -264,6 +264,26 @@ def f3_progress():
                         "alpha_base": {k: round(x, 1) for k, x in r["alpha_p_base"].items()} if "alpha_p_base" in r else None})
     return out
 
+# --- 1378 con espín (CRITERIOS_ESPIN.md): momento, energía frente a la extrapolada sin espín, ---
+# --- nivel 958 de cada espín respecto de E_F y cuántos SCF lleva ------------------------------
+def spin_1378():
+    d = VAL / "legion/helix480_raman/pentagono_q029_034_030"
+    f, e = d / "mode_1378_espin.json", d / "energia_1378_spinpaired.json"
+    if not f.exists() or not e.exists():
+        return None
+    s, ref = json.loads(f.read_text()), json.loads(e.read_text())
+    out = {"scf": sum(1 for k in s if k[:2] in ("p_", "m_")), "total": 6, "geom": {}}
+    for g in ("p_0", "m_0"):
+        if g not in s or g not in ref:
+            continue
+        x = s[g]
+        somo = {sp: round(next(eps for n, eps, _ in x[sp] if n == 958) - x["E_F"], 3) for sp in ("arriba", "abajo")}
+        out["geom"][g] = {"M": round(x["momento_total"], 3),
+                          "dE_meV": round((x["energia_eV"] - ref[g]["extrapolated"]) * 1000, 1),
+                          "dF_meV": round((x["energia_libre_eV"] - ref[g]["free"]) * 1000, 1),
+                          "somo": somo}
+    return out
+
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
 def alphas():
     out = {}
@@ -305,7 +325,7 @@ def dscf_energies():
 # --- Escritura -------------------------------------------------------------------------
 if __name__ == "__main__":
     data = {"helix": helix(), "raman": raman(), "mol": molecules(), "alpha": alphas(), "l5": l5_modes(), "vib": vibrations(),
-            "dscf": dscf_energies(), "l5r": l5_results(), "f3": f3_progress(),
+            "dscf": dscf_energies(), "l5r": l5_results(), "f3": f3_progress(), "espin": spin_1378(),
             "helix_xps": json.loads((VAL / "legion/helix480_xps/compare.json").read_text())}
     # Pega los datos dentro de la página, sustituyendo los anteriores.
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
