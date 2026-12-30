@@ -71,6 +71,18 @@ El K se inserta casi igual de bien que el Na, pero en este anfitrión no se muev
 barrera queda fijo en el sitio donde entra. Diamond GC(1,0) sirve para Na y no para K (misma
 estimación de orden de magnitud que para el Na: 3 imágenes, Γ, sin prefactor calculado).
 
+## Ca en diamond GC(1,0) (mismos ajustes, Γ)
+
+3ob no vale para el Ca, así que no hay cribado TB: se parte de las geometrías del Na relajadas en
+DFT con el Na cambiado por Ca (`../iones_desde_tb.py`).
+
+- **s1 es mínimo para el Ca:** relajación convergida en 9 pasos (`Dtb_GC10_Ca_s1`).
+  E_ins = **−1.68 eV** frente al Ca fcc (Na −1.15, K −1.10), E_b = −3.91 eV. El Ca no se mueve
+  del centro de la cavidad: cuatro C a 2.75–2.77 Å y los cuatro siguientes a 3.27 Å.
+- Es la inserción más favorable de los tres iones por átomo; por electrón (Ca²⁺ lleva dos) son
+  −0.84 eV, menos que el Na. Sin corrección k (la del Na fue de −0.05 a −0.09 eV).
+- **s2:** en cálculo (`Dtb_GC10_Ca_s2`). Si también es mínimo, sigue el NEB s1 → s2.
+
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 
 El cribado TB deja a la mayoría del catálogo con E_ins > 0. Para ver si esa frontera es de fiar se
