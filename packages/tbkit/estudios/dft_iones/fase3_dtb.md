@@ -81,7 +81,14 @@ DFT con el Na cambiado por Ca (`../iones_desde_tb.py`).
   del centro de la cavidad: cuatro C a 2.75–2.77 Å y los cuatro siguientes a 3.27 Å.
 - Es la inserción más favorable de los tres iones por átomo; por electrón (Ca²⁺ lleva dos) son
   −0.84 eV, menos que el Na. Sin corrección k (la del Na fue de −0.05 a −0.09 eV).
-- **s2:** en cálculo (`Dtb_GC10_Ca_s2`). Si también es mínimo, sigue el NEB s1 → s2.
+- **s2 es punto estacionario para el Ca:** relajación convergida en 6 pasos (`Dtb_GC10_Ca_s2`),
+  E_ins = **−1.47 eV**, 0.21 eV por encima de s1; ocho C a 2.73–2.76 Å.
+- **Cuidado:** en s1 y en s2 el Ca está en el centro de simetría de la cavidad (6.47 y 8.11 Å
+  sobre la diagonal), donde la fuerza sobre él es nula por simetría, y no se movió nada. Converger
+  ahí no prueba que s2 sea un mínimo: el K en el mismo punto resultó ser un estado de transición.
+  Lo decide el NEB s1 → s1′ por s2 (`neb/Ca_s1-Ca_s1b/`, 3 imágenes, como el del K): si las
+  imágenes a 1/4 y 3/4 quedan por encima de s2, s2 es un mínimo con barrera entre medias; si no,
+  s2 es el punto de paso y la barrera es 0.21 eV.
 
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 
