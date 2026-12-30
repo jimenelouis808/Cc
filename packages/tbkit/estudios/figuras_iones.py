@@ -177,12 +177,14 @@ for ax, s in zip(axes, ["s2", "s1"]):
 save(fig, "fig5_m2n1.png")
 
 # --- Figura opcional: Ca en diamond GC(1,0), si ya hay geometría relajada ---------------------
-done = [s for s in ("s1", "s2")
+# s1d es el mínimo verdadero del Ca, desplazado de s1 hacia s2 (relajado desde el NEB).
+CA_LABEL = {"s1": "Ca en s1 (centro)", "s1d": "Ca en su mínimo (s1 → s2)", "s2": "Ca en s2 (paso)"}
+done = [s for s in ("s1", "s1d", "s2")
         if (ROOT / f"Dtb_GC10_Ca_{s}" / "tareas" / "relax" / "final.extxyz").exists()]
 if done:
     fig, axes = plt.subplots(1, len(done), figsize=(4.5 * len(done), 4.5), squeeze=False)
     for ax, s in zip(axes[0], done):
         a = geometry(f"Dtb_GC10_Ca_{s}")
         pos, sym = around_metal(a, 6.5)
-        draw(ax, pos, sym, view=(1, 1, 1), title=f"Ca en {s}\nCa–C mín {nearest(a):.2f} Å")
+        draw(ax, pos, sym, view=(1, 1, 1), title=f"{CA_LABEL[s]}\nCa–C mín {nearest(a):.2f} Å")
     save(fig, "fig6_diamond_ca.png")

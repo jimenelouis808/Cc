@@ -64,6 +64,11 @@ JOBS = {
                        "Ca en la cavidad 1, desde el Na de s1 relajado en DFT (Na -> Ca)"),
     "Dtb_GC10_Ca_s2": (OUT / "Dtb_GC10_Na_s2" / "tareas" / "relax" / "final.extxyz",
                        "Ca en la cavidad 2, desde el Na de s2 relajado en DFT (Na -> Ca)"),
+    # El NEB Ca s1 -> s1' dejó la imagen 1 (Ca a medio camino entre s1 y s2) 0.06 eV por debajo
+    # de s1: el centro de s1 es un punto de simetría con fuerza nula, no un mínimo. Se relaja
+    # desde esa imagen para hallar el mínimo verdadero del Ca, desplazado hacia s2.
+    "Dtb_GC10_Ca_s1d": (OUT / "neb" / "Ca_s1-Ca_s1b" / "imagen_1.extxyz",
+                        "Ca desplazado de s1 hacia s2, desde la imagen 1 del NEB Ca s1 -> s1'"),
 }
 
 # --- Ajustes, tareas y recursos copiados de la solicitud de la fase 0 -----------------------

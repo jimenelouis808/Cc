@@ -81,7 +81,38 @@ DFT con el Na cambiado por Ca (`../iones_desde_tb.py`).
   del centro de la cavidad: cuatro C a 2.75–2.77 Å y los cuatro siguientes a 3.27 Å.
 - Es la inserción más favorable de los tres iones por átomo; por electrón (Ca²⁺ lleva dos) son
   −0.84 eV, menos que el Na. Sin corrección k (la del Na fue de −0.05 a −0.09 eV).
-- **s2:** en cálculo (`Dtb_GC10_Ca_s2`). Si también es mínimo, sigue el NEB s1 → s2.
+- **s2 es punto estacionario para el Ca:** relajación convergida en 6 pasos (`Dtb_GC10_Ca_s2`),
+  E_ins = **−1.47 eV**, 0.21 eV por encima de s1; ocho C a 2.73–2.76 Å.
+- **Cuidado:** en s1 y en s2 el Ca está en el centro de simetría de la cavidad (6.47 y 8.11 Å
+  sobre la diagonal), donde la fuerza sobre él es nula por simetría, y no se movió nada. Converger
+  ahí no prueba que s2 sea un mínimo: el K en el mismo punto resultó ser un estado de transición.
+  Lo decide el NEB s1 → s1′ por s2 (`neb/Ca_s1-Ca_s1b/`, 3 imágenes, como el del K): si las
+  imágenes a 1/4 y 3/4 quedan por encima de s2, s2 es un mínimo con barrera entre medias; si no,
+  s2 es el punto de paso y la barrera es 0.21 eV.
+- **NEB s1 → s1′ por s2** (`neb/Ca_s1-Ca_s1b/`, 3 imágenes, 17 pasos, fmax 0.1 eV/Å; s1′ por
+  simetría, `neb/Ca_s1b.extxyz`): energías relativas 0, **−0.06**, 0.22, −0.06, 0 eV.
+  - s2 es el punto de paso (0.22 eV sobre s1), como para el K.
+  - **El centro de s1 tampoco es un mínimo:** la imagen 1, con el Ca a medio camino entre s1 y s2
+    (7.27 Å sobre la diagonal, frente a 6.47 y 8.07), queda 0.06 eV por debajo. El mínimo
+    verdadero está desplazado hacia s2, la E_ins real es al menos −1.74 eV y la barrera desde ese
+    mínimo es al menos 0.28 eV.
+- **Mínimo verdadero** (`Dtb_GC10_Ca_s1d`, relajación desde la imagen 1, 6 pasos): Ca en 7.26 Å
+  sobre la diagonal, entre s1 (6.47) y s2 (8.07); seis C a 2.71–2.72 Å y dos a 2.81 Å.
+  E_ins = **−1.74 eV** (E_b −3.98 eV), 0.07 eV por debajo del centro de s1.
+- **Barrera del Ca:** s2 relajado (punto de silla por simetría, fmax 0.05) queda **0.27 eV**
+  sobre el mínimo; la imagen trepadora del NEB (fmax 0.1), 0.29 eV. Cruzar el centro de s1 cuesta
+  solo 0.07 eV, así que el paso que limita la difusión es s2.
+
+| ion | E_ins mínimo (eV) | barrera (eV) | saltos a 300 K (10¹³ s⁻¹) | D a 300 K (cm²/s) |
+|---|---|---|---|---|
+| Na | −1.15 | 0.34 | ~2·10⁷ s⁻¹ | ~10⁻⁸ |
+| Ca | −1.74 | 0.27 | ~3·10⁸ s⁻¹ | ~10⁻⁷ |
+| K | −1.10 | 1.27 | ~5·10⁻⁹ s⁻¹ | ~10⁻²⁴ |
+
+El Ca se inserta más fuerte que el Na por ion (por electrón, −0.87 frente a −1.15 eV) y difunde
+unas diez veces más rápido en este anfitrión (misma estimación: salto de 5.55 Å, prefactor sin
+calcular, Γ). La lección de método: un ion en el centro de simetría de una cavidad tiene fuerza
+nula aunque no esté en un mínimo; una relajación que no lo saca de ahí no lo prueba.
 
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 
