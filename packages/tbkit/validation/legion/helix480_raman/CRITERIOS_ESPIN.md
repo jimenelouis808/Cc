@@ -44,3 +44,16 @@ Con M ≥ 0.1 μB y energía más baja:
   para el artículo, sea cual sea el veredicto. Se informa también el spin-paired.
 - tbkit corre sin espín (xu_chn sin W): con espín la comparación es de tbkit sin espín frente a
   GPAW con espín, y así se dirá.
+
+## Añadido el 30-dic, antes del resultado: linealidad en Q con espín (±s/2)
+
+Sin espín, GPAW en el 1378 no es lineal en Q (F3-1: A = 93 con ±s y 4933 con ±2s), y tbkit sí lo
+es (A 1884/1905/1956 con ±s/2, ±s, ±2s). Se añaden 6 SCF con espín en ±s/2
+(`cola_espin_mitad.sh`, `gpaw_alpha_espin_escala.py`), después de los de ±s.
+- **Lineal con espín** si dα/dQ con ±s/2 y con ±s coinciden: cada componente con |dα/dQ| > 1
+  Å²/amu^½ difiere menos del 20 %, y A difiere menos de un factor 1.5. Entonces la A con espín es
+  un número bien definido, se usa en el criterio 3 del 1378 y se aplican los apartados de arriba.
+- **No lineal con espín** si no: el 1378 queda no concluyente también con espín y no se compara
+  la intensidad con tbkit; se reporta la curva α(Q) de los dos códigos.
+- Los criterios de validez del estado con espín (momento y energía, arriba) se aplican también
+  en ±s/2.
