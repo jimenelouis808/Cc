@@ -96,8 +96,23 @@ DFT con el Na cambiado por Ca (`../iones_desde_tb.py`).
     (7.27 Å sobre la diagonal, frente a 6.47 y 8.07), queda 0.06 eV por debajo. El mínimo
     verdadero está desplazado hacia s2, la E_ins real es al menos −1.74 eV y la barrera desde ese
     mínimo es al menos 0.28 eV.
-  - Se relaja desde la imagen 1 (`Dtb_GC10_Ca_s1d`) para hallar ese mínimo; con él quedan fijados
-    la E_ins del Ca y su barrera.
+- **Mínimo verdadero** (`Dtb_GC10_Ca_s1d`, relajación desde la imagen 1, 6 pasos): Ca en 7.26 Å
+  sobre la diagonal, entre s1 (6.47) y s2 (8.07); seis C a 2.71–2.72 Å y dos a 2.81 Å.
+  E_ins = **−1.74 eV** (E_b −3.98 eV), 0.07 eV por debajo del centro de s1.
+- **Barrera del Ca:** s2 relajado (punto de silla por simetría, fmax 0.05) queda **0.27 eV**
+  sobre el mínimo; la imagen trepadora del NEB (fmax 0.1), 0.29 eV. Cruzar el centro de s1 cuesta
+  solo 0.07 eV, así que el paso que limita la difusión es s2.
+
+| ion | E_ins mínimo (eV) | barrera (eV) | saltos a 300 K (10¹³ s⁻¹) | D a 300 K (cm²/s) |
+|---|---|---|---|---|
+| Na | −1.15 | 0.34 | ~2·10⁷ s⁻¹ | ~10⁻⁸ |
+| Ca | −1.74 | 0.27 | ~3·10⁸ s⁻¹ | ~10⁻⁷ |
+| K | −1.10 | 1.27 | ~5·10⁻⁹ s⁻¹ | ~10⁻²⁴ |
+
+El Ca se inserta más fuerte que el Na por ion (por electrón, −0.87 frente a −1.15 eV) y difunde
+unas diez veces más rápido en este anfitrión (misma estimación: salto de 5.55 Å, prefactor sin
+calcular, Γ). La lección de método: un ion en el centro de simetría de una cavidad tiene fuerza
+nula aunque no esté en un mínimo; una relajación que no lo saca de ahí no lo prueba.
 
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 

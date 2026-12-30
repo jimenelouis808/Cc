@@ -5,6 +5,7 @@ E_b frente al átomo libre; E_ins frente al metal en volumen (< 0: se inserta en
 | carpeta | M | E_b (eV) | E_ins (eV) | M–C mín (Å) | relajación |
 |---|---|---|---|---|---|
 | Dtb_GC10_Ca_s1 | Ca | -3.91 | -1.68 | 2.75 | convergida |
+| Dtb_GC10_Ca_s1d | Ca | -3.98 | -1.74 | 2.71 | convergida |
 | Dtb_GC10_Ca_s2 | Ca | -3.70 | -1.47 | 2.73 | convergida |
 | Dtb_GC10_K_s1 | K | -2.12 | -1.10 | 2.94 | convergida |
 | Dtb_GC10_Na_s1 | Na | -2.43 | -1.15 | 2.85 | convergida |
