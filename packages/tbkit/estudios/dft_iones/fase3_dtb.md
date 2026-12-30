@@ -89,6 +89,15 @@ DFT con el Na cambiado por Ca (`../iones_desde_tb.py`).
   Lo decide el NEB s1 → s1′ por s2 (`neb/Ca_s1-Ca_s1b/`, 3 imágenes, como el del K): si las
   imágenes a 1/4 y 3/4 quedan por encima de s2, s2 es un mínimo con barrera entre medias; si no,
   s2 es el punto de paso y la barrera es 0.21 eV.
+- **NEB s1 → s1′ por s2** (`neb/Ca_s1-Ca_s1b/`, 3 imágenes, 17 pasos, fmax 0.1 eV/Å; s1′ por
+  simetría, `neb/Ca_s1b.extxyz`): energías relativas 0, **−0.06**, 0.22, −0.06, 0 eV.
+  - s2 es el punto de paso (0.22 eV sobre s1), como para el K.
+  - **El centro de s1 tampoco es un mínimo:** la imagen 1, con el Ca a medio camino entre s1 y s2
+    (7.27 Å sobre la diagonal, frente a 6.47 y 8.07), queda 0.06 eV por debajo. El mínimo
+    verdadero está desplazado hacia s2, la E_ins real es al menos −1.74 eV y la barrera desde ese
+    mínimo es al menos 0.28 eV.
+  - Se relaja desde la imagen 1 (`Dtb_GC10_Ca_s1d`) para hallar ese mínimo; con él quedan fijados
+    la E_ins del Ca y su barrera.
 
 ## Fase 3b: ¿acierta el cribado la línea de corte? goldberg-primitive m2n1 (336 C)
 
