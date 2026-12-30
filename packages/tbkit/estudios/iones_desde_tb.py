@@ -58,6 +58,12 @@ JOBS = {
                       "K en la cavidad 1, desde el Na de s1 relajado en DFT (Na -> K)"),
     "Dtb_GC10_K_s2": (TB / "resultados" / "D_GC10_K_s2.extxyz",
                       "K en la cavidad 2, desde el mínimo TB 3ob"),
+    # Ca en los dos sitios del canal ancho: arranca de los Na ya relajados en DFT (Na -> Ca),
+    # porque el 3ob falla con el Ca (fase 1) y su mínimo TB no es de fiar.
+    "Dtb_GC10_Ca_s1": (OUT / "Dtb_GC10_Na_s1" / "tareas" / "relax" / "final.extxyz",
+                       "Ca en la cavidad 1, desde el Na de s1 relajado en DFT (Na -> Ca)"),
+    "Dtb_GC10_Ca_s2": (OUT / "Dtb_GC10_Na_s2" / "tareas" / "relax" / "final.extxyz",
+                       "Ca en la cavidad 2, desde el Na de s2 relajado en DFT (Na -> Ca)"),
 }
 
 # --- Ajustes, tareas y recursos copiados de la solicitud de la fase 0 -----------------------
