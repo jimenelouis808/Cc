@@ -775,6 +775,10 @@ spin state counts if M ≥ 0.1 μB and the extrapolated energy drops by more tha
 used only if dα/dQ with ±s/2 and ±s agree (20 % per component, factor 1.5 in A). First point:
 M = 1.00 μB and about −47 meV relative to spin-paired (provisional). [To be completed.]
 
+**Figures** (`scripts/figura_fase3.py`): `figuras/fase3_activity_en.png` (tbkit A vs GPAW A,
+development and test) and `figuras/fase3_alpha_q_en.png` (α(Q) of 1378 in both codes); Spanish
+versions `fase3_actividad.png` and `fase3_alfa_q.png`.
+
 **Not computed.** A Round 4 with active modes and a +16 Å QE box were prepared and withdrawn (use of
 the Legion workstation limited to what is essential). Round 4 would also have used the xu_chn
 pyridinic geometries with the collapsed divacancy (§11.3), where agreement would say nothing about
