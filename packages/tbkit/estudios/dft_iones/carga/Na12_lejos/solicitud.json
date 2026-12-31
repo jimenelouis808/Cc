@@ -1,0 +1,40 @@
+{
+ "esquema": "nanocarbon-dft/1",
+ "nombre": "Na12_lejos",
+ "origen": {
+  "programa": "tbkit",
+  "version": "0.1.0",
+  "fecha": "2026-12-31 04:53",
+  "motivo": "12 Na: 8 s1 y 4 se, los se lo más separados posible; Na–Na mín 5.57 Å, sitios [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]"
+ },
+ "estructura": "estructura.extxyz",
+ "codigo": "gpaw",
+ "ajustes": {
+  "xc": "PBE",
+  "modo": "lcao",
+  "base": "dzp",
+  "h": 0.2,
+  "ensanchamiento_ev": 0.05,
+  "espin": true,
+  "carga": 0,
+  "vdw_corr": "dft-d3bj",
+  "kpts": [
+   1,
+   1,
+   1
+  ]
+ },
+ "tareas": [
+  {
+   "id": "relax",
+   "tipo": "relajar",
+   "fmax": 0.05,
+   "pasos": 300
+  }
+ ],
+ "recursos": {
+  "mpi": 4,
+  "hilos": 1,
+  "memoria_gb": 24
+ }
+}

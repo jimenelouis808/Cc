@@ -1,12 +1,13 @@
 # Results report — nitrogen-doped 480-atom armchair helix
 
-**Status:** 14 December 2026.
+**Status:** 31 December 2026.
 - Complete with tbkit.
 - DFT validation:
   - L1 and L3 (geometries, gaps and energies of the 9 sites): complete;
   - fragments and graphene calibration: complete;
   - L4 (ΔSCF XPS): complete (5 N 1s and 5 C 1s);
-  - L5 (static Raman): pending, after L4.
+  - L5 (static Raman) and phase 3 (error bars, fragments, QE, blind test): complete;
+  - spin-polarised GPAW for the pentagon helix: in progress (early January).
 
 Methods are in `METHODS.md`; its sections are cited here as §. Frequencies are the model's; the
 value in parentheses is scaled with the graphene G band (×0.9385, §11.4). Spanish version:
@@ -43,7 +44,15 @@ value in parentheses is scaled with the graphene G band (×0.9385, §11.4). Span
    - The amine and N in pentagon lie within 0.6 eV of graphitic N with both methods, but their mutual
      order is inverted: PBE gives amine −0.51 and N in pentagon −0.22 eV.
    - tbkit error against GPAW: RMS 0.40 eV, better than the ~1.2 eV expected uncalibrated.
-6. **Pyridinic N is a limitation of the model.** `xu_chn` collapses its divacancy and PBE reopens
+6. **tbkit Raman intensities are semi-quantitative, and fail for the pentagon** (§11.5–11.6).
+   - With open boundaries and kT 0.01, the sign of the static ∂α/∂Q is right in the 4 active
+     development modes, but the activity is 0.21–0.43 times GPAW's (outside the factor 2).
+   - Blind, there are no spurious bands for the amine or the graphitic N; the two failures
+     (pentagon 1378 and 1325) fall where tbkit puts an empty level 0.075–0.084 eV above the
+     half-filled one (0.123 eV in PBE).
+   - GPAW's reference for the pentagon is not linear in the displacement: its 1378 goes from
+     spurious band to inconclusive. Raman is used for frequencies and mode assignment.
+7. **Pyridinic N is a limitation of the model.** `xu_chn` collapses its divacancy and PBE reopens
    it (§11.3). Its vibrational spectra are shown marked (†) and are not interpreted.
 
 ---
@@ -315,34 +324,25 @@ tbkit mean by 0.005 eV):
 | Pyridinic fragment | PBE reopens the divacancy: N···N from 1.97 to 2.64 Å | pyridinic marked †; XPS recomputed |
 | Graphene G | tbkit 1686, PBE 1607, experiment 1582 cm⁻¹ | factor 0.9385 on the secondary axis |
 | PBE/tbkit factor, graphene vs coil | 0.951–0.954 vs 0.950 | the factor transfers to the 5/7 network |
-| Static ∂α/∂Q, open boundaries (L5, 5 modes) | 0.35–1.0× GPAW, right sign in the 4 active ones; amine 1388 fails | with kT 0.01: right sign, size ×0.45–0.65, no false bands; resonant unvalidated |
+| Static ∂α/∂Q, open boundaries, kT 0.01 (L5, 5 development modes) | right sign in the 4 active ones; A 0.21–0.43× GPAW | criterion 2 fails; intensities semi-quantitative |
+| Blind test (pentagon 1378 and Round 3) | no spurious bands for amine and graphitic; pentagon: 1325 with yy flipped, 1378 ×20 with ±s | no active mode in the set: criteria 1-2 not tested blind |
+| GPAW linearity in Q (F3-1, pentagon 1378) | field linear (≤ 0.08 %); A 93 with ±s and 4933 with ±2s; tbkit linear | 1378 inconclusive; pentagon finite differences under suspicion |
+| Levels above the half-filled one (pentagon) | tbkit 0.075 eV, PBE 0.123 eV; graphitic isolated | explains the pentagon failures |
+| Coronene: dzp, FD, QE, tbkit | FD converged; dzp 0.97 in plane, −66 % out of plane; QE 0.82→0.89 with the box; tbkit 1.28 | tbkit fine on a closed fragment; dzp reference ~15 % low in the helix |
 | IR with open boundaries | absolute ×0.52–0.57; shape r ≥ 0.995; doped/pristine ratios ±0.13 | IR conclusions intact |
 
 ---
 
 ## 8. What is missing and where it goes
 
-- **L5, static ∂α/∂Q with GPAW** (round 1, ~18 December). First mode (amine) done: tbkit's Raman
-  in the plane perpendicular to the axis does not match GPAW because the periodic response has no
-  local fields. With screening by self-consistent charges, the static α comes within 10 % of GPAW
-  and the sign of ∂α/∂Q is fixed, but its size stays ~2.7 times too large (§11.5). **The Raman
-  intensities of Section 4 remain unvalidated**; frequencies, mode origin and IR do not depend on
-  this. Graphitic N gives the same: unscreened, 50 times GPAW (nearly metallic helix); screened,
-  2.2 times and with the right sign. N in pentagon, whose mode changes sign in GPAW, also comes out
-  with the right sign and the same activity (0.97). Round 1: right sign in all 3 modes, size 1–2.7
-  times; Round 2 (strongest modes) is under way. Its first mode (amine, 1681 cm⁻¹, tbkit's strongest) fails the
-  blind prediction: screened tbkit −86/−83 vs GPAW −1.0/−1.3; the second (graphitic N, 1540 cm⁻¹)
-  gets the sign right with size 1.5–1.7 times. **tbkit Raman intensities are not
-  reliable even with screening**; the article should use Raman only for frequencies and mode
-  assignment. **Open boundaries (methods §11.5).** All of the above was computed in the 3D box,
-  whose supercell inflated ∂α/∂Q ~2.8 times. With open boundaries the size is 0.35–1.0 times
-  GPAW's with the right sign in all 4 active modes; amine 1388 still failed with kT 0.05 eV. **With kT 0.01 eV (GPAW's) the
-  failure disappears** (−2.1/−2.1 vs −1.0/−1.3): it was the electronic smearing, not the model.
-  With kT 0.01, right sign in all 4 active modes and uniformly low size (amplitude 0.45–0.65 times
-  GPAW's, like the in-plane α, ~35 % low). IR hardly changes with kT (≤ 15 %). tbkit's static Raman with open boundaries is semi-quantitative; the
-  resonant one of Section 4 still has no local fields and is unvalidated.
-
-When they arrive, Sections 4, 6 and 7 of this report and §11 of the methods will be updated.
+- **Spin-polarised GPAW for pentagon 1378** (±s and ±s/2, criteria fixed beforehand in
+  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). First point: moment 1.00 μB, about
+  −47 meV relative to spin-paired (provisional). It will tell whether, with the half-filled level
+  split into ↑/↓, the pentagon reference becomes linear in Q and its activity can be compared with
+  tbkit. When it arrives, §11.6 of the methods and the corresponding row of Section 7 are completed.
+- **Not to be computed** (use of the Legion workstation limited to what is essential): a Round 4
+  with active modes, to test criteria 1 and 2 blind, and the +16 Å QE box. They are stated as
+  limits of the validation (§11.6).
 
 ---
 

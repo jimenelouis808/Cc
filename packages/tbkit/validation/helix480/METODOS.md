@@ -580,7 +580,7 @@ la rompen):
 - Las frecuencias, los espectros y los archivos de datos se dan siempre sin escalar.
 - No se aplica a la región N–H (> 3000 cm⁻¹), cuyo error es distinto (sección 11.2).
 
-### 11.5 XPS ΔSCF (L4, completo) y Raman estático (L5, en curso)
+### 11.5 XPS ΔSCF (L4, completo) y Raman estático (L5)
 
 **L4: XPS por ΔSCF con GPAW** (`../legion/helix480_xps`).
 - Diez huecos 1s, con setups de hueco completo y sin carga añadida (el setup ya lleva el +1).
@@ -667,7 +667,7 @@ la rompen):
   | grafítico 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
   | grafítico 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
   | pentágono 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
-  | pentágono 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | pendiente |
+  | pentágono 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 con ±s; no lineal en Q (§11.6) |
   - Los dipolos intraatómicos y la polarizabilidad extra cambian ∂α/∂Q menos de un 2 %.
   - **Conclusión.** El exceso de 1–2.7 veces de las rondas anteriores era la supercelda. Con bordes
     abiertos, el tamaño es 0.35–1.0 veces el de GPAW (amina 1259 0.97, grafítico 955 0.78,
@@ -706,6 +706,103 @@ la rompen):
     `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentágono 1378 con kT 0.01:
     +34.1/+21.3/+12.1; Ronda 3 en `prediccion_ronda3.json`).
 
+### 11.6 Fase 3: barras de error de la referencia, fragmentos y prueba a ciegas
+
+Criterios, conjuntos y predicciones se fijaron antes de cada cálculo de GPAW
+(`validation/legion/helix480_raman/CRITERIOS_F3.md`, 21-dic, con anexos fechados; las predicciones
+llevan el SHA-256 de cada geometría). El modelo no se tocó en ningún punto. Todos los números de
+GPAW de esta sección se recalcularon aquí desde los dipolos subidos por la Legión.
+
+**Criterios.** Sobre ∂α/∂Q estático en el plano (bordes abiertos, solo cargas, kT 0.01 eV, k = 2),
+con la actividad A = xx² + yy² + 2·xy²; un modo es activo si su A de GPAW es al menos 0.05 veces la
+mayor A de GPAW de su conjunto. (1) Signo correcto en los componentes de los modos activos. (2) A
+de tbkit dentro de un factor 2 de la de GPAW en los modos activos. (3) Ninguna banda falsa: ningún
+modo inactivo en GPAW con A de tbkit de modo activo. Conjunto de desarrollo: los cinco modos de
+§11.5 (amina 1259 y 1388, grafítico 955 y 1252, pentágono 1252). Conjunto de prueba, a ciegas:
+pentágono 1378 y la Ronda 3 (amina 1143, grafítico 0976, pentágono 1325).
+
+**Desarrollo.** Criterio 1: se cumple (4 de 4 activos). Criterio 2: falla (A de tbkit entre 0.21 y
+0.43 veces la de GPAW, uniformemente bajo). Criterio 3: se cumple (la amina 1388 sale inactiva en los
+dos códigos con kT 0.01).
+
+**Prueba a ciegas** (dα/dQ xx/yy/xy, Å²/amu^½):
+
+| Modo | GPAW | tbkit | A GPAW | A tbkit |
+|---|---|---|---|---|
+| amina 1143 (1386 cm⁻¹) | +0.11/+1.10/−0.14 | +0.25/+0.00/−0.19 | 1.3 | 0.13 |
+| grafítico 0976 (1241 cm⁻¹) | +1.82/+2.22/+1.96 | +3.78/+3.26/+1.63 | 15.9 | 30.2 |
+| pentágono 1325 (1628 cm⁻¹) | −2.16/+5.23/−1.63 | −0.88/−3.28/−0.99 | 37.3 | 13.5 |
+| pentágono 1378 (1681 cm⁻¹), ±s | +9.18/+3.04/−0.01 | +34.1/+21.4/+12.1 | 93 | 1905 |
+
+- Los cuatro modos resultaron débiles en GPAW (A entre el 0.1 y el 2 % de los modos activos de
+  desarrollo, ~1000–2400). Ningún modo del conjunto de prueba es activo, así que **los criterios 1
+  y 2 no se evaluaron a ciegas**; es un defecto del diseño (los tres de la Ronda 3 se eligieron como
+  controles débiles y el 1378 resultó débil) que se declara aquí. La prueba informa del criterio 3
+  y de los signos en modos débiles.
+- Grafítico 0976: los tres signos correctos y A dentro del factor 2 (1.9). Pentágono 1325: yy, el
+  componente dominante, con el signo cambiado. Amina 1143: dentro del ruido.
+- Pentágono 1378: con ±s, tbkit ×20 (banda falsa). Este veredicto no es robusto (abajo).
+
+**Linealidad de la referencia (F3-1, pentágono 1378).** Con el campo a la mitad (0.0025 V/Å), α(+s)
+cambia ≤ 0.08 %: la respuesta es lineal en el campo. En Q no lo es. α en el plano (Å³) en −2s, −s,
++s, +2s (s = 0.183 amu^½·Å): xx 1175.2, 1175.8, 1179.1, 1218.4; yy 1199.2, 1199.3, 1200.5, 1174.5.
+Con ±2s, dα/dQ = +58.97/−33.72/+12.63 (A = 4933, frente a 93 con ±s). Las ocupaciones no cambian
+(958 con f = 1, sin espín); lo que cambia es el grupo de niveles vacíos a ~0.1 eV del semilleno,
+que se comprime en +2s. La amplitud de punto cero del modo es ~0.10 amu^½·Å: ±s está en el borde de
+lo físico. tbkit, en las mismas geometrías, es lineal: A = 1884, 1905 y 1956 con ±s/2, ±s y ±2s
+(`scripts/l5_escala_tbkit.py`). **La A de GPAW del 1378 no está bien definida a estos pasos y el
+criterio 3 en ese modo queda no concluyente.** Las diferencias finitas de GPAW de todo el pentágono
+quedan bajo la misma sospecha.
+
+**Niveles cerca de E_F.** Los electrones de valencia son 1928 en la amina (par), 1921 en el
+grafítico y 1917 en el pentágono (impares). En kz = 1/4, el k de GPAW (tbkit usaba kz = 0 y 1/2; con
+los k de GPAW, dα/dQ del 1378 y del 1252 no cambia, `l5_hilo/kmp/`), ε − E_F en +s/−s:
+
+| Banda | tbkit 1378 | GPAW 1378 | tbkit 1252 |
+|---|---|---|---|
+| 957 | −0.455/−0.495 | −0.368/−0.389 | −0.476/−0.485 |
+| 958 (semilleno) | 0/0 | 0/0 | 0/0 |
+| 959 | +0.075/+0.091 | +0.123/+0.128 | +0.082/+0.085 |
+| 960 | +0.106/+0.111 | +0.136/+0.149 | +0.106/+0.111 |
+
+- El hueco 958→959 de tbkit es 0.6 veces el de GPAW, y el 1378 lo mueve 0.016 eV en tbkit frente a
+  0.005 en GPAW.
+- En el grafítico 0976 el semilleno es el único nivel a ±0.15 eV de E_F; en el pentágono 1325 el
+  959 está a +0.084 eV, como en el 1378 (`l5_hilo/niveles/`). Los fallos de la prueba caen en el
+  sistema con un nivel vacío a menos de 0.1 eV del semilleno, no en cualquier sistema impar.
+
+**Fragmentos y segundo código** (`validation/legion/fragmentos_alpha/TABLA_CORONENO.md`). Coroneno,
+modo G (dα/dQ xx + yy frente a GPAW FD con h 0.18 Å):
+- GPAW FD convergida: h 0.15 cambia α y dα/dQ < 0.1 %.
+- GPAW LCAO dzp (la base de L5): 0.97 en el plano; α en el plano −8 %; α_zz −36 %; fuera del plano,
+  dα/dQ_zz de la respiración −66 %.
+- Quantum ESPRESSO (PBE, SSSP, sierra con corrección de dipolo): corte convergido (60 frente a
+  80 Ry, ≤ 3 %); caja no convergida: 0.82 en la caja de GPAW y 0.89 con 8 Å más de vacío, hacia FD.
+  No se extrapola (dos tamaños).
+- tbkit: 1.28 en el G, 0.97 en la respiración, α en el plano +1.4 %. En un fragmento grafénico
+  cerrado tbkit está bien; lo que falla en la hélice es propio de la hélice dopada.
+- Sesgo de la dzp en la hélice: las normales de los anillos dan ⟨n_z²⟩ = 0.52, así que cada
+  componente xx/yy lleva ~24 % de respuesta fuera del plano local. Orden de magnitud: la referencia
+  dzp infravalora α del plano en ~15 % y A en ~30 %, según el modo. La referencia corregida sería
+  mayor: en desarrollo, tbkit quedaría aún más bajo y el fallo del criterio 2 es, si acaso, más
+  grave.
+
+**Espín (en curso).** Sin polarización de espín, el pentágono queda con un nivel semilleno, que no es
+el estado fundamental de un radical. GPAW con espín libre en el 1378 (±s y ±s/2, 12 SCF,
+`cola_espin.sh` y `cola_espin_mitad.sh`); criterios fijados antes en `CRITERIOS_ESPIN.md`: el estado
+con espín cuenta si M ≥ 0.1 μB y la energía extrapolada baja más de 1 meV en ±s; su A se usa solo si
+dα/dQ con ±s/2 y ±s coinciden (20 % por componente, factor 1.5 en A). Primer punto: M = 1.00 μB y
+unos −47 meV frente a sin espín (provisional). [Se completa al llegar.]
+
+**Figuras** (`scripts/figura_fase3.py`): `figuras/fase3_actividad.png` (A de tbkit frente a A de GPAW,
+desarrollo y prueba) y `figuras/fase3_alfa_q.png` (α(Q) del 1378 en los dos códigos); en inglés,
+`fase3_activity_en.png` y `fase3_alpha_q_en.png`.
+
+**Lo que no se calculó.** Una Ronda 4 con modos activos y la caja +16 Å de QE se prepararon y se
+retiraron (uso de la Legión limitado a lo imprescindible). La Ronda 4 habría usado, además, las
+geometrías piridínicas de xu_chn con la divacancia colapsada (§11.3), donde un acierto no diría nada
+del piridínico real.
+
 ---
 
 ## 12. Errores y limitaciones del modelo
@@ -722,14 +819,15 @@ la rompen):
 | N 1s | RMS 0.40 eV frente a ΔSCF; separaciones < 0.5 eV no resueltas | 11.5 |
 | C 1s | escala comprimida 1.6–2.5× en los C sp³ frente a ΔSCF (RMS 0.66 eV) | 11.5 |
 | α estático en el plano (bordes abiertos) | −26 % frente a GPAW | 11.5 |
-| ∂α/∂Q estático en el plano (bordes abiertos) | 0.35–1.0× GPAW, signo correcto en 4 de 4 modos activos; amina 1388 activo en tbkit, inactivo en PBE | 11.5 |
+| ∂α/∂Q estático en el plano (bordes abiertos, kT 0.01) | A 0.21–0.43× GPAW en desarrollo (criterio 2 falla), signo correcto en 4 de 4 activos; a ciegas: sin bandas falsas salvo el 1378, no concluyente | 11.5, 11.6 |
+| Niveles sobre un semilleno (pentágono) | primer nivel vacío a 0.075 eV frente a 0.123 en PBE, 3× más sensible al modo | 11.6 |
 
 **Otras aproximaciones.**
 - **Período fijo:** sin van der Waals, c no se optimiza.
 - **Hessiana incrustada:** las constantes de fuerza a más de 6 Å del dopante son las de la pristine.
 - **Raman:** solo un subconjunto de modos en las estructuras dopadas (sección 6.2).
 - **Resonancias:** se evalúan con las energías de transición del modelo.
-- **Electrones impares:** sin polarización de espín.
+- **Electrones impares:** sin polarización de espín en tbkit; GPAW con espín en el pentágono 1378 en curso (§11.6).
 
 Ninguno de estos errores se corrigió reajustando el modelo a la hélice: los parámetros son los del
 conjunto publicado en tbkit, y cada error se declara junto al resultado al que afecta.

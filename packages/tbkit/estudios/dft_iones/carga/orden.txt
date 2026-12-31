@@ -1,0 +1,7 @@
+Na08_s1
+Na16_s1se
+Na04_lejos
+Na02_lejos
+Na12_lejos
+Na02_vecinos
+Na04_juntos
