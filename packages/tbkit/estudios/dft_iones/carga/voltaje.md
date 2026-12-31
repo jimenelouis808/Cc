@@ -1,0 +1,13 @@
+# Carga creciente de Na en diamond GC(1,0) (224 C, PBE-D3(BJ), LCAO dzp, Γ)
+
+E_ins media por Na frente al Na bcc; V entre cargas consecutivas (configuración más baja de cada n) frente a Na/Na⁺. Sin corrección k.
+
+| carpeta | n Na | Q (mAh/g) | E_ins media (eV/Na) | Na–Na mín (Å) |
+|---|---|---|---|---|
+| Dtb_GC10_Na_s1 | 1 | 10 | -1.150 | nan |
+
+| tramo | Q (mAh/g) | V (V frente a Na/Na⁺) |
+|---|---|---|
+| 0 → 1 Na | 0–10 | 1.15 |
+
+Sin terminar: Na02_lejos, Na02_vecinos, Na04_juntos, Na04_lejos, Na08_s1, Na12_lejos, Na16_s1se
