@@ -1,12 +1,13 @@
 # Reporte de resultados — hélice armchair de 480 átomos dopada con N
 
-**Estado:** 14 de diciembre de 2026.
+**Estado:** 31 de diciembre de 2026.
 - Completo con tbkit.
 - Validación con DFT:
   - L1 y L3 (geometrías, gaps y energías de los 9 sitios): completas;
   - fragmentos y calibración con el grafeno: completos;
   - L4 (XPS por ΔSCF): completo (5 N 1s y 5 C 1s);
-  - L5 (Raman estático): pendiente, después de L4.
+  - L5 (Raman estático) y fase 3 (barras de error, fragmentos, QE, prueba a ciegas): completos;
+  - espín del pentágono con GPAW: en curso (inicios de enero).
 
 Los métodos están en `METODOS.md`; las secciones se citan aquí como §. Las frecuencias son las del
 modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9385, §11.4).
@@ -42,7 +43,14 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
    - La amina y el N en pentágono quedan a menos de 0.6 eV del grafítico en los dos métodos, pero su
      orden entre ellos se invierte: PBE da amina −0.51 y N en pentágono −0.22 eV.
    - Error de tbkit frente a GPAW: RMS 0.40 eV, mejor que el ~1.2 eV esperado sin calibrar.
-6. **El piridínico es un límite del modelo.** `xu_chn` colapsa su divacancia y PBE la reabre
+6. **Las intensidades Raman de tbkit son semicuantitativas, y fallan en el pentágono** (§11.5–11.6).
+   - Con bordes abiertos y kT 0.01, el signo de ∂α/∂Q estático es correcto en los 4 modos activos
+     de desarrollo, pero su actividad queda 0.21–0.43 veces la de GPAW (fuera del factor 2).
+   - A ciegas no hay bandas falsas en la amina ni en el grafítico; los dos fallos (pentágono 1378 y
+     1325) caen donde tbkit pone un nivel vacío a 0.075–0.084 eV del semilleno (0.123 en PBE).
+   - La referencia de GPAW del pentágono no es lineal en el desplazamiento: su 1378 pasa de banda
+     falsa a no concluyente. El Raman se usa por frecuencias y asignación de modos.
+7. **El piridínico es un límite del modelo.** `xu_chn` colapsa su divacancia y PBE la reabre
    (§11.3). Sus espectros vibracionales se muestran marcados (†) y no se interpretan.
 
 ---
@@ -318,35 +326,25 @@ en 0.005 eV):
 | Fragmento piridínico | PBE reabre la divacancia: N···N de 1.97 a 2.64 Å | piridínico marcado †; XPS recalculado |
 | G del grafeno | tbkit 1686, PBE 1607, experimento 1582 cm⁻¹ | factor 0.9385 en el eje secundario |
 | Factor PBE/tbkit, grafeno frente a coil | 0.951–0.954 frente a 0.950 | el factor se transfiere a la red 5/7 |
-| ∂α/∂Q estático, bordes abiertos (L5, 5 modos) | 0.35–1.0× GPAW, signo correcto en los 4 activos; amina 1388 falla | con kT 0.01: signo correcto, tamaño ×0.45–0.65, sin bandas falsas; resonante sin validar |
+| ∂α/∂Q estático, bordes abiertos, kT 0.01 (L5, 5 modos de desarrollo) | signo correcto en los 4 activos; A 0.21–0.43× GPAW | criterio 2 falla; intensidades semicuantitativas |
+| Prueba a ciegas (pentágono 1378 y Ronda 3) | sin bandas falsas en amina y grafítico; pentágono: 1325 con yy cambiado, 1378 ×20 con ±s | ningún modo activo en el conjunto: criterios 1-2 sin prueba a ciegas |
+| Linealidad de GPAW en Q (F3-1, pentágono 1378) | campo lineal (≤ 0.08 %); A 93 con ±s y 4933 con ±2s; tbkit lineal | 1378 no concluyente; diferencias finitas del pentágono bajo sospecha |
+| Niveles sobre el semilleno (pentágono) | tbkit 0.075 eV, PBE 0.123 eV; grafítico aislado | explica los fallos del pentágono |
+| Coroneno: dzp, FD, QE, tbkit | FD convergida; dzp 0.97 en el plano, −66 % fuera; QE 0.82→0.89 con la caja; tbkit 1.28 | tbkit bien en un fragmento cerrado; referencia dzp ~15 % baja en la hélice |
 | IR con bordes abiertos | absolutas ×0.52–0.57; forma r ≥ 0.995; cocientes dopado/pristine ±0.13 | conclusiones del IR intactas |
 
 ---
 
 ## 8. Lo que falta y dónde entra
 
-- **L5, ∂α/∂Q estático con GPAW** (ronda 1, ~18 de diciembre). Primer modo (amina) hecho: el
-  Raman de tbkit en el plano perpendicular al eje no coincide con GPAW porque la respuesta
-  periódica no tiene campos locales. Con apantallamiento por cargas autoconsistentes, el α estático
-  cae a 10 % de GPAW y el signo de ∂α/∂Q se corrige, pero su tamaño sigue ~2.7 veces grande
-  (§11.5). **Las intensidades Raman de la sección 4 quedan sin validar**; las frecuencias, el
-  origen de los modos y el IR no dependen de esto. El N grafítico da lo mismo: sin apantallar,
-  50 veces GPAW (hélice casi metálica); apantallado, 2.2 veces y con el signo correcto. El N
-  en pentágono, cuyo modo cambia de signo en GPAW, también sale con el signo correcto y la misma
-  actividad (0.97). Ronda 1: signo correcto en los 3 modos, tamaño 1–2.7 veces; la Ronda 2 (modos
-  más intensos) está en marcha. Su primer modo (amina, 1681 cm⁻¹, el más intenso de tbkit) falla
-  la predicción a ciegas: tbkit apantallado −86/−83 frente a −1.0/−1.3 de GPAW; el segundo (N
-  grafítico, 1540 cm⁻¹) acierta el signo con tamaño 1.5–1.7 veces. **Las intensidades
-  Raman de tbkit no son fiables ni siquiera con apantallamiento**; el artículo debería usar el
-  Raman solo por frecuencias y asignación de modos.
-  **Bordes abiertos (métodos §11.5).** Todo lo anterior se calculó en la caja 3D, cuya supercelda
-  inflaba ∂α/∂Q ~2.8 veces. Con bordes abiertos, el tamaño queda en 0.35–1.0 veces el de GPAW con
-  el signo correcto en los 4 modos activos; la amina 1388 seguía fallando con kT 0.05 eV. **Con kT 0.01 eV (el de GPAW)
-  el fallo desaparece** (−2.1/−2.1 frente a −1.0/−1.3): era el ensanchamiento electrónico, no el
-  modelo. Con kT 0.01, signo correcto en los 4 modos activos y tamaño uniformemente bajo (amplitud
-  0.45–0.65 veces GPAW, como el α en el plano, ~35 % bajo). El IR casi no cambia con kT (≤ 15 %). El Raman estático de tbkit con bordes abiertos es semicuantitativo; el
-  resonante de la sección 4 sigue sin campos locales y sin validar.
-Cuando lleguen, se actualizan las secciones 4, 6 y 7 de este reporte y la §11 de los métodos.
+- **Espín del pentágono 1378 con GPAW** (±s y ±s/2, criterios fijados antes en
+  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). Primer punto: momento 1.00 μB, unos −47 meV
+  frente a sin espín (provisional). Dirá si, con el semilleno separado en ↑/↓, la referencia del
+  pentágono se vuelve lineal en Q y su actividad se puede comparar con tbkit. Al llegar se completa
+  la §11.6 de los métodos y la fila correspondiente de la sección 7.
+- **No se calcularán** (uso de la Legión limitado a lo imprescindible): una Ronda 4 con modos
+  activos, para probar a ciegas los criterios 1 y 2, y la caja +16 Å de QE. Se declaran como
+  límites de la validación (§11.6).
 
 ---
 
