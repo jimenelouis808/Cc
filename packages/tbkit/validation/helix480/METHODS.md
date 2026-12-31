@@ -565,7 +565,7 @@ break it):
 - Frequencies, spectra and data files are always given unscaled.
 - It is not applied to the N–H region (> 3000 cm⁻¹), whose error is different (Section 11.2).
 
-### 11.5 ΔSCF XPS (L4, complete) and static Raman (L5, in progress)
+### 11.5 ΔSCF XPS (L4, complete) and static Raman (L5)
 
 **L4: GPAW ΔSCF XPS** (`../legion/helix480_xps`).
 - Ten 1s holes, with full core-hole setups and no added charge (the setup already carries the +1).
@@ -650,7 +650,7 @@ break it):
   | graphitic 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
   | graphitic 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
   | pentagon 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
-  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | pending |
+  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 with ±s; nonlinear in Q (§11.6) |
   - Intra-atomic dipoles and the extra polarisability change ∂α/∂Q by less than 2 %.
   - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
     boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
@@ -688,6 +688,98 @@ break it):
     `validation/legion/helix480_raman/CRITERIOS_F3.md` (pentagon 1378 with kT 0.01:
     +34.1/+21.3/+12.1; Round 3 in `prediccion_ronda3.json`).
 
+### 11.6 Phase 3: error bars of the reference, fragments and blind test
+
+Criteria, sets and predictions were fixed before each GPAW calculation
+(`validation/legion/helix480_raman/CRITERIOS_F3.md`, 21 Dec, with dated annexes; predictions carry
+the SHA-256 of every geometry). The model was not changed at any point. All GPAW numbers in this
+section were recomputed here from the dipoles uploaded by the Legion workstation.
+
+**Criteria.** On the static in-plane ∂α/∂Q (open boundaries, charges only, kT 0.01 eV, k = 2), with
+the activity A = xx² + yy² + 2·xy²; a mode is active if its GPAW A is at least 0.05 times the
+largest GPAW A of its set. (1) Right sign of the components of active modes. (2) tbkit A within a
+factor 2 of GPAW's for active modes. (3) No spurious bands: no mode inactive in GPAW with an
+active-mode tbkit A. Development set: the five modes of §11.5 (amine 1259 and 1388, graphitic 955
+and 1252, pentagon 1252). Blind test set: pentagon 1378 and Round 3 (amine 1143, graphitic 0976,
+pentagon 1325).
+
+**Development.** Criterion 1: met (4 of 4 active modes). Criterion 2: fails (tbkit A between 0.21
+and 0.43 times GPAW's, uniformly low). Criterion 3: met (amine 1388 is inactive in both codes at
+kT 0.01).
+
+**Blind test** (dα/dQ xx/yy/xy, Å²/amu^½):
+
+| Mode | GPAW | tbkit | A GPAW | A tbkit |
+|---|---|---|---|---|
+| amine 1143 (1386 cm⁻¹) | +0.11/+1.10/−0.14 | +0.25/+0.00/−0.19 | 1.3 | 0.13 |
+| graphitic 0976 (1241 cm⁻¹) | +1.82/+2.22/+1.96 | +3.78/+3.26/+1.63 | 15.9 | 30.2 |
+| pentagon 1325 (1628 cm⁻¹) | −2.16/+5.23/−1.63 | −0.88/−3.28/−0.99 | 37.3 | 13.5 |
+| pentagon 1378 (1681 cm⁻¹), ±s | +9.18/+3.04/−0.01 | +34.1/+21.4/+12.1 | 93 | 1905 |
+
+- All four modes turned out weak in GPAW (A between 0.1 and 2 % of the active development modes,
+  ~1000–2400). No mode of the test set is active, so **criteria 1 and 2 were not evaluated blind**;
+  this is a design flaw (the three Round 3 modes were chosen as weak controls and 1378 turned out
+  weak), stated here. The test informs criterion 3 and the signs of weak modes.
+- Graphitic 0976: all three signs right and A within the factor 2 (1.9). Pentagon 1325: yy, the
+  dominant component, has the wrong sign. Amine 1143: within the noise.
+- Pentagon 1378: with ±s, tbkit ×20 (spurious band). This verdict is not robust (below).
+
+**Linearity of the reference (F3-1, pentagon 1378).** With half the field (0.0025 V/Å), α(+s)
+changes by ≤ 0.08 %: the response is linear in the field. It is not linear in Q. In-plane α (Å³) at
+−2s, −s, +s, +2s (s = 0.183 amu^½·Å): xx 1175.2, 1175.8, 1179.1, 1218.4; yy 1199.2, 1199.3, 1200.5,
+1174.5. With ±2s, dα/dQ = +58.97/−33.72/+12.63 (A = 4933, against 93 with ±s). Occupations do not
+change (958 with f = 1, spin-paired); what changes is the group of empty levels ~0.1 eV above the
+half-filled one, which is compressed at +2s. The zero-point amplitude of the mode is
+~0.10 amu^½·Å: ±s is at the edge of the physical range. tbkit, at the same geometries, is linear:
+A = 1884, 1905 and 1956 with ±s/2, ±s and ±2s (`scripts/l5_escala_tbkit.py`). **GPAW's A for 1378
+is not well defined at these steps, and criterion 3 on that mode is inconclusive.** GPAW's finite
+differences for the whole pentagon fall under the same suspicion.
+
+**Levels near E_F.** Valence electrons: 1928 in the amine (even), 1921 in the graphitic and 1917 in
+the pentagon helix (odd). At kz = 1/4, GPAW's k point (tbkit used kz = 0 and 1/2; with GPAW's k
+points dα/dQ of 1378 and 1252 does not change, `l5_hilo/kmp/`), ε − E_F at +s/−s:
+
+| Band | tbkit 1378 | GPAW 1378 | tbkit 1252 |
+|---|---|---|---|
+| 957 | −0.455/−0.495 | −0.368/−0.389 | −0.476/−0.485 |
+| 958 (half-filled) | 0/0 | 0/0 | 0/0 |
+| 959 | +0.075/+0.091 | +0.123/+0.128 | +0.082/+0.085 |
+| 960 | +0.106/+0.111 | +0.136/+0.149 | +0.106/+0.111 |
+
+- tbkit's 958→959 gap is 0.6 times GPAW's, and mode 1378 moves it by 0.016 eV in tbkit against
+  0.005 eV in GPAW.
+- In graphitic 0976 the half-filled level is the only one within ±0.15 eV of E_F; in pentagon 1325
+  level 959 lies at +0.084 eV, as in 1378 (`l5_hilo/niveles/`). The failures of the test fall on the
+  system with an empty level less than 0.1 eV above the half-filled one, not on any odd system.
+
+**Fragments and a second code** (`validation/legion/fragmentos_alpha/TABLA_CORONENO.md`).
+Coronene, G mode (dα/dQ xx + yy relative to GPAW FD with h 0.18 Å):
+- GPAW FD converged: h 0.15 changes α and dα/dQ by < 0.1 %.
+- GPAW LCAO dzp (the L5 basis): 0.97 in the plane; in-plane α −8 %; α_zz −36 %; out of the plane,
+  dα/dQ_zz of the breathing mode −66 %.
+- Quantum ESPRESSO (PBE, SSSP, sawtooth field with dipole correction): cutoff converged (60 vs
+  80 Ry, ≤ 3 %); box not converged: 0.82 in GPAW's box and 0.89 with 8 Å more vacuum, towards FD.
+  Not extrapolated (two sizes).
+- tbkit: 1.28 for G, 0.97 for the breathing mode, in-plane α +1.4 %. In a closed graphenic fragment
+  tbkit is fine; what fails in the helix belongs to the doped helix.
+- dzp bias in the helix: the ring normals give ⟨n_z²⟩ = 0.52, so each xx/yy component carries ~24 %
+  of local out-of-plane response. Order of magnitude: the dzp reference underestimates in-plane α by
+  ~15 % and A by ~30 %, depending on the mode. The corrected reference would be larger: in the
+  development set tbkit would be even lower, and the failure of criterion 2 is, if anything, more
+  severe.
+
+**Spin (in progress).** Without spin polarisation the pentagon helix keeps a half-filled level,
+which is not the ground state of a radical. GPAW with free spin on 1378 (±s and ±s/2, 12 SCF,
+`cola_espin.sh` and `cola_espin_mitad.sh`); criteria fixed beforehand in `CRITERIOS_ESPIN.md`: the
+spin state counts if M ≥ 0.1 μB and the extrapolated energy drops by more than 1 meV at ±s; its A is
+used only if dα/dQ with ±s/2 and ±s agree (20 % per component, factor 1.5 in A). First point:
+M = 1.00 μB and about −47 meV relative to spin-paired (provisional). [To be completed.]
+
+**Not computed.** A Round 4 with active modes and a +16 Å QE box were prepared and withdrawn (use of
+the Legion workstation limited to what is essential). Round 4 would also have used the xu_chn
+pyridinic geometries with the collapsed divacancy (§11.3), where agreement would say nothing about
+the real pyridinic site.
+
 ---
 
 ## 12. Errors and limitations of the model
@@ -704,14 +796,15 @@ break it):
 | N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
 | C 1s | scale compressed 1.6–2.5× for sp³ C vs ΔSCF (RMS 0.66 eV) | 11.5 |
 | In-plane static α (open boundaries) | −26 % vs GPAW | 11.5 |
-| In-plane static ∂α/∂Q (open boundaries) | 0.35–1.0× GPAW, right sign in 4 of 4 active modes; amine 1388 active in tbkit, inactive in PBE | 11.5 |
+| In-plane static ∂α/∂Q (open boundaries, kT 0.01) | A 0.21–0.43× GPAW in development (criterion 2 fails), right sign in 4 of 4 active modes; blind: no spurious bands except 1378, inconclusive | 11.5, 11.6 |
+| Levels above a half-filled one (pentagon) | first empty level at 0.075 eV vs 0.123 in PBE, 3× more sensitive to the mode | 11.6 |
 
 **Other approximations.**
 - **Fixed period:** without van der Waals, c is not optimised.
 - **Embedded Hessian:** force constants more than 6 Å from the dopant are the pristine ones.
 - **Raman:** only a subset of modes in the doped structures (Section 6.2).
 - **Resonances:** evaluated with the model's transition energies.
-- **Odd electron counts:** no spin polarisation.
+- **Odd electron counts:** no spin polarisation in tbkit; GPAW with spin on pentagon 1378 in progress (§11.6).
 
 None of these errors was corrected by refitting the model to the helix: the parameters are those of
 the published tbkit set, and each error is stated next to the result it affects.
