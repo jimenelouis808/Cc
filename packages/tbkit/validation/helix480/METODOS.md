@@ -794,6 +794,10 @@ con espín cuenta si M ≥ 0.1 μB y la energía extrapolada baja más de 1 meV 
 dα/dQ con ±s/2 y ±s coinciden (20 % por componente, factor 1.5 en A). Primer punto: M = 1.00 μB y
 unos −47 meV frente a sin espín (provisional). [Se completa al llegar.]
 
+**Figuras** (`scripts/figura_fase3.py`): `figuras/fase3_actividad.png` (A de tbkit frente a A de GPAW,
+desarrollo y prueba) y `figuras/fase3_alfa_q.png` (α(Q) del 1378 en los dos códigos); en inglés,
+`fase3_activity_en.png` y `fase3_alpha_q_en.png`.
+
 **Lo que no se calculó.** Una Ronda 4 con modos activos y la caja +16 Å de QE se prepararon y se
 retiraron (uso de la Legión limitado a lo imprescindible). La Ronda 4 habría usado, además, las
 geometrías piridínicas de xu_chn con la divacancia colapsada (§11.3), donde un acierto no diría nada
