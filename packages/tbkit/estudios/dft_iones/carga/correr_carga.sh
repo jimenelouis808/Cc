@@ -19,6 +19,7 @@ export OMP_NUM_THREADS=1
 done_folder() { python -c "import json,sys;sys.exit(0 if json.load(open('$1/resultado.json')).get('terminado') else 1)" 2>/dev/null; }
 
 # Cada carpeta en orden; un fallo no para las demás, pero el script sale con error.
+# mpiexec lee stdin: sin < /dev/null se come el resto de orden.txt y el bucle acaba tras la primera.
 failed=0
 while read -r name; do
   folder="$HERE/$name"
@@ -26,7 +27,7 @@ while read -r name; do
   if done_folder "$folder"; then continue; fi
   echo "$(date +%H:%M:%S) empieza $name"
   if (cd "$folder" && mpiexec --allow-run-as-root --oversubscribe -n "$NP" \
-        gpaw python run_dft.py > tareas.log 2>&1); then
+        gpaw python run_dft.py > tareas.log 2>&1 < /dev/null); then
     echo "$(date +%H:%M:%S) terminada $name"
   else
     echo "$(date +%H:%M:%S) FALLÓ $name (ver tareas.log)"
