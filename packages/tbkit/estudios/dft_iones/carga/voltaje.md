@@ -5,8 +5,10 @@ E_ins media por Na frente al Na bcc; V entre cargas consecutivas (configuración
 | carpeta | n Na | Q (mAh/g) | E_ins media (eV/Na) | Na–Na mín (Å) |
 |---|---|---|---|---|
 | Dtb_GC10_Na_s1 | 1 | 10 | -1.150 | nan |
+| Na02_vecinos | 2 | 20 | -1.111 | 5.60 |
 | Na02_lejos | 2 | 20 | -1.108 | 9.13 |
 | Na04_lejos | 4 | 40 | -1.075 | 9.13 |
+| Na04_juntos | 4 | 40 | -1.063 | 5.59 |
 | Na08_s1 | 8 | 80 | -1.013 | 5.58 |
 | Na12_lejos | 12 | 120 | -1.054 | 5.57 |
 | Na16_s1se | 16 | 159 | -1.059 | 5.57 |
@@ -19,5 +21,3 @@ E_ins media por Na frente al Na bcc; V entre cargas consecutivas (configuración
 | 4 → 8 Na | 40–80 | 0.95 |
 | 8 → 12 Na | 80–120 | 1.14 |
 | 12 → 16 Na | 120–159 | 1.07 |
-
-Sin terminar: Na02_vecinos, Na04_juntos
