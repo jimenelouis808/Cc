@@ -72,7 +72,9 @@ def run(mode, variante, valor):
             if key in data:
                 continue
             if atoms is None:
-                atoms = new
+                # Copia: sin ella, set_positions de −s movía geoms["p"] y los campos x, y de +s se
+                # calculaban en la geometría −s (error de la variante escala, 29-dic).
+                atoms = new.copy()
                 atoms.calc = GPAW(txt=f"{out.stem}_{key}.txt",
                                   external=campo_de(tag, valor, variante), **SETTINGS)
             else:
@@ -80,6 +82,9 @@ def run(mode, variante, valor):
                 atoms.set_positions(new.positions)
             atoms.get_potential_energy()
             data[key] = [float(x) for x in atoms.calc.get_dipole_moment()]
+            # −s debe ser un cálculo nuevo: su dipolo no puede ser idéntico al de +s.
+            if g == "m" and data.get(f"p_{tag}") == data[key]:
+                raise RuntimeError(f"{key}: dipolo idéntico al de p_{tag} (¿no recalculó?)")
             out.write_text(json.dumps(data))
             print(out.stem, key, data[key], flush=True)
 
