@@ -50,8 +50,8 @@ value in parentheses is scaled with the graphene G band (×0.9385, §11.4). Span
    - Blind, there are no spurious bands for the amine or the graphitic N; the two failures
      (pentagon 1378 and 1325) fall where tbkit puts an empty level 0.075–0.084 eV above the
      half-filled one (0.123 eV in PBE).
-   - GPAW's reference for the pentagon is not linear in the displacement: its 1378 goes from
-     spurious band to inconclusive. Raman is used for frequencies and mode assignment.
+   - Pentagon 1378 is a spurious tbkit band (×20 spin-paired; with spin GPAW gives it even
+     weaker, pending ±s/2). Raman is used for frequencies and mode assignment.
 7. **Pyridinic N is a limitation of the model.** `xu_chn` collapses its divacancy and PBE reopens
    it (§11.3). Its vibrational spectra are shown marked (†) and are not interpreted.
 
@@ -326,7 +326,8 @@ tbkit mean by 0.005 eV):
 | PBE/tbkit factor, graphene vs coil | 0.951–0.954 vs 0.950 | the factor transfers to the 5/7 network |
 | Static ∂α/∂Q, open boundaries, kT 0.01 (L5, 5 development modes) | right sign in the 4 active ones; A 0.21–0.43× GPAW | criterion 2 fails; intensities semi-quantitative |
 | Blind test (pentagon 1378 and Round 3) | no spurious bands for amine and graphitic; pentagon: 1325 with yy flipped, 1378 ×20 with ±s | no active mode in the set: criteria 1-2 not tested blind |
-| GPAW linearity in Q (F3-1, pentagon 1378) | field linear (≤ 0.08 %); A 93 with ±s and 4933 with ±2s; tbkit linear | 1378 inconclusive; pentagon finite differences under suspicion |
+| GPAW linearity (F3-1, pentagon 1378) | field linear (≤ 0.08 %); +2s fails the Maxwell check (−68 Å³) and is discarded; without it, linear; tbkit linear | ±s verdict stands; every geometry passes Maxwell before use |
+| Spin, pentagon 1378 (±s) | M = 1.00 μB; −47 meV vs spin-paired; dα/dQ +2.1/+1.1/+0.4 (A 5.9, vs 93) | the spin state is the ground state; its A awaits the ±s/2 linearity check |
 | Levels above the half-filled one (pentagon) | tbkit 0.075 eV, PBE 0.123 eV; graphitic isolated | explains the pentagon failures |
 | Coronene: dzp, FD, QE, tbkit | FD converged; dzp 0.97 in plane, −66 % out of plane; QE 0.82→0.89 with the box; tbkit 1.28 | tbkit fine on a closed fragment; dzp reference ~15 % low in the helix |
 | IR with open boundaries | absolute ×0.52–0.57; shape r ≥ 0.995; doped/pristine ratios ±0.13 | IR conclusions intact |
@@ -336,8 +337,9 @@ tbkit mean by 0.005 eV):
 ## 8. What is missing and where it goes
 
 - **Spin-polarised GPAW for pentagon 1378** (±s and ±s/2, criteria fixed beforehand in
-  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). First point: moment 1.00 μB, about
-  −47 meV relative to spin-paired (provisional). It will tell whether, with the half-filled level
+  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). ±s done: moment 1.00 μB, −47 meV
+  relative to spin-paired (the spin state is the ground state), A = 5.9 vs 93 spin-paired. ±s/2 is
+  still running (around 3 Jan). It will tell whether, with the half-filled level
   split into ↑/↓, the pentagon reference becomes linear in Q and its activity can be compared with
   tbkit. When it arrives, §11.6 of the methods and the corresponding row of Section 7 are completed.
 - **Not to be computed** (use of the Legion workstation limited to what is essential): a Round 4
