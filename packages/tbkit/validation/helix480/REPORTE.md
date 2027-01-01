@@ -48,8 +48,8 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
      de desarrollo, pero su actividad queda 0.21–0.43 veces la de GPAW (fuera del factor 2).
    - A ciegas no hay bandas falsas en la amina ni en el grafítico; los dos fallos (pentágono 1378 y
      1325) caen donde tbkit pone un nivel vacío a 0.075–0.084 eV del semilleno (0.123 en PBE).
-   - La referencia de GPAW del pentágono no es lineal en el desplazamiento: su 1378 pasa de banda
-     falsa a no concluyente. El Raman se usa por frecuencias y asignación de modos.
+   - El pentágono 1378 es una banda falsa de tbkit (×20 sin espín; con espín, GPAW lo da aún más
+     débil, pendiente de ±s/2). El Raman se usa por frecuencias y asignación de modos.
 7. **El piridínico es un límite del modelo.** `xu_chn` colapsa su divacancia y PBE la reabre
    (§11.3). Sus espectros vibracionales se muestran marcados (†) y no se interpretan.
 
@@ -328,7 +328,8 @@ en 0.005 eV):
 | Factor PBE/tbkit, grafeno frente a coil | 0.951–0.954 frente a 0.950 | el factor se transfiere a la red 5/7 |
 | ∂α/∂Q estático, bordes abiertos, kT 0.01 (L5, 5 modos de desarrollo) | signo correcto en los 4 activos; A 0.21–0.43× GPAW | criterio 2 falla; intensidades semicuantitativas |
 | Prueba a ciegas (pentágono 1378 y Ronda 3) | sin bandas falsas en amina y grafítico; pentágono: 1325 con yy cambiado, 1378 ×20 con ±s | ningún modo activo en el conjunto: criterios 1-2 sin prueba a ciegas |
-| Linealidad de GPAW en Q (F3-1, pentágono 1378) | campo lineal (≤ 0.08 %); A 93 con ±s y 4933 con ±2s; tbkit lineal | 1378 no concluyente; diferencias finitas del pentágono bajo sospecha |
+| Linealidad de GPAW (F3-1, pentágono 1378) | campo lineal (≤ 0.08 %); el +2s falla la comprobación de Maxwell (−68 Å³) y se descarta; sin él, lineal; tbkit lineal | veredicto de ±s; cada geometría pasa Maxwell antes de usarse |
+| Espín del pentágono 1378 (±s) | M = 1.00 μB; −47 meV frente a sin espín; dα/dQ +2.1/+1.1/+0.4 (A 5.9, frente a 93) | el estado con espín es el fundamental; su A, pendiente de la linealidad en ±s/2 |
 | Niveles sobre el semilleno (pentágono) | tbkit 0.075 eV, PBE 0.123 eV; grafítico aislado | explica los fallos del pentágono |
 | Coroneno: dzp, FD, QE, tbkit | FD convergida; dzp 0.97 en el plano, −66 % fuera; QE 0.82→0.89 con la caja; tbkit 1.28 | tbkit bien en un fragmento cerrado; referencia dzp ~15 % baja en la hélice |
 | IR con bordes abiertos | absolutas ×0.52–0.57; forma r ≥ 0.995; cocientes dopado/pristine ±0.13 | conclusiones del IR intactas |
@@ -338,8 +339,9 @@ en 0.005 eV):
 ## 8. Lo que falta y dónde entra
 
 - **Espín del pentágono 1378 con GPAW** (±s y ±s/2, criterios fijados antes en
-  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). Primer punto: momento 1.00 μB, unos −47 meV
-  frente a sin espín (provisional). Dirá si, con el semilleno separado en ↑/↓, la referencia del
+  `validation/legion/helix480_raman/CRITERIOS_ESPIN.md`). ±s terminado: momento 1.00 μB, −47 meV
+  frente a sin espín (el estado con espín es el fundamental), A = 5.9 frente a 93 sin espín. Falta
+  ±s/2 (hacia el 3-ene). Dirá si, con el semilleno separado en ↑/↓, la referencia del
   pentágono se vuelve lineal en Q y su actividad se puede comparar con tbkit. Al llegar se completa
   la §11.6 de los métodos y la fila correspondiente de la sección 7.
 - **No se calcularán** (uso de la Legión limitado a lo imprescindible): una Ronda 4 con modos

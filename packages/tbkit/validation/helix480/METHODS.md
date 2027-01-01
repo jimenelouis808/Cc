@@ -650,7 +650,7 @@ break it):
   | graphitic 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
   | graphitic 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
   | pentagon 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
-  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 with ±s; nonlinear in Q (§11.6) |
+  | pentagon 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 with ±s (§11.6) |
   - Intra-atomic dipoles and the extra polarisability change ∂α/∂Q by less than 2 %.
   - **Conclusion.** The 1–2.7-fold excess of the previous rounds was the supercell. With open
     boundaries the size is 0.35–1.0 times GPAW's (amine 1259 0.97, graphitic 955 0.78, graphitic
@@ -722,18 +722,19 @@ kT 0.01).
   weak), stated here. The test informs criterion 3 and the signs of weak modes.
 - Graphitic 0976: all three signs right and A within the factor 2 (1.9). Pentagon 1325: yy, the
   dominant component, has the wrong sign. Amine 1143: within the noise.
-- Pentagon 1378: with ±s, tbkit ×20 (spurious band). This verdict is not robust (below).
+- Pentagon 1378: with ±s, tbkit ×20 (spurious band); checked not to depend on the step (below).
 
 **Linearity of the reference (F3-1, pentagon 1378).** With half the field (0.0025 V/Å), α(+s)
-changes by ≤ 0.08 %: the response is linear in the field. It is not linear in Q. In-plane α (Å³) at
-−2s, −s, +s, +2s (s = 0.183 amu^½·Å): xx 1175.2, 1175.8, 1179.1, 1218.4; yy 1199.2, 1199.3, 1200.5,
-1174.5. With ±2s, dα/dQ = +58.97/−33.72/+12.63 (A = 4933, against 93 with ±s). Occupations do not
-change (958 with f = 1, spin-paired); what changes is the group of empty levels ~0.1 eV above the
-half-filled one, which is compressed at +2s. The zero-point amplitude of the mode is
-~0.10 amu^½·Å: ±s is at the edge of the physical range. tbkit, at the same geometries, is linear:
-A = 1884, 1905 and 1956 with ±s/2, ±s and ±2s (`scripts/l5_escala_tbkit.py`). **GPAW's A for 1378
-is not well defined at these steps, and criterion 3 on that mode is inconclusive.** GPAW's finite
-differences for the whole pentagon fall under the same suspicion.
+changes by ≤ 0.08 %: the response is linear in the field. The doubled step (±2s, s = 0.183
+amu^½·Å) gave a very different α at +2s (xx +39, yy −26 Å³), first read as nonlinearity in Q. The
+Maxwell check rules this out: ∂μ_y/∂E_x and ∂μ_x/∂E_y must agree, and they do to ≤ 0.06 Å³ at every
+amine and graphitic geometry and to −0.5 Å³ (systematic, proportional to the field) at the pentagon
+ones, but at +2s they differ by −68 Å³. All four elements of α at +2s deviate together, as if one
+of its SCF runs had converged to another state; −2s is valid. Without +2s, α at −2s, −s and +s is
+nearly linear: **there is no evidence of nonlinearity**, and the spin-paired verdict on 1378 is the
+±s one (tbkit ×20). tbkit, at the same geometries, is linear (A = 1884, 1905 and 1956 with ±s/2,
+±s and ±2s, `scripts/l5_escala_tbkit.py`). Since then, every GPAW geometry passes the Maxwell
+check before entering a derivative (deviation > 1 Å³ from its mode's value: invalid).
 
 **Levels near E_F.** Valence electrons: 1928 in the amine (even), 1921 in the graphitic and 1917 in
 the pentagon helix (odd). At kz = 1/4, GPAW's k point (tbkit used kz = 0 and 1/2; with GPAW's k
@@ -772,11 +773,17 @@ Coronene, G mode (dα/dQ xx + yy relative to GPAW FD with h 0.18 Å):
 which is not the ground state of a radical. GPAW with free spin on 1378 (±s and ±s/2, 12 SCF,
 `cola_espin.sh` and `cola_espin_mitad.sh`); criteria fixed beforehand in `CRITERIOS_ESPIN.md`: the
 spin state counts if M ≥ 0.1 μB and the extrapolated energy drops by more than 1 meV at ±s; its A is
-used only if dα/dQ with ±s/2 and ±s agree (20 % per component, factor 1.5 in A). First point:
-M = 1.00 μB and about −47 meV relative to spin-paired (provisional). [To be completed.]
+used only if dα/dQ with ±s/2 and ±s agree, comparing only components above 3σ of numerical noise
+(σ of α per geometry 0.15 Å³, from the Maxwell check; fixed before the ±s/2 result). ±s done
+(6 SCF): M = 0.9998 μB in all; energy −47.1 (+s) and −46.9 meV (−s) relative to spin-paired: the
+spin state is the ground state. The half-filled level splits into 958↑ −0.09 and 958↓ +0.09 eV; the
+empty group stays at +0.11-0.22 eV, so the small denominators are softened, not removed. dα/dQ =
++2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 against 93 spin-paired. ±s/2: running. [To be
+completed.]
 
 **Figures** (`scripts/figura_fase3.py`): `figuras/fase3_activity_en.png` (tbkit A vs GPAW A,
-development and test) and `figuras/fase3_alpha_q_en.png` (α(Q) of 1378 in both codes); Spanish
+development and test) and `figuras/fase3_alpha_q_en.png` (α(Q) of 1378 in both codes; GPAW's
++2s marked invalid); Spanish
 versions `fase3_actividad.png` and `fase3_alfa_q.png`.
 
 **Not computed.** A Round 4 with active modes and a +16 Å QE box were prepared and withdrawn (use of
@@ -800,7 +807,7 @@ the real pyridinic site.
 | N 1s | RMS 0.40 eV vs ΔSCF; separations < 0.5 eV not resolved | 11.5 |
 | C 1s | scale compressed 1.6–2.5× for sp³ C vs ΔSCF (RMS 0.66 eV) | 11.5 |
 | In-plane static α (open boundaries) | −26 % vs GPAW | 11.5 |
-| In-plane static ∂α/∂Q (open boundaries, kT 0.01) | A 0.21–0.43× GPAW in development (criterion 2 fails), right sign in 4 of 4 active modes; blind: no spurious bands except 1378, inconclusive | 11.5, 11.6 |
+| In-plane static ∂α/∂Q (open boundaries, kT 0.01) | A 0.21–0.43× GPAW in development (criterion 2 fails), right sign in 4 of 4 active modes; blind: spurious band on pentagon 1378 (×20) | 11.5, 11.6 |
 | Levels above a half-filled one (pentagon) | first empty level at 0.075 eV vs 0.123 in PBE, 3× more sensitive to the mode | 11.6 |
 
 **Other approximations.**

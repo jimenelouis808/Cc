@@ -72,28 +72,34 @@ T = {"es": {"nombres": {"amina_a031_h037": "amina", "grafitico_g024": "N grafít
             "ax": "A de GPAW (Å⁴/amu)", "ay": "A de tbkit (Å⁴/amu)",
             "dev": "desarrollo", "prueba": "prueba a ciegas", "f2": "factor 2",
             "titulo_a": "Actividad estática en el plano: tbkit frente a GPAW (kT 0.01 eV)",
-            "nota_a": "A = xx² + yy² + 2·xy² de ∂α/∂Q. Pentágono 1378: el mismo modo con paso ±s "
-                      "y ±2s (flecha); GPAW no es lineal en Q y su A no está bien definida. "
-                      "Ningún modo de la prueba a ciegas es activo en GPAW.",
+            "nota_a": "A = xx² + yy² + 2·xy² de ∂α/∂Q, paso ±s. Estrella: pentágono 1378 con GPAW "
+                      "con espín (estado fundamental; su linealidad en ±s/2, pendiente);\ntbkit sin "
+                      "espín. Ningún modo de la prueba a ciegas es activo en GPAW.",
+            "espin": "1378, GPAW con espín",
             "archivo_a": "fase3_actividad.png",
             "qx": "Q (amu^½·Å)", "qy": "α(Q) − α(0) (Å³)", "zp": "|Q| ≤ amplitud de punto cero",
             "titulo_q": "Pentágono 1378: α en el plano a lo largo del modo",
             "nota_q": "α(0): media de α(+s) y α(−s) de cada código. GPAW: LCAO dzp, PBE, sin espín; "
+                      "el +2s (hueco) falla la comprobación de Maxwell (−68 Å³) y no es válido.\n"
                       "tbkit: bordes abiertos, cargas. kT 0.01 eV en los dos.",
+            "invalido": "GPAW +2s, no válido",
             "archivo_q": "fase3_alfa_q.png"},
      "en": {"nombres": {"amina_a031_h037": "amine", "grafitico_g024": "graphitic N",
                         "pentagono_q029_034_030": "N in pentagon"},
             "ax": "GPAW A (Å⁴/amu)", "ay": "tbkit A (Å⁴/amu)",
             "dev": "development", "prueba": "blind test", "f2": "factor 2",
             "titulo_a": "Static in-plane activity: tbkit vs GPAW (kT 0.01 eV)",
-            "nota_a": "A = xx² + yy² + 2·xy² of ∂α/∂Q. Pentagon 1378: the same mode with steps ±s "
-                      "and ±2s (arrow); GPAW is not linear in Q and its A is not well defined. "
-                      "No blind-test mode is active in GPAW.",
+            "nota_a": "A = xx² + yy² + 2·xy² of ∂α/∂Q, step ±s. Star: pentagon 1378 with "
+                      "spin-polarised GPAW (ground state; its ±s/2 linearity check pending);\ntbkit "
+                      "spin-paired. No blind-test mode is active in GPAW.",
+            "espin": "1378, spin-polarised GPAW",
             "archivo_a": "fase3_activity_en.png",
             "qx": "Q (amu^½·Å)", "qy": "α(Q) − α(0) (Å³)", "zp": "|Q| ≤ zero-point amplitude",
             "titulo_q": "Pentagon 1378: in-plane α along the mode",
             "nota_q": "α(0): mean of α(+s) and α(−s) for each code. GPAW: LCAO dzp, PBE, "
-                      "spin-paired; tbkit: open boundaries, charges. kT 0.01 eV in both.",
+                      "spin-paired; +2s (hollow) fails the Maxwell check (−68 Å³) and is invalid.\n"
+                      "tbkit: open boundaries, charges. kT 0.01 eV in both.",
+            "invalido": "GPAW +2s, invalid",
             "archivo_q": "fase3_alpha_q_en.png"}}
 
 
@@ -111,15 +117,17 @@ def figura_actividad(t):
                        edgecolor=c, lw=1.8, zorder=3)
             ax.annotate(str(modo), (ag, at), textcoords="offset points",
                         xytext=DESPLAZA.get((dop, modo), (7, 4)), fontsize=8.5, color="#333333")
-    # Pentágono 1378 con ±2s: GPAW (escala2) y tbkit (escala 2), unido al punto de ±s.
+    # Pentágono 1378 con GPAW con espín (±s): estrella, unida con una flecha al punto sin espín.
     dop = "pentagono_q029_034_030"
     a1 = (actividad(gpaw_dq(dop, 1378)), actividad(tbkit_dq(dop, 1378)))
-    t2 = json.loads((ESC / f"{dop}_1378_escala2.json").read_text())["dalpha_dQ"]
-    a2 = (actividad(gpaw_dq(dop, 1378, "mode_1378_escala2.json", 2.0)), actividad(t2))
+    d = json.loads((L5 / dop / "mode_1378_espin.json").read_text())
+    d = {k: v["dipolo"] for k, v in d.items() if isinstance(v, dict) and "dipolo" in v}
+    ap, am = alfa_gpaw(d, "p"), alfa_gpaw(d, "m")
+    s = paso(dop, 1378)
+    a2 = (actividad({c: (ap[c] - am[c]) / (2 * s) for c in ap}), a1[1])
     ax.annotate("", xy=a2, xytext=a1, arrowprops=dict(arrowstyle="->", color=COLOR[dop], lw=1.2))
-    ax.scatter(*a2, s=64, marker="D", facecolor="white", edgecolor=COLOR[dop], lw=1.8,
-               linestyle="--", zorder=3)
-    ax.annotate("1378 (±2s)", a2, textcoords="offset points", xytext=(-40, 10), fontsize=8.5,
+    ax.scatter(*a2, s=140, marker="*", facecolor="white", edgecolor=COLOR[dop], lw=1.5, zorder=3)
+    ax.annotate(t["espin"], a2, textcoords="offset points", xytext=(-20, 10), fontsize=8.5,
                 color="#333333")
     # Leyenda: dopantes por color, conjuntos por marca.
     for dop, c in COLOR.items():
@@ -154,10 +162,14 @@ def figura_alfa_q(t):
         ax.axvspan(-Q_ZP, Q_ZP, color=GRIS, alpha=0.12, lw=0, label=t["zp"])
         for datos, color, marca, nombre in ((g, COLOR[dop], "D", "GPAW"),
                                             (tb, GRIS, "o", "tbkit")):
-            k = sorted(datos)
             cero = 0.5 * (datos[1][comp] + datos[-1][comp])
+            # El +2s de GPAW no pasa la comprobación de Maxwell: fuera de la línea, hueco.
+            k = [q for q in sorted(datos) if not (datos is g and q == 2)]
             ax.plot([q * s for q in k], [datos[q][comp] - cero for q in k], color=color,
                     marker=marca, lw=2, ms=7, label=nombre)
+        ax.scatter(2 * s, g[2][comp] - 0.5 * (g[1][comp] + g[-1][comp]), s=50, marker="D",
+                   facecolor="white", edgecolor=COLOR[dop], lw=1.5, zorder=3,
+                   label=t["invalido"])
         ax.axhline(0, color="#cccccc", lw=0.8)
         ax.set(xlabel=t["qx"], title=f"α{comp}")
         ax.grid(color="#eeeeee", lw=0.6)
@@ -165,7 +177,7 @@ def figura_alfa_q(t):
     axs[0].legend(loc="upper left", fontsize=9, frameon=False)
     fig.suptitle(t["titulo_q"])
     fig.text(0.02, 0.01, t["nota_q"], fontsize=7.5, color="#444444")
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(AQUI / "figuras" / t["archivo_q"], dpi=200)
     plt.close(fig)
 
