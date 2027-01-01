@@ -1,6 +1,12 @@
-"""Carga creciente de Na en diamond GC(1,0): solicitudes DFT con 2 a 16 Na en la celda de 224 C.
+"""Carga creciente de Na o K en diamond GC(1,0): solicitudes DFT con 2 a 16 iones en la celda de 224 C.
 
-    uv run python estudios/iones_carga.py estudios/dft_iones
+    uv run python estudios/iones_carga.py estudios/dft_iones        # Na, en carga/
+    uv run python estudios/iones_carga.py estudios/dft_iones K      # K, en carga_K/
+
+El texto de abajo habla del Na; con K es lo mismo con ``ref_K_bulk`` y ``Dtb_GC10_K_s1`` como
+plantilla. Los sitios son los mismos centros de simetría (los del Na relajado), y como el K no se
+relajó en se, la tanda de K empieza con un K solo en se desplazado 0.1 Å del centro
+(``K01_se``): si se no es un mínimo para el K, la relajación lo saca de ahí.
 
 Con un Na por celda el estudio solo da la inserción diluida. El perfil de voltaje necesita varias
 cargas: V(n1 → n2) = −[E(n2) − E(n1) − (n2 − n1)·μ_Na] / (n2 − n1), con μ_Na la energía por átomo
@@ -32,10 +38,11 @@ from scipy.spatial import cKDTree
 
 from tbkit.dft_exchange import write_request
 
-# --- Rutas: carpetas DFT de entrada (anfitrión y Na en s1, se) y de salida ------------------
+# --- Rutas: carpetas DFT de entrada (anfitrión y Na en s1, se), ion y carpeta de salida ------
 ROOT = Path(sys.argv[1])
-OUT = ROOT / "carga"
-TEMPLATE = ROOT / "Dtb_GC10_Na_s1"   # ajustes, tareas y run_dft.py
+ION = sys.argv[2] if len(sys.argv) > 2 else "Na"
+OUT = ROOT / ("carga" if ION == "Na" else f"carga_{ION}")
+TEMPLATE = ROOT / f"Dtb_GC10_{ION}_s1"   # ajustes, tareas y run_dft.py
 
 
 def relaxed(name):
@@ -110,14 +117,20 @@ n2_far, n2_near = spread(classes(S1, 2))
 n4_far, n4_near = spread(classes(S1, 4))
 n12_far, _ = spread(classes(SE, 4, fixed=S1))
 JOBS = [
-    ("Na08_s1", S1, "8 Na: todos los s1 ocupados (NaC28)"),
-    ("Na16_s1se", S1 + SE, "16 Na: todos los s1 y se ocupados (NaC14)"),
-    ("Na04_lejos", n4_far, "4 Na en s1, la configuración más separada"),
-    ("Na02_lejos", n2_far, "2 Na en s1, lo más separados posible"),
-    ("Na12_lejos", n12_far, "12 Na: 8 s1 y 4 se, los se lo más separados posible"),
-    ("Na02_vecinos", n2_near, "2 Na en s1 vecinos (5.58 Å), contraste de interacción"),
-    ("Na04_juntos", n4_near, "4 Na en s1, la configuración más agrupada, contraste"),
+    (f"{ION}08_s1", S1, f"8 {ION}: todos los s1 ocupados ({ION}C28)"),
+    (f"{ION}16_s1se", S1 + SE, f"16 {ION}: todos los s1 y se ocupados ({ION}C14)"),
+    (f"{ION}04_lejos", n4_far, f"4 {ION} en s1, la configuración más separada"),
+    (f"{ION}02_lejos", n2_far, f"2 {ION} en s1, lo más separados posible"),
+    (f"{ION}12_lejos", n12_far, f"12 {ION}: 8 s1 y 4 se, los se lo más separados posible"),
+    (f"{ION}02_vecinos", n2_near, f"2 {ION} en s1 vecinos (5.58 Å), contraste de interacción"),
+    (f"{ION}04_juntos", n4_near, f"4 {ION} en s1, la configuración más agrupada, contraste"),
 ]
+# El Na se relajó en se (Dtb_GC10_Na_se); otro ion no: primero un ion solo en se, fuera del
+# centro, para ver si se es un mínimo (en el centro la simetría anula la fuerza).
+OFFSET = {}
+if ION != "Na":
+    JOBS.insert(0, (f"{ION}01_se", [SE[0]], f"1 {ION} en se, 0.1 Å fuera del centro: ¿es un mínimo?"))
+    OFFSET[f"{ION}01_se"] = 0.1 * np.array([1.0, 2.0, 3.0]) / np.sqrt(14.0)
 
 # --- Ajustes, tareas y recursos copiados de la solicitud del Na en s1 -----------------------
 template = json.loads((TEMPLATE / "solicitud.json").read_text(encoding="utf-8"))
@@ -136,15 +149,15 @@ for name, chosen, why in JOBS:
     atoms = host.copy()
     atoms.calc = None
     for i in chosen:
-        atoms.append(Atom("Na", sites[i] @ cell))
-    magmoms = np.where(np.array(atoms.get_chemical_symbols()) == "Na", 1.0, 0.0)
+        atoms.append(Atom(ION, sites[i] @ cell + OFFSET.get(name, 0.0)))
+    magmoms = np.where(np.array(atoms.get_chemical_symbols()) == ION, 1.0, 0.0)
     atoms.set_initial_magnetic_moments(magmoms)
     nearest = min((dist[i, j] for i, j in itertools.combinations(chosen, 2)), default=np.nan)
     write_request(folder, atoms, [dict(t) for t in tasks], code="gpaw", settings=settings,
                   resources=resources, name=name,
-                  why=f"{why}; Na–Na mín {nearest:.2f} Å, sitios {chosen}")
+                  why=f"{why}; {ION}–{ION} mín {nearest:.2f} Å, sitios {chosen}")
     shutil.copy(TEMPLATE / "run_dft.py", folder / "run_dft.py")
-    print(f"{name}: {len(atoms)} átomos, {len(chosen)} Na, Na–Na mín {nearest:.2f} Å")
+    print(f"{name}: {len(atoms)} átomos, {len(chosen)} {ION}, {ION}–{ION} mín {nearest:.2f} Å")
 
 # Orden de ejecución para correr_carga.sh.
 (OUT / "orden.txt").write_text("\n".join(order) + "\n", encoding="utf-8")

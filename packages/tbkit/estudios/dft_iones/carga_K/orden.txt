@@ -1,0 +1,8 @@
+K01_se
+K08_s1
+K16_s1se
+K04_lejos
+K02_lejos
+K12_lejos
+K02_vecinos
+K04_juntos

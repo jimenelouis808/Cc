@@ -1,6 +1,9 @@
-"""Perfil de voltaje del Na en diamond GC(1,0) a partir de las cargas de ``dft_iones/carga``.
+"""Perfil de voltaje del Na (o del K) en diamond GC(1,0) a partir de las cargas de ``dft_iones/carga``.
 
-    uv run python estudios/iones_carga_analizar.py estudios/dft_iones
+    uv run python estudios/iones_carga_analizar.py estudios/dft_iones        # Na, carga/
+    uv run python estudios/iones_carga_analizar.py estudios/dft_iones K      # K, carga_K/
+
+El texto de abajo habla del Na; con K vale igual (``ref_K_metal``, ``Dtb_GC10_K_s1``).
 
 Para cada carpeta terminada de ``carga/`` (``iones_carga.py``) y para el Na solo en s1
 (``Dtb_GC10_Na_s1``, n = 1) da la energía de inserción media por Na,
@@ -29,7 +32,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 # --- Rutas y constantes: carpetas DFT, Faraday y masa de carbono de la celda ---------------
 ROOT = Path(sys.argv[1])
-CARGA = ROOT / "carga"
+ION = sys.argv[2] if len(sys.argv) > 2 else "Na"
+CARGA = ROOT / ("carga" if ION == "Na" else f"carga_{ION}")
 FARADAY = 96485.33212             # C/mol
 MASS_C = 224 * 12.011             # g/mol de la celda de carbono
 
@@ -52,19 +56,19 @@ def capacity(n: int) -> float:
 
 # --- Referencias: anfitrión relajado y Na bcc (energía por átomo) ---------------------------
 host = final(ROOT / "Dtb_GC10")
-metal = final(ROOT / "ref_Na_metal")
+metal = final(ROOT / f"ref_{ION}_metal")
 mu = metal[0] / len(metal[1])
 
 # --- Una fila por carpeta: carga, energía media de inserción y distancia Na–Na mínima -------
 rows, missing = [], []
-folders = [ROOT / "Dtb_GC10_Na_s1"] + sorted(p for p in CARGA.iterdir() if p.is_dir())
+folders = [ROOT / f"Dtb_GC10_{ION}_s1"] + sorted(p for p in CARGA.iterdir() if p.is_dir())
 for folder in folders:
     got = final(folder)
     if got is None:
         missing.append(folder.name)
         continue
     energy, atoms = got
-    na = [i for i, s in enumerate(atoms.get_chemical_symbols()) if s == "Na"]
+    na = [i for i, s in enumerate(atoms.get_chemical_symbols()) if s == ION]
     n = len(na)
     dists = get_distances(atoms.positions[na], cell=atoms.cell, pbc=True)[1]
     nearest = min((dists[i, j] for i, j in itertools.combinations(range(n), 2)),
@@ -86,17 +90,17 @@ for n in sorted(best):
     previous = (n, e)
 
 # --- Tabla en Markdown ------------------------------------------------------------------------
-lines = ["# Carga creciente de Na en diamond GC(1,0) (224 C, PBE-D3(BJ), LCAO dzp, Γ)", "",
-         "E_ins media por Na frente al Na bcc; V entre cargas consecutivas (configuración más "
-         "baja de cada n) frente a Na/Na⁺. Sin corrección k.", "",
-         "| carpeta | n Na | Q (mAh/g) | E_ins media (eV/Na) | Na–Na mín (Å) |",
+lines = [f"# Carga creciente de {ION} en diamond GC(1,0) (224 C, PBE-D3(BJ), LCAO dzp, Γ)", "",
+         f"E_ins media por {ION} frente al {ION} bcc; V entre cargas consecutivas (configuración más "
+         f"baja de cada n) frente a {ION}/{ION}⁺. Sin corrección k.", "",
+         f"| carpeta | n {ION} | Q (mAh/g) | E_ins media (eV/{ION}) | {ION}–{ION} mín (Å) |",
          "|---|---|---|---|---|"]
 for row in sorted(rows, key=lambda r: (r["n"], r["E"])):
     lines.append(f"| {row['carpeta']} | {row['n']} | {capacity(row['n']):.0f} | "
                  f"{row['E_ins']:.3f} | {row['NaNa']:.2f} |")
-lines += ["", "| tramo | Q (mAh/g) | V (V frente a Na/Na⁺) |", "|---|---|---|"]
+lines += ["", f"| tramo | Q (mAh/g) | V (V frente a {ION}/{ION}⁺) |", "|---|---|---|"]
 for n1, n2, volts in steps:
-    lines.append(f"| {n1} → {n2} Na | {capacity(n1):.0f}–{capacity(n2):.0f} | {volts:.2f} |")
+    lines.append(f"| {n1} → {n2} {ION} | {capacity(n1):.0f}–{capacity(n2):.0f} | {volts:.2f} |")
 if missing:
     lines += ["", "Sin terminar: " + ", ".join(missing)]
 (CARGA / "voltaje.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -111,7 +115,7 @@ if steps:
         ax.plot([capacity(n2)] * 2, [v1, v2], color="#2a6fbb", lw=2)
     ax.axhline(0, color="0.5", lw=0.8, ls="--")
     ax.set_xlabel("capacidad (mAh/g de carbono)")
-    ax.set_ylabel("V frente a Na/Na⁺ (V)")
-    ax.set_title("Na en diamond GC(1,0): perfil de voltaje DFT (Γ)")
+    ax.set_ylabel(f"V frente a {ION}/{ION}⁺ (V)")
+    ax.set_title(f"{ION} en diamond GC(1,0): perfil de voltaje DFT (Γ)")
     fig.tight_layout()
     fig.savefig(CARGA / "voltaje.png", dpi=150)
