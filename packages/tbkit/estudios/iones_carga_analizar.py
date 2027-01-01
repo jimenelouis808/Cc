@@ -1,9 +1,12 @@
-"""Perfil de voltaje del Na (o del K) en diamond GC(1,0) a partir de las cargas de ``dft_iones/carga``.
+"""Perfil de voltaje del Na (o del K o el Ca) en diamond GC(1,0) a partir de las cargas de ``dft_iones/carga``.
 
     uv run python estudios/iones_carga_analizar.py estudios/dft_iones        # Na, carga/
     uv run python estudios/iones_carga_analizar.py estudios/dft_iones K      # K, carga_K/
+    uv run python estudios/iones_carga_analizar.py estudios/dft_iones Ca     # Ca, carga_Ca/
 
-El texto de abajo habla del Na; con K vale igual (``ref_K_metal``, ``Dtb_GC10_K_s1``).
+El texto de abajo habla del Na; con K vale igual (``ref_K_metal``, ``Dtb_GC10_K_s1``). El Ca da
+dos electrones: V se divide entre 2·(n2 − n1) y Q vale 19.9·n mAh/g; su n = 1 es el mínimo
+verdadero ``Dtb_GC10_Ca_s1d``.
 
 Para cada carpeta terminada de ``carga/`` (``iones_carga.py``) y para el Na solo en s1
 (``Dtb_GC10_Na_s1``, n = 1) da la energía de inserción media por Na,
@@ -36,6 +39,8 @@ ION = sys.argv[2] if len(sys.argv) > 2 else "Na"
 CARGA = ROOT / ("carga" if ION == "Na" else f"carga_{ION}")
 FARADAY = 96485.33212             # C/mol
 MASS_C = 224 * 12.011             # g/mol de la celda de carbono
+Z = {"Ca": 2}.get(ION, 1)         # electrones por ion
+SINGLE = ROOT / (f"Dtb_GC10_{ION}_s1d" if ION == "Ca" else f"Dtb_GC10_{ION}_s1")
 
 
 def final(folder: Path):
@@ -51,7 +56,7 @@ def final(folder: Path):
 
 
 def capacity(n: int) -> float:
-    return n * FARADAY / (3.6 * MASS_C)
+    return Z * n * FARADAY / (3.6 * MASS_C)
 
 
 # --- Referencias: anfitrión relajado y Na bcc (energía por átomo) ---------------------------
@@ -61,7 +66,7 @@ mu = metal[0] / len(metal[1])
 
 # --- Una fila por carpeta: carga, energía media de inserción y distancia Na–Na mínima -------
 rows, missing = [], []
-folders = [ROOT / f"Dtb_GC10_{ION}_s1"] + sorted(p for p in CARGA.iterdir() if p.is_dir())
+folders = [SINGLE] + sorted(p for p in CARGA.iterdir() if p.is_dir())
 for folder in folders:
     got = final(folder)
     if got is None:
@@ -85,7 +90,7 @@ steps = []
 previous = (0, host[0])
 for n in sorted(best):
     e = best[n]["E"]
-    volts = -(e - previous[1] - (n - previous[0]) * mu) / (n - previous[0])
+    volts = -(e - previous[1] - (n - previous[0]) * mu) / (Z * (n - previous[0]))
     steps.append((previous[0], n, volts))
     previous = (n, e)
 

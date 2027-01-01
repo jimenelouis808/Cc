@@ -131,6 +131,18 @@ OFFSET = {}
 if ION != "Na":
     JOBS.insert(0, (f"{ION}01_se", [SE[0]], f"1 {ION} en se, 0.1 Å fuera del centro: ¿es un mínimo?"))
     OFFSET[f"{ION}01_se"] = 0.1 * np.array([1.0, 2.0, 3.0]) / np.sqrt(14.0)
+# El mínimo del Ca no está en el centro de s1 sino desplazado hacia s2 (Dtb_GC10_Ca_s1d): cada
+# Ca sale 0.15 Å fuera del centro, en una dirección al azar (semilla fija), para que la
+# relajación pueda bajar a su mínimo; en el centro la simetría anula la fuerza.
+JITTER = 0.15 if ION == "Ca" else 0.0
+rng = np.random.default_rng(0)
+
+
+def jitter():
+    """Desplazamiento al azar de longitud JITTER (cero para Na y K)."""
+    v = rng.normal(size=3)
+    return JITTER * v / np.linalg.norm(v)
+
 
 # --- Ajustes, tareas y recursos copiados de la solicitud del Na en s1 -----------------------
 template = json.loads((TEMPLATE / "solicitud.json").read_text(encoding="utf-8"))
@@ -149,7 +161,7 @@ for name, chosen, why in JOBS:
     atoms = host.copy()
     atoms.calc = None
     for i in chosen:
-        atoms.append(Atom(ION, sites[i] @ cell + OFFSET.get(name, 0.0)))
+        atoms.append(Atom(ION, sites[i] @ cell + OFFSET.get(name, 0.0) + jitter()))
     magmoms = np.where(np.array(atoms.get_chemical_symbols()) == ION, 1.0, 0.0)
     atoms.set_initial_magnetic_moments(magmoms)
     nearest = min((dist[i, j] for i, j in itertools.combinations(chosen, 2)), default=np.nan)
