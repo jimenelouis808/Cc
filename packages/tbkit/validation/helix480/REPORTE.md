@@ -40,8 +40,9 @@ modelo; entre paréntesis va el valor escalado con la banda G del grafeno (×0.9
 5. **XPS de N 1s, validado con GPAW ΔSCF (L4).**
    - El piridínico está 2.5 eV por debajo del grafítico en PBE (2.2 eV en tbkit). Con el ancla de la
      literatura cae en 398.5–398.6 eV, donde se asigna experimentalmente.
-   - La amina y el N en pentágono quedan a menos de 0.6 eV del grafítico en los dos métodos, pero su
-     orden entre ellos se invierte: PBE da amina −0.51 y N en pentágono −0.22 eV.
+   - Orden en PBE, de mayor a menor energía de enlace: grafítico > N en pentágono (−0.22 eV) >
+     amina (−0.51 eV) > piridínico (−2.5 eV). La amina y el N en pentágono quedan a menos de 0.6 eV
+     del grafítico en los dos métodos, pero tbkit invierte su orden (amina −0.16, pentágono −0.70).
    - Error de tbkit frente a GPAW: RMS 0.40 eV, mejor que el ~1.2 eV esperado sin calibrar.
 6. **Las intensidades Raman de tbkit son semicuantitativas, y fallan en el pentágono** (§11.5–11.6).
    - Con bordes abiertos y kT 0.01, el signo de ∂α/∂Q estático es correcto en los 4 modos activos
@@ -265,10 +266,15 @@ geometrías, con la misma referencia (`../legion/helix480_xps/compare.json`).
 | Sitio | tbkit (eV) | GPAW ΔSCF (eV) | tbkit − GPAW |
 |---|---|---|---|
 | N grafítico, N24 | 0 (401.1) | 0 (401.1) | — |
-| Amina, N480 | −0.16 (400.9) | −0.51 (400.6) | +0.35 |
 | N en pentágono, N33 | −0.70 (400.4) | −0.22 (400.9) | −0.48 |
+| Amina, N480 | −0.16 (400.9) | −0.51 (400.6) | +0.35 |
 | Piridínico, N31 (geometría corregida) | −2.24 (398.9) | −2.52 (398.6) | +0.28 |
 | Piridínico, N40 (geometría corregida) | −2.11 (399.0) | −2.57 (398.5) | +0.46 |
+
+Filas en el orden de GPAW, de mayor a menor energía de enlace: **grafítico > N en pentágono >
+amina > piridínico (N31 ≈ N40)**. tbkit da grafítico > amina > N en pentágono > piridínico (N40 ≈
+N31). Los dos piridínicos también salen en orden inverso en los dos métodos, pero separados por
+0.05 eV en PBE y 0.13 eV en tbkit, por debajo de lo que cualquiera de los dos resuelve.
 
 **Lectura.**
 - **Separación grande, confirmada:** el piridínico queda 2.5 eV por debajo del grafítico en PBE.
