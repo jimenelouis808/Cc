@@ -57,3 +57,21 @@ es (A 1884/1905/1956 con ±s/2, ±s, ±2s). Se añaden 6 SCF con espín en ±s/2
   la intensidad con tbkit; se reporta la curva α(Q) de los dos códigos.
 - Los criterios de validez del estado con espín (momento y energía, arriba) se aplican también
   en ±s/2.
+
+## Añadido el 1-ene, antes del resultado de ±s/2: ruido numérico y validez de cada geometría
+
+Comprobación de Maxwell en cada geometría: ∂μ_y/∂E_x y ∂μ_x/∂E_y deben coincidir. En la amina y el
+grafítico difieren ≤ 0.06 Å³ (todas las geometrías). En el pentágono hay un desfase sistemático de
+−0.5 Å³, proporcional al campo (−0.25 con la mitad; efecto de segundo orden en E, que se cancela en
+±s), y su variación entre +s y −s de un mismo modo es 0.03-0.14 Å³.
+- **σ numérica de α por geometría: 0.15 Å³** (la mayor variación observada). σ(dα/dQ) con paso k·s =
+  √2 · 0.15 / (2·k·s): 0.58 Å²/amu^½ con ±s y 1.16 con ±s/2.
+- **Validez:** una geometría cuya asimetría de Maxwell se aparte más de 1 Å³ de la de su modo (−0.5
+  en el pentágono) se declara SCF no válido y no entra en ninguna derivada.
+- **Linealidad (sustituye al umbral fijo de 1 Å²/amu^½ de arriba):** se comparan solo los
+  componentes con |dα/dQ| > 3σ en los dos pasos; coinciden si difieren menos del 20 % o menos de
+  2σ combinada. Si ningún componente supera 3σ en ±s/2, la linealidad queda indeterminada y la A con
+  espín se reporta solo como cota (A con ±s y su σ), sin usarla en el criterio 3.
+- Con espín en ±s (ya conocido al fijar esto): dα/dQ = +2.13/+1.05/+0.36, es decir 3.7σ, 1.8σ y
+  0.6σ; asimetría de Maxwell −0.52/−0.50 (válido). Momento 0.9998 μB en los 6 SCF; energía −47.1
+  (p_0) y −46.9 meV (m_0) frente a sin espín: el estado con espín es el fundamental.

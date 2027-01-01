@@ -249,3 +249,14 @@ dipolos de la Legión (63e263f). s = 0.183 amu^½·Å.
   lineal. dα/dQ con ±s/2, ±s, ±2s: +34.0/+21.1/+11.9, +34.1/+21.3/+12.1, +34.0/+22.0/+12.6
   (A 1884, 1905, 1956). tbkit no reproduce la no linealidad de GPAW: su α(Q) es casi una recta
   con la pendiente que GPAW solo alcanza en +s → +2s. Con ±2s, A tbkit/GPAW = 0.40; con ±s, 20.
+
+**Corrección (1-ene): el punto +2s de F3-1 no es válido; la «no linealidad» del 1378 queda sin
+demostrar.** Comprobación de Maxwell (∂μ_y/∂E_x frente a ∂μ_x/∂E_y, que deben coincidir) en todas
+las geometrías de L5: amina y grafítico ≤ 0.06 Å³; pentágono −0.5 Å³ sistemático (proporcional al
+campo, se cancela en ±s); **el +2s del 1378 da −68.4 Å³** (∂μ_y/∂E_x −63.8 frente a ∂μ_x/∂E_y +4.6).
+Los cuatro elementos de α en +2s se desvían juntos como si uno de sus SCF (el de campo cero, o los
+dos con campo) hubiera convergido a otro estado: xx +39 y ∂μ_x/∂E_y +43; yy −26 y ∂μ_y/∂E_x −25. El
+−2s es válido (−0.47). Con el +2s fuera, α en −2s, −s, +s es casi lineal y no hay prueba de no
+linealidad. El veredicto del 1378 sin espín vuelve a ser el de ±s (tbkit ×20), con la reserva de
+que GPAW tiene en el pentágono una respuesta de segundo orden en el campo diez veces mayor que en
+los otros dopantes. Lo escrito arriba sobre la no linealidad queda corregido por esta nota.
