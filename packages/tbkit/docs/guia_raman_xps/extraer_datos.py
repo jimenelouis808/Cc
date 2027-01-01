@@ -282,6 +282,22 @@ def spin_1378():
                           "dE_meV": round((x["energia_eV"] - ref[g]["extrapolated"]) * 1000, 1),
                           "dF_meV": round((x["energia_libre_eV"] - ref[g]["free"]) * 1000, 1),
                           "somo": somo}
+    # Con los seis SCF de ±s, dα/dQ con espín con la misma fórmula que compare.py (campo 0.005 V/Å).
+    # Es un cálculo de la guía: el repositorio aún no lo ha publicado ni ha hecho la prueba de ±s/2.
+    geoms = [f"{g}_{t}" for g in ("p", "m") for t in ("0", "x", "y")]
+    if all(k in s for k in geoms):
+        K, F = 14.3996, 0.005
+        modes = json.loads((d / "modes.json").read_text())["modes"]
+        step = next(m["step_Q"] for m in modes if m["mode"] == 1378)
+
+        def alfa(g):
+            mx = [(s[f"{g}_x"]["dipolo"][i] - s[f"{g}_0"]["dipolo"][i]) / F * K for i in (0, 1)]
+            my = [(s[f"{g}_y"]["dipolo"][i] - s[f"{g}_0"]["dipolo"][i]) / F * K for i in (0, 1)]
+            return {"xx": mx[0], "yy": my[1], "xy": 0.5 * (mx[1] + my[0])}
+
+        ap, am = alfa("p"), alfa("m")
+        out["alpha_p"] = {c: round(v, 2) for c, v in ap.items()}
+        out["dadq"] = {c: round((ap[c] - am[c]) / (2 * step), 3) for c in ap}
     return out
 
 # --- Polarizabilidades GPAW (campo finito, FD) de algunas moléculas -----------------------
