@@ -749,7 +749,11 @@ cambia ≤ 0.08 %: la respuesta es lineal en el campo. El paso doble (±2s, s = 
 comprobación de Maxwell lo descarta: ∂μ_y/∂E_x y ∂μ_x/∂E_y deben coincidir, y coinciden a ≤ 0.06 Å³
 en todas las geometrías de la amina y el grafítico y a −0.5 Å³ (sistemático, proporcional al campo)
 en las del pentágono, pero en +2s difieren en −68 Å³. Los cuatro elementos de α en +2s se desvían
-juntos, como si uno de sus SCF hubiera convergido a otro estado; el −2s es válido. Sin el +2s, α en
+juntos. La causa, encontrada en los registros de GPAW, es un error del guion de esa variante
+(`gpaw_alpha_f3.py`): los SCF con campo x e y de +2s se calcularon en la geometría −2s (la posición
+de cada átomo en sus registros es la de −2s, y su energía la de −2s), así que α(+2s) mezclaba el
+dipolo sin campo de +2s con los dipolos con campo de −2s. El guion está corregido; el −2s es
+válido. Sin el +2s, α en
 −2s, −s y +s es casi lineal: **no hay prueba de no linealidad** y el veredicto del 1378 sin espín
 es el de ±s (tbkit ×20). tbkit, en las mismas geometrías, es lineal (A = 1884, 1905 y 1956 con ±s/2,
 ±s y ±2s, `scripts/l5_escala_tbkit.py`). Desde entonces, toda geometría de GPAW pasa la comprobación

@@ -730,7 +730,10 @@ amu^½·Å) gave a very different α at +2s (xx +39, yy −26 Å³), first read 
 Maxwell check rules this out: ∂μ_y/∂E_x and ∂μ_x/∂E_y must agree, and they do to ≤ 0.06 Å³ at every
 amine and graphitic geometry and to −0.5 Å³ (systematic, proportional to the field) at the pentagon
 ones, but at +2s they differ by −68 Å³. All four elements of α at +2s deviate together, as if one
-of its SCF runs had converged to another state; −2s is valid. Without +2s, α at −2s, −s and +s is
+The cause, found in the GPAW logs, is a bug in the script of that variant (`gpaw_alpha_f3.py`): the
+x- and y-field SCF runs of +2s were computed at the −2s geometry (every atomic position in their
+logs is the −2s one, and so is their energy), so α(+2s) mixed the zero-field dipole of +2s with the
+field dipoles of −2s. The script is fixed; −2s is valid. Without +2s, α at −2s, −s and +s is
 nearly linear: **there is no evidence of nonlinearity**, and the spin-paired verdict on 1378 is the
 ±s one (tbkit ×20). tbkit, at the same geometries, is linear (A = 1884, 1905 and 1956 with ±s/2,
 ±s and ±2s, `scripts/l5_escala_tbkit.py`). Since then, every GPAW geometry passes the Maxwell
