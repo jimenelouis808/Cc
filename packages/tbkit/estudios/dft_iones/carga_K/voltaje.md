@@ -6,9 +6,11 @@ E_ins media por K frente al K bcc; V entre cargas consecutivas (configuración m
 |---|---|---|---|---|
 | Dtb_GC10_K_s1 | 1 | 10 | -1.102 | nan |
 | K01_se | 1 | 10 | -0.553 | nan |
+| K08_s1 | 8 | 80 | -0.963 | 5.58 |
 
 | tramo | Q (mAh/g) | V (V frente a K/K⁺) |
 |---|---|---|
 | 0 → 1 K | 0–10 | 1.10 |
+| 1 → 8 K | 10–80 | 0.94 |
 
-Sin terminar: K02_lejos, K02_vecinos, K04_juntos, K04_lejos, K08_s1, K12_lejos, K16_s1se
+Sin terminar: K02_lejos, K02_vecinos, K04_juntos, K04_lejos, K12_lejos, K16_s1se
