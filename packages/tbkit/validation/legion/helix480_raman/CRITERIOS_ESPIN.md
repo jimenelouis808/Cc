@@ -75,3 +75,13 @@ grafítico difieren ≤ 0.06 Å³ (todas las geometrías). En el pentágono hay 
 - Con espín en ±s (ya conocido al fijar esto): dα/dQ = +2.13/+1.05/+0.36, es decir 3.7σ, 1.8σ y
   0.6σ; asimetría de Maxwell −0.52/−0.50 (válido). Momento 0.9998 μB en los 6 SCF; energía −47.1
   (p_0) y −46.9 meV (m_0) frente a sin espín: el estado con espín es el fundamental.
+
+## Retirada del ±s/2 (2-ene)
+
+Luis detuvo el ±s/2 con espín el 1-ene a las 19:20 CST, sin terminar (p_0 en la iteración 48; no se
+escribió `mode_1378_espin_escala0.5.json`). Motivo: con σ_α = 0.15 Å³, la mitad de la señal de ±s
+deja todos los componentes por debajo de 3σ (xx ~1.8σ), así que la regla de arriba daría
+«linealidad indeterminada» por construcción; y la sospecha de no linealidad venía del error del +2s
+de F3-1 (CRITERIOS_F3.md). Se aplica lo fijado para ese caso: la A con espín en ±s, 5.9 ± 2.9, se
+reporta como cota y no entra en el criterio 3. El veredicto del 1378 (banda falsa de tbkit) no
+cambia: para revisarlo, A con espín tendría que llegar a 957. La Legión queda libre.

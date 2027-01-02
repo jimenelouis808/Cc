@@ -792,7 +792,7 @@ modo G (dα/dQ xx + yy frente a GPAW FD con h 0.18 Å):
   mayor: en desarrollo, tbkit quedaría aún más bajo y el fallo del criterio 2 es, si acaso, más
   grave.
 
-**Espín (en curso).** Sin polarización de espín, el pentágono queda con un nivel semilleno, que no es
+**Espín.** Sin polarización de espín, el pentágono queda con un nivel semilleno, que no es
 el estado fundamental de un radical. GPAW con espín libre en el 1378 (±s y ±s/2, 12 SCF,
 `cola_espin.sh` y `cola_espin_mitad.sh`); criterios fijados antes en `CRITERIOS_ESPIN.md`: el estado
 con espín cuenta si M ≥ 0.1 μB y la energía extrapolada baja más de 1 meV en ±s; su A se usa solo si
@@ -801,8 +801,11 @@ geometría 0.15 Å³, de la comprobación de Maxwell; fijada antes del resultado
 (6 SCF): M = 0.9998 μB en todos; energía −47.1 (+s) y −46.9 meV (−s) frente a sin espín: el estado
 con espín es el fundamental. El semilleno se separa en 958↑ −0.09 y 958↓ +0.09 eV; el grupo vacío
 sigue a +0.11-0.22 eV, así que los denominadores pequeños se atenúan sin desaparecer. dα/dQ =
-+2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 frente a 93 sin espín. ±s/2: en curso. [Se completa al
-llegar.]
++2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 frente a 93 sin espín. El ±s/2 se detuvo sin terminar
+(decisión de Luis, 1-ene): con la mitad de la señal ningún componente superaría 3σ y el criterio de
+linealidad saldría indeterminado por construcción. Según lo fijado, la linealidad con espín queda
+sin comprobar y A = 5.9 ± 2.9 (σ propagada) se reporta como cota, no entra en el criterio 3. El
+veredicto del 1378 no depende de ello: para revisarlo, A con espín tendría que llegar a 957.
 
 **Figuras** (`scripts/figura_fase3.py`): `figuras/fase3_actividad.png` (A de tbkit frente a A de GPAW,
 desarrollo y prueba) y `figuras/fase3_alfa_q.png` (α(Q) del 1378 en los dos códigos; el +2s de
@@ -838,7 +841,7 @@ del piridínico real.
 - **Hessiana incrustada:** las constantes de fuerza a más de 6 Å del dopante son las de la pristine.
 - **Raman:** solo un subconjunto de modos en las estructuras dopadas (sección 6.2).
 - **Resonancias:** se evalúan con las energías de transición del modelo.
-- **Electrones impares:** sin polarización de espín en tbkit; GPAW con espín en el pentágono 1378 en curso (§11.6).
+- **Electrones impares:** sin polarización de espín en tbkit; GPAW con espín solo en el pentágono 1378, ±s (§11.6).
 
 Ninguno de estos errores se corrigió reajustando el modelo a la hélice: los parámetros son los del
 conjunto publicado en tbkit, y cada error se declara junto al resultado al que afecta.

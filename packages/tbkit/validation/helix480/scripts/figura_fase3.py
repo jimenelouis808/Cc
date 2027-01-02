@@ -73,7 +73,7 @@ T = {"es": {"nombres": {"amina_a031_h037": "amina", "grafitico_g024": "N grafít
             "dev": "desarrollo", "prueba": "prueba a ciegas", "f2": "factor 2",
             "titulo_a": "Actividad estática en el plano: tbkit frente a GPAW (kT 0.01 eV)",
             "nota_a": "A = xx² + yy² + 2·xy² de ∂α/∂Q, paso ±s. Estrella: pentágono 1378 con GPAW "
-                      "con espín (estado fundamental; su linealidad en ±s/2, pendiente);\ntbkit sin "
+                      "con espín (estado fundamental; linealidad sin comprobar, A como cota);\ntbkit sin "
                       "espín. Ningún modo de la prueba a ciegas es activo en GPAW.",
             "espin": "1378, GPAW con espín",
             "archivo_a": "fase3_actividad.png",
@@ -90,7 +90,7 @@ T = {"es": {"nombres": {"amina_a031_h037": "amina", "grafitico_g024": "N grafít
             "dev": "development", "prueba": "blind test", "f2": "factor 2",
             "titulo_a": "Static in-plane activity: tbkit vs GPAW (kT 0.01 eV)",
             "nota_a": "A = xx² + yy² + 2·xy² of ∂α/∂Q, step ±s. Star: pentagon 1378 with "
-                      "spin-polarised GPAW (ground state; its ±s/2 linearity check pending);\ntbkit "
+                      "spin-polarised GPAW (ground state; linearity unchecked, A as a bound);\ntbkit "
                       "spin-paired. No blind-test mode is active in GPAW.",
             "espin": "1378, spin-polarised GPAW",
             "archivo_a": "fase3_activity_en.png",
