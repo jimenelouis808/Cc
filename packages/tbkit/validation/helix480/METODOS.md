@@ -804,7 +804,7 @@ sigue a +0.11-0.22 eV, así que los denominadores pequeños se atenúan sin desa
 +2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 frente a 93 sin espín. El ±s/2 se detuvo sin terminar
 (decisión de Luis, 1-ene): con la mitad de la señal ningún componente superaría 3σ y el criterio de
 linealidad saldría indeterminado por construcción. Según lo fijado, la linealidad con espín queda
-sin comprobar y A = 5.9 ± 1.5 (σ propagada) se reporta como cota, no entra en el criterio 3. El
+sin comprobar y A = 5.9 ± 2.9 (σ propagada) se reporta como cota, no entra en el criterio 3. El
 veredicto del 1378 no depende de ello: para revisarlo, A con espín tendría que llegar a 957.
 
 **Figuras** (`scripts/figura_fase3.py`): `figuras/fase3_actividad.png` (A de tbkit frente a A de GPAW,

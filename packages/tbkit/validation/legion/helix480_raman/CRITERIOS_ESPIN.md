@@ -82,6 +82,6 @@ Luis detuvo el ±s/2 con espín el 1-ene a las 19:20 CST, sin terminar (p_0 en l
 escribió `mode_1378_espin_escala0.5.json`). Motivo: con σ_α = 0.15 Å³, la mitad de la señal de ±s
 deja todos los componentes por debajo de 3σ (xx ~1.8σ), así que la regla de arriba daría
 «linealidad indeterminada» por construcción; y la sospecha de no linealidad venía del error del +2s
-de F3-1 (CRITERIOS_F3.md). Se aplica lo fijado para ese caso: la A con espín en ±s, 5.9 ± 1.5, se
+de F3-1 (CRITERIOS_F3.md). Se aplica lo fijado para ese caso: la A con espín en ±s, 5.9 ± 2.9, se
 reporta como cota y no entra en el criterio 3. El veredicto del 1378 (banda falsa de tbkit) no
 cambia: para revisarlo, A con espín tendría que llegar a 957. La Legión queda libre.

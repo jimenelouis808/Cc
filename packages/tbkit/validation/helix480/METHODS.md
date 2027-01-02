@@ -784,7 +784,7 @@ empty group stays at +0.11-0.22 eV, so the small denominators are softened, not 
 +2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 against 93 spin-paired. The ±s/2 run was stopped
 unfinished (decision of the author, 1 Jan): with half the signal no component would exceed 3σ and
 the linearity criterion would be indeterminate by construction. As fixed beforehand, linearity with
-spin remains unchecked and A = 5.9 ± 1.5 (propagated σ) is reported as a bound and does not enter
+spin remains unchecked and A = 5.9 ± 2.9 (propagated σ) is reported as a bound and does not enter
 criterion 3. The verdict on 1378 does not depend on it: revising it would need a spin A of 957.
 
 **Figures** (`scripts/figura_fase3.py`): `figuras/fase3_activity_en.png` (tbkit A vs GPAW A,
