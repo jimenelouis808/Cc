@@ -772,7 +772,7 @@ Coronene, G mode (dα/dQ xx + yy relative to GPAW FD with h 0.18 Å):
   development set tbkit would be even lower, and the failure of criterion 2 is, if anything, more
   severe.
 
-**Spin (in progress).** Without spin polarisation the pentagon helix keeps a half-filled level,
+**Spin.** Without spin polarisation the pentagon helix keeps a half-filled level,
 which is not the ground state of a radical. GPAW with free spin on 1378 (±s and ±s/2, 12 SCF,
 `cola_espin.sh` and `cola_espin_mitad.sh`); criteria fixed beforehand in `CRITERIOS_ESPIN.md`: the
 spin state counts if M ≥ 0.1 μB and the extrapolated energy drops by more than 1 meV at ±s; its A is
@@ -781,8 +781,11 @@ used only if dα/dQ with ±s/2 and ±s agree, comparing only components above 3�
 (6 SCF): M = 0.9998 μB in all; energy −47.1 (+s) and −46.9 meV (−s) relative to spin-paired: the
 spin state is the ground state. The half-filled level splits into 958↑ −0.09 and 958↓ +0.09 eV; the
 empty group stays at +0.11-0.22 eV, so the small denominators are softened, not removed. dα/dQ =
-+2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 against 93 spin-paired. ±s/2: running. [To be
-completed.]
++2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 against 93 spin-paired. The ±s/2 run was stopped
+unfinished (decision of the author, 1 Jan): with half the signal no component would exceed 3σ and
+the linearity criterion would be indeterminate by construction. As fixed beforehand, linearity with
+spin remains unchecked and A = 5.9 ± 1.5 (propagated σ) is reported as a bound and does not enter
+criterion 3. The verdict on 1378 does not depend on it: revising it would need a spin A of 957.
 
 **Figures** (`scripts/figura_fase3.py`): `figuras/fase3_activity_en.png` (tbkit A vs GPAW A,
 development and test) and `figuras/fase3_alpha_q_en.png` (α(Q) of 1378 in both codes; GPAW's
@@ -818,7 +821,7 @@ the real pyridinic site.
 - **Embedded Hessian:** force constants more than 6 Å from the dopant are the pristine ones.
 - **Raman:** only a subset of modes in the doped structures (Section 6.2).
 - **Resonances:** evaluated with the model's transition energies.
-- **Odd electron counts:** no spin polarisation in tbkit; GPAW with spin on pentagon 1378 in progress (§11.6).
+- **Odd electron counts:** no spin polarisation in tbkit; GPAW with spin only for pentagon 1378, ±s (§11.6).
 
 None of these errors was corrected by refitting the model to the helix: the parameters are those of
 the published tbkit set, and each error is stated next to the result it affects.
