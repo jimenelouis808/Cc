@@ -667,7 +667,7 @@ la rompen):
   | grafítico 955 | −21.0/−17.9/+0.2 | −57/−51/+0.2 | −24.2/−25.5/+2.6 |
   | grafítico 1252 | +19.1/+21.0/+2.8 | +52.0/+60.6/+7.8 | +34.4/+35.1/+0.2 |
   | pentágono 1252 | +11.3/+9.6/−1.8 | +32/+28/−4.7 | +23.5/+36.4/−3.9 |
-  | pentágono 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 con ±s; no lineal en Q (§11.6) |
+  | pentágono 1378 | +15.7/+16.2/+6.0 | +42.9/+47.8/+16.8 | +9.2/+3.0/−0.0 con ±s (§11.6) |
   - Los dipolos intraatómicos y la polarizabilidad extra cambian ∂α/∂Q menos de un 2 %.
   - **Conclusión.** El exceso de 1–2.7 veces de las rondas anteriores era la supercelda. Con bordes
     abiertos, el tamaño es 0.35–1.0 veces el de GPAW (amina 1259 0.97, grafítico 955 0.78,
@@ -741,18 +741,23 @@ dos códigos con kT 0.01).
   y de los signos en modos débiles.
 - Grafítico 0976: los tres signos correctos y A dentro del factor 2 (1.9). Pentágono 1325: yy, el
   componente dominante, con el signo cambiado. Amina 1143: dentro del ruido.
-- Pentágono 1378: con ±s, tbkit ×20 (banda falsa). Este veredicto no es robusto (abajo).
+- Pentágono 1378: con ±s, tbkit ×20 (banda falsa); se comprobó que no depende del paso (abajo).
 
 **Linealidad de la referencia (F3-1, pentágono 1378).** Con el campo a la mitad (0.0025 V/Å), α(+s)
-cambia ≤ 0.08 %: la respuesta es lineal en el campo. En Q no lo es. α en el plano (Å³) en −2s, −s,
-+s, +2s (s = 0.183 amu^½·Å): xx 1175.2, 1175.8, 1179.1, 1218.4; yy 1199.2, 1199.3, 1200.5, 1174.5.
-Con ±2s, dα/dQ = +58.97/−33.72/+12.63 (A = 4933, frente a 93 con ±s). Las ocupaciones no cambian
-(958 con f = 1, sin espín); lo que cambia es el grupo de niveles vacíos a ~0.1 eV del semilleno,
-que se comprime en +2s. La amplitud de punto cero del modo es ~0.10 amu^½·Å: ±s está en el borde de
-lo físico. tbkit, en las mismas geometrías, es lineal: A = 1884, 1905 y 1956 con ±s/2, ±s y ±2s
-(`scripts/l5_escala_tbkit.py`). **La A de GPAW del 1378 no está bien definida a estos pasos y el
-criterio 3 en ese modo queda no concluyente.** Las diferencias finitas de GPAW de todo el pentágono
-quedan bajo la misma sospecha.
+cambia ≤ 0.08 %: la respuesta es lineal en el campo. El paso doble (±2s, s = 0.183 amu^½·Å) dio en
++2s un α muy distinto (xx +39, yy −26 Å³), que primero se leyó como no linealidad en Q. La
+comprobación de Maxwell lo descarta: ∂μ_y/∂E_x y ∂μ_x/∂E_y deben coincidir, y coinciden a ≤ 0.06 Å³
+en todas las geometrías de la amina y el grafítico y a −0.5 Å³ (sistemático, proporcional al campo)
+en las del pentágono, pero en +2s difieren en −68 Å³. Los cuatro elementos de α en +2s se desvían
+juntos. La causa, encontrada en los registros de GPAW, es un error del guion de esa variante
+(`gpaw_alpha_f3.py`): los SCF con campo x e y de +2s se calcularon en la geometría −2s (la posición
+de cada átomo en sus registros es la de −2s, y su energía la de −2s), así que α(+2s) mezclaba el
+dipolo sin campo de +2s con los dipolos con campo de −2s. El guion está corregido; el −2s es
+válido. Sin el +2s, α en
+−2s, −s y +s es casi lineal: **no hay prueba de no linealidad** y el veredicto del 1378 sin espín
+es el de ±s (tbkit ×20). tbkit, en las mismas geometrías, es lineal (A = 1884, 1905 y 1956 con ±s/2,
+±s y ±2s, `scripts/l5_escala_tbkit.py`). Desde entonces, toda geometría de GPAW pasa la comprobación
+de Maxwell antes de entrar en una derivada (desviación > 1 Å³ respecto de su modo: no válida).
 
 **Niveles cerca de E_F.** Los electrones de valencia son 1928 en la amina (par), 1921 en el
 grafítico y 1917 en el pentágono (impares). En kz = 1/4, el k de GPAW (tbkit usaba kz = 0 y 1/2; con
@@ -787,15 +792,24 @@ modo G (dα/dQ xx + yy frente a GPAW FD con h 0.18 Å):
   mayor: en desarrollo, tbkit quedaría aún más bajo y el fallo del criterio 2 es, si acaso, más
   grave.
 
-**Espín (en curso).** Sin polarización de espín, el pentágono queda con un nivel semilleno, que no es
+**Espín.** Sin polarización de espín, el pentágono queda con un nivel semilleno, que no es
 el estado fundamental de un radical. GPAW con espín libre en el 1378 (±s y ±s/2, 12 SCF,
 `cola_espin.sh` y `cola_espin_mitad.sh`); criterios fijados antes en `CRITERIOS_ESPIN.md`: el estado
 con espín cuenta si M ≥ 0.1 μB y la energía extrapolada baja más de 1 meV en ±s; su A se usa solo si
-dα/dQ con ±s/2 y ±s coinciden (20 % por componente, factor 1.5 en A). Primer punto: M = 1.00 μB y
-unos −47 meV frente a sin espín (provisional). [Se completa al llegar.]
+dα/dQ con ±s/2 y ±s coinciden, comparando solo componentes por encima de 3σ numérica (σ de α por
+geometría 0.15 Å³, de la comprobación de Maxwell; fijada antes del resultado de ±s/2). ±s terminado
+(6 SCF): M = 0.9998 μB en todos; energía −47.1 (+s) y −46.9 meV (−s) frente a sin espín: el estado
+con espín es el fundamental. El semilleno se separa en 958↑ −0.09 y 958↓ +0.09 eV; el grupo vacío
+sigue a +0.11-0.22 eV, así que los denominadores pequeños se atenúan sin desaparecer. dα/dQ =
++2.13/+1.05/+0.36 (3.7σ, 1.8σ, 0.6σ), A = 5.9 frente a 93 sin espín. El ±s/2 se detuvo sin terminar
+(decisión de Luis, 1-ene): con la mitad de la señal ningún componente superaría 3σ y el criterio de
+linealidad saldría indeterminado por construcción. Según lo fijado, la linealidad con espín queda
+sin comprobar y A = 5.9 ± 2.9 (σ propagada) se reporta como cota, no entra en el criterio 3. El
+veredicto del 1378 no depende de ello: para revisarlo, A con espín tendría que llegar a 957.
 
 **Figuras** (`scripts/figura_fase3.py`): `figuras/fase3_actividad.png` (A de tbkit frente a A de GPAW,
-desarrollo y prueba) y `figuras/fase3_alfa_q.png` (α(Q) del 1378 en los dos códigos); en inglés,
+desarrollo y prueba) y `figuras/fase3_alfa_q.png` (α(Q) del 1378 en los dos códigos; el +2s de
+GPAW, marcado como no válido); en inglés,
 `fase3_activity_en.png` y `fase3_alpha_q_en.png`.
 
 **Lo que no se calculó.** Una Ronda 4 con modos activos y la caja +16 Å de QE se prepararon y se
@@ -819,7 +833,7 @@ del piridínico real.
 | N 1s | RMS 0.40 eV frente a ΔSCF; separaciones < 0.5 eV no resueltas | 11.5 |
 | C 1s | escala comprimida 1.6–2.5× en los C sp³ frente a ΔSCF (RMS 0.66 eV) | 11.5 |
 | α estático en el plano (bordes abiertos) | −26 % frente a GPAW | 11.5 |
-| ∂α/∂Q estático en el plano (bordes abiertos, kT 0.01) | A 0.21–0.43× GPAW en desarrollo (criterio 2 falla), signo correcto en 4 de 4 activos; a ciegas: sin bandas falsas salvo el 1378, no concluyente | 11.5, 11.6 |
+| ∂α/∂Q estático en el plano (bordes abiertos, kT 0.01) | A 0.21–0.43× GPAW en desarrollo (criterio 2 falla), signo correcto en 4 de 4 activos; a ciegas: banda falsa en el pentágono 1378 (×20) | 11.5, 11.6 |
 | Niveles sobre un semilleno (pentágono) | primer nivel vacío a 0.075 eV frente a 0.123 en PBE, 3× más sensible al modo | 11.6 |
 
 **Otras aproximaciones.**
@@ -827,7 +841,7 @@ del piridínico real.
 - **Hessiana incrustada:** las constantes de fuerza a más de 6 Å del dopante son las de la pristine.
 - **Raman:** solo un subconjunto de modos en las estructuras dopadas (sección 6.2).
 - **Resonancias:** se evalúan con las energías de transición del modelo.
-- **Electrones impares:** sin polarización de espín en tbkit; GPAW con espín en el pentágono 1378 en curso (§11.6).
+- **Electrones impares:** sin polarización de espín en tbkit; GPAW con espín solo en el pentágono 1378, ±s (§11.6).
 
 Ninguno de estos errores se corrigió reajustando el modelo a la hélice: los parámetros son los del
 conjunto publicado en tbkit, y cada error se declara junto al resultado al que afecta.

@@ -1,0 +1,8 @@
+Ca01_se
+Ca08_s1
+Ca16_s1se
+Ca04_lejos
+Ca02_lejos
+Ca12_lejos
+Ca02_vecinos
+Ca04_juntos

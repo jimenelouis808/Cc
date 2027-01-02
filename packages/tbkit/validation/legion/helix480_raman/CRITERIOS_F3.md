@@ -249,3 +249,26 @@ dipolos de la Legión (63e263f). s = 0.183 amu^½·Å.
   lineal. dα/dQ con ±s/2, ±s, ±2s: +34.0/+21.1/+11.9, +34.1/+21.3/+12.1, +34.0/+22.0/+12.6
   (A 1884, 1905, 1956). tbkit no reproduce la no linealidad de GPAW: su α(Q) es casi una recta
   con la pendiente que GPAW solo alcanza en +s → +2s. Con ±2s, A tbkit/GPAW = 0.40; con ±s, 20.
+
+**Corrección (1-ene): el punto +2s de F3-1 no es válido; la «no linealidad» del 1378 queda sin
+demostrar.** Comprobación de Maxwell (∂μ_y/∂E_x frente a ∂μ_x/∂E_y, que deben coincidir) en todas
+las geometrías de L5: amina y grafítico ≤ 0.06 Å³; pentágono −0.5 Å³ sistemático (proporcional al
+campo, se cancela en ±s); **el +2s del 1378 da −68.4 Å³** (∂μ_y/∂E_x −63.8 frente a ∂μ_x/∂E_y +4.6).
+Los cuatro elementos de α en +2s se desvían juntos como si uno de sus SCF (el de campo cero, o los
+dos con campo) hubiera convergido a otro estado [causa real, nota siguiente]: xx +39 y ∂μ_x/∂E_y +43; yy −26 y ∂μ_y/∂E_x −25. El
+−2s es válido (−0.47). Con el +2s fuera, α en −2s, −s, +s es casi lineal y no hay prueba de no
+linealidad. El veredicto del 1378 sin espín vuelve a ser el de ±s (tbkit ×20), con la reserva de
+que GPAW tiene en el pentágono una respuesta de segundo orden en el campo diez veces mayor que en
+los otros dopantes. Lo escrito arriba sobre la no linealidad queda corregido por esta nota.
+
+**Causa del +2s (1-ene, la Legión desde los registros de GPAW, sin calcular):** no es otro estado
+electrónico sino un error de `gpaw_alpha_f3.py` (variante escala). `atoms = new` hacía que el
+calculador compartiera el objeto de geometrías["p"]; el `set_positions` del −s lo movía, y los SCF
+de campo x e y de +2s se calcularon en −2s: C0 en p_x/p_y a 18.342479 (−2s) frente a 18.342337
+(+2s) en p_0; energía de p_x/p_y −4069.47 eV, la de m_0. m_x y m_y dieron 0 iteraciones (dipolos
+idénticos a p_x/p_y, devueltos de la caché). α(−2s) es válido. Con −2s, −s, +s: xx 1175.18/1175.76/
+1179.13, yy 1199.21/1199.34/1200.45; pendiente central 9.18/3.04, curvatura 0.37/0.14 Å³ por s²
+(moderada; no sesga la diferencia central). Corregido (`atoms = new.copy()` y comprobación de dipolo
+idéntico en −s). Los guiones de ±s leen la geometría en cada paso y no estaban afectados; de los 12
+JSON de L5, solo el de escala 2 tenía el error. El +2s real (2 SCF) no se recalcula: no cambia
+ningún veredicto y la Legión queda para lo imprescindible.

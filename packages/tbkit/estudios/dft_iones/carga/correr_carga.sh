@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# Corre las solicitudes de carga creciente de Na (iones_carga.py) en el orden de orden.txt.
+# Corre las solicitudes de carga creciente (iones_carga.py) en el orden de orden.txt: las de Na de
+# esta carpeta, o las de otra carpeta (carga_K) si se da como argumento.
 # Reanudable: cada carpeta terminada se salta y una a medias sigue donde quedó (run_dft.py
 # guarda cada tarea). Pensado para el vigilante.
 #
-#   NP=3 bash correr_carga.sh
+#   NP=3 bash correr_carga.sh              # Na, esta carpeta
+#   NP=3 bash correr_carga.sh ../carga_K   # K
 set -uo pipefail
-HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../../../../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../../../../.." && pwd)"
+# Carpeta de las solicitudes: el argumento, o la del script.
+HERE="$(cd "${1:-$SCRIPT_DIR}" && pwd)"
 NP="${NP:-3}"
 
 # GPAW: instalarlo si el contenedor es nuevo, y activar su entorno.
