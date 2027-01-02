@@ -205,9 +205,10 @@ def l5_results():
         d = json.loads(f.read_text()).get(key)
         return {k: round(v, 3) for k, v in d.items()} if d else None
 
-    # Modos cuya A de GPAW no está bien definida (CRITERIOS_F3.md, F3-1 del 29-dic: α(Q) no armónica,
-    # la derivada depende del paso): se muestran, pero no entran en los criterios.
-    no_concluyente = {("pentagono_q029_034_030", 1378)}
+    # Modos cuya A de GPAW no está bien definida: se muestran, pero no entran en los criterios.
+    # Vacío desde el 1-ene: el 1378 estuvo aquí por la «no linealidad» de F3-1, que la comprobación de
+    # Maxwell atribuyó a un error del guion en +2s (CRITERIOS_F3.md); su veredicto vuelve a ser el de ±s.
+    no_concluyente = set()
     p4 = VAL / "legion/helix480_raman/prediccion_ronda4.json"
     r4 = json.loads(p4.read_text())["modos"] if p4.exists() else {}
     out = []
