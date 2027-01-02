@@ -40,6 +40,8 @@ CARGA = ROOT / ("carga" if ION == "Na" else f"carga_{ION}")
 FARADAY = 96485.33212             # C/mol
 MASS_C = 224 * 12.011             # g/mol de la celda de carbono
 Z = {"Ca": 2}.get(ION, 1)         # electrones por ion
+LATTICE = {"Ca": "fcc"}.get(ION, "bcc")   # red del metal de referencia
+CATION = f"{ION}²⁺" if Z == 2 else f"{ION}⁺"
 SINGLE = ROOT / (f"Dtb_GC10_{ION}_s1d" if ION == "Ca" else f"Dtb_GC10_{ION}_s1")
 
 
@@ -96,14 +98,14 @@ for n in sorted(best):
 
 # --- Tabla en Markdown ------------------------------------------------------------------------
 lines = [f"# Carga creciente de {ION} en diamond GC(1,0) (224 C, PBE-D3(BJ), LCAO dzp, Γ)", "",
-         f"E_ins media por {ION} frente al {ION} bcc; V entre cargas consecutivas (configuración más "
-         f"baja de cada n) frente a {ION}/{ION}⁺. Sin corrección k.", "",
+         f"E_ins media por {ION} frente al {ION} {LATTICE}; V entre cargas consecutivas (configuración más "
+         f"baja de cada n) frente a {ION}/{CATION}. Sin corrección k.", "",
          f"| carpeta | n {ION} | Q (mAh/g) | E_ins media (eV/{ION}) | {ION}–{ION} mín (Å) |",
          "|---|---|---|---|---|"]
 for row in sorted(rows, key=lambda r: (r["n"], r["E"])):
     lines.append(f"| {row['carpeta']} | {row['n']} | {capacity(row['n']):.0f} | "
                  f"{row['E_ins']:.3f} | {row['NaNa']:.2f} |")
-lines += ["", f"| tramo | Q (mAh/g) | V (V frente a {ION}/{ION}⁺) |", "|---|---|---|"]
+lines += ["", f"| tramo | Q (mAh/g) | V (V frente a {ION}/{CATION}) |", "|---|---|---|"]
 for n1, n2, volts in steps:
     lines.append(f"| {n1} → {n2} {ION} | {capacity(n1):.0f}–{capacity(n2):.0f} | {volts:.2f} |")
 if missing:
@@ -120,7 +122,7 @@ if steps:
         ax.plot([capacity(n2)] * 2, [v1, v2], color="#2a6fbb", lw=2)
     ax.axhline(0, color="0.5", lw=0.8, ls="--")
     ax.set_xlabel("capacidad (mAh/g de carbono)")
-    ax.set_ylabel(f"V frente a {ION}/{ION}⁺ (V)")
+    ax.set_ylabel(f"V frente a {ION}/{CATION} (V)")
     ax.set_title(f"{ION} en diamond GC(1,0): perfil de voltaje DFT (Γ)")
     fig.tight_layout()
     fig.savefig(CARGA / "voltaje.png", dpi=150)
